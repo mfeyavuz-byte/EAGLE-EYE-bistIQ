@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { grokXSentiment, geminiAdvise, grokEnabled, geminiEnabled, llmDiag, grokLastError } from "./llm.mjs";
@@ -136,6 +136,7 @@ function buildScanMsg(signals, gErr = 0, newSet = null, full = false) {   // new
   if (!full && (AL.length > SHOW || SA.length > SHOW)) m += "\n\nTam liste: /tara";
   if (_staleNote) m += "\n\n" + _staleNote;
   if (_macroNote) m += "\n\n" + _macroNote;
+  if (_vixNote) m += "\n\n" + _vixNote;
   if (mcpHealth.calls >= 2 && mcpHealth.fails === mcpHealth.calls) m += `\n\n⚠ Borsa MCP sunucusu yanıt vermiyor (${mcpHealth.last}) — bilanço yasağı, analist ve F/K filtreleri bu taramada devre dışı.`;
   if (gErr) m += `\n\n⛔ GIST ERİŞİLEMİYOR (HTTP ${gErr}) — ${[401, 403, 404].includes(gErr) ? "GH_GIST_TOKEN süresi dolmuş/geçersiz (veya GIST_ID yanlış): GitHub'da yeni token (gist yetkili) oluştur, repo Settings → Secrets → GH_GIST_TOKEN'ı güncelle." : "geçici olabilir."} Bu sürede AI TRADER işlem yapmaz, komutlar cevaplanmaz; portföy korunur.`;
   return m + "\n\n⚠ Yatırım tavsiyesi değildir · ~15dk gecikmeli olabilir.";
@@ -1254,7 +1255,8 @@ async function daySummary(st) {
   m += `\n   Bugün açılan (${opened.length}): ${opened.map(([s, p]) => `${s} @${p.entry}`).join(", ") || "-"}`;
   m += `\n   Bugün kapanan (${closed.length}): ${closed.map(t => `${t.sym} ${pct(t.pnlPct)} ${t.reason}`).join(", ") || "-"}`;
   const p = await mpPerf(st);
-  if (p) m += `\n\n🏛 XU100 ${p.xu ?? "?"} · bugün ${pct(p.xDay)}\n💼 Model portföy (${st.mp.date} tarihinden beri): aylık ${pct(p.m.since)} (bugün ${pct(p.m.day)}) · 3 aylık ${pct(p.q.since)} (bugün ${pct(p.q.day)}) · XU100 ${pct(p.xSince)}`;
+  await vixLoad();
+  if (p) m += `\n\n🏛 XU100 ${p.xu ?? "?"} · bugün ${pct(p.xDay)}${_vix != null ? ` · 🌪 VIX ${_vix.toFixed(1)}${_vix > 25 ? " (>25)" : ""}` : ""}\n💼 Model portföy (${st.mp.date} tarihinden beri): aylık ${pct(p.m.since)} (bugün ${pct(p.m.day)}) · 3 aylık ${pct(p.q.since)} (bugün ${pct(p.q.day)}) · XU100 ${pct(p.xSince)}`;
   else { const xu = await fetchDaily("XU100").catch(() => []); m += `\n\n🏛 XU100 ${xu.at(-1)?.close ?? "?"} · bugün ${pct(xu.length > 1 ? (xu.at(-1).close / xu.at(-2).close - 1) * 100 : null)}`; }
   const sig = Object.entries(st.lastScan?.w || {}).map(([sym, v]) => ({ sym, ...v }));
   const w = await watchEval(sig, false, st);
@@ -1273,6 +1275,7 @@ async function daySummary(st) {
     if (G.KIRILIM.length) m += `\n🔔 YUKARI KIRILIM (takibe al; alım geri çekilmede): ${G.KIRILIM.map(r => `${r.sym} ${r.lv}₺${r.d >= 5 ? " (kovalama)" : ""}`).join(", ")}`;
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
+  if (_vixNote) m += "\n\n" + _vixNote;
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
   // 💼 PORTFÖYÜM en üstte (son taramanın SAT / GÜÇLÜ SAT sinyalleriyle)
   try { if (st.my && Object.keys(st.my).length) { const ls = st.lastScan || {}, sg = (ls.sat || []).map(sym => ({ sym, signal: "SAT", bigDrop: (ls.gz || []).some(g => g.sym === sym && g.tier === "GÜÇLÜ SAT") }));
@@ -1393,7 +1396,12 @@ function macroToday(d) {
   return out;
 }
 const istHM = () => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
-let _staleNote = "", _macroNote = "";
+let _staleNote = "", _macroNote = "", _vixNote = "", _vix = null;
+// 🌪 VIX (kullanıcı isteği 2026-11-29): VIX > 25 → uyarı. ÖLÇÜM (5 yıl, BIST günü için önceki ABD kapanışı): VIX>25 günlerinden sonra XU100 10g getirisi
+// her dönemde ≥ normal günler (2025+: +%0.90 vs +%0.36 · ≤2023-06: +%4.08 vs +%2.81), 10 günlük en büyük düşüş daha KÖTÜ DEĞİL (−%3.8 vs −%4.1).
+// → AI TRADER boyutu OTOMATİK küçültülmez (ölçüm desteklemiyor); yalnız bilgi + temkin uyarısı.
+async function vixLoad() { try { const v = await fetchVix(); _vix = v.at(-1)?.close ?? null; } catch { _vix = null; }
+  _vixNote = _vix > 25 ? `🌪 VIX ${_vix.toFixed(1)} (>25): küresel risk iştahı düşük — yeni pozisyonda boyutu kendi tercihine göre küçültebilirsin. Ölçüm (5 yıl): bu günlerden sonra BIST 10g getirisi normal günlerden kötü DEĞİL, bot otomatik küçültmez.` : ""; return _vix; }
 // SİTE VERİSİ (gist eagle_signals.json): botun ürettiği her şeyin son hali → standalone/bot.html okur (uygulama gist'e YAZMAZ, yalnız okur).
 const SITE = "eagle_signals.json", _site = {};
 async function siteSave(part) {
@@ -1446,6 +1454,7 @@ async function main() {
     const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }), hm = istHM(), xl = idxRows.at(-1), age = idxRows.t ? (Date.now() - idxRows.t) / 60000 : null;
     if (isTradingHours() && hm >= 620 && hm <= 1080 && (!xl || istDayOf(xl.ts) !== todayIst || (age != null && age > 45)))
       _staleNote = `⛔ VERİ BAYAT: XU100 son veri ${!xl ? "yok" : istDayOf(xl.ts) !== todayIst ? istDayOf(xl.ts) + " tarihli (bugün değil — tatil ya da Yahoo sorunu)" : Math.round(age) + " dk önce"} → bu taramada AI TRADER işlem yapmadı, yeni AL bildirimi gönderilmedi.`;
+    await vixLoad();
     const mc_ = macroToday(todayIst); if (mc_.length) _macroNote = "📅 Bugün: " + mc_.join(" · ") + " — açıklama saatine yakın kırılımlara temkinli yaklaş (sahte kırılım riski).";
   }
   const mc = marketContext(signals, idxRows, xuNow);
@@ -1521,7 +1530,7 @@ async function main() {
     if (fresh.length) {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
       const minC = st.alertMinConf || 65, al = fresh.filter(s => (s.confidence || 0) >= minC);   // karneye göre eşik (yalnız sıkılaşır)
-      if (!doReport && isTradingHours() && !_staleNote && al.length) { await sendTG(`🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      if (!doReport && isTradingHours() && !_staleNote && al.length) { await sendTG(`🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
       dirty = true;
     }
@@ -1568,7 +1577,7 @@ async function main() {
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
-      await siteSave({ scan: { t: Date.now(), bear: bearRegime, stale: _staleNote || "", macro: _macroNote || "",
+      await siteSave({ scan: { t: Date.now(), bear: bearRegime, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow) },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
@@ -1680,5 +1689,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

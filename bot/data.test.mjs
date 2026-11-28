@@ -53,5 +53,12 @@ console.log("Borsa MCP okuma (tek sonuçlu tablo, toplu analist özeti):");
   ok(mcpRows(one).length === 1 && mcpRows(one)[0].symbol === "ANSGR" && mcpRows(many).length === 2 && mcpRows(null).length === 0, "tek sonuç nesne → [nesne] · tablo → dizi · boş → []");
   ok(anSummary({ summary: '{"buy": 30, "hold": 1, "mean_target": 436.57, "consensus": "Buy"}' })?.mean_target === 436.57 && anSummary({ summary: { consensus: "Hold" } })?.consensus === "Hold" && anSummary({ summary: "bozuk" }) === null, "analist özeti: metin JSON / nesne / bozuk → null");
 }
+console.log("VIX (küresel endeks, .IS eki almaz):");
+{
+  const { fetchVix } = await import("./data.mjs"), real = globalThis.fetch, urls = []; const t = Date.parse("2026-11-27T21:00:00Z") / 1e3;
+  globalThis.fetch = async u => { urls.push(String(u)); return new Response(JSON.stringify({ chart: { result: [{ meta: {}, timestamp: [t], indicators: { quote: [{ open: [24], high: [27], low: [23], close: [26.4], volume: [0] }] } }] } }), { status: 200 }); };
+  const v = await fetchVix(); globalThis.fetch = real;
+  ok(urls[0].includes("/chart/%5EVIX?") && !urls[0].includes(".IS") && v.at(-1).close === 26.4, "^VIX doğru adresten çekiliyor, son kapanış 26.4");
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM VERİ TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

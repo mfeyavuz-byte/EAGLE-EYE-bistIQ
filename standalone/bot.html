@@ -68,9 +68,10 @@ function showTab(t){if(!TABS.some(function(x){return x[0]===t}))t="3g";TAB=t;
   [].forEach.call(document.querySelectorAll("#nav button"),function(b){b.classList.toggle("on",b.dataset.tab===t)});}
 function render(d){
   var sc=d.scan||{},k=d.kisa,notes="";
-  $("meta").textContent="Tarama: "+when(sc.t)+" · Gün sonu: "+(k&&k.day?k.day:"–")+" · Son güncelleme: "+when(d.ts);
+  $("meta").textContent=(sc.vix!=null?"VIX "+(+sc.vix).toFixed(1)+" · ":"")+"Tarama: "+when(sc.t)+" · Gün sonu: "+(k&&k.day?k.day:"–")+" · Son güncelleme: "+when(d.ts);
   if(sc.stale)notes+='<div class="note">⚠ '+esc(sc.stale)+"</div>";
   if(sc.macro)notes+='<div class="note">📅 '+esc(sc.macro)+"</div>";
+  if(sc.vixNote)notes+='<div class="note">'+esc(sc.vixNote)+"</div>";
   if(sc.bear)notes+='<div class="note">🐻 Endeks düşüş rejiminde: AL sinyallerinde temkin.</div>';
   if(d.ts&&Date.now()-d.ts>36*3600e3&&new Date().getDay()%6)notes+='<div class="note">⏸ Bot 36 saatten uzun süredir veri yazmadı; çalışıyor mu kontrol et.</div>';
   var mu=Object.entries(d.muted||{});if(mu.length)notes+='<div class="note">🔇 Susturulan kaynaklar (karne: 90 günde ≥20 sonuç, ort. R ≤ 0): '+esc(mu.map(function(e){return e[0].replace(/^(KV|EW):/,"")+" ("+e[1].n+", R "+e[1].r+")"}).join(" · "))+"</div>";
