@@ -370,6 +370,21 @@ async function scanIndices() {
   return { ts: Date.now(), indices };
 }
 
+// 🏦 UYGULAMA İÇİN MCP ÖNBELLEĞİ (2026-11-29): yeni sunucu tarayıcıya kapalı (CORS yok, OPTIONS 405), eski adres emekli (yalnız "has_moved")
+// → uygulamanın ENDEKS TARA / Hisse Kartı / sektör ısı haritası çağrılarını bot sunucu tarafında yapar, gist eagle_mcp.json'a yazar; uygulama oradan okur.
+// Anahtar biçimi uygulamadaki _mcpKey ile AYNI olmalı: scan_stocks|ENDEKS|ÖNAYAR|1d · ARAÇ|SEMBOL · get_macro_data|inflation
+const MCP_IDX = ["XU100", "XU030", "XBANK", "XUSIN", "XUMAL", "XUHIZ"], MCP_PRE = ["oversold", "overbought", "bullish_momentum", "bearish_momentum", "supertrend_bullish", "t3_bullish", "high_volume"];
+async function mcpCacheBuild(st) {
+  const jobs = [], c = {}, syms_ = [...new Set([...WATCH.filter(s => !/^X(BANK|U\d{3}|USIN|UMAL|UHIZ)$/.test(s)), ...(st?.lastScan?.al || []), ...(st?.lastScan?.gz || []).map(g => g.sym), ...Object.keys(st?.my || {})])].slice(0, 30);
+  for (const ix of MCP_IDX) for (const p of MCP_PRE) jobs.push([`scan_stocks|${ix}|${p}|1d`, "scan_stocks", { index: ix, preset: p, timeframe: "1d" }, r => ({ stocks: mcpRows(r), metadata: r.metadata })]);
+  for (const sy of syms_) { jobs.push([`get_quote|${sy}`, "get_quote", { symbol: sy, market: "bist" }]); jobs.push([`get_technical_analysis|${sy}`, "get_technical_analysis", { symbol: sy, market: "bist", include_pivots: true }]);
+    jobs.push([`get_corporate_actions|${sy}`, "get_corporate_actions", { symbol: sy }]); jobs.push([`get_news|${sy}`, "get_news", { symbol: sy, limit: 10 }, r => Object.keys(r).some(k => !["metadata", "market", "symbols", "timestamp", "source", "successful_count", "failed_count", "symbol"].includes(k)) ? r : { durum: "Güncel KAP haberi bulunamadı", metadata: r.metadata }]); }
+  jobs.push(["get_macro_data|inflation", "get_macro_data", { data_type: "inflation", inflation_type: "tufe", limit: 6 }]);
+  let ok = 0; for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(async ([k, t, a, f]) => { const r = await mcpCall(t, a, 25000); if (r && !r.error) { c[k] = f ? f(r) : r; ok++; } }));
+  if (ok < jobs.length * 0.3) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu, eski önbellek korunuyor.`); return 0; }
+  await gistPut({ "eagle_mcp.json": { content: JSON.stringify({ ts: Date.now(), syms: syms_, c }) } }); console.log(`MCP önbelleği yazıldı: ${ok}/${jobs.length}`); return ok;
+}
+
 // ---------- Performans analitiği (beklenti / drawdown / Sharpe) ----------
 function perfStats(st) {
   const cl = st.trades || [], n = cl.length;
@@ -1306,6 +1321,7 @@ async function runSummaryMode() {
   } catch (e) { console.error("Fikir karnesi:", e.message); }
   const ok = await sendTG(await daySummary(st) + (karne ? "\n\n" + karne : ""));
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
+  try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
       wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
@@ -1670,6 +1686,7 @@ async function main() {
           if (nStk) { await gistPut({ "eagle_index.json": { content: JSON.stringify(ix) } }); console.log(`Endeks taraması yazıldı (${nStk} hisse)`); }
           else console.log("⚠ Endeks taraması boş döndü (MCP) — eski eagle_index.json korunuyor.");
         } catch (e) { console.error("Endeks tarama:", e.message); }
+        try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }
       }
       // HABER PUANI ARŞİVİ — günde 1 kayıt (gün içinde son rapor kazanır), son 180 gün. Amaç: ileride "haber puanı kazandırıyor mu"
       // ölçülebilsin (geçmiş haber saklanmıyordu → hiç ölçülemiyordu). Gist okunamazsa YAZILMAZ (mevcut arşiv ezilmesin).
@@ -1708,5 +1725,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
