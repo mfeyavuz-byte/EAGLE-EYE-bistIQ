@@ -577,7 +577,10 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   }
   // ⚡ KISA VADE AÇILIŞLARI (cfg.short; gün SONU, mkt.short): endeks dönüş günü dipten en çok toparlananlar + güçlü kapanış → en çok 3 'kisa' poz
   if (cfg.short && atClose && mkt.short && ddOK && !disabled.has("kisa")) {
-    const K = mkt.short, seen = new Set(), list = [...(K.rev ? K.top : []), ...(cfg.shortRevOnly ? [] : K.strong)].filter(r => !seen.has(r.sym) && seen.add(r.sym) && !st.pos[r.sym]);
+    const K = mkt.short, seen = new Set(), vsrc = cfg.shortSrc === "vade"   // "vade": 5 yılda 3 günde ✓ kaynaklar (5. dalga, 52h zirve, 3. dalga)
+      ? [...(K.ew || []).filter(r => r.k === "W5").map(r => ({ ...r, _k: "w5" })), ...(K.trend || []).filter(r => r.s52).map(r => ({ ...r, _k: "52h" })), ...(K.ew || []).filter(r => r.k === "W3").map(r => ({ ...r, _k: "w3" }))]
+      : [...(K.rev ? K.top : []), ...(cfg.shortRevOnly ? [] : K.strong)];
+    const list = vsrc.filter(r => !seen.has(r.sym) && seen.add(r.sym) && !st.pos[r.sym] && !(K.weakSet || new Set()).has(r.sym));
     let nK = Object.values(st.pos).filter(p => p.setup === "kisa").length;
     for (const r of list) {
       if (nK >= 3 || Object.keys(st.pos).length >= 8) break;
@@ -588,8 +591,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       if (r.avgVol && Q > r.avgVol * 0.05) Q = Math.floor(r.avgVol * 0.05);
       if (Q <= 0 || sl >= j) continue;
       st.cash -= Q * j; nK++;
-      st.pos[r.sym] = { lot: Q, entry: j, date: today, sl, tp, peak: 0, setup: "kisa", atr: r.atr > 0 ? +r.atr.toFixed(4) : null, feat: { kisa: K.rev && K.top.some(x => x.sym === r.sym) ? "donus" : "guclu", dr: +r.dr.toFixed(2) } };
-      opened.push(`⚡ ${r.sym} · ${Q} lot @ ${j}₺ (kısa vade · ${st.pos[r.sym].feat.kisa === "donus" ? "endeks dönüşü" : "güçlü kapanış"}) · stop ${sl} · hedef ${tp} · en çok 3 iş günü`);
+      st.pos[r.sym] = { lot: Q, entry: j, date: today, sl, tp, peak: 0, setup: "kisa", atr: r.atr > 0 ? +r.atr.toFixed(4) : null, feat: { kisa: r._k || (K.rev && K.top.some(x => x.sym === r.sym) ? "donus" : "guclu"), dr: +(r.dr || 0).toFixed(2) } };
+      opened.push(`⚡ ${r.sym} · ${Q} lot @ ${j}₺ (kısa vade · ${{ donus: "endeks dönüşü", w5: "Elliott 5. dalga", "52h": "52 hafta zirvesi", w3: "Elliott 3. dalga" }[st.pos[r.sym].feat.kisa] || "güçlü kapanış"}) · stop ${sl} · hedef ${tp} · en çok 3 iş günü`);
     }
   }
   } // seans (trading) bloğu sonu
@@ -964,6 +967,18 @@ function trendFlags(a) {
   o.r70 = rs[j] > 70 && rs[j - 1] <= 70; o.ret60 = (c[j] / c[j - 60] - 1) * 100;
   return o;
 }
+// 🔀 RSI UYUMSUZLUK (2026-11-29 ölçümü, günlük 5y, likit, 3 dönem; div2.mjs): dip/tepe pivotu = 3 sol / 3 sağ mum (j günü yalnız i ≤ j−3 bilinir),
+// iki pivot arası 8–60 gün, RSI14 farkı > 2. NEGATİF + BOYUN (iki tepe arası dip kırıldı, son tepeden ≤15 gün): 1g −%0.39 · 3g −%0.64 · 5g −%0.79 (3 dönemde ✓) → KISA VADE SAT.
+// POZİTİF + BOYUN (iki dip arası tepe aşıldı): 1g +%0.23 · 3g −%0.04 (karışık) — kullanıcı isteğiyle kısa vade AL listesinde, ölçümüyle; karne susturabilir.
+// Düz klasik pozitif uyumsuzluk 3g −%0.43 (3 dönemde −) → AL olarak VERİLMEZ.
+function divFlags(a) {
+  const j = a.length - 1, o = { pdiv: false, ndiv: false }; if (j < 80) return o;
+  const r = rsiSeries(a.slice(j - 300 < 0 ? 0 : j - 300).map(b => b.close)), off = j - 300 < 0 ? 0 : j - 300, R = i => r[i - off], c = i => a[i].close, K = 3, L = [], H = [];
+  for (let i = j - 75; i <= j - K; i++) { let lo = 1, hi = 1; for (let q = 1; q <= K; q++) { if (a[i - q].low < a[i].low || a[i + q].low <= a[i].low) lo = 0; if (a[i - q].high > a[i].high || a[i + q].high >= a[i].high) hi = 0; } if (lo) L.push(i); if (hi) H.push(i); }
+  if (L.length >= 2) { const i2 = L.at(-1), i1 = L.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].low < a[i1].low && R(i2) > R(i1) + 2 && j - i2 <= 15) { let nk = -1e9; for (let i = i1; i <= i2; i++) nk = Math.max(nk, c(i)); o.pdiv = c(j) > nk && c(j - 1) <= nk; } }
+  if (H.length >= 2) { const i2 = H.at(-1), i1 = H.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].high > a[i1].high && R(i2) < R(i1) - 2 && j - i2 <= 15) { let nk = 1e9; for (let i = i1; i <= i2; i++) nk = Math.min(nk, c(i)); o.ndiv = c(j) < nk && c(j - 1) >= nk; } }
+  return o;
+}
 // Saf çekirdek (canlı shortTerm + portföy simülatörü AYNI kod): data = { SYM: günlük mumlar (son mum = değerlendirilen gün) }, x = XU100 günlük
 function shortCore(data, x) {
   if (!x || x.length < 2) return null;
@@ -980,13 +995,14 @@ function shortCore(data, x) {
       // MA20 LİMİT (2026-11-28 ölçümü): yükselen trend (MA50>MA200, kapanış > MA20 > MA50) → ertesi gün MA20'ye gün içi dokunursa limit alım:
       // aynı gün piyasaya +%0.58 (eğitim +0.57 / test +0.60), 3g +%0.45, 5g +%0.41. Kapanıştan alımda avantaj YOK (+%0.03) → kazanç limit fiyattan.
       if (up && cs[j] > m20 && cs[j] / m20 - 1 <= 0.04) m20l = +m20.toFixed(2); }
-    const pa = paCore(a), tf = trendFlags(a);
-    rows.push({ sym: s, pa, tf, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
+    const pa = paCore(a), tf = trendFlags(a), dv = divFlags(a);
+    rows.push({ sym: s, pa, tf, dv, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
   }
   return { day: istDayOf(xt.ts), rev: xt.low <= xp * 0.99 && xt.close > xp, xDay: (xt.close / xp - 1) * 100, xLow: (xt.low / xp - 1) * 100,
     top: [...rows].sort((p, q) => q.rec - p.rec).slice(0, 10), strong: rows.filter(r => r.dr >= 4 && r.pos >= 0.8 && r.vr >= 1.5).sort((p, q) => q.dr - p.dr).slice(0, 10),
     pull3: rows.filter(r => r.tr3 && r.dr > -4).sort((p, q) => p.dr - q.dr).slice(0, 10),
     ma20: rows.filter(r => r.m20l && r.dr > -4).map(r => ({ sym: r.sym, c: r.c, lim: r.m20l, dist: (r.c / r.m20l - 1) * 100, stop: +(r.m20l - Math.min(r.atr, r.m20l * 0.05)).toFixed(2), tgt: +(r.m20l + Math.min(1.5 * r.atr, r.m20l * 0.075)).toFixed(2) })).sort((p, q) => p.dist - q.dist).slice(0, 8),
+    pdiv: rows.filter(r => r.dv.pdiv && r.dr > -4).sort((p, q) => q.dr - p.dr).slice(0, 8), ndiv: rows.filter(r => r.dv.ndiv).sort((p, q) => p.dr - q.dr).slice(0, 10),
     trend: rows.filter(r => r.tf.s52 || r.tf.tt || r.tf.gold || r.tf.r70).map(r => ({ sym: r.sym, c: r.c, dr: r.dr, atr: r.atr, ...r.tf })),
     mom: (() => { const q = rows.filter(r => r.tf.ret60 != null).sort((p, q) => q.tf.ret60 - p.tf.ret60), k10 = Math.floor(q.length / 10); return q.length >= 50 ? { top: q.slice(0, k10).map(r => ({ sym: r.sym, c: r.c, atr: r.atr, ret60: r.tf.ret60 })), bot: q.slice(-k10).map(r => ({ sym: r.sym, c: r.c, ret60: r.tf.ret60 })) } : { top: [], bot: [] }; })(),
     ew: rows.flatMap(r => r.pa.al.map(x => ({ sym: r.sym, c: r.c, dr: r.dr, atr: r.atr, ...x }))).sort((p, q) => ({ W5: 0, ABC: 1, TRI: 2, W3: 3 }[p.k] ?? 4) - ({ W5: 0, ABC: 1, TRI: 2, W3: 3 }[q.k] ?? 4) || q.dr - p.dr),
@@ -1055,11 +1071,14 @@ function kvList(k, all = false) {
     const sd = Math.min(r.atr, r.c * 0.05), td = Math.min(1.5 * r.atr, r.c * 0.075);
     out.push({ ...r, why, stop: +(r.c - sd).toFixed(2), tgt: +(r.c + td).toFixed(2) }); return true; };
   const take = (arr, why, n) => { if (!all && isMuted("KV:" + why)) return; let c = 0; for (const r of arr || []) { if (c >= n) break; if (push(r, why)) c++; } };
-  if (k.rev) take(k.top, "dönüş günü", 5);
-  take(k.strong, "güçlü kapanış", 3);
-  take(k.pull3, "trendde 3g düşüş", 3);
-  take((k.ew || []).filter(r => r.k === "W5"), "Elliott 5. dalga", 3);
-  take((k.rsi2 || []).map(r => ({ sym: r.sym, c: r.c, dr: 0, atr: (r.c - r.stop) / 2 })), "RSI2 dönüşü", 3);
+  take((k.ew || []).filter(r => r.k === "W5"), "Elliott 5. dalga", 3);          // 3g +%0.84 ✓ (5 yıl)
+  if (k.rev) take(k.top, "dönüş günü", 4);                                        // 3g +%0.75 (yalnız 2025+ güçlü)
+  take((k.trend || []).filter(r => r.s52), "52 hafta zirvesi", 2);                // 3g +%0.39 ✓
+  take((k.ew || []).filter(r => r.k === "W3"), "Elliott 3. dalga", 2);           // 3g +%0.33 ✓
+  take(k.strong, "güçlü kapanış", 2);                                              // kullanıcı isteğiyle tutuluyor (5 yılda 3g −%0.08)
+  take(k.pull3, "trendde 3g düşüş", 2);
+  take(k.pdiv, "RSI pozitif uyumsuzluk", 2);                                       // kullanıcı isteği; 1g +%0.23 · 3g ≈0
+  take((k.rsi2 || []).map(r => ({ sym: r.sym, c: r.c, dr: 0, atr: (r.c - r.stop) / 2 })), "RSI2 dönüşü", 2);
   return out.slice(0, 10);
 }
 function paMsg(k) {
@@ -1080,6 +1099,7 @@ function shortTermMsg(k, final) {
   m += kv.length ? "\n" + kv.map(r => `🟢 ${r.sym} · giriş ${r.c}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · ${r.why}`).join("\n") : "\nBugün ölçülmüş kısa vade AL koşulu oluşmadı.";
   if (final && k.ma20?.length && !isMuted("MA20")) m += `\n📌 Yarın MA20 LİMİT ALIM (gün içi MA20'ye değerse; ölçüm aynı gün +%0.58, 3g +%0.45, en çok 5 gün):\n` + k.ma20.map(r => `🟢 ${r.sym} · limit ${r.lim}₺ (şu an %${r.dist.toFixed(1)} yukarıda) · hedef ${r.tgt}₺ · stop ${r.stop}₺`).join("\n");
   if (final) m += "\n\n" + paMsg(k);
+  if (k.ndiv?.length) m += `\n🔻 KISA VADE SAT — RSI negatif uyumsuzluk + boyun kırıldı (1g −%0.4 · 3g −%0.6, 5 yılda ✓): ` + k.ndiv.map(r => `${r.sym} ${r.c}₺`).join(", ");
   m += `\n🧊 Uzak dur (gün ≤−%4; 3g piyasaya −%1.3): ` + (k.weak.length ? k.weak.map(r => `${r.sym} ${pct(r.dr)}`).join(", ") : "yok");
   if (!k.upMkt) m += "\n(RSI2 dönüşü yalnız XU100 MA200 üstündeyken — şu an kapalı)";
   return m;
@@ -1124,6 +1144,7 @@ const VSRC = {   // e: { ufuk(gün): ölçülen fazla getiri % } — yalnız ✓
   GOLD: { n: "altın kesişim", e: { 20: 0.99 } },
   WMA_AL: { n: "200 HMA geri çekilme", e: { 20: 1.93, 60: 7.21 } },
   R70: { n: "RSI14 70'i yukarı kesti", e: { 60: 1.52 } }, TTP: { n: "trend şablonunda MA50'ye çekilme", e: { 60: 1.35 } }, MOMP: { n: "60g momentum ilk %10", e: { 60: 1.20 } },
+  NDIV: { sat: 1, n: "RSI negatif uyumsuzluk + boyun", e: { 3: 0.64, 5: 0.79 } },
   UZAK: { sat: 1, n: "sert düşüş günü (≤−%4)", e: { 3: 0.81, 5: 1.03, 10: 1.10, 20: 1.27, 60: 1.57 } },
   "EW:IMP": { sat: 1, n: "Elliott itki bitti", e: { 20: 2.92, 60: 5.48 } }, "EW:TRI-": { sat: 1, n: "Elliott üçgen aşağı", e: { 5: 0.70 } },
   TUZAK: { sat: 1, n: "hacimli düşen trend tuzağı", e: { 10: 1.51, 20: 1.72, 60: 5.01 } }, W2: { sat: 1, n: "ikili dip tuzağı", e: { 5: 0.53, 10: 1.25, 20: 1.90, 60: 2.99 } },
@@ -1143,6 +1164,7 @@ function vadePicks(k, wl, ls, nAl = 10, nSat = 6) {
     for (const r of k.trend || []) { if (r.s52) row("S52", r); if (r.tt) row("TT", r); if (r.ttp) row("TTP", r); if (r.gold) row("GOLD", r); if (r.r70) row("R70", r); }
     for (const r of k.mom?.top || []) row("MOMP", r); for (const r of k.mom?.bot || []) add("MOMN", r.sym, { c: r.c });
     for (const r of k.weak || []) add("UZAK", r.sym, { c: r.c });
+    for (const r of k.ndiv || []) add("NDIV", r.sym, { c: r.c });
     for (const r of k.paw || []) { if (r.k === "DTK!") add("TUZAK", r.sym, { c: r.c }); if (r.k === "W") add("W2", r.sym, { c: r.c }); if (r.k === "DIP") add("DIPW", r.sym, { c: r.c }); } }
   for (const r of ls?.gz || []) r.tier === "GÜÇLÜ AL" ? add("GUCLUAL", r.sym, { c: r.e, stop: r.s, tgt: r.t, fix: 1 }) : add("GUCLUSAT", r.sym, { c: r.e });
   for (const r of wl || []) { const c = +(r.lv * (1 + r.d / 100)).toFixed(2), sp = +(r.lv * 0.99).toFixed(2);
@@ -1593,5 +1615,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

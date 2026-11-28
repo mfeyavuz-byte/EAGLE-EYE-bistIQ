@@ -46,7 +46,7 @@ for (const day of days) {
   const sig = await scanAll(io);
   const ir = IDX.slice(0, upto(IDX, day) + 1), xuNow = ir.at(-1)?.close ?? null;
   const mc = marketContext(sig, ir, xuNow, OFF);
-  const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 40 < 0 ? 0 : j - 40, j + 1); }
+  const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 300 < 0 ? 0 : j - 300, j + 1); }   // 300 gün: 52h zirve/trend (≥261), Elliott (≥130), kısa trend (≥70) — eskiden 41 gündü → bu kurulumlar simülasyonda HİÇ oluşmuyordu
   DAY[day] = { short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL").length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
@@ -71,6 +71,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["S2", "+ KISA VADE: yalnız endeks dönüş günü", true, { short: true, shortRevOnly: true }],
   ["S3", "+ gün ≤−%4 düşeni alma", true, { avoidWeak: true }],
   ["S4", "+ S1 + S3", true, { short: true, avoidWeak: true }],
+  ["SV", "+ KISA VADE (vade ölçümü): 5. dalga + 52h zirve + 3. dalga (≤3 poz, 3 gün)", true, { short: true, shortSrc: "vade" }],
 ];
 const ONLY = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean);   // ör. --sen=B,L
 const pathPrice = (b, k, N) => {
