@@ -25,7 +25,6 @@ const PAPER_FILE = "feybot_paper.json";
 const START = +(process.env.START_CASH || 500000);   // başlangıç sermayesi (varsayılan 500.000₺)
 const MIN_CONF = +(process.env.MIN_CONF || 65);       // sinyal kalite barı (güven); 50→65
 const MIN_ADX = +(process.env.MIN_ADX || 20);         // trend gücü barı (ADX); trendsiz=gürültü
-const SENT_FILE  = "eagle_sent.json";
 const NEWS_ARCH  = "eagle_news_scores.json";   // günlük haber puanı arşivi (ölçüm için)
 const CONC = +(process.env.CONC || 8);
 
@@ -53,7 +52,11 @@ async function sendTG(text) {
   const lines = String(text).split("\n").flatMap(l => l.length > LIM ? l.match(new RegExp(`[\\s\\S]{1,${LIM}}`, "g")) : [l]);
   for (const line of lines) {
     const add = cur ? cur + "\n" + line : line;
-    if (add.length > LIM && cur) { parts.push(cur); cur = line; } else cur = add;
+    if (add.length > LIM && cur) {   // mümkünse BÖLÜM sınırından (boş satır) böl → ikinci parça bölüm ortasından başlamasın
+      const bi = cur.lastIndexOf("\n\n");
+      if (bi > LIM * 0.4) { parts.push(cur.slice(0, bi)); cur = cur.slice(bi + 1) + "\n" + line; if (cur.length > LIM) { parts.push(cur.slice(0, cur.lastIndexOf("\n"))); cur = line; } }
+      else { parts.push(cur); cur = line; }
+    } else cur = add;
   }
   if (cur) parts.push(cur);
   const GAP = +(process.env.TG_GAP_MS ?? 1000);
@@ -669,7 +672,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
   for (const u of updates) {
     off = u.update_id + 1;
     const raw = (u.message?.text || "").trim();
-    const txt = raw.toLowerCase().split("@")[0];
+    const txt = (raw.toLowerCase().split(/\s+/)[0] || "").split("@")[0];   // yalnız komut kelimesi: "/karne 7", "/tara@EagleBot" de tanınır
     if (String(u.message?.chat?.id) !== String(TG_CHAT)) continue;
     if (txt === "/durum" || txt === "/pozisyonlar") {
       await sendTG(buildStatus(st)); replied++; await sleep(300);
@@ -708,6 +711,8 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
         else await sendTG(grokLine(sym, g));
       }
       replied++; await sleep(300);
+    } else if (txt.startsWith("/")) {   // bilinmeyen komut → sessiz kalma, yardımı gönder
+      await sendTG(`❓ "${raw.split(/\s+/)[0]}" komutunu tanımıyorum.\n\n` + HELP); replied++; await sleep(300);
     }
   }
   st.tgOffset = off;
@@ -761,15 +766,15 @@ async function ideaFor(sym, signals, bearRegime, st) {
   try {
     const d = await fetchDaily(sym); if (d.length < 60) return { sym, text: `${sym}: veri alınamadı (sembol doğru mu? BIST kodu yazın, örn. THYAO)` };
     const w = await fetchWeekly(sym), ed = enrichData(d), e = ed[ed.length - 1], k = getSignals(ed, getHigherTrend(w), w);
-    const j = d.length - 1, c = d[j].close, chg = j > 0 ? (c / d[j - 1].close - 1) * 100 : null, prev = d.slice(Math.max(0, j - 20), j), hi20 = Math.max(...prev.map(b => b.high)), lo20 = Math.min(...prev.map(b => b.low));
+    const j = d.length - 1, c = d[j].close, chg = j > 0 ? (c / d[j - 1].close - 1) * 100 : null, prev = d.slice(Math.max(0, j - 20), j), hi20 = Math.max(...prev.map(b => b.high));
     const ma20 = d.slice(Math.max(0, j - 19), j + 1).reduce((x, b) => x + b.close, 0) / Math.min(20, j + 1), live = signals.find(s => s.sym === sym);
     const trend = e.ma50 && e.ma200 ? (c > e.ma50 && e.ma50 > e.ma200 ? "yükseliş" : c < e.ma50 && e.ma50 < e.ma200 ? "düşüş" : "yatay/karışık") : "belirsiz";
-    let head, plan, trig = null, mark;   // trig: { t: tür, hit: geçildi mi, text }
+    let head, trig = null, mark;   // trig: { t: tür, hit: geçildi mi, text }
     const why = k && k.final !== "NÖTR" ? ` (motor ${k.final} %${k.confidence}, kalite filtresini geçmedi)` : "";
-    if (live?.signal === "AL") { mark = tierOf(live).startsWith("GÜÇLÜ") ? "🟢🟢" : "🟢"; head = `${mark} ${tierOf(live)} (bot sinyali · güven %${live.confidence})`; plan = `Giriş ~${c}₺ · stop ${live.stopLoss} · hedef ${live.target1}${bearRegime && !live.dip ? " · ⚠ düşüş rejimi: AI TRADER yalnız dip alıyor, küçük pozisyon" : ""}`; }
-    else if (live?.signal === "SAT") { mark = tierOf(live).startsWith("GÜÇLÜ") ? "🔴🔴" : "🔴"; head = `${mark} ${tierOf(live)} (bot sinyali · güven %${live.confidence})`; plan = `Elde varsa çık/azalt, yeni alım yok. İlk dönüş teyidi: MA20 ${ma20.toFixed(2)}₺ üstü kapanış (güçlü teyit ${hi20}₺).`; trig = { t: "ma20", hit: c > ma20, text: `MA20 ${ma20.toFixed(2)}₺ üstüne çıktı (SAT'tan ilk dönüş teyidi)` }; }
-    else if (trend === "düşüş" && e.ma50) { mark = "⚪"; head = `⚪ BEKLE${why}`; plan = `Düşüş trendinde alım yok; önce MA50 ${e.ma50.toFixed(2)}₺ üstü kapanış gerekir. Destek 20g dip ${lo20}₺.`; trig = { t: "ma50", hit: c > e.ma50, text: `MA50 ${e.ma50.toFixed(2)}₺ üstüne çıktı (düşüş trendinden çıkış denemesi)` }; }
-    else { mark = "⚪"; head = `⚪ BEKLE${why}`; plan = `Alım tetiği: ${hi20}₺ üstü hacimli kapanış · destek MA20 ${ma20.toFixed(2)}₺ / 20g dip ${lo20}₺.`; trig = { t: "hi20", hit: c > hi20, text: `20g zirve ${hi20}₺ üstüne çıktı (alım tetiği)` }; }
+    if (live?.signal === "AL") { mark = tierOf(live).startsWith("GÜÇLÜ") ? "🟢🟢" : "🟢"; head = `${mark} ${tierOf(live)} (bot sinyali · güven %${live.confidence})`; }
+    else if (live?.signal === "SAT") { mark = tierOf(live).startsWith("GÜÇLÜ") ? "🔴🔴" : "🔴"; head = `${mark} ${tierOf(live)} (bot sinyali · güven %${live.confidence})`; trig = { t: "ma20", hit: c > ma20, text: `MA20 ${ma20.toFixed(2)}₺ üstüne çıktı (SAT'tan ilk dönüş teyidi)` }; }
+    else if (trend === "düşüş" && e.ma50) { mark = "⚪"; head = `⚪ BEKLE${why}`; trig = { t: "ma50", hit: c > e.ma50, text: `MA50 ${e.ma50.toFixed(2)}₺ üstüne çıktı (düşüş trendinden çıkış denemesi)` }; }
+    else { mark = "⚪"; head = `⚪ BEKLE${why}`; trig = { t: "hi20", hit: c > hi20, text: `20g zirve ${hi20}₺ üstüne çıktı (alım tetiği)` }; }
     const en = await earnDays(sym, st);
     // SADE SEVİYELER (AL/SAT mesajıyla aynı kural: stop 2×ATR, hedef 2R). BEKLE'de giriş = alım tetiği.
     let tr = 0; for (let q = j - 13; q <= j; q++) tr += Math.max(d[q].high - d[q].low, Math.abs(d[q].high - d[q - 1].close), Math.abs(d[q].low - d[q - 1].close));

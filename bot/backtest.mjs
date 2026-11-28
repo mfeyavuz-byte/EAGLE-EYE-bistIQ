@@ -6,7 +6,7 @@
 //  ⇒ Sayılar 2026-06-22 tabanıyla (eski gevşek filtre) KIYASLANAMAZ; yeni taban PROJECT.md'de.
 //  (Haber ve MCP katmanı geçmişe dönük üretilemez → dahil değil. scanOne'daki filtre değişirse BURAYI da güncelle.)
 import { enrichData, getHigherTrend, getSignals } from './engine.mjs';
-import { fetchDaily, fetchWeekly, weekKey, weeklyAsOf } from './data.mjs';
+import { fetchDaily, fetchWeekly, weeklyAsOf } from './data.mjs';
 import syms from './symbols.json' with {type:'json'};
 const MIN_CONF=65,MIN_ADX=20,FWD=10;
 const sample=syms.filter((_,i)=>i%5===0).slice(0,40);   // ~40 sembol

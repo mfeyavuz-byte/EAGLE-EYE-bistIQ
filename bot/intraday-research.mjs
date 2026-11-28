@@ -11,7 +11,6 @@ const R = (k, o) => (S[k] = S[k] || []).push(o);
 for (const s in HR) {
   const a = HR[s] || []; if (a.length < 400) continue;
   const days = byDay(a), flat = a, idxOf = new Map(flat.map((b, i) => [b.ts, i]));
-  const volBy = {};   // gün içi sıra k → son 20 günün birikimli hacmi (RVOL için)
   for (let di = 1; di < days.length; di++) {
     const [d, bs] = days[di], pbs = days[di - 1][1], pc = pbs.at(-1).close, ph = Math.max(...pbs.map(b => b.high));
     const dv = pbs.reduce((x, b) => x + (b.volume || 0), 0); if (dv * pc < 5e6) { continue; }
