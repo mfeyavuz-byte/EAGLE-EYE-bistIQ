@@ -694,6 +694,18 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       const b = await ideasLoad(); await sendTG(b ? karneText(b, 30) + "\n\n" + karneText(b, 7) : "Karne okunamadı."); replied++; await sleep(300);
     } else if (txt === "/tara") {
       await sendTG(buildScanMsg(ctx.signals || [], 0, null, true)); replied++; await sleep(300);
+    } else if (txt === "/ekle") {
+      const [, sy, pr, lt] = raw.split(/\s+/), sym = (sy || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), e = parseFloat(String(pr || "").replace(",", ".")), lot = lt ? parseInt(lt, 10) : null;
+      if (!sym || !(e > 0)) await sendTG("Kullanım: /ekle SEMBOL FİYAT [LOT]  (örn. /ekle THYAO 314 100)");
+      else { st.my = st.my || {}; st.my[sym] = { e, lot: lot > 0 ? lot : null, d: istDayOf(Date.now()) }; await sendTG(`💼 ${sym} portföyüne eklendi @${e}₺${lot > 0 ? ` · ${lot} lot` : ""}. Çıkış uyarıları seansta anında, özeti gün sonunda gelir.\n\n` + await myMsg(st, ctx.signals || [])); }
+      replied++; await sleep(300);
+    } else if (txt === "/cikar" || txt === "/çıkar" || txt === "/çikar") {
+      const sym = (raw.split(/\s+/)[1] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!sym || !st.my?.[sym]) await sendTG(`Kullanım: /cikar SEMBOL${st.my && Object.keys(st.my).length ? ` · portföyde: ${Object.keys(st.my).join(", ")}` : " · portföy boş"}`);
+      else { delete st.my[sym]; await sendTG(`💼 ${sym} portföyünden çıkarıldı.`); }
+      replied++; await sleep(300);
+    } else if (txt === "/portfoyum" || txt === "/portföyüm" || txt === "/portfoy") {
+      await sendTG(await myMsg(st, ctx.signals || [])); replied++; await sleep(300);
     } else if (txt === "/model") {
       await sendTG(await modelStatus(st)); replied++; await sleep(300);
     } else if (txt === "/takip") {
@@ -1096,7 +1108,7 @@ function paMsg(k) {
 function shortTermMsg(k, final) {
   const kv = kvList(k);
   let m = `⚡ KISA VADE AL (1–3 gün)${final ? " — gün sonu" : ""}${k.rev ? `\n🔄 Endeks dönüş günü: XU100 gün içi ${pct(k.xLow)} → ${pct(k.xDay)} (ertesi gün ölçümü ort +%0.45)` : ""}`;
-  m += kv.length ? "\n" + kv.map(r => `🟢 ${r.sym} · giriş ${r.c}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · ${r.why}`).join("\n") : "\nBugün ölçülmüş kısa vade AL koşulu oluşmadı.";
+  m += kv.length ? "\n" + kv.map(r => `🟢 ${r.sym} · giriş ${r.c}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · ${r.why}${costNote(r.c)}`).join("\n") : "\nBugün ölçülmüş kısa vade AL koşulu oluşmadı.";
   if (final && k.ma20?.length && !isMuted("MA20")) m += `\n📌 Yarın MA20 LİMİT ALIM (gün içi MA20'ye değerse; ölçüm aynı gün +%0.58, 3g +%0.45, en çok 5 gün):\n` + k.ma20.map(r => `🟢 ${r.sym} · limit ${r.lim}₺ (şu an %${r.dist.toFixed(1)} yukarıda) · hedef ${r.tgt}₺ · stop ${r.stop}₺`).join("\n");
   if (final) m += "\n\n" + paMsg(k);
   if (k.ndiv?.length) m += `\n🔻 KISA VADE SAT — RSI negatif uyumsuzluk + boyun kırıldı (1g −%0.4 · 3g −%0.6, 5 yılda ✓): ` + k.ndiv.map(r => `${r.sym} ${r.c}₺`).join(", ");
@@ -1127,23 +1139,56 @@ async function modelStatus(st) {
   return `💼 MODEL PORTFÖY — ${st.mp.date} tarihinden beri (stop yiyen 🛑 stop fiyatından)\n${fmtTime()}\n\n🗓 AYLIK: ${pct(p.m.since)} (bugün ${pct(p.m.day)})\n` + p.m.rows.join("\n")
     + `\n\n📆 3 AYLIK: ${pct(p.q.since)} (bugün ${pct(p.q.day)})\n` + p.q.rows.join("\n") + `\n\n🏛 XU100 aynı dönem ${pct(p.xSince)} · bugün ${pct(p.xDay)}\n⚠ Yatırım tavsiyesi değildir.`;
 }
+// 💼 KİŞİSEL PORTFÖY (kullanıcı isteği 2026-11-29): /ekle SEMBOL FİYAT [LOT] · /cikar SEMBOL · /portfoyum. st.my = { SYM: { e, lot, d } }.
+// Her hisse için YALNIZ ölçülmüş çıkış uyarıları: bot SAT/GÜÇLÜ SAT · gün ≤−%4 (3g −%1.25) · RSI negatif uyumsuzluk + boyun (3g −%0.64) ·
+// Elliott itki bitti (20g −%2.9) / üçgen aşağı · 200 HMA aşağı kırılım (8h −%2.4) · girişin %8 altı (stop). Uyarı yoksa "✅ tut".
+async function myEval(st, signals = []) {
+  const out = [];
+  for (const [sym, p] of Object.entries(st.my || {})) {
+    const d = await fetchDaily(sym).catch(() => []); if (d.length < 30) { out.push({ sym, err: true, text: `${sym}: veri alınamadı` }); continue; }
+    const c = d.at(-1).close, dr = d.length > 1 ? (c / d.at(-2).close - 1) * 100 : 0, pnl = p.e > 0 ? (c / p.e - 1) * 100 : null, W = [];
+    const live = signals.find(x => x.sym === sym); if (live?.signal === "SAT") W.push(`bot ${tierOf(live)} sinyali`);
+    if (dr <= -4) W.push(`bugün ${pct(dr)} (sert düşüş: 3g −%1.25)`);
+    if (divFlags(d).ndiv) W.push("RSI negatif uyumsuzluk + boyun kırıldı (3g −%0.6)");
+    for (const x of paCore(d).sat) W.push(x.why.replace(" → SAT/çık", "").replace(" → SAT/uzak dur", "") + ` (${x.m})`);
+    const wm = wma200Status(await fetchWeekly(sym).catch(() => [])); if (wm?.k === "SAT") W.push(`200 HMA ${wm.lv}₺ altına kırdı (8h −%2.4)`);
+    if (p.e > 0 && c <= p.e * 0.92) W.push(`girişin %8 altı (stop ${+(p.e * 0.92).toFixed(2)}₺)`);
+    const tf = trendFlags(d), plus = [tf.tt && "trend şablonunda", tf.s52 && "52h zirve kırdı"].filter(Boolean);
+    out.push({ sym, c, pnl, W, key: W.join("|"), text: `${W.length ? "🔴" : "✅"} ${sym} ${c}₺ (bugün ${pct(dr)}${pnl != null ? ` · girişten ${pct(pnl)}` : ""}) — ${W.length ? "ÇIK/AZALT: " + W.join(" · ") : "tut" + (plus.length ? " (" + plus.join(", ") + ")" : "")}` });
+  }
+  return out;
+}
+async function myMsg(st, signals) {
+  if (!st.my || !Object.keys(st.my).length) return "💼 PORTFÖYÜM boş. Eklemek için: /ekle THYAO 314 (lot isteğe bağlı: /ekle THYAO 314 100)";
+  const r = await myEval(st, signals);
+  return `💼 PORTFÖYÜM · ${fmtTime()}\n` + r.map(x => x.text).join("\n") + "\n\nYalnız ölçülmüş çıkış uyarıları kullanılır. ⚠ Yatırım tavsiyesi değildir.";
+}
+// seans içi: bir hissede YENİ çıkış uyarısı çıkınca anında (hisse başına günde 1)
+async function myAlerts(st, signals) {
+  if (!st.my || !Object.keys(st.my).length) return 0;
+  const d = new Date().toISOString().slice(0, 10); if (!st.myAl || st.myAl.d !== d) st.myAl = { d, s: {} };
+  const hit = (await myEval(st, signals)).filter(x => x.W?.length && st.myAl.s[x.sym] !== x.key);
+  for (const x of hit) st.myAl.s[x.sym] = x.key;
+  if (hit.length) await sendTG(`⚠ PORTFÖY UYARISI · ${fmtTime()}\n` + hit.map(x => x.text).join("\n"));
+  return hit.length;
+}
 // 🏆 VADEYE GÖRE EN İYİLER (kullanıcı isteği 2026-11-28). Her vadede YALNIZ o vadede ✓ çıkan kurulumlar (5 yıl / 3 dönemde aynı yön),
 // o vadedeki ölçülmüş fazla getiriye (%) göre sıralanır. Kaynak başına en çok 2 hisse; aynı vadede AL ve SAT kaynağı çakışan hisse alınmaz;
 // ek kaynaklar "+N teyit" (teyit sayısı ayrıca ölçülmedi → sıralamayı değiştirmez). Susturulan kaynak girmez.
 // Ölçümler: günlük 5y (hz.mjs) · 200 HMA haftalık 5y (wk.mjs: 1h≈5g, 2h≈10g, 4h≈20g, 12h≈60g) · GÜÇLÜ AL/SAT taraması 2y (eğitim/test).
 // Dışarıda kalanlar (5 yılda ✓ değil): güçlü kapanış, endeks dönüş günü (yalnız 2025+), RSI2, zigzag ABC, üçgen yukarı, 200 HMA 2. hafta teyidi.
 const VADE = [["3g", "⚡ 2–3 GÜN", 3], ["5g", "📅 HAFTALIK", 5], ["10g", "📅 2 HAFTA", 10], ["20g", "🗓 AYLIK", 20], ["60g", "📆 3 AYLIK", 60]];
-const VSRC = {   // e: { ufuk(gün): ölçülen fazla getiri % } — yalnız ✓ ufuklar
-  "EW:W5": { n: "Elliott 5. dalga", e: { 3: 0.84, 5: 1.16, 10: 2.68, 20: 1.81, 60: 3.26 } },
-  S52: { n: "52 hafta zirvesi kırılımı", e: { 3: 0.39, 5: 0.44, 10: 0.78, 20: 1.29, 60: 2.60 } },
-  "EW:W3": { n: "Elliott 3. dalga", e: { 3: 0.33, 5: 0.41, 10: 0.55, 20: 1.14, 60: 2.39 } },
-  MA20: { n: "MA20 limit (yarın, değerse)", e: { 3: 0.23, 5: 0.28, 10: 0.40, 20: 0.50 } },
-  TT: { n: "trend şablonu", e: { 3: 0.16, 5: 0.25, 10: 0.51, 20: 0.90, 60: 2.00 } },
-  TREND3: { n: "trendde 3g düşüş", e: { 5: 0.29, 10: 0.48, 20: 0.48 } },
-  GUCLUAL: { n: "GÜÇLÜ AL (tarama, 2y)", e: { 10: 1.60 } },
-  GOLD: { n: "altın kesişim", e: { 20: 0.99 } },
-  WMA_AL: { n: "200 HMA geri çekilme", e: { 20: 1.93, 60: 7.21 } },
-  R70: { n: "RSI14 70'i yukarı kesti", e: { 60: 1.52 } }, TTP: { n: "trend şablonunda MA50'ye çekilme", e: { 60: 1.35 } }, MOMP: { n: "60g momentum ilk %10", e: { 60: 1.20 } },
+const VSRC = {   // e: { ufuk(gün): MALİYET SONRASI (fiyat adımı + %0.1 kayma, ort. ~%0.22) NET fazla getiri % } — yalnız ✓ ve net > 0 ufuklar (2026-11-29, hzc.mjs)
+  "EW:W5": { n: "Elliott 5. dalga", e: { 3: 0.62, 5: 0.94, 10: 2.47, 20: 1.59, 60: 3.04 } },
+  S52: { n: "52 hafta zirvesi kırılımı", e: { 3: 0.19, 5: 0.24, 10: 0.58, 20: 1.09, 60: 2.40 } },
+  "EW:W3": { n: "Elliott 3. dalga", e: { 3: 0.11, 5: 0.20, 10: 0.34, 20: 0.93, 60: 2.18 } },
+  MA20: { n: "MA20 limit (yarın, değerse)", e: { 3: 0.02, 5: 0.07, 10: 0.19, 20: 0.29 } },
+  TT: { n: "trend şablonu", e: { 5: 0.04, 10: 0.31, 20: 0.69, 60: 1.80 } },
+  TREND3: { n: "trendde 3g düşüş", e: { 5: 0.07, 10: 0.26, 20: 0.26 } },
+  GUCLUAL: { n: "GÜÇLÜ AL (tarama, 2y)", e: { 10: 1.38 } },
+  GOLD: { n: "altın kesişim", e: { 20: 0.76 } },
+  WMA_AL: { n: "200 HMA geri çekilme", e: { 20: 1.71, 60: 6.99 } },
+  R70: { n: "RSI14 70'i yukarı kesti", e: { 60: 1.30 } }, TTP: { n: "trend şablonunda MA50'ye çekilme", e: { 60: 1.14 } }, MOMP: { n: "60g momentum ilk %10", e: { 60: 0.99 } },
   NDIV: { sat: 1, n: "RSI negatif uyumsuzluk + boyun", e: { 3: 0.64, 5: 0.79 } },
   UZAK: { sat: 1, n: "sert düşüş günü (≤−%4)", e: { 3: 0.81, 5: 1.03, 10: 1.10, 20: 1.27, 60: 1.57 } },
   "EW:IMP": { sat: 1, n: "Elliott itki bitti", e: { 20: 2.92, 60: 5.48 } }, "EW:TRI-": { sat: 1, n: "Elliott üçgen aşağı", e: { 5: 0.70 } },
@@ -1152,6 +1197,10 @@ const VSRC = {   // e: { ufuk(gün): ölçülen fazla getiri % } — yalnız ✓
   WMA_SAT: { sat: 1, n: "200 HMA aşağı kırılım", e: { 5: 1.06, 10: 1.62, 20: 2.23 } }, WMA_KIR: { sat: 1, n: "200 HMA ilk kırılım haftası (kovalama)", e: { 5: 2.01, 10: 3.09, 20: 3.55, 60: 4.57 } },
   GUCLUSAT: { sat: 1, n: "GÜÇLÜ SAT (tarama, 2y)", e: { 10: 0.88 } },
 };
+// İŞLEM MALİYETİ: BIST fiyat adımı (alış-satış farkı ~1 adım) + %0.1 kayma, gidiş-dönüş %. Kullanıcı düşük fiyat FİLTRESİ istemedi → yalnız uyarı.
+const tickOf = p => p < 20 ? 0.01 : p < 50 ? 0.02 : p < 100 ? 0.05 : p < 250 ? 0.1 : p < 500 ? 0.25 : p < 1000 ? 0.5 : p < 2500 ? 1 : 2.5;
+const costPct = p => p > 0 ? tickOf(p) / p * 100 + 0.1 : 0;
+const costNote = p => costPct(p) >= 0.5 ? ` · ⚠ alış-satış maliyeti ~%${costPct(p).toFixed(1)}` : "";
 // Satır tabanlı kurulumlarda vadeye göre seviye: stop = m×ATR (tavanlı), hedef = R katı (3–5g 1.5R · 10–20g 2R · 60g 2.5R)
 const vLev = (h, c, atr) => { const m = { 3: 1, 5: 1.5, 10: 2, 20: 2.5, 60: 3 }[h], cap = { 3: 0.05, 5: 0.06, 10: 0.08, 20: 0.10, 60: 0.15 }[h], R = h <= 5 ? 1.5 : h <= 20 ? 2 : 2.5;
   const sd = Math.min((atr > 0 ? atr : c * 0.03) * m, c * cap); return { stop: +(c - sd).toFixed(2), tgt: +(c + R * sd).toFixed(2) }; };
@@ -1189,9 +1238,9 @@ function vadePicks(k, wl, ls, nAl = 10, nSat = 6) {
 }
 function vadeMsg(V, ids = ["3g", "10g", "20g", "60g"], nAl = 3, nSat = 2) {
   const L = x => x.conf.length ? ` · +${x.conf.length} teyit` : "";
-  let m = "🏆 VADEYE GÖRE EN İYİLER (her vadede yalnız o vadede 5 yılda tutarlı çıkan kurulumlar, ölçüme göre sıralı)\n⏱ Gün içi: yalnız MA20 limit ölçümde tuttu → aşağıdaki 📌 listesi";
+  let m = "🏆 VADEYE GÖRE EN İYİLER (5 yılda tutarlı kurulumlar · getiriler alış-satış maliyeti düşülmüş NET)\n⏱ Gün içi: yalnız MA20 limit ölçümde tuttu → aşağıdaki 📌 listesi";
   for (const [id, lab, h] of VADE) { if (!ids.includes(id)) continue; const v = V[id] || { al: [], sat: [] };
-    m += `\n\n${lab} (${h} gün):` + (v.al.length ? "\n" + v.al.slice(0, nAl).map((x, i) => `${i + 1}. 🟢 ${x.sym} · ${x.lim ? "limit " : "giriş "}${x.c}₺ · hedef ${x.tgt}₺ · stop ${x.stop}₺ · ${x.n} (${x.m}/${h}g)${L(x)}`).join("\n") : "\nAL adayı yok.");
+    m += `\n\n${lab} (${h} gün):` + (v.al.length ? "\n" + v.al.slice(0, nAl).map((x, i) => `${i + 1}. 🟢 ${x.sym} · ${x.lim ? "limit " : "giriş "}${x.c}₺ · hedef ${x.tgt}₺ · stop ${x.stop}₺ · ${x.n} (${x.m}/${h}g net)${L(x)}${costNote(x.c)}`).join("\n") : "\nAL adayı yok.");
     if (v.sat.length) m += "\n" + v.sat.slice(0, nSat).map(x => `🔴 ${x.sym} · ${x.n} (${x.m}/${h}g) → elde varsa çık, alma${L(x)}`).join("\n"); }
   return m;
 }
@@ -1225,6 +1274,9 @@ async function daySummary(st) {
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
+  // 💼 PORTFÖYÜM en üstte (son taramanın SAT / GÜÇLÜ SAT sinyalleriyle)
+  try { if (st.my && Object.keys(st.my).length) { const ls = st.lastScan || {}, sg = (ls.sat || []).map(sym => ({ sym, signal: "SAT", bigDrop: (ls.gz || []).some(g => g.sym === sym && g.tier === "GÜÇLÜ SAT") }));
+    const pm = (await myMsg(st, sg)).replace(/\n\nYalnız ölçülmüş çıkış uyarıları kullanılır\. ⚠ Yatırım tavsiyesi değildir\.$/, ""), head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + pm + m.slice(head); } } catch (e) { console.error("Portföyüm:", e.message); }
   return m + "\n\n⚠ Yatırım tavsiyesi değildir.";
 }
 async function runSummaryMode() {
@@ -1236,7 +1288,7 @@ async function runSummaryMode() {
   try {
     const b = await ideasEval();
     if (b) {
-      karne = karneText(b, 30);
+      karne = karneText(b, 30); _site.karneP = karneStats(b);
       st.muted = muteCalc(b); setMuted(st); const mt = mutedText(st.muted); if (mt) karne += "\n" + mt;
       const old = st.alertMinConf || 65, nw = tuneMinConf(b, old);
       if (nw !== old) { st.alertMinConf = nw; karne += `\n🎚 Yeni AL bildirimi eşiği: güven ≥%${nw} (karne: %${old} eşiğinde ortalama R ≤ 0; yalnız sıkılaşır)`; }
@@ -1251,7 +1303,7 @@ async function runSummaryMode() {
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {
@@ -1297,6 +1349,18 @@ function karneText(b, days) {
   const g = {}; for (const x of c) (g[x.k] = g[x.k] || []).push(x);
   return `📒 KARNE (${days} gün · açık ${b.open.length})\n` + Object.entries(g).map(([k, a]) => `${KN[k] || k}: ${a.length} fikir · hedef ${a.filter(x => x.r === "HEDEF").length} · stop ${a.filter(x => x.r === "STOP").length} · süre ${a.filter(x => x.r === "SÜRE").length} · isabet %${Math.round(a.filter(x => x.R > 0).length / a.length * 100)} · ort ${(a.reduce((p, x) => p + x.R, 0) / a.length).toFixed(2)}R`).join("\n");
 }
+// 📒 CANLI KARNE PANELİ (site): kaynak başına sonuç + birikimli R eğrisi + son sonuçlananlar. R = (çıkış − giriş) / (giriş − stop).
+const SRC_TR = k => ({ AL: "🔔 Yeni AL (tarama)", TETIK: "🎯 Takip tetiği", MA20: "📌 MA20 limit", S52: "📈 52 hafta zirvesi", DONUS: "🔄 Dönüş günü", GUCLU: "🚀 Güçlü kapanış", RSI2: "🔄 RSI2" }[k]
+  || (k.startsWith("KV:") ? "⚡ " + k.slice(3) : k.startsWith("EW:") ? "📐 Elliott " + ({ W5: "5. dalga", W3: "3. dalga", ABC: "zigzag ABC", TRI: "üçgen" }[k.slice(3)] || k.slice(3)) : k));
+function karneStats(b, days = 90) {
+  const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), c = (b?.closed || []).filter(x => x.cd >= lim && typeof x.R === "number").sort((p, q) => p.cd < q.cd ? -1 : 1), g = {};
+  for (const x of c) (g[srcKey(x)] = g[srcKey(x)] || []).push(x);
+  const src = Object.entries(g).map(([k, a]) => ({ k, n: SRC_TR(k), c: a.length, h: a.filter(x => x.r === "HEDEF").length, s: a.filter(x => x.r === "STOP").length, z: a.filter(x => x.r === "SÜRE").length,
+    w: Math.round(a.filter(x => x.R > 0).length / a.length * 100), r: +(a.reduce((p, x) => p + x.R, 0) / a.length).toFixed(2), sum: +a.reduce((p, x) => p + x.R, 0).toFixed(1) })).sort((p, q) => q.c - p.c);
+  let cum = 0; const curve = []; for (const x of c) { cum += x.R; const last = curve.at(-1); if (last && last.d === x.cd) last.v = +cum.toFixed(2); else curve.push({ d: x.cd, v: +cum.toFixed(2) }); }
+  return { days, n: c.length, open: (b?.open || []).length, r: c.length ? +(c.reduce((p, x) => p + x.R, 0) / c.length).toFixed(2) : null, w: c.length ? Math.round(c.filter(x => x.R > 0).length / c.length * 100) : null,
+    src, curve, last: c.slice(-15).reverse().map(x => ({ sym: x.sym, k: SRC_TR(srcKey(x)), d: x.d, cd: x.cd, e: x.e, r: x.r, R: x.R })) };
+}
 // 🔇 KARNEYE GÖRE OTOMATİK SUSTURMA (2026-11-28): son 90 günde ≥20 sonuçlanmış fikri olan kaynağın ortalama R'si ≤ 0 ise kaynak
 // mesajlardan / listelerden / "en iyi" sıralamadan çıkar. Fikirleri GÖLGEDE kaydedilmeye devam eder → ort. R > 0'a dönerse kendiliğinden açılır.
 // Yeni AL (tarama) ve takip tetiği susturulmaz (AL eşiği tuneMinConf ile ayrıca sıkılaşır).
@@ -1337,7 +1401,7 @@ async function siteSave(part) {
   Object.assign(cur, part, { ts: Date.now() }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
-const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
+const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
 async function runPortfolioMode() {
   const st0 = await gistGet(PAPER_FILE, null), st = (st0 && st0 !== READ_FAILED && typeof st0.cash === "number" && st0.pos) ? st0 : null;
   const ok = await mpSend(st);
@@ -1500,6 +1564,7 @@ async function main() {
     await sendTG(buildScanMsg(signals, gistErr, newSet)); sent++;
     // 1b) TAKİP LİSTESİ — kullanıcının hisseleri için ayrı trade önerisi mesajı (her raporda)
     try { await sendTG(await watchMsg(signals, bearRegime, st)); sent++; } catch (e) { console.error("Takip listesi:", e.message); }
+    try { if (st && !_staleNote && await myAlerts(st, signals)) dirty = true; } catch (e) { console.error("Portföy uyarısı:", e.message); }
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
@@ -1615,5 +1680,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

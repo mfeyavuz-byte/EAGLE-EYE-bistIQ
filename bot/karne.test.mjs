@@ -109,5 +109,14 @@ console.log("Otomatik susturma + en iyiler listesi:");
   const f2 = trendFlags([...ser, B2(80)]); ok(!f2.s52 && !f2.tt, "sert düşüş günü → zirve kırılımı yok, şablon bozuldu");
   setMuted({});
 }
+console.log("Canlı karne paneli + işlem maliyeti:");
+{
+  const { karneStats, costPct } = await import("./run.mjs"), d0 = new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10), d1 = new Date().toISOString().slice(0, 10);
+  const K = karneStats({ open: [{}], closed: [{ k: "KV", why: "dönüş günü", sym: "A", d: d0, cd: d0, e: 10, r: "HEDEF", R: 1.5 }, { k: "KV", why: "dönüş günü", sym: "B", d: d0, cd: d1, e: 10, r: "STOP", R: -1 }, { k: "EW", src: "W5", sym: "C", d: d0, cd: d1, e: 10, r: "SÜRE", R: 0.4 }, { k: "AL", sym: "D", d: "2020-01-01", cd: "2020-01-05", R: 2 }] });
+  const kv = K.src.find(x => x.k === "KV:dönüş günü");
+  ok(K.n === 3 && K.open === 1 && kv.c === 2 && kv.w === 50 && kv.r === 0.25 && K.src.some(x => x.n === "📐 Elliott 5. dalga"), "kaynak başına sayı/isabet/ort. R · eski (90 gün dışı) sayılmaz");
+  ok(K.curve.length === 2 && K.curve[0].v === 1.5 && K.curve[1].v === 0.9 && K.last[0].sym === "C", "birikimli R eğrisi gün gün (+1.5 → +0.9) · son sonuçlanan en üstte");
+  ok(Math.abs(costPct(0.79) - 1.37) < 0.01 && Math.abs(costPct(314) - 0.18) < 0.01 && Math.abs(costPct(20) - 0.2) < 0.001, "maliyet: 0.79₺ ~%1.37 · 314₺ ~%0.18 · 20₺ (adım 0.02) %0.20");
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
