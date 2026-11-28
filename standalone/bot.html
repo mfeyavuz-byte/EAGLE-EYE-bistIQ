@@ -42,7 +42,7 @@ section .sub{color:var(--mut);font-size:12.5px;margin-bottom:8px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>🦅 Bot Sinyalleri</h1><a class="btn" href="./">← Uygulama</a><button id="rf">Yenile</button></header>
+<header><h1>🦅 Bot Sinyalleri</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button></header>
 <div class="meta" id="meta">Yükleniyor…</div>
 <div id="notes"></div>
 <nav id="nav"></nav>
@@ -142,6 +142,7 @@ async function load(){
     if(!cc)$("meta").textContent="Veri alınamadı.";
   }
 }
+if(/[?&]gom=1/.test(location.search)){$("back").hidden=true;document.body.style.paddingTop="4px"}   // uygulama içinde sekme olarak açıldıysa "← Uygulama" gereksiz
 $("rf").onclick=load;load();
 })();
 </script>
