@@ -24,6 +24,8 @@ for (const [nA, nS] of [[1, 81], [3, 118], [60, 135], [4, 3]]) {
   const [a] = mk(1, "AL"), [sa] = mk(1, "SAT", 500); a.atr = 1; sa.atr = 1; a.price = sa.price = 50;
   const la = buildScanMsg([a]).split("\n").find(l => l.includes(a.sym + " ")), ls = buildScanMsg([sa]).split("\n").find(l => l.includes(sa.sym + " "));
   ok(la.endsWith("giriş 50₺ · hedef 54₺ · stop 48₺") && ls.endsWith("giriş 50₺ · hedef 46₺ · stop 52₺"), "AL: stop 2ATR altta, hedef 2R üstte · SAT: ters yön (" + ls.split(" · ").slice(1).join(" · ") + ")");
+  const big = { ...sa, price: 3.35, atr: 0.65, bigDrop: true }, lb = buildScanMsg([big]).split("\n").find(l => l.includes(sa.sym + " "));
+  ok(lb.endsWith("giriş 3.35₺ · hedef 2.81₺ · stop 3.62₺"), "ATR şişkinse stop en çok %8, hedef 2R (eskiden MAGEN hedef −%77 / stop +%38): " + lb.split(" · ").slice(1).join(" · "));
   ok(buildScanMsg([]).includes("Tarama 0 sinyal") && buildScanMsg(mk(1, "AL"), 401).includes("⛔ GIST ERİŞİLEMİYOR (HTTP 401)"), "0 sinyal ve gist hatası satırları korunuyor");
 }
 

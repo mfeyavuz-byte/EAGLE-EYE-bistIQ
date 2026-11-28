@@ -90,7 +90,8 @@ async function sendTG(text) {
 // AL hiç aşmadı. Sebep Telegram sınırı DEĞİL (en uzun mesaj ~1.6k krk) — bu kesim. AI TRADER her zaman TÜM sinyalleri kullandı.
 // SADE SATIR (kullanıcı isteği 2026-11-28): yalnız giriş · hedef · stop. Seviyeler AI TRADER'ın kendi kuralı:
 // stop mesafesi = 2×ATR (ATR yoksa fiyatın %3'ü), hedef = 2 × stop mesafesi. SAT'ta yön ters (stop üstte, hedef altta).
-const lv = s => { const p = s.price, d = s.atr > 0 ? 2 * s.atr : p * 0.03, f = v => +v.toFixed(2); return s.signal === "SAT" ? { stop: f(p + d), tgt: f(Math.max(0.01, p - 2 * d)) } : { stop: f(p - d), tgt: f(p + 2 * d) }; };
+// Stop mesafesi 2×ATR, EN ÇOK %8 (2026-11-28 düzeltme: taban/tavan serisinden sonra ATR şişiyordu → MAGEN hedef −%77, stop +%38 gibi saçma seviyeler)
+const lv = s => { const p = s.price, d = Math.min(s.atr > 0 ? 2 * s.atr : p * 0.03, p * 0.08), f = v => +v.toFixed(2); return s.signal === "SAT" ? { stop: f(p + d), tgt: f(Math.max(0.01, p - 2 * d)) } : { stop: f(p - d), tgt: f(p + 2 * d) }; };
 // MUM YAPILARI (Dantes videosu; 2 yıl BIST ölçümünde TEK BAŞINA avantajı yok → yalnız GÜÇ KADEMESİNDE teyitlerden biri, mesajda adı geçmez).
 // Son mum = değerlendirilen gün. bobin: önceki 4–6 mum ardışık zıt renk, gövdeli (gövde/aralık ≥0.45), boyları benzer (≤4×); kırılım mumu
 // kutunun (iğneler dahil) dışına güçlü kapanış. at nalı: kırmızı-yeşil-kırmızı-YEŞİL, 4. en büyük gövde, 2≈3 küçük, 1 ortada (düşüşte tersi).
@@ -781,7 +782,7 @@ async function ideaFor(sym, signals, bearRegime, st) {
     const atr = tr / 14, r2 = v => +v.toFixed(2);
     let lvl;
     if (live?.signal === "AL" || live?.signal === "SAT") { const l = lv(live); lvl = `giriş ${c}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${live.signal === "SAT" ? " (elde varsa çık)" : ""}`; }
-    else { const g = trig?.t === "ma20" ? ma20 : trig?.t === "ma50" ? e.ma50 : hi20, dd = atr > 0 ? 2 * atr : g * 0.03; lvl = `alım tetiği ${r2(g)}₺ → hedef ${r2(g + 2 * dd)}₺ · stop ${r2(g - dd)}₺ (tetik gelmeden alma)`; }
+    else { const g = trig?.t === "ma20" ? ma20 : trig?.t === "ma50" ? e.ma50 : hi20, dd = Math.min(atr > 0 ? 2 * atr : g * 0.03, g * 0.08); lvl = `alım tetiği ${r2(g)}₺ → hedef ${r2(g + 2 * dd)}₺ · stop ${r2(g - dd)}₺ (tetik gelmeden alma)`; }
     // ⚡ kısa vade durumu (gün sonu ölçümlü listeler)
     // KISA VADE YÖNÜ (yalnız ölçülmüş kurallar; 3 günlük ufuk): ↗ dönüş günü toparlanan / güçlü kapanış · ↘ sert düşüş · → sinyal yok
     const K = await shortTermC(), kv = !K ? "→ veri yok" : K.weakSet.has(sym) ? "↘ zayıf (gün ≤−%4, düşüş sürebilir)"
