@@ -118,6 +118,9 @@ function render(d){
   if(t){var val=(t.cash||0)+(t.pos||[]).reduce(function(a,p){return a+p.lot*(p.last||p.entry)},0);
     var tr=function(p){return '<div class="row"><span class="sym">'+esc(p.sym)+'</span><span class="lv">'+n(p.lot)+" lot @ "+n(p.entry)+"₺ → "+n(p.last)+"₺ "+pc((p.last/p.entry-1)*100)+" · stop <b>"+n(p.sl)+"₺</b> · hedef <b>"+n(p.tp)+"₺</b>"+(p.setup?" · "+esc(p.setup):"")+"</span></div>"};
     add("trader","AI TRADER",sec("trader","🤖 AI TRADER (kağıt)","Değer ≈ "+n(val)+"₺ "+pc(t.start?(val/t.start-1)*100:null)+" · nakit "+n(t.cash)+"₺",((t.pos&&t.pos.length)?t.pos.map(tr).join(""):'<div class="empty">Açık pozisyon yok.</div>')+(t.closed&&t.closed.length?'<h2 style="margin-top:12px">Son kapanan işlemler</h2>'+list(t.closed,function(x){return '<div class="row"><span class="sym">'+esc(x.sym)+'</span><span class="lv">'+esc(x.open||"")+" → "+esc(x.close||"")+" · "+n(x.entry)+"₺ → "+n(x.exit)+"₺ "+pc(x.pnlPct)+" · "+esc(x.reason||"")+(x.setup?" · "+esc(x.setup):"")+"</span></div>"},5,"xt"):"")));}
+  var RD=d.radar;
+  if(RD&&RD.items)add("radar","Risk radarı",sec("radar","🛰 RİSK RADARI — "+RD.n+"/"+RD.of+" eşik aşıldı","Bilgi paneli · 5 yıl ölçümü: bu göstergeler BIST'teki ≥%10 düşüşleri önceden haber vermedi (düşüşlerin ~%60'ı alarm yokken geldi) → işlem kararı için kullanılmaz",
+    RD.items.map(function(x){return '<div class="row"><span class="sym">'+(x.a?"⚠ ":"")+esc(x.n)+'</span><span class="lv'+(x.a?' neg':'')+'">'+esc(x.v)+"</span></div>"}).join("")),"genel");
   var KP=d.karneP;
   if(KP){var cv=KP.curve||[],svg="";
     if(cv.length>1){var W=640,H=140,vs=cv.map(function(x){return x.v}),mn=Math.min(0,Math.min.apply(null,vs)),mx=Math.max(0,Math.max.apply(null,vs)),rg=(mx-mn)||1,X=function(i){return 8+i*(W-16)/(cv.length-1)},Y=function(v){return 8+(mx-v)*(H-16)/rg};

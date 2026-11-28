@@ -59,6 +59,8 @@ console.log("VIX (küresel endeks, .IS eki almaz):");
   globalThis.fetch = async u => { urls.push(String(u)); return new Response(JSON.stringify({ chart: { result: [{ meta: {}, timestamp: [t], indicators: { quote: [{ open: [24], high: [27], low: [23], close: [26.4], volume: [0] }] } }] } }), { status: 200 }); };
   const v = await fetchVix(); globalThis.fetch = real;
   ok(urls[0].includes("/chart/%5EVIX?") && !urls[0].includes(".IS") && v.at(-1).close === 26.4, "^VIX doğru adresten çekiliyor, son kapanış 26.4");
+  const { fetchGlobal } = await import("./data.mjs"); globalThis.fetch = async u => { urls.push(String(u)); return new Response("{}", { status: 404 }); }; await fetchGlobal("TRY=X"); await fetchGlobal("XBANK"); globalThis.fetch = real;
+  ok(urls.some(u => u.includes("/chart/TRY%3DX?")) && !urls.some(u => u.includes("TRY=X.IS")), "TRY=X .IS eki almıyor (risk radarı)");
 }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM VERİ TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

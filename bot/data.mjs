@@ -5,7 +5,7 @@ const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWeb
 
 async function yfetch(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)
-    const ys=sym.startsWith('^')?encodeURIComponent(sym):sym+'.IS';   // ^VIX gibi küresel endeksler .IS almaz
+    const ys=/^\^|=/.test(sym)?encodeURIComponent(sym):sym+'.IS';   // ^VIX, ^MOVE, TRY=X gibi küresel semboller .IS almaz
     const u=`https://${host}.finance.yahoo.com/v8/finance/chart/${ys}?interval=${interval}&range=${range}&includePrePost=false`;
     const ctrl=new AbortController(), tid=setTimeout(()=>ctrl.abort(), timeout);
     try{
@@ -32,7 +32,8 @@ async function yfetch(sym, interval, range, timeout=8000){
   return [];
 }
 export const fetchDaily = sym => yfetch(sym,'1d','2y');
-export const fetchVix = () => yfetch('^VIX','1d','1mo');   // küresel korku endeksi (ABD); son kapanış
+export const fetchVix = () => yfetch('^VIX','1d','1mo');
+export const fetchGlobal = sym => yfetch(sym,'1d','3mo');   // risk radarı: ^MOVE, TRY=X   // küresel korku endeksi (ABD); son kapanış
 export const fetchHourly = sym => yfetch(sym,'60m','2y',20000);   // portföy simülatörü: gerçek gün içi yol (günde ~10 mum)    // sinyal: ~500 günlük mum → MA200 geçerli
 // ÜST TREND: haftalık. Yahoo haftalık serinin SONUNA son günlük mumu AYRI bir "hafta" olarak ekliyor (2026-11-22 ölçümü:
 // 195/195 hissede; önceki haftalık mum o günü zaten içeriyor). Motorun haftalık doji/üst-trend hesabı bu 1 günlük sahte mumu

@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { grokXSentiment, geminiAdvise, grokEnabled, geminiEnabled, llmDiag, grokLastError } from "./llm.mjs";
@@ -1008,13 +1008,14 @@ function shortCore(data, x) {
       // MA20 LİMİT (2026-11-28 ölçümü): yükselen trend (MA50>MA200, kapanış > MA20 > MA50) → ertesi gün MA20'ye gün içi dokunursa limit alım:
       // aynı gün piyasaya +%0.58 (eğitim +0.57 / test +0.60), 3g +%0.45, 5g +%0.41. Kapanıştan alımda avantaj YOK (+%0.03) → kazanç limit fiyattan.
       if (up && cs[j] > m20 && cs[j] / m20 - 1 <= 0.04) m20l = +m20.toFixed(2); }
-    const pa = paCore(a), tf = trendFlags(a), dv = divFlags(a);
-    rows.push({ sym: s, pa, tf, dv, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
+    const pa = paCore(a), tf = trendFlags(a), dv = divFlags(a), a50 = j >= 50 ? t.close > a.slice(j - 49, j + 1).reduce((p, b) => p + b.close, 0) / 50 : null;
+    rows.push({ sym: s, a50, pa, tf, dv, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
   }
   return { day: istDayOf(xt.ts), rev: xt.low <= xp * 0.99 && xt.close > xp, xDay: (xt.close / xp - 1) * 100, xLow: (xt.low / xp - 1) * 100,
     top: [...rows].sort((p, q) => q.rec - p.rec).slice(0, 10), strong: rows.filter(r => r.dr >= 4 && r.pos >= 0.8 && r.vr >= 1.5).sort((p, q) => q.dr - p.dr).slice(0, 10),
     pull3: rows.filter(r => r.tr3 && r.dr > -4).sort((p, q) => p.dr - q.dr).slice(0, 10),
     ma20: rows.filter(r => r.m20l && r.dr > -4).map(r => ({ sym: r.sym, c: r.c, lim: r.m20l, dist: (r.c / r.m20l - 1) * 100, stop: +(r.m20l - Math.min(r.atr, r.m20l * 0.05)).toFixed(2), tgt: +(r.m20l + Math.min(1.5 * r.atr, r.m20l * 0.075)).toFixed(2) })).sort((p, q) => p.dist - q.dist).slice(0, 8),
+    br50: (() => { const q = rows.filter(r => r.a50 != null); return q.length >= 50 ? +(q.filter(r => r.a50).length / q.length * 100).toFixed(1) : null; })(),
     pdiv: rows.filter(r => r.dv.pdiv && r.dr > -4).sort((p, q) => q.dr - p.dr).slice(0, 8), ndiv: rows.filter(r => r.dv.ndiv).sort((p, q) => p.dr - q.dr).slice(0, 10),
     trend: rows.filter(r => r.tf.s52 || r.tf.tt || r.tf.gold || r.tf.r70).map(r => ({ sym: r.sym, c: r.c, dr: r.dr, atr: r.atr, ...r.tf })),
     mom: (() => { const q = rows.filter(r => r.tf.ret60 != null).sort((p, q) => q.tf.ret60 - p.tf.ret60), k10 = Math.floor(q.length / 10); return q.length >= 50 ? { top: q.slice(0, k10).map(r => ({ sym: r.sym, c: r.c, atr: r.atr, ret60: r.tf.ret60 })), bot: q.slice(-k10).map(r => ({ sym: r.sym, c: r.c, ret60: r.tf.ret60 })) } : { top: [], bot: [] }; })(),
@@ -1276,6 +1277,7 @@ async function daySummary(st) {
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
   if (_vixNote) m += "\n\n" + _vixNote;
+  try { const R = await riskRadar(await shortTermC()); _site.radar = R; m += "\n\n" + radarLine(R); } catch (e) { console.error("Risk radarı:", e.message); }
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
   // 💼 PORTFÖYÜM en üstte (son taramanın SAT / GÜÇLÜ SAT sinyalleriyle)
   try { if (st.my && Object.keys(st.my).length) { const ls = st.lastScan || {}, sg = (ls.sat || []).map(sym => ({ sym, signal: "SAT", bigDrop: (ls.gz || []).some(g => g.sym === sym && g.tier === "GÜÇLÜ SAT") }));
@@ -1306,7 +1308,7 @@ async function runSummaryMode() {
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {
@@ -1397,6 +1399,23 @@ function macroToday(d) {
 }
 const istHM = () => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
 let _staleNote = "", _macroNote = "", _vixNote = "", _vix = null;
+// 🛰 RİSK RADARI (kullanıcı isteği 2026-11-29) — BİLGİ PANELİ, işlem kararı DEĞİL. Eşikler önceden sabit (standart değerler).
+// ÖLÇÜM (5 yıl, radar.mjs; olay = XU100 sonraki 20 günde ≥%10 düşüş, taban TL %12.2 / dolar %17.5): hiçbir gösterge tabandan anlamlı iyi değil
+// (en iyisi MOVE 20g +%25: ×1.3 TL / ×1.2 $), düşüşlerin %57–60'ı alarm YOKKEN geldi, 2+ alarm günlerinden sonra 20g getiri ORTALAMADAN İYİ (+%6.0 vs +%3.4).
+async function riskRadar(k) {
+  const fred = async id => { try { const t = await (await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20000) })).text();
+    return t.trim().split("\n").slice(1).map(l => l.split(",")).filter(r => r[1] && r[1] !== ".").slice(-40).map(r => ({ d: r[0], c: +r[1] })); } catch { return []; } };
+  const [hy, nf, mv, tr, xb, xu] = await Promise.all([fred("BAMLH0A0HYM2"), fred("NFCI"), fetchGlobal("^MOVE").catch(() => []), fetchGlobal("TRY=X").catch(() => []), fetchDaily("XBANK").catch(() => []), fetchDaily("XU100").catch(() => [])]);
+  const L = (a, b = 0) => a.length > b ? a[a.length - 1 - b].close ?? a[a.length - 1 - b].c : null, f = (v, d = 2) => v == null ? "?" : (+v).toFixed(d), I = [];
+  const hyv = L(hy), hy20 = L(hy, 20); I.push({ n: "ABD yüksek getiri spread'i", v: hyv != null ? `%${f(hyv)}${hy20 != null ? ` (20g ${hyv - hy20 >= 0 ? "+" : ""}${f(hyv - hy20)})` : ""}` : "?", a: hyv != null && (hyv > 5 || (hy20 != null && hyv - hy20 >= 0.75)) });
+  const nfv = L(nf); I.push({ n: "Finansal koşullar (NFCI)", v: f(nfv), a: nfv != null && nfv > 0 });
+  const mvv = L(mv), mv20 = L(mv, 20); I.push({ n: "MOVE (tahvil oynaklığı)", v: mvv != null ? `${f(mvv, 0)}${mv20 ? ` (20g ${pct((mvv / mv20 - 1) * 100)})` : ""}` : "?", a: mvv != null && (mvv > 130 || (mv20 && mvv / mv20 - 1 >= 0.25)) });
+  const trv = L(tr), tr5 = L(tr, 5); I.push({ n: "USD/TRY", v: trv != null ? `${f(trv)}${tr5 ? ` (5g ${pct((trv / tr5 - 1) * 100)})` : ""}` : "?", a: trv != null && tr5 && trv / tr5 - 1 >= 0.05 });
+  const rel = xb.length > 20 && xu.length > 20 ? ((L(xb) / L(xb, 20)) / (L(xu) / L(xu, 20)) - 1) * 100 : null; I.push({ n: "Bankalar (XBANK) / XU100, 20g", v: rel == null ? "?" : pct(rel), a: rel != null && rel <= -8 });
+  const br = k?.br50 ?? null; I.push({ n: "Genişlik: MA50 üstü hisse", v: br == null ? "?" : `%${br}`, a: br != null && br < 30 });
+  return { items: I, n: I.filter(x => x.a).length, of: I.filter(x => x.v !== "?").length };
+}
+const radarLine = R => `🛰 RİSK RADARI: ${R.n}/${R.of} eşik aşıldı · ` + R.items.map(x => `${x.a ? "⚠ " : ""}${x.n} ${x.v}`).join(" · ") + "\n   (bilgi — 5 yıl ölçümü: bu göstergeler BIST düşüşlerini önceden haber vermedi; işlem kararı için kullanılmaz)";
 // 🌪 VIX (kullanıcı isteği 2026-11-29): VIX > 25 → uyarı. ÖLÇÜM (5 yıl, BIST günü için önceki ABD kapanışı): VIX>25 günlerinden sonra XU100 10g getirisi
 // her dönemde ≥ normal günler (2025+: +%0.90 vs +%0.36 · ≤2023-06: +%4.08 vs +%2.81), 10 günlük en büyük düşüş daha KÖTÜ DEĞİL (−%3.8 vs −%4.1).
 // → AI TRADER boyutu OTOMATİK küçültülmez (ölçüm desteklemiyor); yalnız bilgi + temkin uyarısı.
@@ -1689,5 +1708,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
