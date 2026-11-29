@@ -151,6 +151,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 async function load(){
   $("meta").textContent="Yükleniyor…";
   try{
+    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){var d0=JSON.parse(tx);render(d0);try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
     var r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
     if(!r.ok)throw new Error("GitHub HTTP "+r.status+(r.status===403?" (saatlik okuma sınırı; biraz sonra dene)":""));
     var g=await r.json(),f=g.files&&g.files["eagle_signals.json"];

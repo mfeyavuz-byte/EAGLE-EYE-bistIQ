@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchMonthlyMax, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -406,6 +406,18 @@ async function ohlcSave(dm) {
     await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) }, "eagle_ohlc.json": null }); return true; }   // işaretçi + eski büyük dosyayı ana gist'ten sil
   const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_ohlc.json": { content: body } } }) });
   if (!r.ok) console.error("OHLC gist yazılamadı: HTTP " + r.status); return r.ok;
+}
+
+// 📈 GRAFİK UZUN DÖNEM (2026-11-29): uygulamada çizgi grafiğin 5Y / Tümü aralıkları için 197 hisse + XU100 → 5 yıl HAFTALIK + tüm zamanlar AYLIK kapanış.
+// Gün sonunda 1 kez, OHLC ile aynı ayrı gist'e "eagle_hist.json" (ana gist küçük kalır). Yalnız zaman + kapanış (çizgi grafik için yeterli).
+async function histSave() {
+  if (!GIST_TOKEN || !GIST_ID) return false; const ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED || !ptr.ohlc) return false;
+  const d = {}, list = [...syms, "XU100"];
+  for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => { const [w, m] = await Promise.all([fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => [])]);
+    const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanınca 0 olan çok eski fiyatlar atılır */ if (w.length || m.length) d[s] = { w: pk(w), m: pk(m) }; }));
+  if (Object.keys(d).length < 50) return false;
+  const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json" }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_hist.json": { content: JSON.stringify({ ts: Date.now(), n: Object.keys(d).length, d }) } } }) });
+  if (!r.ok) console.error("Uzun dönem grafik verisi yazılamadı: HTTP " + r.status); return r.ok;
 }
 
 // ---------- Performans analitiği (beklenti / drawdown / Sharpe) ----------
@@ -1391,6 +1403,7 @@ async function runSummaryMode() {
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
+  try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
       wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
@@ -1815,5 +1828,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
