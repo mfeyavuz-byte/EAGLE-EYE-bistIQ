@@ -723,6 +723,12 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       replied++; await sleep(300);
     } else if (txt === "/portfoyum" || txt === "/portföyüm" || txt === "/portfoy") {
       await sendTG(await myMsg(st, ctx.signals || [])); replied++; await sleep(300);
+    } else if (txt === "/temalar" || txt === "/tema") {
+      await sendTG(themesMsg(await shortTermC())); replied++; await sleep(300);
+    } else if (txt === "/piyasa") {
+      const k = await shortTermC(); await sendTG(`📊 PİYASA · ${fmtTime()}\n\n` + (moversLine(k) || "Veri alınamadı.") + "\n\n" + (themeLine(k) || "")); replied++; await sleep(300);
+    } else if (txt === "/takvim") {
+      const C = await calendarBuild(st); await sendTG(`📅 TAKVİM (30 gün) · ${fmtTime()}\n` + (C.length ? C.map(e => `${e.d.slice(8, 10)}.${e.d.slice(5, 7)} ${e.c === "US" ? "🇺🇸" : "🇹🇷"} ${e.t}${e.prev != null && e.prev !== "" ? ` (önceki ${e.prev})` : ""}`).join("\n") : "Kayıt yok.")); replied++; await sleep(300);
     } else if (txt === "/model") {
       await sendTG(await modelStatus(st)); replied++; await sleep(300);
     } else if (txt === "/takip") {
@@ -1189,7 +1195,8 @@ async function myEval(st, signals = []) {
     const wm = wma200Status(await fetchWeekly(sym).catch(() => [])); if (wm?.k === "SAT") W.push(`200 HMA ${wm.lv}₺ altına kırdı (8h −%2.4)`);
     if (p.e > 0 && c <= p.e * 0.92) W.push(`girişin %8 altı (stop ${+(p.e * 0.92).toFixed(2)}₺)`);
     const tf = trendFlags(d), plus = [tf.tt && "trend şablonunda", tf.s52 && "52h zirve kırdı"].filter(Boolean);
-    out.push({ sym, c, pnl, W, key: W.join("|"), text: `${W.length ? "🔴" : "✅"} ${sym} ${c}₺ (bugün ${pct(dr)}${pnl != null ? ` · girişten ${pct(pnl)}` : ""}) — ${W.length ? "ÇIK/AZALT: " + W.join(" · ") : "tut" + (plus.length ? " (" + plus.join(", ") + ")" : "")}` });
+    const en = await earnDays(sym, st).catch(() => null); if (en != null && en <= 14) plus.push(`📅 bilanço ${en} gün sonra (açıklama günü sert hareket riski)`);
+    out.push({ sym, c, pnl, W, key: W.join("|"), text: `${W.length ? "🔴" : "✅"} ${sym} ${c}₺ (bugün ${pct(dr)}${pnl != null ? ` · girişten ${pct(pnl)}` : ""}) — ${W.length ? "ÇIK/AZALT: " + W.join(" · ") : "tut"}${plus.length ? " (" + plus.join(", ") + ")" : ""}` });
   }
   return out;
 }
@@ -1313,7 +1320,7 @@ async function daySummary(st) {
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
   if (_vixNote) m += "\n\n" + _vixNote;
-  try { const k = await shortTermC(), tl = themeLine(k); if (tl) m += "\n\n" + tl; _site.themes = k?.themes || null; _site.movers = k?.movers || null; } catch (e) { console.error("Temalar:", e.message); }
+  try { const k = await shortTermC(), tl = themeLine(k), ml = moversLine(k); if (tl) m += "\n\n" + tl; if (ml) m += "\n\n" + ml; _site.themes = k?.themes || null; _site.movers = k?.movers || null; } catch (e) { console.error("Temalar:", e.message); }
   try { const C = await calendarBuild(st); _site.takvim = C; const cl = calLine(C); if (cl) m += "\n\n" + cl; } catch (e) { console.error("Takvim:", e.message); }
   try { const R = await riskRadar(await shortTermC()); _site.radar = R; m += "\n\n" + radarLine(R); } catch (e) { console.error("Risk radarı:", e.message); }
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
@@ -1438,6 +1445,9 @@ function macroToday(d) {
 }
 const istHM = () => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
 let _staleNote = "", _macroNote = "", _vixNote = "", _vix = null;
+const moversLine = k => { const M = k?.movers; if (!M) return ""; const f = a => a.slice(0, 5).map(r => `${r.sym} ${pct(r.dr)}`).join(", ");
+  return `🚀 GÜNÜN HAREKETLİLERİ: yükselen ${f(M.up)}\n   düşen ${f(M.down)}` + (M.vol.length ? `\n   olağandışı hacim: ${M.vol.slice(0, 5).map(r => `${r.sym} ${r.vr}× (${pct(r.dr)})`).join(", ")}` : "") + "\n   (bilgi; gün ≤−%4 düşenler 3 günde piyasanın ~%1.3 gerisinde kalıyor)"; };
+const themesMsg = k => !k?.themes?.length ? "🎨 Tema verisi alınamadı." : `🎨 TEMALAR · ${fmtTime()}\n(1 aylık getiriye göre · 1G / 1H / 1A / 3A · eşit ağırlık)\n` + k.themes.map((t, i) => `${i + 1}. ${t.n}: ${pct(t.d1)} / ${pct(t.w1)} / ${pct(t.m1)} / ${pct(t.m3)} · lider ${t.lead}`).join("\n") + "\n\nÖlçüm (5 yıl): en güçlü 3 temanın hisseleri 10g +%0.5, en zayıf 3 temanınki 10g −%0.6.";
 // 📅 TAKVİM (The New Money listesi): 30 gün — TCMB/TÜİK (macro.json kuralı) + Borsa MCP ekonomik takvim (TR ve ABD, yüksek önem) + bilanço tarihleri
 // (takip listesi, portföy, son taramanın AL hisseleri; get_earnings). Bilgi — işlem kuralı değil.
 async function calendarBuild(st) {
@@ -1481,7 +1491,7 @@ async function siteSave(part) {
   Object.assign(cur, part, { ts: Date.now() }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
-const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
+const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
 async function runPortfolioMode() {
   const st0 = await gistGet(PAPER_FILE, null), st = (st0 && st0 !== READ_FAILED && typeof st0.cash === "number" && st0.pos) ? st0 : null;
   const ok = await mpSend(st);
