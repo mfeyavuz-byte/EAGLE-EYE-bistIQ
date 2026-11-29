@@ -87,5 +87,6 @@ jobs:
               curl -s -o /dev/null -w "dispatch HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/dispatches" -d "{\"ref\":\"$GITHUB_REF_NAME\",\"inputs\":{\"mode\":\"loop\"}}"
               break
             fi
-            sleep 900
+            for _ in 1 2; do sleep 300; EAGLE_MODE=live node bot/run.mjs || true; done   # taramalar arası canlı fiyat (5 dk'da bir)
+            sleep 270
           done

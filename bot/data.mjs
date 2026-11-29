@@ -31,6 +31,23 @@ async function yfetch(sym, interval, range, timeout=8000){
   }
   return [];
 }
+// ⚡ CANLI FİYAT (2026-11-29): Yahoo "spark" uç noktası tek istekte 20 hisse (bugünkü 15 dk mumları + son fiyat + dünkü kapanış) →
+// 617 hisse ~31 istekte, birkaç saniyede. Döner: {SYM:{p,pc,mt,t:[sn],c:[]}} (alınamayan hisse atlanır).
+export async function fetchSpark(list, conc = 6) {
+  const out = {}, parts = []; for (let i = 0; i < list.length; i += 20) parts.push(list.slice(i, i + 20));
+  const one = async part => { for (const host of ["query1", "query2"]) { try {
+      const u = `https://${host}.finance.yahoo.com/v7/finance/spark?symbols=${part.map(s => encodeURIComponent(/^\^|=/.test(s) ? s : s + ".IS")).join(",")}&range=1d&interval=15m`;
+      const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(10000) });
+      if (!r.ok) { if (r.status === 429) await new Promise(z => setTimeout(z, 1500)); continue; }
+      const res = (await r.json())?.spark?.result || [];
+      for (const it of res) { const x = it?.response?.[0], m = x?.meta, sym = String(it.symbol || "").replace(/\.IS$/, ""); if (!m || !(m.regularMarketPrice > 0)) continue;
+        const ts = x.timestamp || [], cl = x.indicators?.quote?.[0]?.close || [], t = [], c = [];
+        ts.forEach((S, i) => { if (cl[i] > 0) { t.push(S); c.push(+(+cl[i]).toFixed(2)); } });
+        out[sym] = { p: +(+m.regularMarketPrice).toFixed(2), pc: +(+(m.chartPreviousClose ?? m.previousClose ?? 0)).toFixed(2), mt: m.regularMarketTime || 0, t, c }; }
+      return; } catch { continue; } } };
+  for (let i = 0; i < parts.length; i += conc) await Promise.all(parts.slice(i, i + conc).map(one));
+  return out;
+}
 export const fetchDaily = sym => yfetch(sym,'1d','2y');
 export const fetchVix = () => yfetch('^VIX','1d','1mo');
 export const fetchGlobal = sym => yfetch(sym,'1d','3mo');

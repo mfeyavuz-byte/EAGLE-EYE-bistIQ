@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -407,6 +407,21 @@ async function ohlcSave(dm) {
     await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) }, "eagle_ohlc.json": null }); return true; }   // işaretçi + eski büyük dosyayı ana gist'ten sil
   const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_ohlc.json": { content: body } } }) });
   if (!r.ok) console.error("OHLC gist yazılamadı: HTTP " + r.status); return r.ok;
+}
+
+// ⚡ CANLI FİYAT DOSYASI (2026-11-29): seansta 5 dk'da bir 617 hissenin son fiyatı + dünkü kapanış + bugünkü 15 dk mumları →
+// grafik gist'inde (ptr.hist) "live.json". Uygulama tek istekle (~0,3 sn) tüm listeyi ve açılan hissenin gün içi grafiğini alır.
+// Biçim: {ts, t0, d:{SYM:[fiyat, dünküKapanış, fiyatZamanı(sn), [15dk sıra no (t0'dan)], [kapanışlar]]}} (küçük tutmak için)
+async function liveSave() {
+  if (!GIST_TOKEN || !GIST_ID) return false; const ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED || !ptr.hist) return false;
+  const S = await fetchSpark([...new Set([...ALLSYMS, ...syms, "XU100"])]), keys = Object.keys(S);
+  if (keys.length < 100) { console.log(`⚠ Canlı fiyat: yalnız ${keys.length} hisse — yazılmadı.`); return false; }
+  const t0 = Math.min(...keys.flatMap(k => S[k].t.slice(0, 1)), Math.floor(Date.now() / 1000)), d = {};
+  for (const k of keys) { const x = S[k]; d[k] = [x.p, x.pc, x.mt, x.t.map(t => Math.round((t - t0) / 900)), x.c]; }
+  const r = await fetch("https://api.github.com/gists/" + ptr.hist, { method: "PATCH", signal: AbortSignal.timeout(30000),
+    headers: { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" },
+    body: JSON.stringify({ files: { "live.json": { content: JSON.stringify({ ts: Date.now(), t0, d }) } } }) });
+  console.log(r.ok ? `Canlı fiyat yazıldı: ${keys.length} hisse` : "Canlı fiyat yazılamadı: HTTP " + r.status); return r.ok;
 }
 
 // 📈 GRAFİK VERİSİ — TÜM ARANABİLİR HİSSELER (2026-11-29): uygulamada aranabilen 616 hissenin (bot/allsymbols.json) her biri için gün sonunda
@@ -1410,6 +1425,7 @@ async function runSummaryMode() {
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
+  try { await liveSave(); } catch (e) { console.error("Canlı fiyat:", e.message); }   // kapanış fiyatları (uygulama listesi/1G grafiği)
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
@@ -1562,6 +1578,7 @@ async function runPortfolioMode() {
 async function main() {
   if (process.env.EAGLE_MODE === "portfolio") return runPortfolioMode();
   if (process.env.EAGLE_MODE === "summary") return runSummaryMode();
+  if (process.env.EAGLE_MODE === "live") return liveSave();   // taramalar arası 5 dk'lık canlı fiyat (mesaj yok)
   // KOMUT MODU (seans dışı saatlik tetik): bekleyen Telegram komutu yoksa hemen çık; varsa (gerekiyorsa tarayıp) cevapla.
   // Eskiden komutlar yalnız seans içinde okunuyordu → hafta sonu/gece yazılan /tara Pazartesi'ye kadar cevapsız kalıyordu.
   if (process.env.EAGLE_MODE === "cmd") {
@@ -1680,6 +1697,7 @@ async function main() {
   }
   // Son taramanın özeti (gün sonu özeti için): AL/SAT listeleri + takip hisselerinin canlı sinyali
   if (!_staleNote) { try { await ohlcSave(_dm); } catch (e) { console.error("OHLC:", e.message); } }
+  try { await liveSave(); } catch (e) { console.error("Canlı fiyat:", e.message); }
   if (st) { st.lastScan = { t: Date.now(), gz: signals.filter(s => tierOf(s).startsWith("GÜÇLÜ")).slice(0, 30).map(siteRow), al: signals.filter(s => s.signal === "AL").map(s => s.sym), sat: signals.filter(s => s.signal === "SAT").map(s => s.sym), w: Object.fromEntries(signals.filter(s => WATCH.includes(s.sym)).map(s => [s.sym, { signal: s.signal, confidence: s.confidence, stopLoss: s.stopLoss, target1: s.target1, dip: s.dip, price: s.price, atr: s.atr, pUp: s.pUp, pDn: s.pDn, strongClose: s.strongClose, bigDrop: s.bigDrop, trendUp: s.trendUp, trendDn: s.trendDn }])) }; dirty = true; }
   // BOT DURDU UYARISI (ABD botundan): seans içinde aynı gün önceki çalışmadan 45 dk+ geçtiyse (GitHub zamanlayıcı gecikmesi) bildir
   if (st) {
@@ -1835,5 +1853,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { liveSave, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

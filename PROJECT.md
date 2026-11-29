@@ -1233,3 +1233,8 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Eksik 1: bot hisse dosyası (h_SYM) yalnız 30 saatten yeniyse kullanılıyordu → hafta sonu / Pazartesi sabahı gist dışı hisselerde 1A/3A/1Y tarayıcıdan Yahoo'ya (CORS) düşüyordu. Eşik 10 gün.
 - Eksik 2: 5Y/Tümü dosyası ancak sekmeye basınca çekiliyordu → grafik açılınca önceden çekiliyor (anında).
 - Eksik 3: 1G/1H canlı veri (proxy) gelmezse günlük mumla dolduruluyordu → bot artık h_SYM'ye `i` = son 5 seans 15 dk (fetchIntra) yazar; 1G yedeği "Son seans · tarih" etiketiyle.
+
+## 2026-11-29 — Canlı fiyat dosyası + gün içi grafik + değişim şeridi (sw v129)
+- Bot: `fetchSpark` (Yahoo spark, 20 hisse/istek) → 617 hisse ~1,5 sn. `liveSave()` grafik gist'ine (ptr.hist) `live.json` yazar: {ts,t0,d:{SYM:[fiyat,dünküKapanış,zaman,[15dk sıra],[kapanış]]}} (~210 KB).
+  Seansta her taramada + taramalar arası 5 dk'da bir (`EAGLE_MODE=live`, iş akışında sleep 900 → 300+300+270) + gün sonu (kapanış).
+- Uygulama: `_liveLoad/_liveGet` (dakikalık önbellek atlatma, 5 sn zaman aşımı). Liste fiyatları önce canlı dosyadan. MidasChart: 1G bugünkü 15 dk (taban = dünkü kapanış), 1H son 5 seans + bugün, günlük/uzun aralıklarda son nokta canlı fiyat; altta 1G/1H/1A/3A/1Y/5Y değişim şeridi (dokununca aralık açılır). gistRaw raw okumasına 5 sn zaman aşımı.
