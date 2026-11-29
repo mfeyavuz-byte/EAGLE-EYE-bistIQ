@@ -17,30 +17,30 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Mona Sans",-ap
 .wrap{max-width:920px;margin:0 auto}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:10px;border-bottom:2px solid var(--tx)}
 header h1{font-size:22px;margin:0;flex:1;min-width:160px;font-weight:800;text-transform:uppercase;letter-spacing:-.3px}
-a.btn,button{font:inherit;font-size:13px;color:var(--tx);background:transparent;border:1px solid var(--tx);border-radius:0;padding:5px 10px;text-decoration:none;cursor:pointer}
+a.btn,button{font:inherit;font-size:13px;color:var(--tx);background:transparent;border:1px solid var(--tx);border-radius:8px;padding:5px 10px;text-decoration:none;cursor:pointer}
 a.btn:hover,button:hover{background:var(--pistb)}
 .meta{color:var(--mut);font-size:13px;margin:8px 0}
-.note{background:#F3F8F3;color:var(--tx);border-left:3px solid var(--pist);padding:8px 12px;margin:6px 0;font-size:14px}
+.note{background:rgba(155,205,157,.18);color:var(--tx);border:1px solid rgba(155,205,157,.6);padding:8px 12px;margin:6px 0;font-size:14px;border-radius:8px}
 nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
 nav button{white-space:nowrap;border-color:var(--line);font-weight:500}
 nav button.on{background:var(--pist);color:var(--tx);border-color:var(--pist);font-weight:700}
 section{background:var(--card);border:0;padding:0;margin:0 0 30px}
-section h2{font-size:24px;font-weight:700;margin:0 0 4px;letter-spacing:-.3px}
+section h2{font-size:26px;font-weight:800;margin:0 0 4px;letter-spacing:-.3px}
 section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
-.row{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:4px 12px;padding:9px 12px;margin:4px 0;background:var(--rowbg);border:0;align-items:baseline;border-radius:2px}
+.row{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:4px 12px;padding:9px 12px;margin:6px 0;background:#fff;border:1px solid var(--line);align-items:baseline;border-radius:8px}
 .sym{font-weight:700}
 .lv{font-variant-numeric:tabular-nums;font-size:14px}
 .lv b{font-weight:700}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:6px}
 .t-al{background:var(--alb);color:var(--pistd)}.t-sat{background:var(--satb);color:#9B2C2C}.t-wr{background:var(--wrb);color:var(--wr)}
-.pre{white-space:pre-line;font-size:14px;padding:10px 12px;margin:4px 0;background:var(--rowbg);border-radius:2px}
+.pre{white-space:pre-line;font-size:14px;padding:10px 12px;margin:6px 0;background:#fff;border:1px solid var(--line);border-radius:8px}
 .empty{color:var(--mut);font-size:14px;padding:6px 0}
 .more{margin-top:8px}
 .pos,.neg{display:inline-block;font-weight:600;font-size:.92em;border-radius:4px;padding:0 6px}.pos{background:var(--pistb);color:var(--pistd)}.neg{background:var(--satb);color:#9B2C2C}
 .pos::before{content:"↗ "}.neg::before{content:"↘ "}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .cols section{margin-bottom:0}
-@media (max-width:640px){.cols{grid-template-columns:1fr}section h2{font-size:20px}header h1{font-size:19px}}
+@media (max-width:640px){.cols{grid-template-columns:1fr}section h2{font-size:20px}header h1{font-size:19px}.row{grid-template-columns:1fr;gap:2px}.lv{font-size:13.5px}}
 </style>
 </head>
 <body>
