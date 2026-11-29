@@ -8,6 +8,7 @@ import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
 import { fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
+import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
 import { grokXSentiment, geminiAdvise, grokEnabled, geminiEnabled, llmDiag, grokLastError } from "./llm.mjs";
 import { positionScan } from "./position-scan.mjs";
 import { fetchNews } from "./news.mjs";
@@ -732,6 +733,15 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       replied++; await sleep(300);
     } else if (txt === "/portfoyum" || txt === "/portföyüm" || txt === "/portfoy") {
       await sendTG(await myMsg(st, ctx.signals || [])); replied++; await sleep(300);
+    } else if (txt === "/push") {
+      const arg = raw.slice(raw.indexOf(" ") + 1).trim();
+      if (/^(sil|kapat)$/i.test(arg)) { st.push = []; await sendTG("📲 Telefon bildirimleri kapatıldı (tüm cihazlar)."); }
+      else if (!vapidKeys()) await sendTG("📲 Telefon bildirimi için GitHub Secret 'VAPID_PRIVATE' eksik. Eklenince tekrar dene.");
+      else { const sub = parseSub(arg);
+        if (!sub) await sendTG("📲 Abonelik kodu okunamadı. Uygulamada SENKRON → '🔔 Telefon bildirimlerini aç' düğmesine bas, kopyalanan metni olduğu gibi buraya yapıştır.");
+        else { st.push = [...(st.push || []).filter(x => x.endpoint !== sub.endpoint), sub].slice(-5); const r = await sendPush(sub, { title: "✅ EAGLE EYE bildirimleri açık", body: "Yeni AL, portföy uyarısı ve gün sonu özeti bu telefona da gelecek.", tag: "test", url: "./" });
+          await sendTG(r === "ok" ? `📲 Telefon bildirimleri açıldı (${st.push.length} cihaz). Telefona deneme bildirimi gönderildi.` : "📲 Abonelik kaydedildi ama deneme bildirimi gönderilemedi — uygulamayı ana ekrandan açıp tekrar dene."); } }
+      replied++; await sleep(300);
     } else if (txt === "/temalar" || txt === "/tema") {
       await sendTG(themesMsg(await shortTermC())); replied++; await sleep(300);
     } else if (txt === "/piyasa") {
@@ -1189,6 +1199,13 @@ async function modelStatus(st) {
   return `💼 MODEL PORTFÖY — ${st.mp.date} tarihinden beri (stop yiyen 🛑 stop fiyatından)\n${fmtTime()}\n\n🗓 AYLIK: ${pct(p.m.since)} (bugün ${pct(p.m.day)})\n` + p.m.rows.join("\n")
     + `\n\n📆 3 AYLIK: ${pct(p.q.since)} (bugün ${pct(p.q.day)})\n` + p.q.rows.join("\n") + `\n\n🏛 XU100 aynı dönem ${pct(p.xSince)} · bugün ${pct(p.xDay)}\n⚠ Yatırım tavsiyesi değildir.`;
 }
+// 📲 TELEFON BİLDİRİMİ (Web Push, 2026-11-29): ana ekrana eklenmiş uygulamaya doğrudan. Abonelik uygulamadan /push ile gelir (st.push, en çok 5 cihaz).
+// Gönderilenler: yeni AL (seans), portföy çıkış uyarısı, gün sonu özeti başlığı. Biten abonelik (404/410) silinir. VAPID_PRIVATE secret yoksa sessizce kapalı.
+async function pushAll(st, title, body, tag = "eagle") {
+  if (!st?.push?.length || !vapidKeys()) return 0; let n = 0; const keep = [];
+  for (const sub of st.push) { const r = await sendPush(sub, { title, body: String(body).slice(0, 300), tag, url: "./" }); if (r === "ok") n++; if (r !== "gone") keep.push(sub); }
+  st.push = keep; return n;
+}
 // 💼 KİŞİSEL PORTFÖY (kullanıcı isteği 2026-11-29): /ekle SEMBOL FİYAT [LOT] · /cikar SEMBOL · /portfoyum. st.my = { SYM: { e, lot, d } }.
 // Her hisse için YALNIZ ölçülmüş çıkış uyarıları: bot SAT/GÜÇLÜ SAT · gün ≤−%4 (3g −%1.25) · RSI negatif uyumsuzluk + boyun (3g −%0.64) ·
 // Elliott itki bitti (20g −%2.9) / üçgen aşağı · 200 HMA aşağı kırılım (8h −%2.4) · girişin %8 altı (stop). Uyarı yoksa "✅ tut".
@@ -1220,7 +1237,7 @@ async function myAlerts(st, signals) {
   const d = new Date().toISOString().slice(0, 10); if (!st.myAl || st.myAl.d !== d) st.myAl = { d, s: {} };
   const hit = (await myEval(st, signals)).filter(x => x.W?.length && st.myAl.s[x.sym] !== x.key);
   for (const x of hit) st.myAl.s[x.sym] = x.key;
-  if (hit.length) await sendTG(`⚠ PORTFÖY UYARISI · ${fmtTime()}\n` + hit.map(x => x.text).join("\n"));
+  if (hit.length) { await sendTG(`⚠ PORTFÖY UYARISI · ${fmtTime()}\n` + hit.map(x => x.text).join("\n")); await pushAll(st, "⚠ Portföy uyarısı", hit.map(x => x.text.replace(/^🔴 /, "")).join("\n"), "portfoy"); }
   return hit.length;
 }
 // 🏆 VADEYE GÖRE EN İYİLER (kullanıcı isteği 2026-11-28). Her vadede YALNIZ o vadede ✓ çıkan kurulumlar (5 yıl / 3 dönemde aynı yön),
@@ -1358,7 +1375,8 @@ async function runSummaryMode() {
     if (k) await ideasAdd((k.trend || []).filter(r => r.s52).map(r => { const l = vLev(20, r.c, r.atr); return { k: "S52", sym: r.sym, d: k.day, e: r.c, s: l.stop, t: l.tgt, h: 20 }; }));
     if (k?.ma20) st.ma20 = { made: k.day, items: k.ma20, hit: [] };   // ertesi işlem günü seansta izlenir
   } catch (e) { console.error("Fikir karnesi:", e.message); }
-  const ok = await sendTG(await daySummary(st) + (karne ? "\n\n" + karne : ""));
+  const _ds = await daySummary(st), ok = await sendTG(_ds + (karne ? "\n\n" + karne : ""));
+  try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
@@ -1500,7 +1518,7 @@ async function siteSave(part) {
   Object.assign(cur, part, { ts: Date.now() }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
-const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
+const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/push … — telefon bildirimini aç (uygulamada SENKRON → 🔔) · /push sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
 async function runPortfolioMode() {
   const st0 = await gistGet(PAPER_FILE, null), st = (st0 && st0 !== READ_FAILED && typeof st0.cash === "number" && st0.pos) ? st0 : null;
   const ok = await mpSend(st);
@@ -1623,6 +1641,7 @@ async function main() {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
       const minC = st.alertMinConf || 65, al = fresh.filter(s => (s.confidence || 0) >= minC);   // karneye göre eşik (yalnız sıkılaşır)
       if (!doReport && isTradingHours() && !_staleNote && al.length) { await sendTG(`🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      if (st && isTradingHours() && !_staleNote && al.length && st.push?.length) { await pushAll(st, "🔔 Yeni AL", al.map(x => `${x.sym} ${tierOf(x)} · giriş ${x.price}₺`).join("\n"), "yeni-al"); dirty = true; }
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
       dirty = true;
     }

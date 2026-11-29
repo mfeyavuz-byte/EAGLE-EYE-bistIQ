@@ -46,6 +46,7 @@ jobs:
           GIST_ID: ${{ secrets.GIST_ID }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
         run: |

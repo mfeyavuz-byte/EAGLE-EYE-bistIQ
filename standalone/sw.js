@@ -1,5 +1,5 @@
 // EAGLE EYE: bistIQ SW — v106 (FIX: gist/api.github.com artik cache'lenmiyor → pozlar hard-refresh'siz guncel)
-const CACHE = 'feysbot-v120';
+const CACHE = 'feysbot-v121';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -45,4 +45,14 @@ self.addEventListener('fetch', (e) => {
       return r;
     }))
   );
+});
+
+// 📲 2026-11-29: TELEFON BİLDİRİMİ (Web Push) — bot şifreli yük gönderir {title, body, tag, url}; tıklayınca uygulama açılır.
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'EAGLE EYE', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'EAGLE EYE: bistIQ', { body: d.body || '', tag: d.tag || 'eagle', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close(); const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) return c.focus(); } return self.clients.openWindow(url); }));
 });
