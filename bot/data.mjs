@@ -10,7 +10,7 @@ async function yfetch(sym, interval, range, timeout=8000){
     const ctrl=new AbortController(), tid=setTimeout(()=>ctrl.abort(), timeout);
     try{
       const r=await fetch(u,{headers:UA,signal:ctrl.signal});
-      if(!r.ok)continue;
+      if(!r.ok){ if(r.status===429) await new Promise(z=>setTimeout(z,1500)); continue; }   // 429 (çok fazla istek): kısa bekle, diğer sunucuyu dene
       const j=await r.json();
       const n=j?.chart?.result?.[0];
       if(!n?.timestamp?.length)continue;
