@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchMonthlyMax, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -417,10 +417,10 @@ async function histSave() {
   const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100"])];
   const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanıp 0 olan çok eski fiyatlar atılır */
   for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => {
-    const [d, w, m] = await Promise.all([fetchDaily(s).catch(() => []), fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => [])]); if (d.length < 5 && m.length < 5) return;
-    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m) }) }; }));
+    const [d, w, m, q] = await Promise.all([fetchDaily(s).catch(() => []), fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => []), fetchIntra(s).catch(() => [])]); if (d.length < 5 && m.length < 5) return;
+    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
   const names = Object.keys(files); if (names.length < 100) { console.log(`⚠ Grafik verisi: yalnız ${names.length} hisse — yazılmadı.`); return false; }
-  if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar" } } }) });
+  if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar + 15 dk son 5 seans" } } }) });
     if (!r.ok) { console.error("Grafik gist'i oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, hist: (await r.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); }
   let ok = 0; for (let i = 0; i < names.length; i += 80) { const part = Object.fromEntries(names.slice(i, i + 80).map(n => [n, files[n]]));
     const r = await fetch("https://api.github.com/gists/" + ptr.hist, { method: "PATCH", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ files: part }) }); if (r.ok) ok += Object.keys(part).length; else console.error("Grafik gist'i yazılamadı: HTTP " + r.status); }

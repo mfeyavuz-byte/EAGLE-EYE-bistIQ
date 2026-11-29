@@ -35,6 +35,7 @@ export const fetchDaily = sym => yfetch(sym,'1d','2y');
 export const fetchVix = () => yfetch('^VIX','1d','1mo');
 export const fetchGlobal = sym => yfetch(sym,'1d','3mo');
 export const fetchMonthlyMax = sym => yfetch(sym,'1mo','max',15000);   // grafik "Tümü": tüm zamanlar aylık   // risk radarı: ^MOVE, TRY=X   // küresel korku endeksi (ABD); son kapanış
+export const fetchIntra = sym => yfetch(sym,'15m','5d');   // uygulama grafiği 1G/1H yedeği (son 5 seans, 15 dk)
 export const fetchHourly = sym => yfetch(sym,'60m','2y',20000);   // portföy simülatörü: gerçek gün içi yol (günde ~10 mum)    // sinyal: ~500 günlük mum → MA200 geçerli
 // ÜST TREND: haftalık. Yahoo haftalık serinin SONUNA son günlük mumu AYRI bir "hafta" olarak ekliyor (2026-11-22 ölçümü:
 // 195/195 hissede; önceki haftalık mum o günü zaten içeriyor). Motorun haftalık doji/üst-trend hesabı bu 1 günlük sahte mumu
