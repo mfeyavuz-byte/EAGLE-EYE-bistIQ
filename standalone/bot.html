@@ -28,7 +28,12 @@ section{background:var(--card);border:0;padding:0;margin:0 0 30px}
 section h2{font-size:26px;font-weight:800;margin:0 0 4px;letter-spacing:-.3px}
 section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 .row{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:4px 12px;padding:9px 12px;margin:6px 0;background:#fff;border:1px solid var(--line);align-items:baseline;border-radius:8px}
-.sym{font-weight:700}
+.sym{font-weight:700;cursor:pointer;text-decoration:underline dotted #9BCD9D;text-underline-offset:3px}
+.sym.fav::before{content:"⭐ "}
+#srch{display:flex;gap:8px;margin:8px 0}
+#q{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20}
+#favf{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20;cursor:pointer;white-space:nowrap}
+#favf.on{background:#9BCD9D;border-color:#9BCD9D}
 .lv{font-variant-numeric:tabular-nums;font-size:14px}
 .lv b{font-weight:700}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-right:6px}
@@ -47,7 +52,10 @@ section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 <div class="wrap">
 <header><h1>🦅 Bot Sinyalleri</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button></header>
 <div class="meta" id="meta">Yükleniyor…</div>
+<div class="meta" id="ver"></div>
 <div id="notes"></div>
+<div id="srch"><input id="q" type="search" placeholder="🔎 Hisse ara (örn. THYAO)" autocomplete="off" autocapitalize="characters"><button id="favf" type="button">⭐ Favorilerim</button></div>
+<div id="qhit"></div>
 <nav id="nav"></nav>
 <div id="out"></div>
 </div>
@@ -65,7 +73,7 @@ function lvl(e,t,s){return '<span class="lv">giriş <b>'+n(e)+'₺</b> · hedef 
 /* ⚡ fikirlerin anlık kâr/zararı: bot canlı fiyat dosyası (seansta 5 dk'da bir; seans dışında kapanış) */
 async function liveMark(){try{var mn=Math.floor(Date.now()/6e4),R="https://gist.githubusercontent.com/mfeyavuz-byte/",pr=await (await fetch(R+GIST+"/raw/eagle_ptr.json?t="+mn)).json(),id=pr&&(pr.live||pr.hist);if(!id)return;
   var lv=await (await fetch(R+id+"/raw/live.json?t="+mn)).json();if(!lv||!lv.d)return;
-  [].forEach.call(document.querySelectorAll(".now"),function(el){var row=el.closest(".row"),sy=row&&row.querySelector(".sym"),q=sy&&lv.d[sy.textContent.trim()],e=+el.dataset.e;if(!q||!(q[0]>0)||!(e>0))return;
+  [].forEach.call(document.querySelectorAll(".now"),function(el){var row=el.closest(".row"),sy=row&&row.querySelector(".sym"),q=sy&&lv.d[symTxt(sy)],e=+el.dataset.e;if(!q||!(q[0]>0)||!(e>0))return;
     var c=(q[0]/e-1)*100,good=row.querySelector(".t-sat")?c<=0:c>=0;el.innerHTML=' · son <b>'+n(q[0])+'₺</b> <span style="color:'+(good?"#387744":"#D54D4D")+';font-weight:700">'+(c>=0?"+":"")+c.toFixed(1).replace(".",",")+"%</span>"})}catch(e){}}
 function list(rows,fn,show,id){if(!rows||!rows.length)return '<div class="empty">Şu an yok.</div>';var h=rows.slice(0,show).map(fn).join("");if(rows.length>show)h+='<div id="'+id+'" hidden>'+rows.slice(show).map(fn).join("")+'</div><button class="more" data-x="'+id+'">Tümünü göster ('+rows.length+")</button>";return h}
 function sec(id,title,sub,body){return '<section id="s-'+id+'"><h2>'+title+"</h2>"+(sub?'<div class="sub">'+sub+"</div>":"")+body+"</section>"}
@@ -148,8 +156,26 @@ function render(d){
   if(d.karne)add("karne","Karne",sec("karne","📒 KARNE","Botun önerilerinin gerçekleşen sonucu",'<div class="pre">'+esc(d.karne)+"</div>"));
   $("out").innerHTML=out.join("");
   $("nav").innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'">'+esc(t[1])+"</button>"}).join("");
-  showTab(TAB);
+  showTab(TAB);markFav();applyFilter();
+  $("ver").textContent=(d.ver?"Bot sürümü "+d.ver+" · ":"")+"Site/uygulama "+(APPV||"…");
 }
+/* 🔎 arama + ⭐ favoriler (uygulamanın ☆ listesi, aynı site) + sembole dokun → uygulamada hisse ekranı (ABD tarafından) */
+var FAVS=(function(){try{return JSON.parse(localStorage.getItem("feybot_favs")||"[]").map(function(x){return String(x&&x.symbol||x).toUpperCase()})}catch(e){return[]}})(),FAVON=false,APPV="";
+fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/feysbot-v(\d+)/);if(m){APPV="v"+m[1];var v=$("ver");if(v)v.textContent=v.textContent.replace("…",APPV)}}).catch(function(){});
+function symTxt(el){return el?el.textContent.trim().toUpperCase().replace(/^\d+\.\s*/,"").replace(/[^A-Z0-9]/g,""):""}   /* "1. DOCO" → DOCO (sıra numaralı satırlar) */
+function symOf(r){return symTxt(r.querySelector(".sym"))}
+function markFav(){[].forEach.call(document.querySelectorAll("#out .sym"),function(s){s.classList.toggle("fav",FAVS.indexOf(symTxt(s))>=0)})}
+function applyFilter(){var q=($("q").value||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,""),on=!!q||FAVON;
+  [].forEach.call(document.querySelectorAll("#out .row"),function(r){var y=symOf(r);r.hidden=on&&!((!q||y.indexOf(q)>=0)&&(!FAVON||FAVS.indexOf(y)>=0))});
+  if(on){[].forEach.call(document.querySelectorAll("#out .tabpane"),function(p){p.hidden=false});
+    [].forEach.call(document.querySelectorAll("#out section"),function(sc){var rows=sc.querySelectorAll(".row");sc.hidden=!rows.length||![].some.call(rows,function(r){return!r.hidden})})}
+  else{[].forEach.call(document.querySelectorAll("#out section"),function(sc){sc.hidden=false});showTab(TAB)}
+  $("qhit").innerHTML=q?'<button class="more" data-open="'+esc(q)+'">'+esc(q)+" → hisse ekranında aç</button>":FAVON&&!FAVS.length?'<div class="empty">Favori yok — uygulamada hisse sayfasında ☆ ile ekle.</div>':"";
+  $("favf").classList.toggle("on",FAVON)}
+function openSym(y){if(window.parent!==window){try{window.parent.postMessage({t:"openSym",sym:y},location.origin);return}catch(e){}}location.href="./#/h/"+encodeURIComponent(y)}
+document.addEventListener("click",function(e){var s=e.target.closest(".sym,[data-open]");if(!s)return;var y=s.hasAttribute("data-open")?s.getAttribute("data-open").trim().toUpperCase().replace(/[^A-Z0-9]/g,""):symTxt(s);if(y){e.preventDefault();openSym(y)}});
+document.addEventListener("input",function(e){if(e.target.id==="q")applyFilter()});
+document.addEventListener("click",function(e){if(e.target.id==="favf"){FAVON=!FAVON;applyFilter()}});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.x){var el=$(b.dataset.x);el.hidden=!el.hidden;b.textContent=el.hidden?"Tümünü göster":"Daha az göster"}
   if(b.dataset.tab){showTab(b.dataset.tab);try{localStorage.setItem("bot_tab",b.dataset.tab)}catch(_){}}

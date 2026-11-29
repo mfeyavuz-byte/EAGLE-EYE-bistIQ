@@ -1261,3 +1261,12 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-30 — Telefon bildirimi kolay kurulum (sw v134)
 - Ortak akış `_pushSub/_pushState/_pushTest`. NotifBanner: her sayfada alt kart (ana ekran uygulamasında izin/abonelik yoksa) → 🔔 Aç → izin + abonelik + "/bildirim {…}" kopyala → ✈️ Telegram'ı aç → Gönderdim ✓ (Sonra = 7 gün gizle). SENKRON kartı: açık/kapalı durumu, 📲 yerel deneme bildirimi, Telegram düğmesi, /bildirim sil notu. Bot tarafı değişmedi (/bildirim kaydeder + deneme push).
+
+## 2026-11-30 — ABD tarafından alınanlar (sw v135)
+1. Site (bot.html): 🔎 arama (satır süzgeci + "hisse ekranında aç"), sembole dokun → uygulamada hisse ekranı (iframe: postMessage {t:"openSym"}, aynı köken; değilse ./#/h/SEMBOL). Uygulama: #/h/SEMBOL ve openSym mesajını dinler → BIST sekmesi + hisse. `symTxt`: "1. DOCO" gibi sıra numaralı satırlar.
+2. `/cikar SEMBOL [FİYAT]` → st.myLog (fiyat yoksa son fiyat) · `/karnem` = senin kararların vs bot fikirleri (90 gün; isabet, ort. getiri).
+3–4. `srcVerdict` (kaynak başına 90 gün: n, ort. R, %90 GA → KAL kanıtlı/belirsiz · KAPAT kanıtlı/susturuldu · VERİ AZ · AL/TETİK = eşik ayarı) + `weekReport` (haftanın sonuçları, sanal trader haftalık, endeks kıyası). Cuma gün sonu otomatik (st.lastWeekRep) + `/haftaozet`.
+5. MidasChart: "Ort. 50/200" (5Y'de 10/40 hafta) + "XU100" (aynı başlangıçtan yeniden ölçeklenmiş kesikli çizgi, başlıkta dönem değişimi). Gün içi aralıklarda gizli.
+6. ⭐ izleme listesi uygulamada zaten var (Favoriler, ☆) → sitede favori satırları ⭐ + "⭐ Favorilerim" süzgeci (aynı köken localStorage feybot_favs).
+7. Sürüm: bot site verisine `ver` (GITHUB_SHA kısa) yazar; site "Bot sürümü … · Site/uygulama vN" (sw.js'ten).
+- Duman testi genişledi: grafik çizgileri, #/h/ linki, openSym, site arama/favori/sürüm.

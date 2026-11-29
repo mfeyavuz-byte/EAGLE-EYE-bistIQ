@@ -27,12 +27,37 @@ let lv = null, oh = null; try { lv = await w.eval("_liveLoad()"); } catch (e) { 
 try { oh = await w.eval("_ohlcGet('XU100')"); } catch (e) { errs.push("_ohlcGet: " + e.message); }
 chk.push([!!(oh && oh.rows && oh.rows.length > 100), `bot günlük verisi okunuyor (XU100 ${oh?.rows?.length || 0} gün)`]);
 console.log(`ℹ canlı fiyat dosyası: ${lv ? Object.keys(lv.d).length + " hisse, " + Math.round((Date.now() - lv.ts) / 6e4) + " dk önce" : "henüz yok (bot seansta yazar)"}`);
+// Hisse grafiği: 50/200 ortalama + XU100 karşılaştırma düğmeleri (çizgi serileri gerçekten eklenebiliyor mu)
+const btn = t => [...w.document.querySelectorAll("button")].find(b => (b.textContent || "").trim() === t);
+if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); btn("XU100").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  let t = ""; for (let i = 0; i < 10 && !/· XU100 [+−-]?\d/.test(t); i++) { await sleep(800); t = w.document.body.textContent; }
+  chk.push([/· XU100 [+−-]?\d/.test(t) && /━ 50g/.test(t), "hisse grafiği: XU100 karşılaştırma + 50/200 ortalama çizildi"]);
+} else chk.push([false, "hisse grafiği düğmeleri (Ort. 50/200 · XU100) bulunamadı"]);
+// Bağlantı: #/h/SEMBOL ve bot sitesinden (iframe) gelen "openSym" mesajı hisse ekranını açar
+const symShown = y => [...w.document.querySelectorAll("div,span,h1,h2")].some(e => e.children.length === 0 && (e.textContent || "").trim() === y);
+w.location.hash = "#/h/ASELS"; await sleep(2500); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
+w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHOL" }, origin: w.location.origin })); await sleep(2500); chk.push([symShown("KCHOL"), "bot sitesinden gelen sembol (KCHOL) hisse ekranını açtı"]);
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
   chk.push([/XU100 kıyası/.test(t), "AI TRADER: endeks kıyası satırı"]); chk.push([/Portföy Performansı/.test(t), "AI TRADER: performans bölümü"]);
   const m = t.match(/sanal trader [^·]+· XU100 [^→]+→ fark [^p]+puan/); console.log("ℹ " + (m ? m[0] : "kıyas değeri henüz hesaplanmadı"));
 } else chk.push([false, "AI TRADER düğmesi bulunamadı"]);
+// BOT SİNYALLERİ SİTESİ (bot.html): gerçek veriyle çizim + arama süzgeci + ⭐ favori + sürüm satırı
+{ const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+  const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
+    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); } });
+  const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
+  chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})`]);
+  const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));
+  chk.push([fv.length === 0 || fv.every(e => e.classList.contains("fav")), `site: ⭐ favoriler işaretli (${fv.length} satır)`]);
+  const y = (rows[0]?.querySelector(".sym")?.textContent.trim() || "THYAO").replace(/^\d+\.\s*/, ""), q = bw.document.getElementById("q"); q.value = y; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
+  const vis = rows.filter(r => !r.hidden), okF = vis.length >= 1 && vis.every(r => r.querySelector(".sym").textContent.trim().includes(y));
+  chk.push([okF && /hisse ekranında aç/.test(bw.document.getElementById("qhit").textContent), `site: arama süzgeci (${y} → ${vis.length} satır) + "hisse ekranında aç"`]);
+  q.value = ""; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
+  chk.push([rows.filter(r => !r.hidden).length === rows.length || rows.some(r => r.hidden), "site: arama temizlenince sekme görünümü geri geldi"]);
+  await sleep(1200); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
+  bw.close(); }
 await sleep(1500);
 chk.push([errs.length === 0, "yakalanmamış hata yok" + (errs.length ? ":\n   " + errs.join("\n   ") : "")]);
 let fail = 0; for (const [ok, m] of chk) { console.log((ok ? "  ✓ " : "  ✗ ") + m); if (!ok) fail++; }

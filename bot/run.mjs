@@ -796,6 +796,10 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       await sendTG(`🔧 AI TEST\n• Gemini (${d.geminiModel}): ${d.gemini}\n• Grok (${d.grokModel}): ${d.grok}`); replied++; await sleep(300);
     } else if (txt === "/komutlar" || txt === "/help" || txt === "/yardim" || txt === "/yardım") {
       await sendTG(HELP); replied++; await sleep(300);
+    } else if (txt === "/karnem") {
+      await sendTG(myKarne(st, await ideasLoad())); replied++; await sleep(300);
+    } else if (txt === "/haftaozet" || txt === "/haftaözet") {
+      await sendTG(weekReport(st, await ideasLoad())); replied++; await sleep(300);
     } else if (txt === "/karne") {
       const b = await ideasLoad(); await sendTG(b ? karneText(b, 30) + "\n\n" + karneText(b, 7) : "Karne okunamadı."); replied++; await sleep(300);
     } else if (txt === "/tara") {
@@ -818,7 +822,11 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/cikar" || txt === "/çıkar" || txt === "/çikar") {
       const sym = (raw.split(/\s+/)[1] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (!sym || !st.my?.[sym]) await sendTG(`Kullanım: /cikar SEMBOL${st.my && Object.keys(st.my).length ? ` · portföyde: ${Object.keys(st.my).join(", ")}` : " · portföy boş"}`);
-      else { delete st.my[sym]; await sendTG(`💼 ${sym} portföyünden çıkarıldı.`); }
+      else { const m = st.my[sym], gx = +String(raw.split(/\s+/)[2] || "").replace(",", "."), x = gx > 0 ? gx : (await fetchSpark([sym]).catch(() => ({})))[sym]?.p;
+        if (m.e > 0 && x > 0) { const r = +((x / m.e - 1) * 100).toFixed(2); st.myLog = [...(st.myLog || []), { sym, e: m.e, x, d0: m.d || "", d1: new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), r }].slice(-300);
+          await sendTG(`💼 ${sym} portföyünden çıkarıldı · giriş ${m.e}₺ → çıkış ${x}₺ (${pct(r)})${gx > 0 ? "" : " [çıkış = son fiyat; kendi fiyatın için: /cikar " + sym + " FİYAT]"} · /karnem'e işlendi.`); }
+        else await sendTG(`💼 ${sym} portföyünden çıkarıldı${m.e > 0 ? " (çıkış fiyatı alınamadı → karneme işlenmedi)" : ""}.`);
+        delete st.my[sym]; }
       replied++; await sleep(300);
     } else if (txt === "/portfoyum" || txt === "/portföyüm" || txt === "/portfoy") {
       await sendTG(await myMsg(st, ctx.signals || [])); replied++; await sleep(300);
@@ -1485,6 +1493,7 @@ async function runSummaryMode() {
         + "\n\n⚠ Yatırım tavsiyesi değildir.");
     } catch (e) { console.error("Haftalık karne:", e.message); }
   }
+  try { if (ok && new Date(Date.now() + 3 * 3600e3).getUTCDay() === 5 && st.lastWeekRep !== weekKey(Date.now())) { const b = await ideasLoad(); if (b && await sendTG(weekReport(st, b))) st.lastWeekRep = weekKey(Date.now()); } } catch (e) { console.error("Haftalık özet:", e.message); }
   if (ok) { st.lastSummaryDay = istD; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
   console.log(`Gün sonu özeti ${ok ? "gönderildi" : "GÖNDERİLEMEDİ"}`);
 }
@@ -1537,6 +1546,36 @@ function karneStats(b, days = 90) {
 let _muted = new Set();
 const setMuted = st => { _muted = new Set(Object.keys(st?.muted || {})); };
 const isMuted = key => _muted.has(key);
+// 🧾 /karnem (ABD botundan, 2026-11-30): SENİN kararların (/cikar ile kapanan /ekle pozisyonları) vs bot fikirleri, aynı pencere.
+function myKarne(st, b, days = 90) {
+  const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), L = (st.myLog || []).filter(x => x.d1 >= lim);
+  const S = a => a.length ? { n: a.length, w: a.filter(v => v > 0).length, m: a.reduce((p, v) => p + v, 0) / a.length } : null;
+  const me = S(L.map(x => x.r)), bot = S((b?.closed || []).filter(x => x.cd >= lim && x.e > 0 && x.x > 0).map(x => (x.x / x.e - 1) * 100));
+  const ln = (t, o) => o ? `${t}: ${o.n} işlem · isabet %${Math.round(o.w / o.n * 100)} · ort. ${pct(o.m)}` : `${t}: henüz sonuç yok`;
+  let m = `🧾 KARNEM (son ${days} gün)\n${ln("👤 Senin kararların", me)}\n${ln("🤖 Bot fikirleri", bot)}`;
+  if (me && bot) m += `\n→ ${me.m >= bot.m ? "Senin kararların botun önünde" : "Bot fikirleri senin önünde"} (fark ${Math.abs(me.m - bot.m).toFixed(2)} puan/işlem)`;
+  if (L.length) m += "\n\nSon kararların:\n" + L.slice(-8).reverse().map(x => `• ${x.sym} ${x.e}→${x.x}₺ ${pct(x.r)} (${x.d1})`).join("\n");
+  return m + "\n\nKayıt: /ekle SEMBOL FİYAT ile aç, /cikar SEMBOL [FİYAT] ile kapat.";
+}
+// 📆 HAFTALIK ÖZET + KAL/KAPAT (ABD botundan): Cuma gün sonu + /haftaozet. Kaynak başına 90 gün: n, ort. R, %90 güven aralığı → karar.
+function srcVerdict(b, days = 90) {
+  const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), g = {};
+  for (const x of b?.closed || []) if (x.cd >= lim && typeof x.R === "number") (g[srcKey(x)] = g[srcKey(x)] || []).push(x.R);
+  return Object.entries(g).map(([k, a]) => { const n = a.length, m = a.reduce((p, v) => p + v, 0) / n, sd = n > 1 ? Math.sqrt(a.reduce((p, v) => p + (v - m) ** 2, 0) / (n - 1)) : 0, h = 1.645 * sd / Math.sqrt(n), lo = m - h, hi = m + h;
+    const auto = k === "AL" || k === "TETIK";   // AL/TETİK: eşik ayarıyla (tuneMinConf) yönetilir, susturulmaz
+    const v = n < 20 ? "VERİ AZ" : auto ? "EŞİK AYARI" : hi < 0 ? "KAPAT (kanıtlı)" : m <= 0 ? "KAPAT (susturuldu)" : lo > 0 ? "KAL (kanıtlı)" : "KAL (belirsiz)";
+    return { k, n, m: +m.toFixed(2), lo: +lo.toFixed(2), hi: +hi.toFixed(2), v }; }).sort((a, b) => b.m - a.m);
+}
+function weekReport(st, b) {
+  const wk = weekKey(Date.now()), C = (b?.closed || []).filter(x => x.cd >= wk), cnt = r => C.filter(x => x.r === r).length;
+  const eqL = st.equityLog || [], e0 = [...eqL].reverse().find(x => x.d < wk)?.eq, e1 = eqL.at(-1)?.eq;
+  let m = `📆 HAFTALIK ÖZET (${wk} haftası)\n🤖 Sonuçlanan bot fikri: ${C.length}${C.length ? ` · hedef ${cnt("HEDEF")} · stop ${cnt("STOP")} · süre ${cnt("SÜRE")} · ort. R ${(C.reduce((p, x) => p + (x.R || 0), 0) / C.length).toFixed(2)}` : ""}`;
+  if (e0 > 0 && e1 > 0) m += `\n💼 Sanal trader bu hafta: ${pct((e1 / e0 - 1) * 100)} (${Math.round(e1).toLocaleString("tr-TR")}₺)`;
+  const bl = benchLine(st); if (bl) m += "\n" + bl;
+  const V = srcVerdict(b);
+  if (V.length) m += "\n\n⚖ KAL / KAPAT (son 90 gün · ort. R ve %90 güven aralığı; ≥20 sonuçla karar)\n" + V.map(x => `${/^KAL/.test(x.v) ? "🟢" : /^KAPAT/.test(x.v) ? "🔴" : "⚪"} ${x.k.replace(/^(KV|EW):/, "")}: ${x.n} sonuç · R ${x.m} [${x.lo}…${x.hi}] → ${x.v}`).join("\n");
+  return m;
+}
 const srcKey = x => x.k === "KV" ? "KV:" + (x.why || "?") : x.k === "EW" ? "EW:" + (x.src || "?") : x.k;
 function muteCalc(b, days = 90, minN = 20) {
   const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), g = {};
@@ -1607,10 +1646,10 @@ async function vixLoad() { try { const v = await fetchVix(); _vix = v.at(-1)?.cl
 const SITE = "eagle_signals.json", _site = {};
 async function siteSave(part) {
   const cur = await gistGet(SITE, {}); if (cur === READ_FAILED || !cur || typeof cur !== "object") return;
-  Object.assign(cur, part, { ts: Date.now() }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
+  Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
-const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL — portföyünden çıkar\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada SENKRON → 🔔) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
+const HELP = "🤖 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL [FİYAT] — portföyünden çıkar (sonuç /karnem'e işlenir)\n/karnem — senin kararların vs bot fikirleri\n/haftaozet — haftalık özet + kaynakların kal/kapat kararı\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada SENKRON → 🔔) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
 async function runPortfolioMode() {
   const st0 = await gistGet(PAPER_FILE, null), st = (st0 && st0 !== READ_FAILED && typeof st0.cash === "number" && st0.pos) ? st0 : null;
   const ok = await mpSend(st);
@@ -1902,5 +1941,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

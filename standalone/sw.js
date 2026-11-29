@@ -1,5 +1,5 @@
 // EAGLE EYE: bistIQ SW — v106 (FIX: gist/api.github.com artik cache'lenmiyor → pozlar hard-refresh'siz guncel)
-const CACHE = 'feysbot-v134';
+const CACHE = 'feysbot-v135';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

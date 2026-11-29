@@ -168,5 +168,18 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   ok(await R.quickAlerts(s2, S) === 0, "aynı gün aynı portföy uyarısı tekrar gönderilmez");
   ok(await R.quickAlerts({ my: { ASELS: { e: 100 } } }, S, true) === 0, "alarmsOnly: portföy uyarısı 15 dk taramasına bırakılır");
 }
+// ---- ⚖ kal/kapat (güven aralığı) + 🧾 karnem + 📆 haftalık özet ----
+{
+  const R = await import("./run.mjs"), d = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), mk = (k, Rs, extra = {}) => Rs.map(r => ({ k, ...extra, sym: "X", e: 10, x: 10 * (1 + r / 20), s: 9.5, R: r, r: r > 0 ? "HEDEF" : "STOP", cd: d }));
+  const b = { closed: [...mk("S52", Array(25).fill(0).map((_, i) => i % 5 ? 1 : -0.5)), ...mk("TT", Array(25).fill(-1).map((v, i) => i % 6 ? v : 0.2)), ...mk("KV", Array(30).fill(0).map((_, i) => i % 2 ? 0.6 : -0.5), { why: "dönüş günü" }), ...mk("EW", [1, 1, -1], { src: "W5" }), ...mk("AL", Array(22).fill(-0.2))] };
+  const V = Object.fromEntries(R.srcVerdict(b).map(x => [x.k, x]));
+  ok(V.S52.v === "KAL (kanıtlı)" && V.S52.lo > 0, "kanıtlı pozitif kaynak → KAL (alt sınır > 0)");
+  ok(V.TT.v === "KAPAT (kanıtlı)" && V.TT.hi < 0, "kanıtlı negatif kaynak → KAPAT (üst sınır < 0)");
+  ok(V["KV:dönüş günü"].v === "KAL (belirsiz)", "pozitif ama aralık 0'ı kesiyor → KAL (belirsiz)");
+  ok(V["EW:W5"].v === "VERİ AZ" && V.AL.v === "EŞİK AYARI", "<20 sonuç → VERİ AZ · AL eşik ayarıyla yönetilir");
+  const st = { cash: 1, start: 1, pos: {}, equityLog: [{ d: "2000-01-01", eq: 100 }, { d: d, eq: 110 }], myLog: [{ sym: "A", e: 10, x: 11, d1: d, r: 10 }, { sym: "B", e: 10, x: 9, d1: d, r: -10 }, { sym: "C", e: 10, x: 12, d1: d, r: 20 }] };
+  const w = R.weekReport(st, b); ok(/Sonuçlanan bot fikri: 105/.test(w) && /bu hafta: \+10\.00%/.test(w) && /KAL \/ KAPAT/.test(w), "haftalık özet: fikir sayısı, haftalık getiri, kal/kapat tablosu");
+  const k = R.myKarne(st, b); ok(/3 işlem · isabet %67 · ort\. \+6\.67%/.test(k) && /Bot fikirleri: 105 işlem/.test(k), "karnem: kendi kararların ve bot fikirleri yan yana");
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
