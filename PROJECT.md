@@ -1255,3 +1255,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Recharts kaldırılamaz: RSI/MACD grafiklerinde kullanılıyor.
 - Site: fikir satırlarında "son X₺ ±%" (canlı dosya; SAT satırında düşüş yeşil) + endeks kıyası notu.
 - 🧪 `tools/check.mjs` (sözdizimi + JSON + sw sürümü) · `tools/smoke.mjs` (jsdom: arayüz çizimi, bot verisi, AI TRADER kıyası, yakalanmamış hata) · `.github/workflows/check.yml` her push'ta ikisi + bot testleri.
+
+## 2026-11-30 — Koyu tema tamamen kaldırıldı (sw v133)
+- Başlıktaki 🌙/☀️ tema düğmesi ve koyu palet silindi; eski feybot_theme kaydı temizlenir. KART (bmcp) çıktı kutusu, MCP TARA paneli ve e-posta uyarı şablonu yeşil-beyaz temaya çevrildi. Koyu zemin rengi taraması: kalan yalnız yeşil düğmeler.
