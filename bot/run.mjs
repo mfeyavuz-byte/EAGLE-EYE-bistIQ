@@ -12,6 +12,7 @@ import { grokXSentiment, geminiAdvise, grokEnabled, geminiEnabled, llmDiag, grok
 import { positionScan } from "./position-scan.mjs";
 import { fetchNews } from "./news.mjs";
 import syms from "./symbols.json" with { type: "json" };
+import THEMES from "./themes.json" with { type: "json" };
 import SECTORS from "./sectors.json" with { type: "json" };
 import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
@@ -1007,6 +1008,19 @@ function divFlags(a) {
   if (H.length >= 2) { const i2 = H.at(-1), i1 = H.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].high > a[i1].high && R(i2) < R(i1) - 2 && j - i2 <= 15) { let nk = 1e9; for (let i = i1; i <= i2; i++) nk = Math.min(nk, c(i)); o.ndiv = c(j) < nk && c(j - 1) >= nk; } }
   return o;
 }
+// 🎨 TEMA SEPETLERİ (The New Money listesinden, 2026-11-29; bot/themes.json — 18 tema, 147 hisse, eşit ağırlık; yalnız likit üyeler, tema ≥3 üye)
+// ÖLÇÜM (5 yıl, theme.mjs; temalar 1 aylık getiriye göre sıralı): İLK 3 TEMA üyeleri 5g +%0.27 · 10g +%0.46 (net +0.22) ✓ (20g+ karışık) ·
+// SON 3 TEMA üyeleri 5g −%0.34 · 10g −%0.58 · 20g −%1.01 · 60g −%2.10 (her vadede 3 dönemde ✓) · tek lider tema 10g+ karışık.
+function themeCore(rows) {
+  const by = new Map(rows.map(r => [r.sym, r])), av = a => a.length ? +(a.reduce((p, v) => p + v, 0) / a.length).toFixed(2) : null;
+  const themes = Object.entries(THEMES).map(([n, mem]) => { const xs = mem.map(s => by.get(s)).filter(Boolean); if (xs.length < 3) return null;
+    const lead = [...xs].sort((p, q) => (q.r21 ?? -1e9) - (p.r21 ?? -1e9))[0];
+    return { n, k: xs.length, d1: av(xs.map(x => x.dr)), w1: av(xs.map(x => x.r5).filter(v => v != null)), m1: av(xs.map(x => x.r21).filter(v => v != null)), m3: av(xs.map(x => x.r63).filter(v => v != null)), lead: lead?.sym, mem: xs.map(x => x.sym) }; })
+    .filter(t => t && t.m1 != null).sort((p, q) => q.m1 - p.m1);
+  const pick = ts => ts.flatMap(t => t.mem.map(s => { const r = by.get(s); return { sym: s, c: r.c, atr: r.atr, dr: r.dr, theme: t.n }; }));
+  return { themes, themeTop: themes.length >= 6 ? pick(themes.slice(0, 3)) : [], themeBot: themes.length >= 6 ? pick(themes.slice(-3)) : [] };
+}
+const themeLine = k => k?.themes?.length >= 6 ? `🎨 TEMALAR (1 ay): en güçlü ${k.themes.slice(0, 3).map(t => `${t.n} ${pct(t.m1)}`).join(" · ")}\n   en zayıf ${k.themes.slice(-3).reverse().map(t => `${t.n} ${pct(t.m1)}`).join(" · ")} (ölçüm: güçlü 3 tema 10g +%0.5 · zayıf 3 tema 10g −%0.6, 5 yılda ✓)` : "";
 // Saf çekirdek (canlı shortTerm + portföy simülatörü AYNI kod): data = { SYM: günlük mumlar (son mum = değerlendirilen gün) }, x = XU100 günlük
 function shortCore(data, x) {
   if (!x || x.length < 2) return null;
@@ -1024,12 +1038,16 @@ function shortCore(data, x) {
       // aynı gün piyasaya +%0.58 (eğitim +0.57 / test +0.60), 3g +%0.45, 5g +%0.41. Kapanıştan alımda avantaj YOK (+%0.03) → kazanç limit fiyattan.
       if (up && cs[j] > m20 && cs[j] / m20 - 1 <= 0.04) m20l = +m20.toFixed(2); }
     const pa = paCore(a), tf = trendFlags(a), dv = divFlags(a), a50 = j >= 50 ? t.close > a.slice(j - 49, j + 1).reduce((p, b) => p + b.close, 0) / 50 : null;
-    rows.push({ sym: s, a50, pa, tf, dv, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
+    const rr = n => j >= n ? +((t.close / a[j - n].close - 1) * 100).toFixed(2) : null;
+    rows.push({ sym: s, r5: rr(5), r21: rr(21), r63: rr(63), a50, pa, tf, dv, c: t.close, dr: (t.close / pc - 1) * 100, pos: t.high > t.low ? (t.close - t.low) / (t.high - t.low) : 0.5, vr: v20 ? (t.volume || 0) / v20 : 0, rec: (t.close - t.low) / pc * 100, atr: tr / 14, avgVol: v20, tr3, m20l });
   }
   return { day: istDayOf(xt.ts), rev: xt.low <= xp * 0.99 && xt.close > xp, xDay: (xt.close / xp - 1) * 100, xLow: (xt.low / xp - 1) * 100,
     top: [...rows].sort((p, q) => q.rec - p.rec).slice(0, 10), strong: rows.filter(r => r.dr >= 4 && r.pos >= 0.8 && r.vr >= 1.5).sort((p, q) => q.dr - p.dr).slice(0, 10),
     pull3: rows.filter(r => r.tr3 && r.dr > -4).sort((p, q) => p.dr - q.dr).slice(0, 10),
     ma20: rows.filter(r => r.m20l && r.dr > -4).map(r => ({ sym: r.sym, c: r.c, lim: r.m20l, dist: (r.c / r.m20l - 1) * 100, stop: +(r.m20l - Math.min(r.atr, r.m20l * 0.05)).toFixed(2), tgt: +(r.m20l + Math.min(1.5 * r.atr, r.m20l * 0.075)).toFixed(2) })).sort((p, q) => p.dist - q.dist).slice(0, 8),
+    ...themeCore(rows),
+    movers: { up: [...rows].sort((p, q) => q.dr - p.dr).slice(0, 10).map(r => ({ sym: r.sym, c: r.c, dr: +r.dr.toFixed(2), vr: +r.vr.toFixed(1) })), down: [...rows].sort((p, q) => p.dr - q.dr).slice(0, 10).map(r => ({ sym: r.sym, c: r.c, dr: +r.dr.toFixed(2), vr: +r.vr.toFixed(1) })),
+      vol: rows.filter(r => r.vr >= 2).sort((p, q) => q.vr - p.vr).slice(0, 10).map(r => ({ sym: r.sym, c: r.c, dr: +r.dr.toFixed(2), vr: +r.vr.toFixed(1) })) },
     br50: (() => { const q = rows.filter(r => r.a50 != null); return q.length >= 50 ? +(q.filter(r => r.a50).length / q.length * 100).toFixed(1) : null; })(),
     pdiv: rows.filter(r => r.dv.pdiv && r.dr > -4).sort((p, q) => q.dr - p.dr).slice(0, 8), ndiv: rows.filter(r => r.dv.ndiv).sort((p, q) => p.dr - q.dr).slice(0, 10),
     trend: rows.filter(r => r.tf.s52 || r.tf.tt || r.tf.gold || r.tf.r70).map(r => ({ sym: r.sym, c: r.c, dr: r.dr, atr: r.atr, ...r.tf })),
@@ -1203,9 +1221,11 @@ const VSRC = {   // e: { ufuk(gün): MALİYET SONRASI (fiyat adımı + %0.1 kaym
   TT: { n: "trend şablonu", e: { 5: 0.04, 10: 0.31, 20: 0.69, 60: 1.80 } },
   TREND3: { n: "trendde 3g düşüş", e: { 5: 0.07, 10: 0.26, 20: 0.26 } },
   GUCLUAL: { n: "GÜÇLÜ AL (tarama, 2y)", e: { 10: 1.38 } },
+  LTEMA: { n: "lider tema üyesi (1 ay ilk 3)", e: { 5: 0.03, 10: 0.22 } },
   GOLD: { n: "altın kesişim", e: { 20: 0.76 } },
   WMA_AL: { n: "200 HMA geri çekilme", e: { 20: 1.71, 60: 6.99 } },
   R70: { n: "RSI14 70'i yukarı kesti", e: { 60: 1.30 } }, TTP: { n: "trend şablonunda MA50'ye çekilme", e: { 60: 1.14 } }, MOMP: { n: "60g momentum ilk %10", e: { 60: 0.99 } },
+  ZTEMA: { sat: 1, n: "zayıf tema üyesi (1 ay son 3)", e: { 5: 0.34, 10: 0.58, 20: 1.01, 60: 2.10 } },
   NDIV: { sat: 1, n: "RSI negatif uyumsuzluk + boyun", e: { 3: 0.64, 5: 0.79 } },
   UZAK: { sat: 1, n: "sert düşüş günü (≤−%4)", e: { 3: 0.81, 5: 1.03, 10: 1.10, 20: 1.27, 60: 1.57 } },
   "EW:IMP": { sat: 1, n: "Elliott itki bitti", e: { 20: 2.92, 60: 5.48 } }, "EW:TRI-": { sat: 1, n: "Elliott üçgen aşağı", e: { 5: 0.70 } },
@@ -1231,6 +1251,7 @@ function vadePicks(k, wl, ls, nAl = 10, nSat = 6) {
     for (const r of k.mom?.top || []) row("MOMP", r); for (const r of k.mom?.bot || []) add("MOMN", r.sym, { c: r.c });
     for (const r of k.weak || []) add("UZAK", r.sym, { c: r.c });
     for (const r of k.ndiv || []) add("NDIV", r.sym, { c: r.c });
+    for (const r of k.themeTop || []) row("LTEMA", r); for (const r of k.themeBot || []) add("ZTEMA", r.sym, { c: r.c });
     for (const r of k.paw || []) { if (r.k === "DTK!") add("TUZAK", r.sym, { c: r.c }); if (r.k === "W") add("W2", r.sym, { c: r.c }); if (r.k === "DIP") add("DIPW", r.sym, { c: r.c }); } }
   for (const r of ls?.gz || []) r.tier === "GÜÇLÜ AL" ? add("GUCLUAL", r.sym, { c: r.e, stop: r.s, tgt: r.t, fix: 1 }) : add("GUCLUSAT", r.sym, { c: r.e });
   for (const r of wl || []) { const c = +(r.lv * (1 + r.d / 100)).toFixed(2), sp = +(r.lv * 0.99).toFixed(2);
@@ -1292,6 +1313,8 @@ async function daySummary(st) {
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
   if (_vixNote) m += "\n\n" + _vixNote;
+  try { const k = await shortTermC(), tl = themeLine(k); if (tl) m += "\n\n" + tl; _site.themes = k?.themes || null; _site.movers = k?.movers || null; } catch (e) { console.error("Temalar:", e.message); }
+  try { const C = await calendarBuild(st); _site.takvim = C; const cl = calLine(C); if (cl) m += "\n\n" + cl; } catch (e) { console.error("Takvim:", e.message); }
   try { const R = await riskRadar(await shortTermC()); _site.radar = R; m += "\n\n" + radarLine(R); } catch (e) { console.error("Risk radarı:", e.message); }
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
   // 💼 PORTFÖYÜM en üstte (son taramanın SAT / GÜÇLÜ SAT sinyalleriyle)
@@ -1324,7 +1347,7 @@ async function runSummaryMode() {
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {
@@ -1415,6 +1438,20 @@ function macroToday(d) {
 }
 const istHM = () => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
 let _staleNote = "", _macroNote = "", _vixNote = "", _vix = null;
+// 📅 TAKVİM (The New Money listesi): 30 gün — TCMB/TÜİK (macro.json kuralı) + Borsa MCP ekonomik takvim (TR ve ABD, yüksek önem) + bilanço tarihleri
+// (takip listesi, portföy, son taramanın AL hisseleri; get_earnings). Bilgi — işlem kuralı değil.
+async function calendarBuild(st) {
+  const today = istDayOf(Date.now()), end = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), ev = [];
+  for (let t = Date.now(); ; t += 864e5) { const d = istDayOf(t); if (d > end) break; for (const x of macroToday(d)) ev.push({ d, t: x, c: "TR", k: "makro" }); }
+  for (const c of ["TR", "US"]) { const r = await mcpCall("get_economic_calendar", { country: c, period: "1m" }, 25000);
+    for (const e of (Array.isArray(r?.events) ? r.events : [])) if (e.date >= today && e.date <= end && (e.importance === "high" || c === "TR")) ev.push({ d: e.date, t: String(e.event || "").replace(/\s+/g, " ").trim(), c, k: "ekonomi", imp: e.importance, prev: e.previous ?? null }); }
+  const list = [...new Set([...WATCH.filter(s => !/^X(BANK|U\d{3}|USIN|UMAL|UHIZ)$/.test(s)), ...Object.keys(st?.my || {}), ...(st?.lastScan?.al || [])])].slice(0, 30);
+  for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(async s => { const r = await mcpCall("get_earnings", { symbol: s, market: "bist" }, 20000); const d = r?.next_earnings_date;
+    if (d && d >= today && d <= new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)) ev.push({ d, t: `${s} bilanço`, c: "TR", k: "bilanço", sym: s }); }));
+  const seen = new Set(); return ev.filter(e => { const key = e.d + e.t; return seen.has(key) ? false : seen.add(key); }).sort((p, q) => p.d < q.d ? -1 : p.d > q.d ? 1 : 0);
+}
+const calLine = ev => { const soon = ev.filter(e => e.d <= new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) && (e.k !== "ekonomi" || e.c === "TR" || e.imp === "high"));
+  return soon.length ? "📅 7 GÜNLÜK TAKVİM: " + soon.slice(0, 10).map(e => `${e.d.slice(8, 10)}.${e.d.slice(5, 7)} ${e.c === "US" ? "🇺🇸 " : ""}${e.t}`).join(" · ") : ""; };
 // 🛰 RİSK RADARI (kullanıcı isteği 2026-11-29) — BİLGİ PANELİ, işlem kararı DEĞİL. Eşikler önceden sabit (standart değerler).
 // ÖLÇÜM (5 yıl, radar.mjs; olay = XU100 sonraki 20 günde ≥%10 düşüş, taban TL %12.2 / dolar %17.5): hiçbir gösterge tabandan anlamlı iyi değil
 // (en iyisi MOVE 20g +%25: ×1.3 TL / ×1.2 $), düşüşlerin %57–60'ı alarm YOKKEN geldi, 2+ alarm günlerinden sonra 20g getiri ORTALAMADAN İYİ (+%6.0 vs +%3.4).
@@ -1609,6 +1646,7 @@ async function main() {
     // 1b) TAKİP LİSTESİ — kullanıcının hisseleri için ayrı trade önerisi mesajı (her raporda)
     try { await sendTG(await watchMsg(signals, bearRegime, st)); sent++; } catch (e) { console.error("Takip listesi:", e.message); }
     try { if (st && !_staleNote && await myAlerts(st, signals)) dirty = true; } catch (e) { console.error("Portföy uyarısı:", e.message); }
+    try { if (st && st.lastThemeDay !== st.dayKey) { const tl = themeLine(await shortTermC()); if (tl) { await sendTG(`🌅 GÜNÜN TEMALARI · ${fmtTime()}\n` + tl); st.lastThemeDay = st.dayKey; } } } catch (e) { console.error("Temalar:", e.message); }   // günün ilk raporu (sabah)
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
@@ -1725,5 +1763,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

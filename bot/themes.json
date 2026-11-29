@@ -1,0 +1,20 @@
+{
+  "🛡 Savunma": ["ASELS", "OTKAR", "SDTTR", "ALTNY"],
+  "☀️ Yenilenebilir enerji": ["ASTOR", "EUPWR", "YEOTK", "CWENE", "SMRTG", "GESAN", "ALFAS", "NATEN", "BIOEN", "MAGEN", "AYDEM", "ZOREN", "CANTE", "ESEN", "EUREN", "KONTR"],
+  "🔌 Elektrik ve gaz dağıtım": ["ENJSA", "AKSEN", "AYEN", "ODAS", "AHGAZ", "ENERY", "AKSUE", "AYGAZ"],
+  "🏦 Bankalar": ["AKBNK", "GARAN", "ISCTR", "YKBNK", "VAKBN", "HALKB", "ALBRK", "SKBNK", "QNBTR", "ICBCT", "TSKB"],
+  "📑 Sigorta ve aracı kurum": ["ANSGR", "TURSG", "AKGRT", "AGESA", "ANHYT", "RAYSG", "ISMEN", "A1CAP", "INFO"],
+  "✈️ Havacılık": ["THYAO", "PGSUS", "TAVHL", "CLEBI", "DOCO"],
+  "⛏ Metal ve madencilik": ["EREGL", "KRDMD", "ISDMR", "CEMTS", "BRSAN", "KCAER", "SARKY", "BURCE", "TRALT", "TRMET"],
+  "🚗 Otomotiv": ["FROTO", "TOASO", "DOAS", "KARSN", "TTRAK", "ASUZU", "JANTS", "EGEEN", "OTKAR"],
+  "🛒 Perakende": ["BIMAS", "MGROS", "SOKM", "MAVI"],
+  "🍞 Gıda ve içecek": ["ULKER", "CCOLA", "AEFES", "TATGD", "TUKAS", "BANVT", "PNSUT", "PINSU", "TBORG", "KENT", "TABGD"],
+  "🏢 Holdingler": ["KCHOL", "SAHOL", "DOHOL", "AGHOL", "ALARK", "TKFEN", "ENKAI", "GLYHO", "NTHOL"],
+  "🧪 Kimya ve petrokimya": ["TUPRS", "PETKM", "SASA", "AKSA", "HEKTS", "GUBRF", "ALKIM", "KORDS", "BAGFS"],
+  "🏠 GYO": ["EKGYO", "ISGYO", "TRGYO", "KLGYO", "PAGYO", "PSGYO", "AKSGY", "DGGYO", "ZRGYO"],
+  "🧱 Çimento": ["CIMSA", "OYAKC", "AKCNS", "NUHCM", "BTCIM", "BUCIM", "KONYA", "AFYON", "GOLTS", "BSOKE", "CMBTN"],
+  "📡 Telekom ve teknoloji": ["TCELL", "TTKOM", "LOGO", "KAREL", "NETAS", "ARDYZ", "MIATK", "INDES", "DGATE", "ALCTL"],
+  "⚽ Spor kulüpleri": ["BJKAS", "FENER", "GSRAY", "TSPOR"],
+  "🏥 Sağlık ve ilaç": ["MPARK", "DEVA", "ECILC", "SELEC", "GENIL"],
+  "🏭 Beyaz eşya": ["ARCLK", "VESTL", "VESBE"]
+}

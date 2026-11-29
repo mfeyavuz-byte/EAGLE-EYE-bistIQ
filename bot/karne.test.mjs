@@ -118,5 +118,14 @@ console.log("Canlı karne paneli + işlem maliyeti:");
   ok(K.curve.length === 2 && K.curve[0].v === 1.5 && K.curve[1].v === 0.9 && K.last[0].sym === "C", "birikimli R eğrisi gün gün (+1.5 → +0.9) · son sonuçlanan en üstte");
   ok(Math.abs(costPct(0.79) - 1.37) < 0.01 && Math.abs(costPct(314) - 0.18) < 0.01 && Math.abs(costPct(20) - 0.2) < 0.001, "maliyet: 0.79₺ ~%1.37 · 314₺ ~%0.18 · 20₺ (adım 0.02) %0.20");
 }
+console.log("Tema sepetleri (themeCore):");
+{
+  const { themeCore, themeLine } = await import("./run.mjs"), THM = JSON.parse((await import("node:fs")).readFileSync(new URL("./themes.json", import.meta.url), "utf8")), names = Object.keys(THM);
+  const rows = names.flatMap((n, i) => THM[n].map(sym => ({ sym, c: 10, atr: 0.3, dr: i * 0.1, r5: i, r21: i * 2, r63: i * 3 })));
+  const T = themeCore(rows);
+  ok(T.themes.length === names.length && T.themes[0].n === names.at(-1) && T.themes[0].m1 === (names.length - 1) * 2, "temalar 1 aylık getiriye göre sıralı (en güçlü ilk)");
+  ok(T.themeTop.every(r => T.themes.slice(0, 3).some(t => t.n === r.theme)) && T.themeBot.every(r => T.themes.slice(-3).some(t => t.n === r.theme)) && T.themeTop.length > 0, "ilk 3 / son 3 temanın üyeleri ayrı listede");
+  ok(themeLine(T).includes("en güçlü") && themeLine({ themes: T.themes.slice(0, 3) }) === "", "tema satırı · <6 temada satır yok");
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
