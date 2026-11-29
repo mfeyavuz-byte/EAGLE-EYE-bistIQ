@@ -1258,3 +1258,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-30 — Koyu tema tamamen kaldırıldı (sw v133)
 - Başlıktaki 🌙/☀️ tema düğmesi ve koyu palet silindi; eski feybot_theme kaydı temizlenir. KART (bmcp) çıktı kutusu, MCP TARA paneli ve e-posta uyarı şablonu yeşil-beyaz temaya çevrildi. Koyu zemin rengi taraması: kalan yalnız yeşil düğmeler.
+
+## 2026-11-30 — Telefon bildirimi kolay kurulum (sw v134)
+- Ortak akış `_pushSub/_pushState/_pushTest`. NotifBanner: her sayfada alt kart (ana ekran uygulamasında izin/abonelik yoksa) → 🔔 Aç → izin + abonelik + "/bildirim {…}" kopyala → ✈️ Telegram'ı aç → Gönderdim ✓ (Sonra = 7 gün gizle). SENKRON kartı: açık/kapalı durumu, 📲 yerel deneme bildirimi, Telegram düğmesi, /bildirim sil notu. Bot tarafı değişmedi (/bildirim kaydeder + deneme push).

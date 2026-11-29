@@ -11,7 +11,8 @@ const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pr
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? {} : () => {} });
-    Object.defineProperty(w.navigator, "serviceWorker", { value: { register: async () => ({}), ready: new Promise(() => {}), addEventListener() {} } });
+    Object.defineProperty(w.navigator, "serviceWorker", { value: { register: async () => ({}), ready: Promise.resolve({ pushManager: { getSubscription: async () => null }, showNotification: async () => {} }), addEventListener() {} } });
+    w.PushManager = class {};
     w.Notification = class { static permission = "default"; static requestPermission = async () => "default"; };
     w.scrollTo = () => {};
   } });
@@ -19,6 +20,7 @@ const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
 const chk = [];
+chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı (izin yokken her sayfada)"]);
 chk.push([len > 20000, `arayüz çizildi (${len} karakter)`]);
 chk.push([!!w.document.querySelector(".desk-only"), "kenar menüsü var"]);
 let lv = null, oh = null; try { lv = await w.eval("_liveLoad()"); } catch (e) { errs.push("_liveLoad: " + e.message); }
