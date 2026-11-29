@@ -1238,3 +1238,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Bot: `fetchSpark` (Yahoo spark, 20 hisse/istek) → 617 hisse ~1,5 sn. `liveSave()` grafik gist'ine (ptr.hist) `live.json` yazar: {ts,t0,d:{SYM:[fiyat,dünküKapanış,zaman,[15dk sıra],[kapanış]]}} (~210 KB).
   Seansta her taramada + taramalar arası 5 dk'da bir (`EAGLE_MODE=live`, iş akışında sleep 900 → 300+300+270) + gün sonu (kapanış).
 - Uygulama: `_liveLoad/_liveGet` (dakikalık önbellek atlatma, 5 sn zaman aşımı). Liste fiyatları önce canlı dosyadan. MidasChart: 1G bugünkü 15 dk (taban = dünkü kapanış), 1H son 5 seans + bugün, günlük/uzun aralıklarda son nokta canlı fiyat; altta 1G/1H/1A/3A/1Y/5Y değişim şeridi (dokununca aralık açılır). gistRaw raw okumasına 5 sn zaman aşımı.
+
+## 2026-11-29 — Kartal gözü simgesi (sw v130)
+- Eski eagle-logo.png kartal başı yeni renklere çevrildi: koyu yeşil #224729 ana hatlar, fıstık #9BCD9D çizgiler, #231F20 göz bebeği, beyaz zemin; renk katmanları yumuşatılıp köşeler yuvarlandı (ana hatlar aynı). icon-192/512 + apple-touch-icon yeniden üretildi; bağlantılara ?v=3 (iOS eski simgeyi önbellekten vermesin), manifest purpose "any" (Android daire kırpmasın). Uygulama içi bildirim simgesi bist-logo.png → icon-192.png.
