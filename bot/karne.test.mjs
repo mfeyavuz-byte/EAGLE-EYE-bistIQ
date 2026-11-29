@@ -127,5 +127,22 @@ console.log("Tema sepetleri (themeCore):");
   ok(T.themeTop.every(r => T.themes.slice(0, 3).some(t => t.n === r.theme)) && T.themeBot.every(r => T.themes.slice(-3).some(t => t.n === r.theme)) && T.themeTop.length > 0, "ilk 3 / son 3 temanın üyeleri ayrı listede");
   ok(themeLine(T).includes("en güçlü") && themeLine({ themes: T.themes.slice(0, 3) }) === "", "tema satırı · <6 temada satır yok");
 }
+console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
+{
+  const { ideasLoad, ohlcSave } = await import("./run.mjs"), real = globalThis.fetch, calls = []; let rawOk = true;
+  globalThis.fetch = async (u, o = {}) => { u = String(u); calls.push((o.method || "GET") + " " + u.replace("https://api.github.com", ""));
+    if (u.endsWith("/gists/id") && (o.method || "GET") === "GET") return J({ files: { "eagle_ideas.json": { truncated: true, content: "", raw_url: "https://raw/ideas" }, ...(globalThis.__ptr ? { "eagle_ptr.json": { content: JSON.stringify(globalThis.__ptr) } } : {}) } });
+    if (u === "https://raw/ideas") return rawOk ? new Response(JSON.stringify({ open: [{ sym: "RAW" }], closed: [] })) : new Response("", { status: 500 });
+    if (u.endsWith("/gists") && o.method === "POST") return J({ id: "OHLCID" });
+    return J({}); };
+  let b = await ideasLoad(); ok(b && b.open[0]?.sym === "RAW", "içeriği kesilmiş dosya raw_url'den TAM okunur (eskiden boş = 'dosya yok' sayılıyordu)");
+  rawOk = false; b = await ideasLoad(); ok(b === null, "raw da alınamazsa OKUNAMADI (null) — asla boş/ilk kez sayılmaz");
+  const bars = Array.from({ length: 300 }, (_, i) => ({ ts: Date.parse("2026-01-01") + i * 864e5, open: 1, high: 1, low: 1, close: 1, volume: 1 })), dm = new Map(Array.from({ length: 60 }, (_, i) => ["S" + i, bars]));
+  calls.length = 0; await ohlcSave(dm);
+  ok(calls.some(c => c === "POST /gists") && calls.some(c => c.startsWith("PATCH /gists/id")), "ilk kayıt: ayrı gist oluşturulur + ana gist'e işaretçi yazılır, eski büyük dosya silinir");
+  globalThis.__ptr = { ohlc: "OHLCID" }; calls.length = 0; await ohlcSave(dm);
+  ok(calls.some(c => c === "PATCH /gists/OHLCID") && !calls.some(c => c === "POST /gists"), "sonraki kayıtlar yalnız ayrı gist'i günceller (ana gist büyümez)");
+  globalThis.fetch = real; delete globalThis.__ptr;
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

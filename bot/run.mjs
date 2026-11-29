@@ -159,9 +159,13 @@ async function gistGet(file, fallback) {
       signal: AbortSignal.timeout(20000),   // takılan bağlantı run'ı dakikalarca kilitlemesin (zaman aşımı → READ_FAILED: güvenli)
     });
     if (!r.ok) { gistErr = r.status; console.error(`[Gist] okunamadı: HTTP ${r.status}`); return READ_FAILED; }   // boş SAYMA
-    const g = await r.json();
-    const c = g.files?.[file]?.content;
-    return c ? JSON.parse(c) : fallback;           // gist var, dosya yok = gerçekten ilk kez
+    const g = await r.json(), fo = g.files?.[file];
+    if (!fo) return fallback;                       // gist var, dosya yok = gerçekten ilk kez
+    let c = fo.content;
+    // 2026-11-29 KRİTİK: GitHub gist yanıtında toplam ~1 MB'tan sonraki dosyaların içeriği BOŞ gelir (truncated:true) → eskiden "dosya yok" sayılıyordu
+    // (site verisi sıfırlanıyordu; durum dosyası boş okunsa AI TRADER sıfırlanabilirdi). Artık tam içerik raw_url'den; alınamazsa READ_FAILED.
+    if (fo.truncated || !c) { try { const rr = await fetch(fo.raw_url, { headers: { Authorization: "Bearer " + GIST_TOKEN }, signal: AbortSignal.timeout(20000) }); if (!rr.ok) throw new Error("raw " + rr.status); c = await rr.text(); } catch (e) { console.error(`[Gist] ${file} tam içerik alınamadı: ${e.message}`); return READ_FAILED; } }
+    return c ? JSON.parse(c) : fallback;
   } catch (e) { gistErr = gistErr || -1; console.error("[Gist] okuma hatası:", e.message); return READ_FAILED; }   // durum bilinmiyor
 }
 async function gistPut(files) {
@@ -393,7 +397,15 @@ async function ohlcSave(dm) {
   if (dm.size < 50) return false;
   const x = await fetchDaily("XU100").catch(() => []); if (x.length) dm.set("XU100", x);
   const d = {}; for (const [sym, a] of dm) { const b = a.slice(-260); d[sym] = { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }; }
-  await gistPut({ "eagle_ohlc.json": { content: JSON.stringify({ ts: Date.now(), n: Object.keys(d).length, d }) } }); return true;
+  // AYRI GİST (2026-11-29): 2 MB'lık dosya ana gist'te kalınca diğer dosyaların içeriği boş dönüyordu → kendi gist'inde tutulur.
+  if (!GIST_TOKEN || !GIST_ID) return false;
+  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, body = JSON.stringify({ ts: Date.now(), n: Object.keys(d).length, d });
+  let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return false;
+  if (!ptr.ohlc) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ public: false, description: "EAGLE EYE — günlük veri (uygulama hızlı tarama)", files: { "eagle_ohlc.json": { content: body } } }) });
+    if (!r.ok) { console.error("OHLC gist oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, ohlc: (await r.json()).id };
+    await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) }, "eagle_ohlc.json": null }); return true; }   // işaretçi + eski büyük dosyayı ana gist'ten sil
+  const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_ohlc.json": { content: body } } }) });
+  if (!r.ok) console.error("OHLC gist yazılamadı: HTTP " + r.status); return r.ok;
 }
 
 // ---------- Performans analitiği (beklenti / drawdown / Sharpe) ----------
