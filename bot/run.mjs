@@ -14,6 +14,7 @@ import { positionScan } from "./position-scan.mjs";
 import { fetchNews } from "./news.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import THEMES from "./themes.json" with { type: "json" };
+import ALLSYMS from "./allsymbols.json" with { type: "json" };   // uygulamada aranabilen tüm hisseler (grafik verisi)
 import SECTORS from "./sectors.json" with { type: "json" };
 import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
@@ -408,16 +409,22 @@ async function ohlcSave(dm) {
   if (!r.ok) console.error("OHLC gist yazılamadı: HTTP " + r.status); return r.ok;
 }
 
-// 📈 GRAFİK UZUN DÖNEM (2026-11-29): uygulamada çizgi grafiğin 5Y / Tümü aralıkları için 197 hisse + XU100 → 5 yıl HAFTALIK + tüm zamanlar AYLIK kapanış.
-// Gün sonunda 1 kez, OHLC ile aynı ayrı gist'e "eagle_hist.json" (ana gist küçük kalır). Yalnız zaman + kapanış (çizgi grafik için yeterli).
+// 📈 GRAFİK VERİSİ — TÜM ARANABİLİR HİSSELER (2026-11-29): uygulamada aranabilen 616 hissenin (bot/allsymbols.json) her biri için gün sonunda
+// hisse başına küçük dosya "h_<SEMBOL>.json" (son 260 gün günlük + 5 yıl haftalık + tüm zamanlar aylık kapanış) → AYRI gist (ptr.hist).
+// Uygulama yalnız açılan hissenin dosyasını çeker (~25 KB). Ana gist küçük kalır; 80'er dosyalık parçalar halinde yazılır.
 async function histSave() {
-  if (!GIST_TOKEN || !GIST_ID) return false; const ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED || !ptr.ohlc) return false;
-  const d = {}, list = [...syms, "XU100"];
-  for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => { const [w, m] = await Promise.all([fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => [])]);
-    const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanınca 0 olan çok eski fiyatlar atılır */ if (w.length || m.length) d[s] = { w: pk(w), m: pk(m) }; }));
-  if (Object.keys(d).length < 50) return false;
-  const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json" }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_hist.json": { content: JSON.stringify({ ts: Date.now(), n: Object.keys(d).length, d }) } } }) });
-  if (!r.ok) console.error("Uzun dönem grafik verisi yazılamadı: HTTP " + r.status); return r.ok;
+  if (!GIST_TOKEN || !GIST_ID) return false; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return false;
+  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100"])];
+  const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanıp 0 olan çok eski fiyatlar atılır */
+  for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => {
+    const [d, w, m] = await Promise.all([fetchDaily(s).catch(() => []), fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => [])]); if (d.length < 5 && m.length < 5) return;
+    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m) }) }; }));
+  const names = Object.keys(files); if (names.length < 100) { console.log(`⚠ Grafik verisi: yalnız ${names.length} hisse — yazılmadı.`); return false; }
+  if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar" } } }) });
+    if (!r.ok) { console.error("Grafik gist'i oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, hist: (await r.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); }
+  let ok = 0; for (let i = 0; i < names.length; i += 80) { const part = Object.fromEntries(names.slice(i, i + 80).map(n => [n, files[n]]));
+    const r = await fetch("https://api.github.com/gists/" + ptr.hist, { method: "PATCH", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ files: part }) }); if (r.ok) ok += Object.keys(part).length; else console.error("Grafik gist'i yazılamadı: HTTP " + r.status); }
+  console.log(`Grafik verisi yazıldı: ${ok}/${names.length} hisse`); return ok > 0;
 }
 
 // ---------- Performans analitiği (beklenti / drawdown / Sharpe) ----------
