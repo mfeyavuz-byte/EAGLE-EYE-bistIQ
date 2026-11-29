@@ -1244,3 +1244,14 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-29 — Sanal trader performans grafiği (sw v131)
 - Recharts alanı yerine EqChart (MidasChart görünümü): beyaz kart, büyük değer + dönem değişimi, parmakla gezdirilen dikey çizgi, iş günü bazında kesintisiz çizgi (işlemsiz günler önceki değerle), dönem başı kesikli çizgi, sağ eksen 400K–600K sabit (değer dışına çıkarsa genişler).
+
+## 2026-11-29 — Geliştirme paketi (sw v132)
+- 🆚 Endeks kıyası: `benchObj/benchLine` (st.xuStart → st.xuLast). /performans, gün sonu özeti, site (eagle_signals.bench → not), uygulama AI TRADER (otomatik; XU100 canlı/ohlc). İlk ölçüm: sanal trader −%1,7 · XU100 −%24,4 → +22,7 puan.
+- Boyutlandırma/çıkış: botun AI TRADER'ı ZATEN işlem başına sabit % risk (ATR stop) + başabaş + ATR iz süren stop + yarı kâr + zaman stopu kullanıyor (uygulamadaki %8/15/25 kodu kapalı eski trader). Değişiklik yok.
+- ⚡ `quickAlerts`: seansta 5 dk'da bir (EAGLE_MODE=live) /alarm fiyat alarmları (tek seferlik, sembol başına ≤5) + PORTFÖYÜM fiyat uyarıları (girişin %8 altı · gün ≤−%4; günde 1). 15 dk taramasında yalnız alarmlar (portföy tam uyarısı myAlerts'te).
+- `/alarm SEMBOL FİYAT` · `/alarm` (liste) · `/alarm sil SEMBOL`.
+- live.json AYRI gist'e (ptr.live; ilk yazışta oluşturulur) → grafik gist'i sürüm geçmişiyle şişmez. Uygulama/site p.live||p.hist okur.
+- Uygulama liste döngüsü: canlı dosya tazeyse (seansta ≤12 dk) aracılardan 15 dk verisi hisse başına en çok 5 dk'da bir (eskiden dakikada bir).
+- Recharts kaldırılamaz: RSI/MACD grafiklerinde kullanılıyor.
+- Site: fikir satırlarında "son X₺ ±%" (canlı dosya; SAT satırında düşüş yeşil) + endeks kıyası notu.
+- 🧪 `tools/check.mjs` (sözdizimi + JSON + sw sürümü) · `tools/smoke.mjs` (jsdom: arayüz çizimi, bot verisi, AI TRADER kıyası, yakalanmamış hata) · `.github/workflows/check.yml` her push'ta ikisi + bot testleri.

@@ -142,7 +142,31 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   ok(calls.some(c => c === "POST /gists") && calls.some(c => c.startsWith("PATCH /gists/id")), "ilk kayıt: ayrı gist oluşturulur + ana gist'e işaretçi yazılır, eski büyük dosya silinir");
   globalThis.__ptr = { ohlc: "OHLCID" }; calls.length = 0; await ohlcSave(dm);
   ok(calls.some(c => c === "PATCH /gists/OHLCID") && !calls.some(c => c === "POST /gists"), "sonraki kayıtlar yalnız ayrı gist'i günceller (ana gist büyümez)");
+  // ⚡ canlı fiyat: ayrı gist (ptr.live) — ilk yazışta oluşturulur, sonra yalnız o güncellenir; spark verisi geri döner (anlık uyarılar için)
+  const { liveSave } = await import("./run.mjs"), f0 = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => { u = String(u); if (/finance\/spark/.test(u)) { calls.push("SPARK"); const sy = decodeURIComponent(u.match(/symbols=([^&]+)/)[1]).split(",");
+      return J({ spark: { result: sy.map(s => ({ symbol: s, response: [{ meta: { regularMarketPrice: 10, chartPreviousClose: 9.5, regularMarketTime: 1 }, timestamp: [1000, 1900], indicators: { quote: [{ close: [9.6, 10] }] } }] })) } }); }
+    if (u.endsWith("/gists") && o.method === "POST") { calls.push("POST /gists"); return J({ id: "LIVEID" }); } return f0(u, o); };
+  globalThis.__ptr = { ohlc: "OHLCID" }; calls.length = 0; let S = await liveSave();
+  ok(S && S.THYAO?.p === 10 && S.THYAO.pc === 9.5 && calls.includes("POST /gists") && calls.some(c => c.startsWith("PATCH /gists/id")), "canlı fiyat: ilk yazışta ayrı gist + işaretçi, spark verisi döner");
+  globalThis.__ptr = { ohlc: "OHLCID", live: "LIVEID" }; calls.length = 0; S = await liveSave();
+  ok(S && calls.some(c => c === "PATCH /gists/LIVEID") && !calls.includes("POST /gists") && !calls.some(c => c.startsWith("PATCH /gists/id")), "canlı fiyat: sonraki yazışlar yalnız canlı gist'i günceller (ana gist'e dokunmaz)");
   globalThis.fetch = real; delete globalThis.__ptr;
+}
+// ---- 🆚 endeks kıyası + ⚡ anlık uyarılar (alarm / portföy stop) ----
+{
+  const R = await import("./run.mjs");
+  const st = { cash: 400000, start: 500000, pos: { AAA: { lot: 1000, entry: 90, last: 100 } }, xuStart: 14000, xuLast: 10500, startDate: "2026-06-18" };
+  const b = R.benchObj(st); ok(b && b.p === 0 && b.x === -25 && b.a === 25, "endeks kıyası: portföy 0, XU100 −%25 → fark +25 puan");
+  ok(/endeksi geçiyor/.test(R.benchLine(st)), "kıyas satırı: endeksi geçiyor");
+  ok(R.benchObj({ cash: 1, start: 1, pos: {} }) === null, "xuStart yoksa kıyas yok");
+  const s2 = { alarms: { THYAO: [{ px: 320, up: true }, { px: 300, up: false }] }, my: { ASELS: { e: 100 } } };
+  const S = { THYAO: { p: 321, pc: 315 }, ASELS: { p: 91, pc: 96 } };
+  const n = await R.quickAlerts(s2, S);
+  ok(n === 2, "alarm ≥320 tetiklendi + ASELS girişin %8 altı/sert düşüş (" + n + ")");
+  ok(s2.alarms.THYAO.length === 1 && s2.alarms.THYAO[0].px === 300, "tetiklenen alarm silindi, diğeri kaldı");
+  ok(await R.quickAlerts(s2, S) === 0, "aynı gün aynı portföy uyarısı tekrar gönderilmez");
+  ok(await R.quickAlerts({ my: { ASELS: { e: 100 } } }, S, true) === 0, "alarmsOnly: portföy uyarısı 15 dk taramasına bırakılır");
 }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

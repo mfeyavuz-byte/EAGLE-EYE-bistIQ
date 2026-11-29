@@ -61,7 +61,12 @@ var pc=function(v){return v==null||!isFinite(v)?"":'<span class="'+(v>=0?"pos":"
 var ago=function(ts){if(!ts)return "";var m=Math.round((Date.now()-ts)/6e4);return m<60?m+" dk önce":m<1440?Math.round(m/60)+" sa önce":Math.round(m/1440)+" gün önce"};
 var when=function(ts){return ts?new Date(ts).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" ("+ago(ts)+")":"–"};
 function tierTag(t){var s=/SAT/.test(t);return '<span class="tag '+(s?"t-sat":"t-al")+'">'+(/GÜÇLÜ/.test(t)?(s?"🔴🔴 ":"🟢🟢 "):(s?"🔴 ":"🟢 "))+esc(t)+"</span>"}
-function lvl(e,t,s){return '<span class="lv">giriş <b>'+n(e)+'₺</b> · hedef <b>'+n(t)+'₺</b> · stop <b>'+n(s)+"₺</b></span>"}
+function lvl(e,t,s){return '<span class="lv">giriş <b>'+n(e)+'₺</b> · hedef <b>'+n(t)+'₺</b> · stop <b>'+n(s)+'₺</b><span class="now" data-e="'+(+e||0)+'"></span></span>'}
+/* ⚡ fikirlerin anlık kâr/zararı: bot canlı fiyat dosyası (seansta 5 dk'da bir; seans dışında kapanış) */
+async function liveMark(){try{var mn=Math.floor(Date.now()/6e4),R="https://gist.githubusercontent.com/mfeyavuz-byte/",pr=await (await fetch(R+GIST+"/raw/eagle_ptr.json?t="+mn)).json(),id=pr&&(pr.live||pr.hist);if(!id)return;
+  var lv=await (await fetch(R+id+"/raw/live.json?t="+mn)).json();if(!lv||!lv.d)return;
+  [].forEach.call(document.querySelectorAll(".now"),function(el){var row=el.closest(".row"),sy=row&&row.querySelector(".sym"),q=sy&&lv.d[sy.textContent.trim()],e=+el.dataset.e;if(!q||!(q[0]>0)||!(e>0))return;
+    var c=(q[0]/e-1)*100,good=row.querySelector(".t-sat")?c<=0:c>=0;el.innerHTML=' · son <b>'+n(q[0])+'₺</b> <span style="color:'+(good?"#387744":"#D54D4D")+';font-weight:700">'+(c>=0?"+":"")+c.toFixed(1).replace(".",",")+"%</span>"})}catch(e){}}
 function list(rows,fn,show,id){if(!rows||!rows.length)return '<div class="empty">Şu an yok.</div>';var h=rows.slice(0,show).map(fn).join("");if(rows.length>show)h+='<div id="'+id+'" hidden>'+rows.slice(show).map(fn).join("")+'</div><button class="more" data-x="'+id+'">Tümünü göster ('+rows.length+")</button>";return h}
 function sec(id,title,sub,body){return '<section id="s-'+id+'"><h2>'+title+"</h2>"+(sub?'<div class="sub">'+sub+"</div>":"")+body+"</section>"}
 var SEC=[],TABS=[["gun","⏱ Gün içi"],["3g","⚡ 2–3 gün"],["5g","📅 Haftalık"],["10g","📅 2 hafta"],["20g","🗓 Aylık"],["60g","📆 3 aylık"],["piyasa","📊 Piyasa"],["genel","🎯 Genel"],["all","Tümü"]];
@@ -73,6 +78,7 @@ function render(d){
   var sc=d.scan||{},k=d.kisa,notes="";
   $("meta").textContent=(sc.vix!=null?"VIX "+(+sc.vix).toFixed(1)+" · ":"")+"Tarama: "+when(sc.t)+" · Gün sonu: "+(k&&k.day?k.day:"–")+" · Son güncelleme: "+when(d.ts);
   if(sc.stale)notes+='<div class="note">⚠ '+esc(sc.stale)+"</div>";
+  if(d.bench&&d.bench.s){var B=d.bench,F=function(v){return (v>=0?"+":"")+(+v).toFixed(1).replace(".",",")+"%"};notes+='<div class="note">🆚 '+esc(B.s)+"'ten beri: sanal trader <b>"+F(B.p)+"</b> · XU100 <b>"+F(B.x)+'</b> → fark <b style="color:'+(B.a>=0?"#387744":"#D54D4D")+'">'+(B.a>=0?"+":"")+(+B.a).toFixed(1).replace(".",",")+" puan</b>"+(B.a>=0?" (endeksi geçiyor)":" (endeksin gerisinde)")+"</div>"}
   if(sc.macro)notes+='<div class="note">📅 '+esc(sc.macro)+"</div>";
   if(sc.vixNote)notes+='<div class="note">'+esc(sc.vixNote)+"</div>";
   if(sc.bear)notes+='<div class="note">🐻 Endeks düşüş rejiminde: AL sinyallerinde temkin.</div>';
@@ -151,13 +157,13 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 async function load(){
   $("meta").textContent="Yükleniyor…";
   try{
-    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){var d0=JSON.parse(tx);render(d0);try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
+    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){var d0=JSON.parse(tx);render(d0);liveMark();try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
     var r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
     if(!r.ok)throw new Error("GitHub HTTP "+r.status+(r.status===403?" (saatlik okuma sınırı; biraz sonra dene)":""));
     var g=await r.json(),f=g.files&&g.files["eagle_signals.json"];
     if(!f)throw new Error("Bot henüz site verisi yazmadı (ilk taramadan sonra görünür).");
     var c=f.truncated?await (await fetch(f.raw_url,{cache:"no-store"})).text():f.content;
-    var d=JSON.parse(c);render(d);try{localStorage.setItem("bot_page_cache",c)}catch(e){}
+    var d=JSON.parse(c);render(d);liveMark();try{localStorage.setItem("bot_page_cache",c)}catch(e){}
   }catch(e){
     var cc=null;try{cc=localStorage.getItem("bot_page_cache")}catch(_){}
     if(cc){try{render(JSON.parse(cc))}catch(_){}}

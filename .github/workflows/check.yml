@@ -1,0 +1,24 @@
+name: Kontrol (her push)
+# Her push'ta: sözdizimi (bot · uygulama · site · servis çalışanı) + bot testleri + uygulama duman testi (jsdom, gerçek veri).
+# Kırmızı ✗ = siteye hatalı kod çıktı demek → düzeltilmeli. Botun kendisini (trade.yml) ETKİLEMEZ.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Sözdizimi
+        run: node tools/check.mjs
+      - name: Bot testleri
+        run: for t in bot/*.test.mjs; do echo "== $t"; node "$t" > /tmp/t.log 2>&1 || { tail -40 /tmp/t.log; exit 1; }; tail -1 /tmp/t.log; done
+      - name: Uygulama duman testi
+        run: npm i --prefix /tmp/jd jsdom@24 --no-audit --no-fund --silent && JSDOM_DIR=/tmp/jd node tools/smoke.mjs
