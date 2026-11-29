@@ -218,7 +218,7 @@ function NotifSetup(){const[st,setSt]=useState(""),[code,setCode]=useState(""),o
   const go=async()=>{try{setSt("İzin isteniyor…");const p=await Notification.requestPermission();if(p!=="granted"){setSt("Bildirim izni verilmedi. Ayarlar → Bildirimler'den açabilirsin.");return}
     const reg=await navigator.serviceWorker.ready,b=VAPID_PUBLIC.replace(/-/g,"+").replace(/_/g,"/"),raw=atob(b+"===".slice((b.length+3)%4)),key=new Uint8Array([...raw].map(c=>c.charCodeAt(0)));
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:!0,applicationServerKey:key});
-    const txt="/push "+JSON.stringify(sub);setCode(txt);try{await navigator.clipboard.writeText(txt);setSt("✅ Kopyalandı. Telegram'da bota yapıştırıp gönder — telefona deneme bildirimi gelecek.")}catch(e){setSt("Aşağıdaki metni kopyalayıp Telegram'da bota gönder.")}}catch(e){setSt("Hata: "+(e.message||e))}};
+    const txt="/bildirim "+JSON.stringify(sub);setCode(txt);try{await navigator.clipboard.writeText(txt);setSt("✅ Kopyalandı. Telegram'da bota yapıştırıp gönder — telefona deneme bildirimi gelecek.")}catch(e){setSt("Aşağıdaki metni kopyalayıp Telegram'da bota gönder.")}}catch(e){setSt("Hata: "+(e.message||e))}};
   return React.createElement("div",{style:{background:"#ffffff",border:"1px solid "+T.border,borderRadius:8,padding:"14px",marginBottom:14}},
     React.createElement("div",{style:{fontSize:16,fontWeight:700,color:T.text,marginBottom:4}},"🔔 Telefon bildirimleri"),
     React.createElement("div",{style:{fontSize:12,color:T.muted,marginBottom:10}},"Yeni AL, portföy uyarısı ve gün sonu özeti doğrudan bu telefona gelir (Telegram'a ek)."),
