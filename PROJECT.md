@@ -1241,3 +1241,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-29 — Kartal gözü simgesi (sw v130)
 - Eski eagle-logo.png kartal başı yeni renklere çevrildi: koyu yeşil #224729 ana hatlar, fıstık #9BCD9D çizgiler, #231F20 göz bebeği, beyaz zemin; renk katmanları yumuşatılıp köşeler yuvarlandı (ana hatlar aynı). icon-192/512 + apple-touch-icon yeniden üretildi; bağlantılara ?v=3 (iOS eski simgeyi önbellekten vermesin), manifest purpose "any" (Android daire kırpmasın). Uygulama içi bildirim simgesi bist-logo.png → icon-192.png.
+
+## 2026-11-29 — Sanal trader performans grafiği (sw v131)
+- Recharts alanı yerine EqChart (MidasChart görünümü): beyaz kart, büyük değer + dönem değişimi, parmakla gezdirilen dikey çizgi, iş günü bazında kesintisiz çizgi (işlemsiz günler önceki değerle), dönem başı kesikli çizgi, sağ eksen 400K–600K sabit (değer dışına çıkarsa genişler).
