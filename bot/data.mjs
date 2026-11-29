@@ -48,6 +48,7 @@ export async function fetchSpark(list, conc = 6) {
   for (let i = 0; i < parts.length; i += conc) await Promise.all(parts.slice(i, i + conc).map(one));
   return out;
 }
+export const fetchRange = (sym, interval, range) => yfetch(sym, interval, range);   // artımlı grafik verisi (kısa aralık)
 export const fetchDaily = sym => yfetch(sym,'1d','2y');
 export const fetchVix = () => yfetch('^VIX','1d','1mo');
 export const fetchGlobal = sym => yfetch(sym,'1d','3mo');

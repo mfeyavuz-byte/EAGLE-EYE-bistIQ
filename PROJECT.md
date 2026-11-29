@@ -1270,3 +1270,8 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 6. ⭐ izleme listesi uygulamada zaten var (Favoriler, ☆) → sitede favori satırları ⭐ + "⭐ Favorilerim" süzgeci (aynı köken localStorage feybot_favs).
 7. Sürüm: bot site verisine `ver` (GITHUB_SHA kısa) yazar; site "Bot sürümü … · Site/uygulama vN" (sw.js'ten).
 - Duman testi genişledi: grafik çizgileri, #/h/ linki, openSym, site arama/favori/sürüm.
+
+## 2026-11-30 — Veri hafızası + push sonrası otomatik akış (sw v136)
+- histSave artımlı: kayıtlı h_SYM okunur, yalnız 1 ay günlük / 3 ay haftalık / 6 ay aylık çekilip birleştirilir (kayıt yok/10 günden eski → tam çekim; çekim başarısız → eski korunur). Test: scratchpad hs.mjs mantığı.
+- trade.yml push tetiği (bot/standalone/iş akışı değişince): seansta döngü; seans dışında EAGLE_MODE=data (canlı fiyat + grafik hafızası 20 sa'ten eskiyse) + komutlar.
+- Uygulama _symGet: açılan hissenin dosyası telefonda 6 sa (localStorage feybot_h_*; ağ yoksa eskisi; kota dolarsa eskiler silinir).
