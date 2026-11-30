@@ -1336,4 +1336,4 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-12-01 — Kapanış fiyatı hatası (sw v149)
 - HATA: eagle_ohlc son seans taramasında (~17:45) kalıyordu → uygulama (günlük grafik son mumu, HİSSE TARA, hisse ekranı) 18:10 kapanışı yerine seans içi fiyat gösteriyordu (30 Kasım: 19 hissenin 15'inde fark, EREGL 30,62 vs 32,66). Düzeltme: gün sonu 18:20 → 18:40 (gate 1120, telafi 1120); gün sonunda syms günlük verisi tekrar çekilip ohlcSave; uygulama _ohlcLoad aynı günün son mumunu canlı dosyadaki daha yeni fiyatla düzeltir.
-- BOT sekmesi simgesi 🦅 → 📱 (uygulama + site başlığı).
+- BOT sekmesi simgesi 🦅 → 📱 (yalnız uygulamadaki BOT sekmesi; site başlığı 🦅 kaldı).
