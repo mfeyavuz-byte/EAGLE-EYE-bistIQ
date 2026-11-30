@@ -20,5 +20,7 @@ jobs:
         run: node tools/check.mjs
       - name: Bot testleri
         run: for t in bot/*.test.mjs; do echo "== $t"; node "$t" > /tmp/t.log 2>&1 || { tail -40 /tmp/t.log; exit 1; }; tail -1 /tmp/t.log; done
+      - name: Servis çalışanı (bildirim kutusu)
+        run: node tools/sw.test.mjs
       - name: Uygulama duman testi
         run: npm i --prefix /tmp/jd jsdom@24 --no-audit --no-fund --silent && JSDOM_DIR=/tmp/jd node tools/smoke.mjs

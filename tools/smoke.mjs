@@ -7,6 +7,8 @@ import { createRequire } from "node:module";
 const { JSDOM, VirtualConsole } = createRequire((process.env.JSDOM_DIR || process.cwd()) + "/")("jsdom");
 const html = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), errs = [];
 const vc = new VirtualConsole(); vc.on("jsdomError", e => { const m = String(e?.message || e); if (!/Could not load (link|img)|Not implemented|navigation|Could not parse CSS/i.test(m)) errs.push(m.slice(0, 300)); });
+const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1", t: Date.now(), title: "🔔 Yeni AL", body: "THYAO GÜÇLÜ AL · giriş 314₺ · hedef 330₺", read: false }])]]);
+  return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()) }) }; };
 const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
     w.fetch = (u, o) => fetch(u, o); w.AbortSignal = AbortSignal; w.AbortController = AbortController;
@@ -17,6 +19,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pr
     w.PushManager = class {};
     w.Notification = class { static permission = "default"; static requestPermission = async () => "default"; };
     w.scrollTo = () => {};
+    w.caches = _cm(); w.Response = Response;
   } });
 const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
@@ -40,6 +43,12 @@ if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w
 const symShown = y => [...w.document.querySelectorAll("div,span,h1,h2")].some(e => e.children.length === 0 && (e.textContent || "").trim() === y);
 w.location.hash = "#/h/ASELS"; await sleep(2500); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
 w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHOL" }, origin: w.location.origin })); await sleep(2500); chk.push([symShown("KCHOL"), "bot sitesinden gelen sembol (KCHOL) hisse ekranını açtı"]);
+// 📬 bildirim kutusu: sağ üst düğme → liste → dokun → tam metin + okundu
+{ const ib = [...w.document.querySelectorAll("button")].find(b => b.title === "Bildirimler");
+  if (ib) { ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(800); const it = [...w.document.querySelectorAll("div")].find(d => d.children.length && /^🔔 Yeni AL/.test(d.textContent || "") && d.style.cursor === "pointer");
+    chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(600); }
+    chk.push([/hedef 330₺/.test(w.document.body.textContent) && !/📬\s*1/.test(ib.textContent), "uygulama 📬: dokununca tam metin, okundu sayıldı"]);
+  } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
@@ -49,7 +58,7 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
 // BOT SİNYALLERİ SİTESİ (bot.html): gerçek veriyle çizim + arama süzgeci + ⭐ favori + sürüm satırı
 { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
-    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); } });
+    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
   chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})`]);
   const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));
@@ -60,6 +69,9 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
   q.value = ""; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
   chk.push([rows.filter(r => !r.hidden).length === rows.length || rows.some(r => r.hidden), "site: arama temizlenince sekme görünümü geri geldi"]);
   await sleep(1200); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
+  bw.document.getElementById("inb").dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(700);
+  const bi = bw.document.querySelector("[data-inb-id]"); chk.push([!!bi && /Yeni AL/.test(bi.textContent), "site 📬: kayıtlı bildirim listede"]);
+  if (bi) { bi.dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(600); } chk.push([/hedef 330₺/.test(bw.document.getElementById("inbp").textContent) && !bw.document.getElementById("inbn").textContent, "site 📬: dokununca tam metin, okundu sayıldı"]);
   bw.close(); }
 await sleep(1500);
 chk.push([errs.length === 0, "yakalanmamış hata yok" + (errs.length ? ":\n   " + errs.join("\n   ") : "")]);

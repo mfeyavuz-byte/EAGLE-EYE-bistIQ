@@ -1,5 +1,8 @@
 // EAGLE EYE: bistIQ SW — v106 (FIX: gist/api.github.com artik cache'lenmiyor → pozlar hard-refresh'siz guncel)
-const CACHE = 'feysbot-v139';
+const INBOX = 'feybot-inbox';   // 📬 bildirim kutusu (uygulama + site ortak; sürüm değişiminde SİLİNMEZ)
+async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await c.match('inbox.json'), a = r ? await r.json() : [], id = Date.now().toString(36);
+  a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '' }); await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
+const CACHE = 'feysbot-v140';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -7,7 +10,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== INBOX).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -50,9 +53,9 @@ self.addEventListener('fetch', (e) => {
 // 📲 2026-11-29: TELEFON BİLDİRİMİ (Web Push) — bot şifreli yük gönderir {title, body, tag, url}; tıklayınca uygulama açılır.
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'EAGLE EYE', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'EAGLE EYE: bistIQ', { body: d.body || '', tag: d.tag || 'eagle', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './' } }));
+  e.waitUntil(inboxAdd(d).then(id => self.registration.showNotification(d.title || 'EAGLE EYE: bistIQ', { body: d.body || '', tag: d.tag || 'eagle', icon: 'icon-192.png', badge: 'icon-192.png', data: { url: d.url || './', id } })));
 });
 self.addEventListener('notificationclick', (e) => {
-  e.notification.close(); const url = (e.notification.data && e.notification.data.url) || './';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) return c.focus(); } return self.clients.openWindow(url); }));
+  e.notification.close(); const id = (e.notification.data && e.notification.data.id) || '', url = './#/bildirim/' + id;   // bildirime dokun → uygulamada o bildirim açık
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) { c.postMessage({ t: 'openInbox', id }); return c.focus(); } } return self.clients.openWindow(url); }));
 });

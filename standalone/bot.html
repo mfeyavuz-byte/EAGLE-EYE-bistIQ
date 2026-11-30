@@ -52,7 +52,8 @@ section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>🦅 Bot Sinyalleri</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button></header>
+<header><h1>🦅 Bot Sinyalleri</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button><button id="inb" type="button" title="Bildirimler" style="position:relative">📬<span id="inbn"></span></button></header>
+<div id="inbp" hidden></div>
 <div class="meta" id="meta">Yükleniyor…</div>
 <div class="meta" id="ver"></div>
 <div id="notes"></div>
@@ -201,6 +202,19 @@ async function load(){
 }
 if(/[?&]gom=1/.test(location.search)){$("back").hidden=true;document.body.style.paddingTop="4px"}   // uygulama içinde sekme olarak açıldıysa "← Uygulama" gereksiz
 $("rf").onclick=load;load();
+/* 📬 bildirim kutusu (uygulamayla ortak: servis çalışanı önbelleği "feybot-inbox") */
+(function(){var IN="feybot-inbox",A=[],SEL=null;function get(){return ("caches" in window)?caches.open(IN).then(function(c){return c.match("inbox.json")}).then(function(r){return r?r.json():[]}).catch(function(){return[]}):Promise.resolve([])}
+function edit(fn){return caches.open(IN).then(function(c){return c.match("inbox.json").then(function(r){return r?r.json():[]}).then(function(a){a=fn(a).slice(0,100);return c.put("inbox.json",new Response(JSON.stringify(a),{headers:{"Content-Type":"application/json"}})).then(function(){return a})})}).catch(function(){return A})}
+function tm(t){return new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
+function draw(){var un=A.filter(function(x){return!x.read}).length;$("inbn").innerHTML=un?'<span style="position:absolute;top:-6px;right:-6px;background:#D54D4D;color:#fff;border-radius:9px;font-size:10px;font-weight:700;padding:1px 5px">'+(un>99?"99+":un)+"</span>":"";
+  var p=$("inbp");if(p.hidden)return;p.innerHTML='<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><b style="flex:1;font-size:15px">📬 Bildirimler</b>'+(un?'<button data-inb="all">Tümü okundu</button>':"")+(A.length?'<button data-inb="clr">Temizle</button>':"")+'<button data-inb="x">×</button></div>'+
+    (A.length?A.map(function(x){var o=SEL===x.id;return '<div data-inb-id="'+esc(x.id)+'" style="border-top:1px solid #F1F1F0;padding:9px 4px;cursor:pointer;border-radius:6px;background:'+(o?"#F6F6F5":"transparent")+'"><div style="display:flex;gap:6px;align-items:baseline">'+(x.read?"":'<span style="width:7px;height:7px;border-radius:4px;background:#387744;display:inline-block"></span>')+'<span style="flex:1;font-size:13px;font-weight:'+(x.read?600:800)+'">'+esc(x.title)+'</span><span style="font-size:11px;color:#6B6768">'+tm(x.t)+'</span></div><div style="font-size:13px;margin-top:3px;'+(o?"white-space:pre-wrap":"white-space:nowrap;overflow:hidden;text-overflow:ellipsis")+'">'+esc(x.body)+"</div></div>"}).join(""):'<div class="empty">Henüz bildirim yok. Telefon bildirimleri açıksa (uygulama → SENKRON → 🔔) bot bildirimleri burada saklanır.</div>')}
+function load2(){return get().then(function(a){A=a;draw()})}
+var p=$("inbp");p.style.cssText="position:fixed;top:56px;right:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;z-index:50;background:#fff;border:1px solid #E2E2E2;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:12px";
+if(/[?&]gom=1/.test(location.search))$("inb").hidden=true;   /* uygulama içinde: uygulamanın kendi 📬 düğmesi var */
+document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb")){p.hidden=!p.hidden;load2();return}var b=t.closest("[data-inb]");if(b){var k=b.getAttribute("data-inb");if(k==="x")p.hidden=true;else if(k==="all")edit(function(a){return a.map(function(y){y.read=true;return y})}).then(function(a){A=a;draw()});else if(k==="clr"&&confirm("Tüm bildirimler silinsin mi?"))edit(function(){return[]}).then(function(a){A=a;draw()});return}
+  var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
+document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
 })();
 </script>
 </body>

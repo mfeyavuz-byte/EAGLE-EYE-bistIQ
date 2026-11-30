@@ -6,7 +6,7 @@ const R = new URL("..", import.meta.url).pathname, T = mkdtempSync(join(tmpdir()
 const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 const syn = (f, label = f) => { try { execFileSync(process.execPath, ["--check", f], { stdio: "pipe" }); ok(true, label); } catch (e) { ok(false, label + "\n" + String(e.stderr).slice(0, 600)); } };
 for (const f of readdirSync(R + "bot").filter(f => f.endsWith(".mjs"))) syn(R + "bot/" + f, "bot/" + f);
-for (const f of ["tools/smoke.mjs", "tools/check.mjs", "standalone/sw.js"]) syn(R + f, f);
+for (const f of ["tools/smoke.mjs", "tools/check.mjs", "tools/sw.test.mjs", "standalone/sw.js"]) syn(R + f, f);
 for (const h of ["index.html", "bot.html"]) {
   const s = readFileSync(R + "standalone/" + h, "utf8"), B = [...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   B.forEach((b, i) => { const f = join(T, h + "." + i + ".js"); writeFileSync(f, b); syn(f, `standalone/${h} betik ${i + 1}/${B.length}`); });

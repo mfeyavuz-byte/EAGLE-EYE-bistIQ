@@ -1286,3 +1286,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-11-30 gece — zincir devri + gün sonu işareti
 - st.eodDone (yalnız ≥18:00 gün sonu) atlama/telafi için; lastSummaryDay yalnız bilgi. Eski kod 30 Kasım 14:12 elle testte lastSummaryDay koymuştu → telafi engelleniyordu.
 - trade.yml pend(): kuyrukta bekleyen çalışma (push/elle/cron) varsa zincir beklemesi ve seans döngüsü 15 dk içinde devreder (yeni kod hemen devrede). Elle tek seferlik çalışmalar bitince loop dispatch eder (zincir kopmaz).
+
+## 2026-11-30 — 📬 Bildirim kutusu (sw v140)
+- sw.js: push → önbellek "feybot-inbox"/inbox.json (en çok 100; id) + bildirim data.id; dokun → açık pencereye postMessage {t:"openInbox",id} yoksa ./#/bildirim/ID. activate bu önbelleği SİLMEZ.
+- Uygulama: başlıkta 📬 InboxBtn (okunmamış sayısı, liste, dokun → tam metin + okundu, Tümü okundu, Temizle; #/bildirim/ID ve SW mesajıyla açılır). Site (bot.html): aynı kutu (uygulama içinde gom=1 iken gizli). Test: tools/sw.test.mjs + duman testi.
