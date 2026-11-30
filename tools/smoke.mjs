@@ -1,6 +1,8 @@
 // UYGULAMA DUMAN TESTİ: standalone/index.html'i jsdom'da (gerçek CDN kütüphaneleri + gerçek gist verisi) açar;
 // kök arayüz çizildi mi, yakalanmamış hata var mı, veri yardımcıları çalışıyor mu bakar. Kullanım: JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs
 import { readFileSync } from "node:fs";
+const _ann = m => console.log("::error::" + String(m).replace(/\n/g, " | ").slice(0, 900));   // GitHub hata notu (kayıtlar girişsiz görünmüyor)
+process.on("uncaughtException", e => { _ann("yakalanmamış: " + (e?.stack || e)); process.exit(1); }); process.on("unhandledRejection", e => { _ann("yakalanmamış söz: " + (e?.stack || e)); process.exit(1); });
 import { createRequire } from "node:module";
 const { JSDOM, VirtualConsole } = createRequire((process.env.JSDOM_DIR || process.cwd()) + "/")("jsdom");
 const html = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), errs = [];
@@ -61,5 +63,5 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
   bw.close(); }
 await sleep(1500);
 chk.push([errs.length === 0, "yakalanmamış hata yok" + (errs.length ? ":\n   " + errs.join("\n   ") : "")]);
-let fail = 0; for (const [ok, m] of chk) { console.log((ok ? "  ✓ " : "  ✗ ") + m); if (!ok) fail++; }
+let fail = 0; for (const [ok, m] of chk) { console.log((ok ? "  ✓ " : "  ✗ ") + m); if (!ok) { fail++; _ann("duman testi: " + m); } }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ UYGULAMA DUMAN TESTİ GEÇTİ"); w.close(); process.exit(fail ? 1 : 0);
