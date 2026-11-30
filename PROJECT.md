@@ -1290,3 +1290,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-11-30 — 📬 Bildirim kutusu (sw v140)
 - sw.js: push → önbellek "feybot-inbox"/inbox.json (en çok 100; id) + bildirim data.id; dokun → açık pencereye postMessage {t:"openInbox",id} yoksa ./#/bildirim/ID. activate bu önbelleği SİLMEZ.
 - Uygulama: başlıkta 📬 InboxBtn (okunmamış sayısı, liste, dokun → tam metin + okundu, Tümü okundu, Temizle; #/bildirim/ID ve SW mesajıyla açılır). Site (bot.html): aynı kutu (uygulama içinde gom=1 iken gizli). Test: tools/sw.test.mjs + duman testi.
+
+## 2026-11-30 gece — zincir kopması düzeltildi
+- pend() GitHub durum listesi gecikmesi yüzünden KENDİ çalışmasını "queued" görüp çıkıyordu (525d67e çalışması 2 dk'da bitti, zincir koptu; yedek cron 16:54'te yeniden başlattı). Artık kendi id'si ve çalışma başlangıcından önce oluşmuş kayıtlar sayılmaz (GITHUB_RUN_ID, T0ISO).

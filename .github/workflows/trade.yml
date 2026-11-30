@@ -57,7 +57,10 @@ jobs:
           T0=$(date +%s)
           WF="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows"
           # DEVİR: kuyrukta bekleyen yeni çalışma (push / elle / yedek cron) varsa bu çalışma çıkar → yeni kod ve elle testler en geç 15 dk'da başlar
-          pend() { for S in pending queued; do curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/runs?status=$S&per_page=1" | grep -q '"total_count": *[1-9]' && return 0; done; return 1; }
+          # GitHub'ın durum listesi gecikmeli: yeni başlayan çalışma birkaç dk "queued" görünür → kendini/eskiyi sayma (30 Kasım: zincir bu yüzden koptu)
+          T0ISO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          pend() { for S in pending queued; do curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/runs?status=$S&per_page=10" | python3 -c "import sys,json,os;r=json.load(sys.stdin).get('workflow_runs',[]);sys.exit(0 if any(str(x['id'])!=os.environ['GITHUB_RUN_ID'] and x['created_at']>os.environ['T0ISO'] for x in r) else 1)" 2>/dev/null && return 0; done; return 1; }
+          export T0ISO
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" != "loop" ]; then
             echo "Manuel tetik — ${MODE:-manual}."
             EAGLE_MODE=${MODE:-manual} node bot/run.mjs
