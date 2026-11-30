@@ -1329,3 +1329,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-12-01 — 🛟 Canlı fiyat yedeği: TradingView (sw v147)
 - data.mjs fetchTV: scanner.tradingview.com/turkey/scan tek istekte 625 hisse (15 dk gecikmeli, Yahoo ile aynı fiyat — 30 Kasım: THYAO/ASELS/GARAN birebir). Resmi API değil; hata/bozuk → {}.
 - liveSave: YALNIZ Yahoo <100 hisse dönerse; yalnız eksik hisseler doldurulur (kaynak karıştırılmaz), d[k][5]="tv", gövdede fb (yedekten gelen sayı). Yedek de çökerse eski dosya korunur. Gün içi seri yok → uygulama 1G kayıtlı son seansa düşer; XU030/metaller yedekte yok. Sinyal/trader/gün sonu/grafik hafızası etkilenmez (Yahoo günlük). Test: 4 durum (karne.test).
+
+## 2026-12-01 — VİOP vade devri + site sekmeleri (sw v148)
+- HATA: kod vade günü (30 Kasım) sonrası da 1126 gösteriyordu; uygulama rozeti dosyadaki eski kodu gösteriyordu. viopCodes: ayın son iş günü 18:15 sonrası bitmiş; 3 aktif vade (pay ardışık ay, XU030 çift ay). Uygulama _viopCodes, site VC her gün tarihten hesaplar. AL satırı: "F_THYAO1226 (sonraki 0127 · 0227)". Site verisi vade{pay,endeks}.
+- Site sekmeleri ABD paneli gibi sade (emojisiz, hap biçimi, Mona Sans 13px).

@@ -127,13 +127,16 @@ function tierOf(s) {
 }
 // 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (tatiller hariç tutulmaz).
 const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XAU: "Altın (ons $)", XAG: "Gümüş (ons $)", XPD: "Paladyum (ons $)" };
-function viopCode(sym, d = new Date()) {
-  const t = new Date(d.getTime() + 3 * 3600e3), even = sym === "XU030"; let y = t.getUTCFullYear(), m = t.getUTCMonth();
-  for (let k = 0; k < 14; k++) { const last = new Date(Date.UTC(y, m + 1, 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6) last.setUTCDate(last.getUTCDate() - 1);
-    if ((!even || (m + 1) % 2 === 0) && t.toISOString().slice(0, 10) <= last.toISOString().slice(0, 10)) return `F_${sym}${String(m + 1).padStart(2, "0")}${String(y % 100).padStart(2, "0")}`;
+// VADE KURALI (2026-12-01): kontrat ayın son iş gününde biter; o gün 18:15'ten (seans sonu) sonra BİTMİŞ sayılır → sonraki vade.
+// Aynı anda 3 vade işlem görür: pay vadeli ardışık 3 ay · endeks (XU030) ardışık 3 çift ay. viopCodes → [en yakın, sonraki, sonraki].
+function viopCodes(sym, d = new Date(), n = 3) {
+  const t = new Date(d.getTime() + 3 * 3600e3), even = sym === "XU030", now = t.toISOString().slice(0, 16), out = []; let y = t.getUTCFullYear(), m = t.getUTCMonth();
+  for (let k = 0; k < 30 && out.length < n; k++) { const last = new Date(Date.UTC(y, m + 1, 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6) last.setUTCDate(last.getUTCDate() - 1);
+    if ((!even || (m + 1) % 2 === 0) && now < last.toISOString().slice(0, 10) + "T18:15") out.push(`F_${sym}${String(m + 1).padStart(2, "0")}${String(y % 100).padStart(2, "0")}`);
     if (++m > 11) { m = 0; y++; } }
-  return `F_${sym}`;
+  return out;
 }
+const viopCode = (sym, d = new Date()) => viopCodes(sym, d, 1)[0] || `F_${sym}`;
 // Resmi liste: Borsa İstanbul "Veri Dağıtıcı Kuruluşlarda VİOP Sözleşmeleri" sayfası → haftada bir (gün sonu). Sayfa okunamaz / şüpheli kısa ise eski liste kalır.
 async function viopRefresh(st) {
   if (!st || (st.viopL?.d && Date.now() - st.viopL.d < 7 * 864e5)) return false;
@@ -159,7 +162,7 @@ const hvNote = s => s.signal !== "AL" || s.hvr == null ? "" : s.hvr >= 80 ? ` ·
 // Kontrat kodundan vade: F_THYAO1226 → 2026-12 ayının son iş günü
 const viopExp = code => { const m = String(code).match(/^F_([A-Z0-9]+?)(\d{2})(\d{2})$/); if (!m) return null; const last = new Date(Date.UTC(2000 + +m[3], +m[2], 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6) last.setUTCDate(last.getUTCDate() - 1); return { sym: m[1], exp: last.toISOString().slice(0, 10) }; };
 const daysTo = iso => Math.ceil((Date.parse(iso + "T15:00:00Z") - Date.now()) / 864e5);
-const viopNote = s => s.signal === "AL" && VIOPSET.has(s.sym) ? ` · 📑 VİOP: ${viopCode(s.sym)} (pay vadeli, kaldıraçlı)` : "";
+const viopNote = s => { if (s.signal !== "AL" || !VIOPSET.has(s.sym)) return ""; const c = viopCodes(s.sym); return ` · 📑 VİOP: ${c[0]} (sonraki ${c.slice(1).map(x => x.slice(-4)).join(" · ")}; pay vadeli, kaldıraçlı)`; };
 // Endeks / değerli metal için teknik motor (likidite filtresi YOK — hisse değil): sinyal + güven + Elliott + trend
 const EWK = ["W5", "ABC", "W3", "TRI", "IMP", "TRI-"];
 async function assetSig(key) {
@@ -933,7 +936,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
         await sendTG(L.length ? `🎟 VARANTLAR · ${fmtTime()}\n` + L.map(x => x.line).join("\n") + "\n\nTeorik değer (Black-Scholes, dayanağın geçmiş oynaklığı); piyasa fiyatı ihraççı kotasyonuna göre farklı olabilir." : "Varant yok. Eklemek: /varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT"); }
       replied++; await sleep(300);
     } else if (txt === "/viop") {
-      const a = await assetSig("XU030"), xi = xiCore(await fetchRange("XU030", "5m", "5d").catch(() => [])); await sendTG(`📈 VİOP · ${fmtTime()}\n` + (xi ? xiLine(xi, st.xiS?.rows) + "\n" : "") + (a ? assetLine(a) + `\nEndeks kontratı: ${viopCode("XU030")}${a.dir !== "NÖTR" && !a.stale ? ` → ${a.dir === "AL" ? "yükseliş: alış (uzun)" : "düşüş: satış (kısa)"}` : ""}` : "XU030 verisi alınamadı.") + `\n\n📑 Pay vadeli (Borsa İstanbul listesi, en yakın vade): ${[...VIOPSET].map(x => x + " " + viopCode(x).slice(-4)).join(", ")}\nKaldıraçlı · günlük teminat riski · motor endekste ayrıca ölçülmedi.`); replied++; await sleep(300);
+      const a = await assetSig("XU030"), xi = xiCore(await fetchRange("XU030", "5m", "5d").catch(() => [])); await sendTG(`📈 VİOP · ${fmtTime()}\n` + (xi ? xiLine(xi, st.xiS?.rows) + "\n" : "") + (a ? assetLine(a) + `\nEndeks kontratı: ${viopCode("XU030")}${a.dir !== "NÖTR" && !a.stale ? ` → ${a.dir === "AL" ? "yükseliş: alış (uzun)" : "düşüş: satış (kısa)"}` : ""}` : "XU030 verisi alınamadı.") + `\n\n📑 Pay vadeli (Borsa İstanbul listesi) · aktif vadeler ${viopCodes("THYAO").map(x => x.slice(-4)).join(" · ")} · endeks ${viopCodes("XU030").map(x => x.slice(-4)).join(" · ")}\n${[...VIOPSET].join(", ")}\nKaldıraçlı · günlük teminat riski · motor endekste ayrıca ölçülmedi.`); replied++; await sleep(300);
     } else if (txt === "/metaller" || txt === "/altin" || txt === "/altın") {
       const L = []; for (const k of ["XAU", "XAG", "XPD"]) { const a = await assetSig(k); if (a) L.push(assetLine(a) + (await yahooHeadlines(k, 2)).map(h => `\n   📰 ${h.t}`).join("")); }
       await sendTG(`🥇 DEĞERLİ METALLER · ${fmtTime()} (ons, USD · teknik motor + Yahoo başlıkları)\n` + (L.join("\n") || "Veri alınamadı.")); replied++; await sleep(300);
@@ -1636,7 +1639,7 @@ async function runSummaryMode() {
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {
@@ -2118,5 +2121,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

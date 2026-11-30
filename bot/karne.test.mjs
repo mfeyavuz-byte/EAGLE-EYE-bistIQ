@@ -213,5 +213,11 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   r = await run(false, "ok"); ok(r.tv === 1 && r.patch && r.patch.fb > 0 && r.patch.d.THYAO?.[0] === 20 && Math.abs(r.patch.d.THYAO[1] - 19.05) < 0.01 && r.patch.d.THYAO[5] === "tv" && r.S?.THYAO?.p === 20 && !r.patch.d.UYDURMA1, "Yahoo boş → TradingView yedeği (fiyat 20, önceki kapanış 19.05, kaynak işaretli, alarmlar için döner)");
   r = await run(false, "down"); ok(r.S === null && r.patch === null, "ikisi de çöktü → dosya yazılmıyor (eski fiyatlar kalır), çökme yok");
   r = await run(false, "bad"); ok(r.S === null && r.patch === null, "yedek bozuk cevap → yok sayılıyor, çökme yok"); }
+// ---- 📑 VİOP vade devri: ayın son iş günü 18:15'te biter, 3 aktif vade ----
+{ const R = await import("./run.mjs"), c = (s, d) => R.viopCodes(s, new Date(d)).join(" ");
+  ok(c("THYAO", "2026-11-30T12:00:00Z") === "F_THYAO1126 F_THYAO1226 F_THYAO0127", "vade günü seans içi: 1126 hâlâ aktif + 2 sonraki");
+  ok(c("THYAO", "2026-11-30T16:00:00Z") === "F_THYAO1226 F_THYAO0127 F_THYAO0227", "vade günü 18:15 sonrası: 1126 bitti → 1226 · 0127 · 0227");
+  ok(c("XU030", "2026-12-01T07:00:00Z") === "F_XU0301226 F_XU0300227 F_XU0300427", "endeks: ardışık 3 çift ay");
+  ok(c("THYAO", "2027-01-29T16:00:00Z").startsWith("F_THYAO0227"), "hafta sonuna denk gelen ay sonu: son iş günü (29 Ocak Cuma) sonrası devir"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
