@@ -1337,3 +1337,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-12-01 — Kapanış fiyatı hatası (sw v149)
 - HATA: eagle_ohlc son seans taramasında (~17:45) kalıyordu → uygulama (günlük grafik son mumu, HİSSE TARA, hisse ekranı) 18:10 kapanışı yerine seans içi fiyat gösteriyordu (30 Kasım: 19 hissenin 15'inde fark, EREGL 30,62 vs 32,66). Düzeltme: gün sonu 18:20 → 18:40 (gate 1120, telafi 1120); gün sonunda syms günlük verisi tekrar çekilip ohlcSave; uygulama _ohlcLoad aynı günün son mumunu canlı dosyadaki daha yeni fiyatla düzeltir.
 - BOT sekmesi simgesi 🦅 → 📱 (yalnız uygulamadaki BOT sekmesi; site başlığı 🦅 kaldı).
+
+## 2026-12-01 gece — Veri yavaşlığı (sw v150)
+- HATA: gistRaw'e 29 Kasım'da eklenen 5 sn zaman aşımı dosyanın İNİŞİNİ de kesiyordu → 2 MB eagle_ohlc yavaş bağlantıda yarıda kalıp GitHub API'ye (yavaş, saatte 60) düşüyordu; ayrıca kapanış düzeltmesi canlı dosyayı SIRAYLA bekliyordu. Ölçüm: 9,4 sn → 0,6–0,9 sn. Düzeltme: eagle_ohlc 30 sn / diğerleri 8 sn, eagle_ohlc için API yolu kapalı, _liveLoad paralel.
