@@ -1505,7 +1505,9 @@ async function runSummaryMode() {
     } catch (e) { console.error("Haftalık karne:", e.message); }
   }
   try { if (ok && new Date(Date.now() + 3 * 3600e3).getUTCDay() === 5 && st.lastWeekRep !== weekKey(Date.now())) { const b = await ideasLoad(); if (b && await sendTG(weekReport(st, b))) st.lastWeekRep = weekKey(Date.now()); } } catch (e) { console.error("Haftalık özet:", e.message); }
-  if (ok) { st.lastSummaryDay = istD; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
+  // YALNIZ seans kapandıktan sonra (≥18:00) "bugün gönderildi" işaretlenir: gün içinde elle test özeti gerçek gün sonunu ATLATMASIN (30 Kasım hatası)
+  const _im = (new Date().getUTCHours() * 60 + new Date().getUTCMinutes() + 180) % 1440;
+  if (ok) { if (_im >= 1080) st.lastSummaryDay = istD; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
   console.log(`Gün sonu özeti ${ok ? "gönderildi" : "GÖNDERİLEMEDİ"}`);
 }
 // ---------- FİKİR KARNESİ (ABD botundan): gönderilen her fikir kaydedilir, ufku dolunca günlük mumlarla sonuçlanır ----------
@@ -1688,6 +1690,9 @@ async function main() {
   // KOMUT MODU (seans dışı saatlik tetik): bekleyen Telegram komutu yoksa hemen çık; varsa (gerekiyorsa tarayıp) cevapla.
   // Eskiden komutlar yalnız seans içinde okunuyordu → hafta sonu/gece yazılan /tara Pazartesi'ye kadar cevapsız kalıyordu.
   if (process.env.EAGLE_MODE === "cmd") {
+    // TELAFİ: işlem günü 18:20–23:59 arası gün sonu özeti gönderilmemişse (bot o saatte çalışmadıysa) şimdi gönder
+    try { const d = new Date(Date.now() + 3 * 3600e3), im = d.getUTCHours() * 60 + d.getUTCMinutes(), istD = d.toISOString().slice(0, 10);
+      if (d.getUTCDay() >= 1 && d.getUTCDay() <= 5 && im >= 1100) { const s0 = await gistGet(PAPER_FILE, null); if (s0 && s0 !== READ_FAILED && s0.lastSummaryDay !== istD) { console.log("Gün sonu özeti kaçırılmış — şimdi gönderiliyor."); await runSummaryMode(); } } } catch (e) { console.error("Gün sonu telafisi:", e.message); }
     const st = await gistGet(PAPER_FILE, null);
     if (!st || st === READ_FAILED || !TG_TOKEN || !TG_CHAT) return console.log("Komut modu: gist/Telegram yok.");
     setMuted(st);

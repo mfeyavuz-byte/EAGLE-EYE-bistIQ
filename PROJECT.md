@@ -1275,3 +1275,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - histSave artımlı: kayıtlı h_SYM okunur, yalnız 1 ay günlük / 3 ay haftalık / 6 ay aylık çekilip birleştirilir (kayıt yok/10 günden eski → tam çekim; çekim başarısız → eski korunur). Test: scratchpad hs.mjs mantığı.
 - trade.yml push tetiği (bot/standalone/iş akışı değişince): seansta döngü; seans dışında EAGLE_MODE=data (canlı fiyat + grafik hafızası 20 sa'ten eskiyse) + komutlar.
 - Uygulama _symGet: açılan hissenin dosyası telefonda 6 sa (localStorage feybot_h_*; ağ yoksa eskisi; kota dolarsa eskiler silinir).
+
+## 2026-11-30 akşam — Kesintisiz zincir + gün sonu düzeltmesi (sw v137)
+- HATA: 14:12 elle gün sonu testi lastSummaryDay'i işaretledi → 18:20 gerçek gün sonu (site, grafik hafızası) atlandı. Artık yalnız ≥18:00 işaretlenir; cmd modunda işlem günü 18:20 sonrası özet gönderilmemişse telafi edilir.
+- HATA: cron 10 sa gecikti (04:57 → 14:43), sabah seansı kaçtı. trade.yml zincir: seans dışında kapanmaz, 15 dk'da bir komut, açılış ≤ iş süresi ise bekleyip taramaya geçer, süre dolunca kendini dispatch eder; gün sonundan sonra da dispatch. Cron yalnız yedek. gate.mjs nextOpen.

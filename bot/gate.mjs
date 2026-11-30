@@ -33,7 +33,12 @@ export function mpGate(d = new Date()) {
   return m < OPEN ? 0 : "skip";
 }
 
+// ZİNCİR: bir sonraki işlem günü açılışına (10:15 İstanbul, Cmt/Paz atlanır) kalan saniye — seans içindeyse 0.
+export function nextOpen(d = new Date()) {
+  for (let k = 0; k < 8 * 96; k++) { const t = new Date(d.getTime() + k * 900e3); if (gate(t) === 0) return Math.max(0, k * 900 - 0); }
+  return 7 * 86400;
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv[2], d = a ? new Date(+a * 1000) : new Date();
-  console.log(String(process.argv[3] === "mp" ? mpGate(d) : process.argv[3] === "eod" ? eodWait(d) : gate(d)));
+  console.log(String(process.argv[3] === "next" ? nextOpen(d) : process.argv[3] === "mp" ? mpGate(d) : process.argv[3] === "eod" ? eodWait(d) : gate(d)));
 }
