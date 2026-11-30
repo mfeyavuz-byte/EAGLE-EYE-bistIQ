@@ -1303,3 +1303,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-11-30 — VİOP/metal Telegram + site dakikalık (sw v143)
 - /viop (XU030 önerisi + pay vadeli kodları) · /metaller (/altin) komutları, yardımda.
 - Site: her dakika yükler (veri değişmediyse yeniden çizmez, yalnız canlı fiyat); VİOP/metal satırları canlı dosyadan (uygulamayla aynı) fiyat + günlük değişim; sürüm satırında canlı fiyat saati.
+
+## 2026-11-30 — VİOP pay vadeli listesi resmi kaynaktan (sw v144)
+- bot/viop.json = Borsa İstanbul "Veri Dağıtıcı Kuruluşlarda VİOP Sözleşmeleri" sayfası: 47 hisse (BIST 30 tahmini eksikti: AKSEN, ALARK, ARCLK, BRSAN, CIMSA, DOAS, DOHOL, ENJSA, HALKB, HEKTS, ODAS, OYAKC, SOKM, TKFEN, TSKB, ULKER, VESTL). viopRefresh: gün sonunda haftada bir aynı sayfadan (≥30 hisse değilse eski liste kalır) → st.viopL; setMuted her durum yüklemesinde VIOPSET'i günceller.
