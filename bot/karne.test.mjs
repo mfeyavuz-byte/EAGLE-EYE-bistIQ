@@ -181,5 +181,17 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   const w = R.weekReport(st, b); ok(/Sonuçlanan bot fikri: 105/.test(w) && /bu hafta: \+10\.00%/.test(w) && /KAL \/ KAPAT/.test(w), "haftalık özet: fikir sayısı, haftalık getiri, kal/kapat tablosu");
   const k = R.myKarne(st, b); ok(/3 işlem · isabet %67 · ort\. \+6\.67%/.test(k) && /Bot fikirleri: 105 işlem/.test(k), "karnem: kendi kararların ve bot fikirleri yan yana");
 }
+// ---- 📑 VİOP / 🎟 varant: kod→vade, Black-Scholes, pozisyon uyarıları, oynaklık sırası ----
+{
+  const R = await import("./run.mjs");
+  ok(R.viopExp("F_THYAO1226")?.exp === "2026-12-31" && R.viopExp("F_XU0300227")?.sym === "XU030" && R.viopExp("XYZ") === null, "kontrat kodu → dayanak + vade (ayın son iş günü)");
+  const c = R.bsm(100, 100, 0.25, 0.05, 0.2, true), pu = R.bsm(100, 100, 0.25, 0.05, 0.2, false);
+  ok(Math.abs(c.p - 4.61) < 0.05 && Math.abs(pu.p - 3.37) < 0.05 && Math.abs((c.p - pu.p) - (100 - 100 * Math.exp(-0.0125))) < 0.01, "Black-Scholes doğru (alım 4.61 · satım 3.37 · alım-satım paritesi)");
+  const st = { rf: 40, fut: { F_AAA1226: { sym: "AAA", side: 1, e: 100, n: 1, mult: 100, exp: "2099-12-31" } }, war: { W1: { sym: "AAA", call: true, K: 100, exp: "2099-12-31", ratio: 1, e: 1, n: 0, v: 0.3 } } };
+  const A = R.posAlerts(st, { AAA: 94 }); ok(A.some(x => /F_AAA1226/.test(x)) && A.some(x => /W1: teorik değer \+%100/.test(x)), "vadeli −%5 ve varant +%100 uyarıları");
+  ok(R.posAlerts(st, { AAA: 94 }).length === 0, "aynı pozisyon uyarısı tekrar gönderilmez");
+  const d = Array.from({ length: 300 }, (_, i) => ({ close: 100 * Math.exp(0.001 * i + (i > 280 ? 0.05 * Math.sin(i) : 0.005 * Math.sin(i))) }));
+  ok(R.hvRank(d) >= 90, "oynaklık sırası: son günlerde oynaklık artınca yüksek dilim (" + R.hvRank(d) + ")");
+}
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

@@ -139,6 +139,14 @@ if (OZET) {   // haftalık Telegram özeti: yalnız BUGÜNKÜ KOD
   process.exit(leaks ? 1 : 0);
 }
 console.log(`\nSONUÇ${REV ? " (TERS gün içi yol)" : ""} — ${days[0]} → ${days.at(-1)} (${days.length} işlem günü · ${res[0].bearDays} gün düşüş rejimi) · başlangıç ${fmt(START)}₺ · aynı dönem XU100 %${((xu1 - xu0) / xu0 * 100).toFixed(1)}`);
+// 📐 PİYASADAN BAĞIMSIZ (nötr) ÖLÇÜM (2026-11-30): her gün pozisyon oranı (ex) kadar XU100 vadeli satılmış gibi → günlük getiri − ex·endeks getirisi.
+// Faiz (vadeli satışın baz kazancı) EKLENMEDİ → temkinli; gerçek nötr sonuç kabaca + ortalama pozisyon oranı × TL faizi kadar daha iyi olur.
+const neutral = st => { const E = st.equityLog || []; let v = 1, pk = 1, dd = 0, exS = 0; const part = [];
+  for (let i = 1; i < E.length; i++) { const x0 = DAY[E[i - 1].d]?.xuNow, x1 = DAY[E[i].d]?.xuNow; if (!(x0 > 0 && x1 > 0)) continue; const rp = E[i].eq / E[i - 1].eq - 1, ex = E[i - 1].ex || 0, rn = rp - ex * (x1 / x0 - 1);
+    v *= 1 + rn; exS += ex; pk = Math.max(pk, v); dd = Math.max(dd, 1 - v / pk); part.push({ d: E[i].d, v }); }
+  const n = part.length, cut = k => part[Math.min(n - 1, Math.floor(n * k))]?.v || 1;
+  return { g: (v - 1) * 100, dd: dd * 100, ex: n ? exS / n * 100 : 0, p: [(cut(1 / 3) - 1) * 100, (cut(2 / 3) / cut(1 / 3) - 1) * 100, (v / cut(2 / 3) - 1) * 100] }; };
+for (const r of res) { const N = neutral(r.st); console.log(`  ${r.id} NÖTR (XU100 korumalı, faizsiz): ${N.g >= 0 ? "+" : ""}${N.g.toFixed(2)}% · max DD %${N.dd.toFixed(1)} · ort. pozisyon oranı %${N.ex.toFixed(0)} · 3 dönem: ${N.p.map(x => (x >= 0 ? "+" : "") + x.toFixed(1) + "%").join(" / ")}`); }
 console.log("Sen. | Son değer   | Getiri  | Max DD | İşlem | İsabet | PF   | Beklenti/işlem | Açık poz | eğitim %60 / TEST %40");
 for (const r of res) {
   const p = perfStats(r.st);

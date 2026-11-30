@@ -1306,3 +1306,15 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-30 — VİOP pay vadeli listesi resmi kaynaktan (sw v144)
 - bot/viop.json = Borsa İstanbul "Veri Dağıtıcı Kuruluşlarda VİOP Sözleşmeleri" sayfası: 47 hisse (BIST 30 tahmini eksikti: AKSEN, ALARK, ARCLK, BRSAN, CIMSA, DOAS, DOHOL, ENJSA, HALKB, HEKTS, ODAS, OYAKC, SOKM, TKFEN, TSKB, ULKER, VESTL). viopRefresh: gün sonunda haftada bir aynı sayfadan (≥30 hisse değilse eski liste kalır) → st.viopL; setMuted her durum yüklemesinde VIOPSET'i günceller.
+
+## 2026-12-01 — VİOP/varant paketi (ABD tarafından uyarlama, sw v145)
+1. ⚡ Komutlara ~30 sn: EAGLE_MODE=poll (yalnız Telegram getUpdates, yerel /tmp/eagle_tgoff; yeni komut varsa cmd modu). trade.yml pw(): zincir beklemesi, seans arası ve açılış öncesi bekleme 30 sn'de bir yoklar (sleep 900/300/270 kalktı).
+2. /vadeli ekle F_SYMAAYY uzun|kısa FİYAT [ADET] [ÇARPAN] · /varant ekle KOD DAYANAK alim|satim KULLANIM GG.AA.YYYY ORAN FİYAT [ADET] · /faiz ORAN. posEval/posAlerts: vadeli dayanak −%5/+%10, varant teorik +%50/+%100/−%50, vadeye ≤3 gün (bir kez; st.posAl). quickAlerts 5 dk'da bir; gün sonunda liste.
+3. 🧮 Hesaplayıcı: uygulama (hisse grafiği altında VarCalc) + site (#vc, yeniden çizim dışında). BS temettüsüz, IV bisection, pahalı/ucuz ±%15, faiz localStorage feybot_rf / site rf.
+4. Oynaklık sırası: scanOne hvr (20 g HV'nin 1 yıllık yüzdeliği); AL satırında ≥80 "varant pahalı", ≤20 "görece ucuz".
+5. XU030 beklenen hareket (HV): assetSig em {g,h}; Telegram/site satırı; uygulamada ±1 hafta bantları + başlık.
+6. Bilanço haftası: pay vadeli + pozisyon hisselerinde ≤7 gün bilanço → p95/max günlük hareket (site earnRisk). Geçmiş bilanço tarihleri kaynakta yok → hissenin 1 yıllık hareket dağılımı.
+7. Vade sonu hatırlatıcı (gün sonu, ≤3 gün).
+8. portfolio-sim NÖTR ölçümü (equityLog.ex; XU100 korumalı, faizsiz). Simülatör günlük veriyi 2 yıllık çeker → 5 yıl değil.
+- TL faizi kaynağı yok (MCP tahvil boş, makro yalnız enflasyon) → /faiz ile kullanıcı girer.
+- Test: smoke fetch sarmalayıcısı jsdom AbortSignal'ı süzer (Node fetch reddediyordu).

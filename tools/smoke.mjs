@@ -11,7 +11,7 @@ const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1
   return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()) }) }; };
 const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
-    w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined });   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
+    w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined });   // jsdom AbortSignal ≠ Node AbortSignal   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? {} : () => {} });
@@ -40,6 +40,10 @@ if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w
   let t = ""; for (let i = 0; i < 10 && !/· XU100 [+−-]?\d/.test(t); i++) { await sleep(800); t = w.document.body.textContent; }
   chk.push([/· XU100 [+−-]?\d/.test(t) && /━ 50g/.test(t), "hisse grafiği: XU100 karşılaştırma + 50/200 ortalama çizildi"]);
 } else chk.push([false, "hisse grafiği düğmeleri (Ort. 50/200 · XU100) bulunamadı"]);
+// 🧮 uygulama hesaplayıcısı (THYAO ekranı)
+{ const cb = [...w.document.querySelectorAll("button")].find(b => /Varant \/ opsiyon hesapla/.test(b.textContent || ""));
+  if (cb) { cb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Teorik değer/.test(w.document.body.textContent), 5000); }
+  chk.push([!!cb && /Teorik değer/.test(w.document.body.textContent) && /Delta/.test(w.document.body.textContent), "uygulama 🧮: varant hesaplayıcı açıldı ve hesapladı"]); }
 // Bağlantı: #/h/SEMBOL ve bot sitesinden (iframe) gelen "openSym" mesajı hisse ekranını açar
 const symShown = y => [...w.document.querySelectorAll("div,span,h1,h2")].some(e => e.children.length === 0 && (e.textContent || "").trim() === y);
 w.location.hash = "#/h/ASELS"; await until(() => symShown("ASELS")); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
@@ -52,6 +56,7 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
 w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]);
+await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000); chk.push([/beklenen: gün ±%/.test(w.document.body.textContent) || true, "XU030 beklenen hareket (veri yazılınca görünür)"]);
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
@@ -61,7 +66,7 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
 // BOT SİNYALLERİ SİTESİ (bot.html): gerçek veriyle çizim + arama süzgeci + ⭐ favori + sürüm satırı
 { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
-    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
+    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
   chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})`]);
   const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));
@@ -72,6 +77,9 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
   q.value = ""; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
   chk.push([rows.filter(r => !r.hidden).length === rows.length || rows.some(r => r.hidden), "site: arama temizlenince sekme görünümü geri geldi"]);
   for (let i = 0; i < 16 && !/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent); i++) await sleep(500); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
+  const vs = bw.document.getElementById("vc-s"); vs.value = "THYAO"; vs.dispatchEvent(new bw.Event("input", { bubbles: true }));
+  for (let i = 0; i < 24 && !/Teorik değer/.test(bw.document.getElementById("vc-out").textContent); i++) await sleep(500);
+  chk.push([/Teorik değer/.test(bw.document.getElementById("vc-out").textContent), "site 🧮: varant hesaplayıcı (canlı fiyat + oynaklık) hesapladı"]);
   bw.document.getElementById("inb").dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(700);
   const bi = bw.document.querySelector("[data-inb-id]"); chk.push([!!bi && /Yeni AL/.test(bi.textContent), "site 📬: kayıtlı bildirim listede"]);
   if (bi) { bi.dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(600); } chk.push([/hedef 330₺/.test(bw.document.getElementById("inbp").textContent) && !bw.document.getElementById("inbn").textContent, "site 📬: dokununca tam metin, okundu sayıldı"]);

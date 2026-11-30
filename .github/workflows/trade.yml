@@ -61,6 +61,8 @@ jobs:
           T0ISO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           pend() { for S in pending queued; do curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/runs?status=$S&per_page=10" | python3 -c "import sys,json,os;r=json.load(sys.stdin).get('workflow_runs',[]);sys.exit(0 if any(str(x['id'])!=os.environ['GITHUB_RUN_ID'] and x['created_at']>os.environ['T0ISO'] for x in r) else 1)" 2>/dev/null && return 0; done; return 1; }
           export T0ISO
+          # ⚡ beklerken 30 sn'de bir Telegram'a bak (komutlara ~30 sn'de cevap; yeni komut yoksa gist'e dokunmaz)
+          pw() { for _i in $(seq 1 "$1"); do sleep 30; EAGLE_MODE=poll node bot/run.mjs || true; done; }
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" != "loop" ]; then
             echo "Manuel tetik — ${MODE:-manual}."
             EAGLE_MODE=${MODE:-manual} node bot/run.mjs
@@ -84,7 +86,7 @@ jobs:
                 exit 0
               fi
               if pend; then echo "Yeni çalışma kuyrukta — devrediliyor."; exit 0; fi
-              sleep 900
+              pw 30
             done
           fi
           case "$W" in ''|*[!0-9]*) echo "Kapı hatası: '$W'"; exit 1;; esac
@@ -95,7 +97,7 @@ jobs:
             MP=$(node bot/gate.mjs "$(date +%s)" mp)   # Pazartesi 08:00 → MODEL PORTFÖY mesajı
             case "$MP" in ''|*[!0-9]*) ;; *) echo "Model portföy: $((MP / 60)) dk sonra"; if [ "$MP" -gt 0 ]; then sleep "$MP"; fi; EAGLE_MODE=portfolio node bot/run.mjs;; esac
             W=$(node bot/gate.mjs "$(date +%s)"); case "$W" in ''|*[!0-9]*) W=0;; esac
-            if [ "$W" -gt 0 ]; then echo "Açılışa $((W / 60)) dk — bekleniyor."; sleep "$W"; fi
+            if [ "$W" -gt 0 ]; then echo "Açılışa $((W / 60)) dk — bekleniyor (komutlar 30 sn'de bir)."; TGT=$(( $(date +%s) + W )); while [ "$(date +%s)" -lt "$TGT" ]; do sleep 30; EAGLE_MODE=poll node bot/run.mjs || true; done; fi
           fi
           END=$((T0 + 330 * 60))   # iş zaman aşımı 350 dk; son tarama en geç 330. dk'da başlar
           while :; do
@@ -116,6 +118,6 @@ jobs:
               curl -s -o /dev/null -w "dispatch HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/dispatches" -d "{\"ref\":\"$GITHUB_REF_NAME\",\"inputs\":{\"mode\":\"loop\"}}"
               break
             fi
-            for _ in 1 2; do sleep 300; EAGLE_MODE=live node bot/run.mjs || true; done   # taramalar arası canlı fiyat (5 dk'da bir)
-            sleep 270
+            for _ in 1 2; do pw 10; EAGLE_MODE=live node bot/run.mjs || true; done   # taramalar arası canlı fiyat (5 dk'da bir)
+            pw 9
           done
