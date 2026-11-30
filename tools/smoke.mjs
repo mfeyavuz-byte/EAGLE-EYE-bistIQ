@@ -21,7 +21,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pr
     w.scrollTo = () => {};
     w.caches = _cm(); w.Response = Response;
   } });
-const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
+const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 8000) => { for (let t = 0; t < ms && !f(); t += 250) await sleep(250); return f(); };
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
 const chk = [];
@@ -41,12 +41,12 @@ if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w
 } else chk.push([false, "hisse grafiği düğmeleri (Ort. 50/200 · XU100) bulunamadı"]);
 // Bağlantı: #/h/SEMBOL ve bot sitesinden (iframe) gelen "openSym" mesajı hisse ekranını açar
 const symShown = y => [...w.document.querySelectorAll("div,span,h1,h2")].some(e => e.children.length === 0 && (e.textContent || "").trim() === y);
-w.location.hash = "#/h/ASELS"; await sleep(2500); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
-w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHOL" }, origin: w.location.origin })); await sleep(2500); chk.push([symShown("KCHOL"), "bot sitesinden gelen sembol (KCHOL) hisse ekranını açtı"]);
+w.location.hash = "#/h/ASELS"; await until(() => symShown("ASELS")); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
+w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHOL" }, origin: w.location.origin })); await until(() => symShown("KCHOL")); chk.push([symShown("KCHOL"), "bot sitesinden gelen sembol (KCHOL) hisse ekranını açtı"]);
 // 📬 bildirim kutusu: sağ üst düğme → liste → dokun → tam metin + okundu
 { const ib = [...w.document.querySelectorAll("button")].find(b => b.title === "Bildirimler");
-  if (ib) { ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(800); const it = [...w.document.querySelectorAll("div")].find(d => d.children.length && /^🔔 Yeni AL/.test(d.textContent || "") && d.style.cursor === "pointer");
-    chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(600); }
+  if (ib) { ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Yeni AL/.test(w.document.body.textContent), 5000); const it = [...w.document.querySelectorAll("div")].find(d => d.children.length && /^🔔 Yeni AL/.test(d.textContent || "") && d.style.cursor === "pointer");
+    chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /hedef 330₺/.test(w.document.body.textContent), 4000); }
     chk.push([/hedef 330₺/.test(w.document.body.textContent) && !/📬\s*1/.test(ib.textContent), "uygulama 📬: dokununca tam metin, okundu sayıldı"]);
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
