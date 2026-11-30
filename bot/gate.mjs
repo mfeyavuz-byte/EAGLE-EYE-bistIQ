@@ -21,7 +21,7 @@ export function gate(d = new Date()) {
 export function eodWait(d = new Date()) {
   const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
   const m = (+p.find(x => x.type === "hour").value % 24) * 60 + +p.find(x => x.type === "minute").value;
-  return m < 1100 ? (1100 - m) * 60 - d.getUTCSeconds() : 0;
+  return m < 1120 ? (1120 - m) * 60 - d.getUTCSeconds() : 0;   // 18:40: kapanış seansı 18:10 + Yahoo ~15 dk gecikme (2026-12-01: 18:20'de kapanış fiyatı oturmamıştı)
 }
 // MODEL PORTFÖY saati: Pazartesi 08:00 İstanbul. Pzt <08:00 → beklenecek saniye · Pzt 08:00–10:00 → 0 · diğer → "skip"
 export function mpGate(d = new Date()) {

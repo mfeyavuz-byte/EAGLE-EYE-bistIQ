@@ -106,7 +106,7 @@ jobs:
             if pend; then echo "Yeni çalışma kuyrukta — devrediliyor (yeni kod hemen devreye girer)."; exit 0; fi
             NEXT=$(($(date +%s) + 900))
             if [ "$(node bot/gate.mjs "$NEXT")" != "0" ]; then
-              echo "Seans bitti — gün sonu özeti 18:20'de."
+              echo "Seans bitti — gün sonu özeti 18:40'ta (kapanış seansı 18:10 + 15 dk gecikme)."
               E=$(node bot/gate.mjs "$(date +%s)" eod); case "$E" in ''|*[!0-9]*) E=0;; esac
               if [ $(( $(date +%s) + E )) -lt $(( T0 + 345 * 60 )) ]; then sleep "$E"; fi   # iş zaman aşımına (350 dk) takılma
               EAGLE_MODE=summary node bot/run.mjs

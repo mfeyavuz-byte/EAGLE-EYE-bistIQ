@@ -1333,3 +1333,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-12-01 — VİOP vade devri + site sekmeleri (sw v148)
 - HATA: kod vade günü (30 Kasım) sonrası da 1126 gösteriyordu; uygulama rozeti dosyadaki eski kodu gösteriyordu. viopCodes: ayın son iş günü 18:15 sonrası bitmiş; 3 aktif vade (pay ardışık ay, XU030 çift ay). Uygulama _viopCodes, site VC her gün tarihten hesaplar. AL satırı: "F_THYAO1226 (sonraki 0127 · 0227)". Site verisi vade{pay,endeks}.
 - Site sekmeleri ABD paneli gibi sade (emojisiz, hap biçimi, Mona Sans 13px).
+
+## 2026-12-01 — Kapanış fiyatı hatası (sw v149)
+- HATA: eagle_ohlc son seans taramasında (~17:45) kalıyordu → uygulama (günlük grafik son mumu, HİSSE TARA, hisse ekranı) 18:10 kapanışı yerine seans içi fiyat gösteriyordu (30 Kasım: 19 hissenin 15'inde fark, EREGL 30,62 vs 32,66). Düzeltme: gün sonu 18:20 → 18:40 (gate 1120, telafi 1120); gün sonunda syms günlük verisi tekrar çekilip ohlcSave; uygulama _ohlcLoad aynı günün son mumunu canlı dosyadaki daha yeni fiyatla düzeltir.
+- BOT sekmesi simgesi 🦅 → 📱 (uygulama + site başlığı).

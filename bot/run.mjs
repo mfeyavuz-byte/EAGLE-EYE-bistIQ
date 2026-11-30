@@ -1631,6 +1631,10 @@ async function runSummaryMode() {
     if (k) await ideasAdd((k.trend || []).filter(r => r.s52).map(r => { const l = vLev(20, r.c, r.atr); return { k: "S52", sym: r.sym, d: k.day, e: r.c, s: l.stop, t: l.tgt, h: 20 }; }));
     if (k?.ma20) st.ma20 = { made: k.day, items: k.ma20, hit: [] };   // ertesi işlem günü seansta izlenir
   } catch (e) { console.error("Fikir karnesi:", e.message); }
+  // KAPANIŞ FİYATLARI (2026-12-01 hatası): toplu günlük dosya (eagle_ohlc) son seans taramasında (~17:45) kalıyordu → 18:10 kapanışı yerine
+  // seans içi fiyatlar görünüyordu (30 Kasım: 19 hissenin 15'inde fark). Gün sonunda kapanışla yeniden yazılır.
+  try { const dm = new Map(), L = [...new Set(syms)]; for (let i = 0; i < L.length; i += CONC) await Promise.all(L.slice(i, i + CONC).map(async s => { const d = await fetchDaily(s).catch(() => []); if (d.length > 30) dm.set(s, d); }));
+    if (dm.size >= 50) console.log(`Kapanış fiyatlarıyla günlük dosya: ${dm.size} hisse ${await ohlcSave(dm) ? "yazıldı" : "YAZILAMADI"}`); } catch (e) { console.error("Kapanış ohlc:", e.message); }
   const _ds = await daySummary(st), ok = await sendTG(_ds + (karne ? "\n\n" + karne : ""));
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
@@ -1848,7 +1852,7 @@ async function main() {
   if (process.env.EAGLE_MODE === "cmd") {
     // TELAFİ: işlem günü 18:20–23:59 arası gün sonu özeti gönderilmemişse (bot o saatte çalışmadıysa) şimdi gönder
     try { const d = new Date(Date.now() + 3 * 3600e3), im = d.getUTCHours() * 60 + d.getUTCMinutes(), istD = d.toISOString().slice(0, 10);
-      if (d.getUTCDay() >= 1 && d.getUTCDay() <= 5 && im >= 1100) { const s0 = await gistGet(PAPER_FILE, null); if (s0 && s0 !== READ_FAILED && s0.eodDone !== istD) { console.log("Gün sonu özeti kaçırılmış — şimdi gönderiliyor."); await runSummaryMode(); } } } catch (e) { console.error("Gün sonu telafisi:", e.message); }
+      if (d.getUTCDay() >= 1 && d.getUTCDay() <= 5 && im >= 1120) { const s0 = await gistGet(PAPER_FILE, null); if (s0 && s0 !== READ_FAILED && s0.eodDone !== istD) { console.log("Gün sonu özeti kaçırılmış — şimdi gönderiliyor."); await runSummaryMode(); } } } catch (e) { console.error("Gün sonu telafisi:", e.message); }
     const st = await gistGet(PAPER_FILE, null);
     if (!st || st === READ_FAILED || !TG_TOKEN || !TG_CHAT) return console.log("Komut modu: gist/Telegram yok.");
     setMuted(st);
