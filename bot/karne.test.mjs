@@ -197,5 +197,21 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
 { const R = await import("./run.mjs"), B = Array.from({ length: 120 }, (_, i) => { const c = 100 + Math.sin(i / 6) * 2 - (i > 110 ? (i - 110) * 0.8 : 0); return { ts: Date.UTC(2026, 10, 30, 7) + i * 300e3, open: c + 0.1, high: c + 0.3, low: c - 0.3, close: c }; });
   const x = R.xiCore(B); ok(x && x.rsi < 40 && x.tr === -1 && x.bbp != null, "çok kısa vade: RSI/Bollinger/EMA durumu (düşüşte RSI " + x?.rsi + ", EMA aşağı)");
   ok(/kenar yok, işlem sinyali değil/.test(R.xiLine(x, [{ k: "a", dk: 30, hit: 48, ok: false }])), "ölçümde kenar yoksa 'bilgi, işlem sinyali değil' yazar"); }
+// ---- 🛟 canlı fiyat yedeği (TradingView): yalnız Yahoo yetersizken, karıştırmadan, çökmeden ----
+{ const { liveSave } = await import("./run.mjs"), f0 = globalThis.fetch, JS = x => new Response(JSON.stringify(x)), ALL = (await import("./allsymbols.json", { with: { type: "json" } })).default.filter(x => x !== "THYAO"); ALL.unshift("THYAO");
+  const run = async (yahooOk, tv) => { const C = { tv: 0, patch: null };
+    globalThis.fetch = async (u, o = {}) => { u = String(u);
+      if (/finance\/spark/.test(u)) { if (!yahooOk) return new Response("", { status: 429 }); const sy = decodeURIComponent(u.match(/symbols=([^&]+)/)[1]).split(",");
+        return JS({ spark: { result: sy.map(s => ({ symbol: s, response: [{ meta: { regularMarketPrice: 10, chartPreviousClose: 9.5, regularMarketTime: 1 }, timestamp: [1000], indicators: { quote: [{ close: [10] }] } }] })) } }); }
+      if (/scanner\.tradingview/.test(u)) { C.tv++; if (tv === "down") throw new Error("ağ"); if (tv === "bad") return new Response("<html>engellendi</html>"); return JS({ data: [...ALL.slice(0, 150), "UYDURMA1"].map(n => ({ s: "BIST:" + n, d: [n, 20, 5, 1000] })) }); }
+      if (/finance\/chart/.test(u)) return JS({ chart: { result: null } });
+      if (/gists\/id$/.test(u) && (o.method || "GET") === "GET") return JS({ files: { "eagle_ptr.json": { content: JSON.stringify({ hist: "H", live: "LIVE" }) } } });
+      if (/gists\/LIVE/.test(u) && o.method === "PATCH") { C.patch = JSON.parse(JSON.parse(o.body).files["live.json"].content); return JS({}); }
+      return JS({}); };
+    const S = await liveSave(); globalThis.fetch = f0; return { S, ...C }; };
+  let r = await run(true, "ok"); ok(r.tv === 0 && r.patch && !r.patch.fb, "Yahoo çalışıyor → yedek HİÇ çağrılmıyor");
+  r = await run(false, "ok"); ok(r.tv === 1 && r.patch && r.patch.fb > 0 && r.patch.d.THYAO?.[0] === 20 && Math.abs(r.patch.d.THYAO[1] - 19.05) < 0.01 && r.patch.d.THYAO[5] === "tv" && r.S?.THYAO?.p === 20 && !r.patch.d.UYDURMA1, "Yahoo boş → TradingView yedeği (fiyat 20, önceki kapanış 19.05, kaynak işaretli, alarmlar için döner)");
+  r = await run(false, "down"); ok(r.S === null && r.patch === null, "ikisi de çöktü → dosya yazılmıyor (eski fiyatlar kalır), çökme yok");
+  r = await run(false, "bad"); ok(r.S === null && r.patch === null, "yedek bozuk cevap → yok sayılıyor, çökme yok"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

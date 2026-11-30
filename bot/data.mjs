@@ -96,3 +96,18 @@ export async function yahooHeadlines(sym, n = 3) {
     const x = await r.text(), out = []; for (const m of x.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>/g)) { out.push({ t: m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim(), l: m[2].trim() }); if (out.length >= n) break; }
     return out; } catch { return []; }
 }
+// 🛟 YEDEK CANLI FİYAT (2026-12-01): TradingView tarayıcı ucu — TEK istekte tüm BIST hisseleri (15 dk gecikmeli, Yahoo ile aynı yayın).
+// YALNIZ Yahoo yetersiz kalınca kullanılır (liveSave). Resmi API değildir: hata/bozuk cevap → {} (çağıran eski davranışa döner).
+// Döner: {SYM:{p,pc,mt,t:[],c:[],src:"tv"}} — gün içi seri YOK (uygulama 1G'de kayıtlı son seansa düşer).
+export async function fetchTV(timeout = 10000) {
+  try {
+    const r = await fetch("https://scanner.tradingview.com/turkey/scan", { method: "POST", headers: { ...UA, "Content-Type": "application/json" }, signal: AbortSignal.timeout(timeout),
+      body: JSON.stringify({ columns: ["name", "close", "change", "volume"], range: [0, 1000], filter: [{ left: "type", operation: "equal", right: "stock" }] }) });
+    if (!r.ok) return {};
+    const j = await r.json(), out = {}, mt = Math.floor(Date.now() / 1000) - 900;
+    for (const x of Array.isArray(j?.data) ? j.data : []) { const d = Array.isArray(x?.d) ? x.d : [], sym = String(d[0] || "").toUpperCase(), p = +d[1], ch = +d[2];
+      if (!/^[A-Z][A-Z0-9]{1,5}$/.test(sym) || !(p > 0) || !isFinite(ch) || ch <= -100) continue;
+      out[sym] = { p: +p.toFixed(2), pc: +(p / (1 + ch / 100)).toFixed(2), mt, t: [], c: [], src: "tv" }; }
+    return out;
+  } catch { return {}; }
+}

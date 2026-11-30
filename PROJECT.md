@@ -1325,3 +1325,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Uygulama: ENDEKS TARA başında XU30Card (MidasChart XU030 + çok kısa vade + motor/beklenen hareket + "Hisse gibi incele" → #/h/XU030). Site: VİOP bölümünde çok kısa vade satırı + bugünkü 15 dk SVG çizgi.
 - Nötr strateji simülasyonu (2025-03→2026-11, 436 gün): sanal trader +%1,6 vs XU100 +%10,4; XU100 korumalı nötr −%7,8 (3 dönem de eksi, ort. pozisyon %10) → canlıya alınmadı.
 - Düzeltme (bilgi): 30 Kasım XU030 "bayat" değildi — kapanış 13.763,81 ≈ Cuma 13.763,83 (rastlantı).
+
+## 2026-12-01 — 🛟 Canlı fiyat yedeği: TradingView (sw v147)
+- data.mjs fetchTV: scanner.tradingview.com/turkey/scan tek istekte 625 hisse (15 dk gecikmeli, Yahoo ile aynı fiyat — 30 Kasım: THYAO/ASELS/GARAN birebir). Resmi API değil; hata/bozuk → {}.
+- liveSave: YALNIZ Yahoo <100 hisse dönerse; yalnız eksik hisseler doldurulur (kaynak karıştırılmaz), d[k][5]="tv", gövdede fb (yedekten gelen sayı). Yedek de çökerse eski dosya korunur. Gün içi seri yok → uygulama 1G kayıtlı son seansa düşer; XU030/metaller yedekte yok. Sinyal/trader/gün sonu/grafik hafızası etkilenmez (Yahoo günlük). Test: 4 durum (karne.test).

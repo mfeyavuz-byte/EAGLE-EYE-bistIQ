@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchTV, yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -467,13 +467,15 @@ async function ohlcSave(dm) {
 // Biçim: {ts, t0, d:{SYM:[fiyat, dünküKapanış, fiyatZamanı(sn), [15dk sıra no (t0'dan)], [kapanışlar]]}} (küçük tutmak için)
 async function liveSave() {
   if (!GIST_TOKEN || !GIST_ID) return null; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return null;
-  const S = await fetchSpark([...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])]), keys = Object.keys(S);
+  const LIST = [...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])], S = await fetchSpark(LIST); let keys = Object.keys(S), fb = 0;
+  // 🛟 Yahoo yetersizse (çöktü / 429) TradingView yedeği: yalnız EKSİK hisseler doldurulur (aynı hisse için kaynak karıştırılmaz); yedek de çökerse aşağıdaki kontrol eski dosyayı korur
+  if (keys.length < 100) { const T = await fetchTV(); for (const k of LIST) if (!S[k] && T[k]) { S[k] = T[k]; fb++; } keys = Object.keys(S); console.log(`Yahoo canlı fiyat yetersiz → TradingView yedeği: ${fb} hisse eklendi (toplam ${keys.length})`); }
   if (keys.length < 100) { console.log(`⚠ Canlı fiyat: yalnız ${keys.length} hisse — yazılmadı.`); return null; }
   const t0 = Math.min(...keys.flatMap(k => S[k].t.slice(0, 1)), Math.floor(Date.now() / 1000)), d = {};
-  for (const k of keys) { const x = S[k]; d[k] = [x.p, x.pc, x.mt, x.t.map(t => Math.round((t - t0) / 900)), x.c]; }
+  for (const k of keys) { const x = S[k]; d[k] = [x.p, x.pc, x.mt, x.t.map(t => Math.round((t - t0) / 900)), x.c]; if (x.src) d[k].push(x.src); }
   // AYRI GİST (ptr.live): 5 dk'da bir yazıldığından sürüm geçmişi grafik gist'ini şişirmesin
   let xi = null; try { xi = xiCore(await fetchRange("XU030", "5m", "5d")); } catch {}
-  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, body = JSON.stringify({ ts: Date.now(), t0, d, xi });
+  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, body = JSON.stringify({ ts: Date.now(), t0, d, xi, fb });
   if (!ptr.live) { const c = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ public: false, description: "EAGLE EYE — canlı fiyat (seansta 5 dk)", files: { "live.json": { content: body } } }) });
     if (!c.ok) { console.error("Canlı fiyat gist'i oluşturulamadı: HTTP " + c.status); return S; }
     ptr = { ...ptr, live: (await c.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); console.log("Canlı fiyat gist'i oluşturuldu"); return S; }
