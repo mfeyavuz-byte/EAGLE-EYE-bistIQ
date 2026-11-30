@@ -472,7 +472,8 @@ async function liveSave() {
   const t0 = Math.min(...keys.flatMap(k => S[k].t.slice(0, 1)), Math.floor(Date.now() / 1000)), d = {};
   for (const k of keys) { const x = S[k]; d[k] = [x.p, x.pc, x.mt, x.t.map(t => Math.round((t - t0) / 900)), x.c]; }
   // AYRI GİST (ptr.live): 5 dk'da bir yazıldığından sürüm geçmişi grafik gist'ini şişirmesin
-  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, body = JSON.stringify({ ts: Date.now(), t0, d });
+  let xi = null; try { xi = xiCore(await fetchRange("XU030", "5m", "5d")); } catch {}
+  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, body = JSON.stringify({ ts: Date.now(), t0, d, xi });
   if (!ptr.live) { const c = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ public: false, description: "EAGLE EYE — canlı fiyat (seansta 5 dk)", files: { "live.json": { content: body } } }) });
     if (!c.ok) { console.error("Canlı fiyat gist'i oluşturulamadı: HTTP " + c.status); return S; }
     ptr = { ...ptr, live: (await c.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); console.log("Canlı fiyat gist'i oluşturuldu"); return S; }
@@ -480,6 +481,31 @@ async function liveSave() {
   console.log(r.ok ? `Canlı fiyat yazıldı: ${keys.length} hisse` : "Canlı fiyat yazılamadı: HTTP " + r.status); return S;
 }
 
+// ⚡ XU030 ÇOK KISA VADE (2026-12-01): 5 dk mumlarda RSI14 · Bollinger(20,2) konumu · EMA9/21 · son dönüş olayı (≤1 saat).
+// Ölçüm (60 gün, 5 dk): RSI/Bollinger/EMA dönüşleri 15–60 dk ufukta üç dönemde tutarlı kazanç vermedi → BİLGİ, işlem sinyali değil.
+function xiInd(R) { const c = R.map(b => b.close), n = c.length, ema = p => { const k = 2 / (p + 1), o = []; c.forEach((v, i) => o.push(i ? v * k + o[i - 1] * (1 - k) : v)); return o; };
+  const rsi = Array(n).fill(null); let g = 0, l = 0; for (let i = 1; i < n; i++) { const d = c[i] - c[i - 1]; if (i <= 14) { g += Math.max(d, 0); l += Math.max(-d, 0); if (i === 14) { g /= 14; l /= 14; rsi[i] = 100 - 100 / (1 + g / (l || 1e-9)); } continue; } g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; rsi[i] = 100 - 100 / (1 + g / (l || 1e-9)); }
+  const bb = i => { if (i < 19) return null; const s_ = c.slice(i - 19, i + 1), m = s_.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(s_.reduce((a, b) => a + (b - m) ** 2, 0) / 20); return { m, u: m + 2 * sd, l: m - 2 * sd }; };
+  const e9 = ema(9), e21 = ema(21), X = {
+    "RSI dönüşü": i => rsi[i - 1] < 30 && rsi[i] >= 30 ? 1 : rsi[i - 1] > 70 && rsi[i] <= 70 ? -1 : 0,
+    "Bollinger bant dönüşü": i => { const a = bb(i - 1), b = bb(i); if (!a || !b) return 0; return R[i - 1].low <= a.l && c[i] > b.l && c[i] > R[i].open ? 1 : R[i - 1].high >= a.u && c[i] < b.u && c[i] < R[i].open ? -1 : 0; },
+    "EMA9/21 kesişimi": i => e9[i - 1] <= e21[i - 1] && e9[i] > e21[i] ? 1 : e9[i - 1] >= e21[i - 1] && e9[i] < e21[i] ? -1 : 0 };
+  return { c, n, rsi, bb, e9, e21, X };
+}
+function xiCore(R) {
+  R = (R || []).filter(b => b.close > 0); if (R.length < 40) return null; const I = xiInd(R), j = I.n - 1, b = I.bb(j); let ev = null;
+  for (let i = j; i > j - 12 && i > 30 && !ev; i--) for (const [k, f] of Object.entries(I.X)) { const d = f(i); if (d) { ev = { k, dir: d, ago: (j - i) * 5 }; break; } }
+  return { t: R[j].ts, c: I.c[j], rsi: +(I.rsi[j] ?? 50).toFixed(1), bbp: b && b.u > b.l ? Math.round((I.c[j] - b.l) / (b.u - b.l) * 100) : null, tr: I.e9[j] > I.e21[j] ? 1 : -1, ev };
+}
+function xiStats(R) {
+  R = (R || []).filter(b => b.close > 0); if (R.length < 500) return []; const I = xiInd(R), day = b => new Date(b.ts + 3 * 3600e3).toISOString().slice(0, 10), days = [...new Set(R.map(day))], t1 = days[Math.floor(days.length / 3)], t2 = days[Math.floor(days.length * 2 / 3)], out = [];
+  for (const [k, f] of Object.entries(I.X)) for (const H of [6, 12]) { const P = [[], [], []], A = [];
+    for (let i = 30; i < I.n - H; i++) { if (day(R[i]) !== day(R[i + H])) continue; const d = f(i); if (!d) continue; const r = d * (I.c[i + H] / I.c[i] - 1) * 100; A.push(r); P[day(R[i]) < t1 ? 0 : day(R[i]) < t2 ? 1 : 2].push(r); }
+    const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; out.push({ k, dk: H * 5, n: A.length, hit: A.length ? Math.round(A.filter(x => x > 0).length / A.length * 100) : 0, av: +av(A).toFixed(3), ok: P.every(p => p.length && av(p) > 0) }); }
+  return out;
+}
+const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli): RSI ${x.rsi} · Bollinger %${x.bbp ?? "?"} · EMA9/21 ${x.tr > 0 ? "yukarı" : "aşağı"}${x.ev ? ` · son dönüş: ${x.ev.k} ${x.ev.dir > 0 ? "↑" : "↓"} ${x.ev.ago ? x.ev.ago + " dk önce" : "şimdi"}` : " · son 1 saatte dönüş yok"}`
+  + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
 // 📑 VİOP / VARANT POZİSYONLARI (2026-11-30): /vadeli · /varant. Değer dayanak hisse fiyatından (vadeli: spot ≈ vadeli − baz; varant: Black-Scholes, oynaklık = dayanağın 20 g geçmiş oynaklığı, faiz /faiz).
 function posEval(st, P) {   // P: { SYM: fiyat }
   const out = [], rf = (st.rf || 0) / 100;
@@ -905,7 +931,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
         await sendTG(L.length ? `🎟 VARANTLAR · ${fmtTime()}\n` + L.map(x => x.line).join("\n") + "\n\nTeorik değer (Black-Scholes, dayanağın geçmiş oynaklığı); piyasa fiyatı ihraççı kotasyonuna göre farklı olabilir." : "Varant yok. Eklemek: /varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT"); }
       replied++; await sleep(300);
     } else if (txt === "/viop") {
-      const a = await assetSig("XU030"); await sendTG(`📈 VİOP · ${fmtTime()}\n` + (a ? assetLine(a) + `\nEndeks kontratı: ${viopCode("XU030")}${a.dir !== "NÖTR" && !a.stale ? ` → ${a.dir === "AL" ? "yükseliş: alış (uzun)" : "düşüş: satış (kısa)"}` : ""}` : "XU030 verisi alınamadı.") + `\n\n📑 Pay vadeli (Borsa İstanbul listesi, en yakın vade): ${[...VIOPSET].map(x => x + " " + viopCode(x).slice(-4)).join(", ")}\nKaldıraçlı · günlük teminat riski · motor endekste ayrıca ölçülmedi.`); replied++; await sleep(300);
+      const a = await assetSig("XU030"), xi = xiCore(await fetchRange("XU030", "5m", "5d").catch(() => [])); await sendTG(`📈 VİOP · ${fmtTime()}\n` + (xi ? xiLine(xi, st.xiS?.rows) + "\n" : "") + (a ? assetLine(a) + `\nEndeks kontratı: ${viopCode("XU030")}${a.dir !== "NÖTR" && !a.stale ? ` → ${a.dir === "AL" ? "yükseliş: alış (uzun)" : "düşüş: satış (kısa)"}` : ""}` : "XU030 verisi alınamadı.") + `\n\n📑 Pay vadeli (Borsa İstanbul listesi, en yakın vade): ${[...VIOPSET].map(x => x + " " + viopCode(x).slice(-4)).join(", ")}\nKaldıraçlı · günlük teminat riski · motor endekste ayrıca ölçülmedi.`); replied++; await sleep(300);
     } else if (txt === "/metaller" || txt === "/altin" || txt === "/altın") {
       const L = []; for (const k of ["XAU", "XAG", "XPD"]) { const a = await assetSig(k); if (a) L.push(assetLine(a) + (await yahooHeadlines(k, 2)).map(h => `\n   📰 ${h.t}`).join("")); }
       await sendTG(`🥇 DEĞERLİ METALLER · ${fmtTime()} (ons, USD · teknik motor + Yahoo başlıkları)\n` + (L.join("\n") || "Veri alınamadı.")); replied++; await sleep(300);
@@ -1566,7 +1592,8 @@ async function daySummary(st) {
       const d = await fetchDaily(sym).catch(() => []), mv = d.slice(-253).map((b, i, a) => i ? Math.abs(b.close / a[i - 1].close - 1) * 100 : 0).slice(1).sort((x, y) => x - y); if (mv.length < 100) continue;
       R.push({ sym, en, p95: +mv[Math.floor(mv.length * 0.95)].toFixed(1), mx: +mv.at(-1).toFixed(1), mine: posKeys(st).includes(sym) }); }
     if (R.length) { _site.earnRisk = R; m += "\n\n🗓 BİLANÇO HAFTASI (VİOP/varant riski · son 1 yılda günlerin %5'i ±p95'i aştı)\n" + R.sort((a, b) => a.en - b.en).map(x => `${x.mine ? "⚠ " : ""}${x.sym}: ${x.en} gün sonra · tipik büyük gün ±%${x.p95} · en büyük ±%${x.mx}${x.mine ? " (pozisyonun var)" : ""}`).join("\n"); } } catch (e) { console.error("Bilanço haftası:", e.message); }
-  try { const X = await assetSig("XU030"); if (X) { _site.xu30 = { ...X, code: viopCode("XU030") }; m += `\n\n📈 VİOP ENDEKS (${viopCode("XU030")})\n` + assetLine(X) + (X.dir !== "NÖTR" ? `\n→ ${X.dir === "AL" ? "yükseliş beklentisi: alış (uzun)" : "düşüş beklentisi: satış (kısa)"} · kaldıraçlı, teminat riski` : ""); } } catch (e) { console.error("XU030:", e.message); }
+  try { if (!st.xiS || Date.now() - st.xiS.d > 7 * 864e5) { const S_ = xiStats(await fetchRange("XU030", "5m", "60d")); if (S_.length) st.xiS = { d: Date.now(), rows: S_ }; } } catch (e) { console.error("XU030 kısa vade ölçümü:", e.message); }
+  try { const X = await assetSig("XU030"); if (X) { _site.xu30 = { ...X, code: viopCode("XU030"), xs: st.xiS?.rows || null }; m += `\n\n📈 VİOP ENDEKS (${viopCode("XU030")})\n` + assetLine(X) + (X.dir !== "NÖTR" ? `\n→ ${X.dir === "AL" ? "yükseliş beklentisi: alış (uzun)" : "düşüş beklentisi: satış (kısa)"} · kaldıraçlı, teminat riski` : ""); } } catch (e) { console.error("XU030:", e.message); }
   try { const M = []; for (const k of ["XAU", "XAG", "XPD"]) { const a = await assetSig(k); if (a) M.push({ ...a, news: await yahooHeadlines(k, 2) }); }
     if (M.length) { _site.metals = M; m += "\n\n🥇 DEĞERLİ METALLER (ons, USD · teknik motor)\n" + M.map(a => assetLine(a) + a.news.map(h => `\n   📰 ${h.t}`).join("")).join("\n"); } } catch (e) { console.error("Metaller:", e.message); }
   if (_vixNote) m += "\n\n" + _vixNote;
@@ -2089,5 +2116,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

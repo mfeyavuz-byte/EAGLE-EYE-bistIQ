@@ -1318,3 +1318,10 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 8. portfolio-sim NÖTR ölçümü (equityLog.ex; XU100 korumalı, faizsiz). Simülatör günlük veriyi 2 yıllık çeker → 5 yıl değil.
 - TL faizi kaynağı yok (MCP tahvil boş, makro yalnız enflasyon) → /faiz ile kullanıcı girer.
 - Test: smoke fetch sarmalayıcısı jsdom AbortSignal'ı süzer (Node fetch reddediyordu).
+
+## 2026-12-01 — XU030 çok kısa vade + ENDEKS TARA'da BIST 30 (sw v146)
+- Ölçüm (60 gün, 5 dk, XU030): RSI dönüşü / Bollinger bant dönüşü / EMA9/21 / RSI+BB → 15–60 dk ufukta isabet %43–54, üç dönemde tutarlı kazanç YOK → xiCore yalnız BİLGİ (Telegram/push al-sat bildirimi yok). xiStats haftalık (st.xiS) → site xu30.xs.
+- live.json'a `xi` (XU030 5 dk durumu: RSI, Bollinger %, EMA9/21, son dönüş ≤1 saat) — 5 dk'da bir; uygulama/site dakikada bir okur. /viop ilk satırı.
+- Uygulama: ENDEKS TARA başında XU30Card (MidasChart XU030 + çok kısa vade + motor/beklenen hareket + "Hisse gibi incele" → #/h/XU030). Site: VİOP bölümünde çok kısa vade satırı + bugünkü 15 dk SVG çizgi.
+- Nötr strateji simülasyonu (2025-03→2026-11, 436 gün): sanal trader +%1,6 vs XU100 +%10,4; XU100 korumalı nötr −%7,8 (3 dönem de eksi, ort. pozisyon %10) → canlıya alınmadı.
+- Düzeltme (bilgi): 30 Kasım XU030 "bayat" değildi — kapanış 13.763,81 ≈ Cuma 13.763,83 (rastlantı).

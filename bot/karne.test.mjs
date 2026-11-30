@@ -193,5 +193,9 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   const d = Array.from({ length: 300 }, (_, i) => ({ close: 100 * Math.exp(0.001 * i + (i > 280 ? 0.05 * Math.sin(i) : 0.005 * Math.sin(i))) }));
   ok(R.hvRank(d) >= 90, "oynaklık sırası: son günlerde oynaklık artınca yüksek dilim (" + R.hvRank(d) + ")");
 }
+// ---- ⚡ XU030 çok kısa vade motoru ----
+{ const R = await import("./run.mjs"), B = Array.from({ length: 120 }, (_, i) => { const c = 100 + Math.sin(i / 6) * 2 - (i > 110 ? (i - 110) * 0.8 : 0); return { ts: Date.UTC(2026, 10, 30, 7) + i * 300e3, open: c + 0.1, high: c + 0.3, low: c - 0.3, close: c }; });
+  const x = R.xiCore(B); ok(x && x.rsi < 40 && x.tr === -1 && x.bbp != null, "çok kısa vade: RSI/Bollinger/EMA durumu (düşüşte RSI " + x?.rsi + ", EMA aşağı)");
+  ok(/kenar yok, işlem sinyali değil/.test(R.xiLine(x, [{ k: "a", dk: 30, hit: 48, ok: false }])), "ölçümde kenar yoksa 'bilgi, işlem sinyali değil' yazar"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
