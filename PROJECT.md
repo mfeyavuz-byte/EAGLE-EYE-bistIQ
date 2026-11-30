@@ -1299,3 +1299,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - XU030/XAU/XAG/XPD (EXTRA): data.mjs YMAP (XAU→GC=F, XAG→SI=F, XPD→PA=F) yfetch+spark; grafik hafızası + canlı dosyaya eklendi; h_ dosyasında `vf` (VİOP kodu). `assetSig` (likidite filtresiz motor + Elliott + trend; bayat veri bayrağı), `xu30Watch` seansta yön değişince Telegram+push (bayatsa yok), gün sonunda VİOP ENDEKS + DEĞERLİ METALLER (+Yahoo RSS başlıkları). Site verisi xu30/metals/viop.
 - Uygulama: arama listesine XU030/XAU/XAG/XPD; grafik başlığında 📑 VİOP rozeti, birim USD/puan. Site: Piyasa sekmesinde VİOP endeks + metaller, pay vadeli hisseler 📑; radar/takvim/tema/hareketli/karne satırlarına dokununca hisse açılmaz (eski hata).
 - Veri modu: h_XPD yoksa grafik hafızası hemen yazılır (push sonrası yeni varlıklar). Yahoo XU030 30 Kasım'da güncellenmedi → bayat koruması. Investing.com otomatik erişimi engelliyor (kullanılmadı).
+
+## 2026-11-30 — VİOP/metal Telegram + site dakikalık (sw v143)
+- /viop (XU030 önerisi + pay vadeli kodları) · /metaller (/altin) komutları, yardımda.
+- Site: her dakika yükler (veri değişmediyse yeniden çizmez, yalnız canlı fiyat); VİOP/metal satırları canlı dosyadan (uygulamayla aynı) fiyat + günlük değişim; sürüm satırında canlı fiyat saati.

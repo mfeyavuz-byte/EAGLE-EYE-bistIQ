@@ -33,6 +33,7 @@ section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 .sym{font-weight:700;cursor:pointer;text-decoration:underline dotted #9BCD9D;text-underline-offset:3px}
 .sym.fav::before{content:"⭐ "}
 .sym.vio::after{content:" 📑";font-size:12px}
+#ver[data-live]::after{content:" · " attr(data-live)}
 #srch{display:flex;gap:8px;margin:8px 0}
 #q{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20}
 #favf{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20;cursor:pointer;white-space:nowrap}
@@ -78,7 +79,9 @@ function lvl(e,t,s){return '<span class="lv">giriş <b>'+n(e)+'₺</b> · hedef 
 async function liveMark(){try{var mn=Math.floor(Date.now()/6e4),R="https://gist.githubusercontent.com/mfeyavuz-byte/",pr=await (await fetch(R+GIST+"/raw/eagle_ptr.json?t="+mn)).json(),id=pr&&(pr.live||pr.hist);if(!id)return;
   var lv=await (await fetch(R+id+"/raw/live.json?t="+mn)).json();if(!lv||!lv.d)return;
   [].forEach.call(document.querySelectorAll(".now"),function(el){var row=el.closest(".row"),sy=row&&row.querySelector(".sym"),q=sy&&lv.d[symTxt(sy)],e=+el.dataset.e;if(!q||!(q[0]>0)||!(e>0))return;
-    var c=(q[0]/e-1)*100,good=row.querySelector(".t-sat")?c<=0:c>=0;el.innerHTML=' · son <b>'+n(q[0])+'₺</b> <span style="color:'+(good?"#387744":"#D54D4D")+';font-weight:700">'+(c>=0?"+":"")+c.toFixed(1).replace(".",",")+"%</span>"})}catch(e){}}
+    var c=(q[0]/e-1)*100,good=row.querySelector(".t-sat")?c<=0:c>=0;el.innerHTML=' · son <b>'+n(q[0])+'₺</b> <span style="color:'+(good?"#387744":"#D54D4D")+';font-weight:700">'+(c>=0?"+":"")+c.toFixed(1).replace(".",",")+"%</span>"});
+  [].forEach.call(document.querySelectorAll("[data-akey]"),function(r){var k=r.getAttribute("data-akey"),q=lv.d[k];if(!q||!(q[0]>0))return;var a=r.querySelector(".ap"),b=r.querySelector(".adr");if(a)a.textContent=(k==="XU030"?"":"$")+n(q[0]);if(b&&q[1]>0)b.innerHTML=pc((q[0]/q[1]-1)*100)});   /* VİOP endeks + metaller: canlı fiyat (uygulamayla aynı dosya) */
+  var mt=$("ver");if(mt&&lv.ts)mt.setAttribute("data-live","Canlı fiyat: "+new Date(lv.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}))}catch(e){}}
 function list(rows,fn,show,id){if(!rows||!rows.length)return '<div class="empty">Şu an yok.</div>';var h=rows.slice(0,show).map(fn).join("");if(rows.length>show)h+='<div id="'+id+'" hidden>'+rows.slice(show).map(fn).join("")+'</div><button class="more" data-x="'+id+'">Tümünü göster ('+rows.length+")</button>";return h}
 function sec(id,title,sub,body){return '<section id="s-'+id+'"><h2>'+title+"</h2>"+(sub?'<div class="sub">'+sub+"</div>":"")+body+"</section>"}
 var SEC=[],TABS=[["gun","⏱ Gün içi"],["3g","⚡ 2–3 gün"],["5g","📅 Haftalık"],["10g","📅 2 hafta"],["20g","🗓 Aylık"],["60g","📆 3 aylık"],["piyasa","📊 Piyasa"],["genel","🎯 Genel"],["all","Tümü"]];
@@ -146,7 +149,7 @@ function render(d){
     add("hareket","Hareketliler",sec("hareket","🚀 EN ÇOK YÜKSELEN / DÜŞEN / OLAĞANDIŞI HACİM","Son kapanış · likit hisseler (≥5M₺/gün) · bilgi",'<div class="cols"><div><h2>🟢 Yükselen</h2>'+(MV.up||[]).map(mr2).join("")+'</div><div><h2>🔴 Düşen</h2>'+(MV.down||[]).map(mr2).join("")+"</div></div>"+((MV.vol||[]).length?'<h2 style="margin-top:12px">📢 Olağandışı hacim (≥2×)</h2>'+MV.vol.map(mr2).join(""):"")),"piyasa");}
   if(TK){var kr2=function(e){return '<div class="row"><span class="sym">'+esc(e.d.slice(8,10)+"."+e.d.slice(5,7))+'</span><span class="lv">'+(e.c==="US"?"🇺🇸 ":"🇹🇷 ")+(e.k==="bilanço"?"📊 ":e.k==="makro"?"🏛 ":"")+esc(e.t)+(e.prev!=null&&e.prev!==""?' <span class="sub">(önceki '+esc(e.prev)+")</span>":"")+"</span></div>"};
     add("takvim","Takvim",sec("takvim","📅 EKONOMİ VE BİLANÇO TAKVİMİ (30 gün)","TCMB/TÜİK · Borsa MCP ekonomik takvim (TR, ABD yüksek önem) · takip/portföy/sinyal hisselerinin bilanço tarihleri",TK.length?list(TK,kr2,15,"xtk"):'<div class="empty">Takvimde kayıt yok.</div>'),"piyasa");}
-  var XU=d.xu30,MT=d.metals,asr=function(a){return '<div class="row"><span class="sym">'+esc(a.key)+'</span><span><span class="tag '+(a.dir==="AL"?"t-al":a.dir==="SAT"?"t-sat":"")+'">'+esc(a.f)+(a.conf?" %"+a.conf:"")+'</span> <span class="lv">'+esc(a.n)+": <b>"+(a.key==="XU030"?"":"$")+n(a.c)+"</b> · bugün "+pc(a.dr)+(a.r21!=null?" · 1 ay "+pc(a.r21):"")+(a.ew?" · "+esc(a.ew):"")+"</span></span></div>"};
+  var XU=d.xu30,MT=d.metals,asr=function(a){return '<div class="row" data-akey="'+esc(a.key)+'"><span class="sym">'+esc(a.key)+'</span><span><span class="tag '+(a.dir==="AL"?"t-al":a.dir==="SAT"?"t-sat":"")+'">'+esc(a.f)+(a.conf?" %"+a.conf:"")+'</span> <span class="lv">'+esc(a.n)+": <b class=\"ap\">"+(a.key==="XU030"?"":"$")+n(a.c)+"</b> · bugün <span class=\"adr\">"+pc(a.dr)+"</span>"+(a.r21!=null?" · 1 ay "+pc(a.r21):"")+(a.ew?" · "+esc(a.ew):"")+"</span></span></div>"};
   if(XU)add("viop","VİOP endeks",sec("viop","📈 VİOP ENDEKS — "+esc(XU.code||"XU030"),"Teknik motor XU030 endeksinde (vadeli kontratın dayanağı) · AL = yükseliş beklentisi → alış · SAT = düşüş → satış · kaldıraçlı, teminat riski · endekste ayrıca geriye ölçülmedi",asr(XU)+(d.viop&&d.viop.length?'<div class="sub">📑 Pay vadeli kontratı olan hisseler (≈ BIST 30; AL sinyalinde VİOP kodu da yazılır): '+esc(d.viop.join(", "))+"</div>":"")),"piyasa");
   if(MT&&MT.length)add("metal","Değerli metaller",sec("metal","🥇 DEĞERLİ METALLER","Ons/USD (Yahoo vadeli) · teknik motor + Yahoo Finance başlıkları",MT.map(function(a){return asr(a)+(a.news||[]).map(function(h){return '<div class="sub">📰 <a href="'+esc(h.l)+'" target="_blank" rel="noopener">'+esc(h.t)+"</a></div>"}).join("")}).join("")),"piyasa");
   var RD=d.radar;
@@ -188,10 +191,11 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   if(b.dataset.x){var el=$(b.dataset.x);el.hidden=!el.hidden;b.textContent=el.hidden?"Tümünü göster":"Daha az göster"}
   if(b.dataset.tab){showTab(b.dataset.tab);try{localStorage.setItem("bot_tab",b.dataset.tab)}catch(_){}}
 });
+var LASTTX="";
 async function load(){
-  $("meta").textContent="Yükleniyor…";
+  if(!LASTTX)$("meta").textContent="Yükleniyor…";
   try{
-    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){var d0=JSON.parse(tx);render(d0);liveMark();try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
+    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){if(tx===LASTTX){liveMark();return}LASTTX=tx;var d0=JSON.parse(tx);render(d0);liveMark();try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
     var r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
     if(!r.ok)throw new Error("GitHub HTTP "+r.status+(r.status===403?" (saatlik okuma sınırı; biraz sonra dene)":""));
     var g=await r.json(),f=g.files&&g.files["eagle_signals.json"];
@@ -206,7 +210,7 @@ async function load(){
   }
 }
 if(/[?&]gom=1/.test(location.search)){$("back").hidden=true;document.body.style.paddingTop="4px"}   // uygulama içinde sekme olarak açıldıysa "← Uygulama" gereksiz
-$("rf").onclick=load;load();
+$("rf").onclick=function(){LASTTX="";load()};load();setInterval(function(){document.visibilityState==="visible"&&load()},6e4);   /* ⏱ her dakika: veri değiştiyse yeniden çiz, değilse yalnız canlı fiyatlar */
 /* 📬 bildirim kutusu (uygulamayla ortak: servis çalışanı önbelleği "feybot-inbox") */
 (function(){var IN="feybot-inbox",A=[],SEL=null;function get(){return ("caches" in window)?caches.open(IN).then(function(c){return c.match("inbox.json")}).then(function(r){return r?r.json():[]}).catch(function(){return[]}):Promise.resolve([])}
 function edit(fn){return caches.open(IN).then(function(c){return c.match("inbox.json").then(function(r){return r?r.json():[]}).then(function(a){a=fn(a).slice(0,100);return c.put("inbox.json",new Response(JSON.stringify(a),{headers:{"Content-Type":"application/json"}})).then(function(){return a})})}).catch(function(){return A})}
