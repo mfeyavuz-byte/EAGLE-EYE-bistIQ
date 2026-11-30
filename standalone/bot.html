@@ -32,6 +32,7 @@ section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 .row{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:4px 12px;padding:9px 12px;margin:6px 0;background:#fff;border:1px solid var(--line);align-items:baseline;border-radius:8px}
 .sym{font-weight:700;cursor:pointer;text-decoration:underline dotted #9BCD9D;text-underline-offset:3px}
 .sym.fav::before{content:"⭐ "}
+.sym.vio::after{content:" 📑";font-size:12px}
 #srch{display:flex;gap:8px;margin:8px 0}
 #q{flex:1;min-width:0;font:inherit;font-size:15px;padding:9px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20}
 #favf{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #E2E2E2;border-radius:8px;background:#fff;color:#231F20;cursor:pointer;white-space:nowrap}
@@ -145,6 +146,9 @@ function render(d){
     add("hareket","Hareketliler",sec("hareket","🚀 EN ÇOK YÜKSELEN / DÜŞEN / OLAĞANDIŞI HACİM","Son kapanış · likit hisseler (≥5M₺/gün) · bilgi",'<div class="cols"><div><h2>🟢 Yükselen</h2>'+(MV.up||[]).map(mr2).join("")+'</div><div><h2>🔴 Düşen</h2>'+(MV.down||[]).map(mr2).join("")+"</div></div>"+((MV.vol||[]).length?'<h2 style="margin-top:12px">📢 Olağandışı hacim (≥2×)</h2>'+MV.vol.map(mr2).join(""):"")),"piyasa");}
   if(TK){var kr2=function(e){return '<div class="row"><span class="sym">'+esc(e.d.slice(8,10)+"."+e.d.slice(5,7))+'</span><span class="lv">'+(e.c==="US"?"🇺🇸 ":"🇹🇷 ")+(e.k==="bilanço"?"📊 ":e.k==="makro"?"🏛 ":"")+esc(e.t)+(e.prev!=null&&e.prev!==""?' <span class="sub">(önceki '+esc(e.prev)+")</span>":"")+"</span></div>"};
     add("takvim","Takvim",sec("takvim","📅 EKONOMİ VE BİLANÇO TAKVİMİ (30 gün)","TCMB/TÜİK · Borsa MCP ekonomik takvim (TR, ABD yüksek önem) · takip/portföy/sinyal hisselerinin bilanço tarihleri",TK.length?list(TK,kr2,15,"xtk"):'<div class="empty">Takvimde kayıt yok.</div>'),"piyasa");}
+  var XU=d.xu30,MT=d.metals,asr=function(a){return '<div class="row"><span class="sym">'+esc(a.key)+'</span><span><span class="tag '+(a.dir==="AL"?"t-al":a.dir==="SAT"?"t-sat":"")+'">'+esc(a.f)+(a.conf?" %"+a.conf:"")+'</span> <span class="lv">'+esc(a.n)+": <b>"+(a.key==="XU030"?"":"$")+n(a.c)+"</b> · bugün "+pc(a.dr)+(a.r21!=null?" · 1 ay "+pc(a.r21):"")+(a.ew?" · "+esc(a.ew):"")+"</span></span></div>"};
+  if(XU)add("viop","VİOP endeks",sec("viop","📈 VİOP ENDEKS — "+esc(XU.code||"XU030"),"Teknik motor XU030 endeksinde (vadeli kontratın dayanağı) · AL = yükseliş beklentisi → alış · SAT = düşüş → satış · kaldıraçlı, teminat riski · endekste ayrıca geriye ölçülmedi",asr(XU)+(d.viop&&d.viop.length?'<div class="sub">📑 Pay vadeli kontratı olan hisseler (≈ BIST 30; AL sinyalinde VİOP kodu da yazılır): '+esc(d.viop.join(", "))+"</div>":"")),"piyasa");
+  if(MT&&MT.length)add("metal","Değerli metaller",sec("metal","🥇 DEĞERLİ METALLER","Ons/USD (Yahoo vadeli) · teknik motor + Yahoo Finance başlıkları",MT.map(function(a){return asr(a)+(a.news||[]).map(function(h){return '<div class="sub">📰 <a href="'+esc(h.l)+'" target="_blank" rel="noopener">'+esc(h.t)+"</a></div>"}).join("")}).join("")),"piyasa");
   var RD=d.radar;
   if(RD&&RD.items)add("radar","Risk radarı",sec("radar","🛰 RİSK RADARI — "+RD.n+"/"+RD.of+" eşik aşıldı","Bilgi paneli · 5 yıl ölçümü: bu göstergeler BIST'teki ≥%10 düşüşleri önceden haber vermedi (düşüşlerin ~%60'ı alarm yokken geldi) → işlem kararı için kullanılmaz",
     RD.items.map(function(x){return '<div class="row"><span class="sym">'+(x.a?"⚠ ":"")+esc(x.n)+'</span><span class="lv'+(x.a?' neg':'')+'">'+esc(x.v)+"</span></div>"}).join("")),"genel");
@@ -159,10 +163,11 @@ function render(d){
   if(d.karne)add("karne","Karne",sec("karne","📒 KARNE","Botun önerilerinin gerçekleşen sonucu",'<div class="pre">'+esc(d.karne)+"</div>"));
   $("out").innerHTML=out.join("");
   $("nav").innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'">'+esc(t[1])+"</button>"}).join("");
-  showTab(TAB);markFav();applyFilter();
+  showTab(TAB);markFav();VIOPL=d.viop||[];[].forEach.call(document.querySelectorAll("#out .sym"),function(x){x.classList.toggle("vio",VIOPL.indexOf(symTxt(x))>=0)});applyFilter();
   $("ver").textContent=(d.ver?"Bot sürümü "+d.ver+" · ":"")+"Site/uygulama "+(APPV||"…");
 }
 /* 🔎 arama + ⭐ favoriler (uygulamanın ☆ listesi, aynı site) + sembole dokun → uygulamada hisse ekranı (ABD tarafından) */
+var VIOPL=[],NOSYM="#s-radar,#s-takvim,#s-temalar,#s-karne,#s-karneP,#s-hareket";   /* bu bölümlerdeki satırlar hisse değil (dokununca açılmaz) */
 var FAVS=(function(){try{return JSON.parse(localStorage.getItem("feybot_favs")||"[]").map(function(x){return String(x&&x.symbol||x).toUpperCase()})}catch(e){return[]}})(),FAVON=false,APPV="";
 fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/feysbot-v(\d+)/);if(m){APPV="v"+m[1];var v=$("ver");if(v)v.textContent=v.textContent.replace("…",APPV)}}).catch(function(){});
 function symTxt(el){return el?el.textContent.trim().toUpperCase().replace(/^\d+\.\s*/,"").replace(/[^A-Z0-9]/g,""):""}   /* "1. DOCO" → DOCO (sıra numaralı satırlar) */
@@ -176,7 +181,7 @@ function applyFilter(){var q=($("q").value||"").trim().toUpperCase().replace(/[^
   $("qhit").innerHTML=q?'<button class="more" data-open="'+esc(q)+'">'+esc(q)+" → hisse ekranında aç</button>":FAVON&&!FAVS.length?'<div class="empty">Favori yok — uygulamada hisse sayfasında ☆ ile ekle.</div>':"";
   $("favf").classList.toggle("on",FAVON)}
 function openSym(y){if(window.parent!==window){try{window.parent.postMessage({t:"openSym",sym:y},location.origin);return}catch(e){}}location.href="./#/h/"+encodeURIComponent(y)}
-document.addEventListener("click",function(e){var s=e.target.closest(".sym,[data-open]");if(!s)return;var y=s.hasAttribute("data-open")?s.getAttribute("data-open").trim().toUpperCase().replace(/[^A-Z0-9]/g,""):symTxt(s);if(y){e.preventDefault();openSym(y)}});
+document.addEventListener("click",function(e){var s=e.target.closest(".sym,[data-open]");if(!s||(!s.hasAttribute("data-open")&&s.closest(NOSYM)))return;var y=s.hasAttribute("data-open")?s.getAttribute("data-open").trim().toUpperCase().replace(/[^A-Z0-9]/g,""):symTxt(s);if(y){e.preventDefault();openSym(y)}});
 document.addEventListener("input",function(e){if(e.target.id==="q")applyFilter()});
 document.addEventListener("click",function(e){if(e.target.id==="favf"){FAVON=!FAVON;applyFilter()}});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;

@@ -3,9 +3,12 @@
 // ÜST TREND: haftalık mumlar. (15dk artık kullanılmıyor — çok-günlük tutuşta gürültüydü.)
 const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'};
 
+// DEĞERLİ METALLER (2026-11-30): uygulama/bot anahtarı → Yahoo vadeli sembolü (ons, USD)
+export const YMAP = { XAU: "GC=F", XAG: "SI=F", XPD: "PA=F" };
+const YREV = Object.fromEntries(Object.entries(YMAP).map(([k, v]) => [v, k]));
 async function yfetch(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)
-    const ys=/^\^|=/.test(sym)?encodeURIComponent(sym):sym+'.IS';   // ^VIX, ^MOVE, TRY=X gibi küresel semboller .IS almaz
+    const ys=YMAP[sym]?encodeURIComponent(YMAP[sym]):/^\^|=/.test(sym)?encodeURIComponent(sym):sym+'.IS';   // ^VIX, ^MOVE, TRY=X gibi küresel semboller .IS almaz
     const u=`https://${host}.finance.yahoo.com/v8/finance/chart/${ys}?interval=${interval}&range=${range}&includePrePost=false`;
     const ctrl=new AbortController(), tid=setTimeout(()=>ctrl.abort(), timeout);
     try{
@@ -36,11 +39,11 @@ async function yfetch(sym, interval, range, timeout=8000){
 export async function fetchSpark(list, conc = 6) {
   const out = {}, parts = []; for (let i = 0; i < list.length; i += 20) parts.push(list.slice(i, i + 20));
   const one = async part => { for (const host of ["query1", "query2"]) { try {
-      const u = `https://${host}.finance.yahoo.com/v7/finance/spark?symbols=${part.map(s => encodeURIComponent(/^\^|=/.test(s) ? s : s + ".IS")).join(",")}&range=1d&interval=15m`;
+      const u = `https://${host}.finance.yahoo.com/v7/finance/spark?symbols=${part.map(s => encodeURIComponent(YMAP[s] || (/^\^|=/.test(s) ? s : s + ".IS"))).join(",")}&range=1d&interval=15m`;
       const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(10000) });
       if (!r.ok) { if (r.status === 429) await new Promise(z => setTimeout(z, 1500)); continue; }
       const res = (await r.json())?.spark?.result || [];
-      for (const it of res) { const x = it?.response?.[0], m = x?.meta, sym = String(it.symbol || "").replace(/\.IS$/, ""); if (!m || !(m.regularMarketPrice > 0)) continue;
+      for (const it of res) { const x = it?.response?.[0], m = x?.meta, sym = YREV[it.symbol] || String(it.symbol || "").replace(/\.IS$/, ""); if (!m || !(m.regularMarketPrice > 0)) continue;
         const ts = x.timestamp || [], cl = x.indicators?.quote?.[0]?.close || [], t = [], c = [];
         ts.forEach((S, i) => { if (cl[i] > 0) { t.push(S); c.push(+(+cl[i]).toFixed(2)); } });
         out[sym] = { p: +(+m.regularMarketPrice).toFixed(2), pc: +(+(m.chartPreviousClose ?? m.previousClose ?? 0)).toFixed(2), mt: m.regularMarketTime || 0, t, c }; }
@@ -86,4 +89,10 @@ export function weeklyAsOf(wk, all, i) {
   for (let j = i; j >= 0 && weekKey(all[j].ts) === wkI; j--) part.unshift(all[j]);
   if (part.length) out.push({ ts: part[0].ts, date: '', open: part[0].open, high: Math.max(...part.map(b => b.high)), low: Math.min(...part.map(b => b.low)), close: part[part.length - 1].close, volume: part.reduce((a, b) => a + (b.volume || 0), 0) });
   return out;
+}
+// Yahoo haber başlıkları (RSS) — değerli metal fikirleri/haberleri için. Döner: [{t, l}]
+export async function yahooHeadlines(sym, n = 3) {
+  try { const r = await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(YMAP[sym] || sym)}&region=US&lang=en-US`, { headers: UA, signal: AbortSignal.timeout(10000) }); if (!r.ok) return [];
+    const x = await r.text(), out = []; for (const m of x.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>/g)) { out.push({ t: m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim(), l: m[2].trim() }); if (out.length >= n) break; }
+    return out; } catch { return []; }
 }

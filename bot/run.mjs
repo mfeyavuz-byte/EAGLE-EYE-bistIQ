@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -14,7 +14,8 @@ import { positionScan } from "./position-scan.mjs";
 import { fetchNews } from "./news.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import THEMES from "./themes.json" with { type: "json" };
-import ALLSYMS from "./allsymbols.json" with { type: "json" };   // uygulamada aranabilen tüm hisseler (grafik verisi)
+import ALLSYMS from "./allsymbols.json" with { type: "json" };
+import VIOPJ from "./viop.json" with { type: "json" };   // pay vadeli dayanakları (≈ BIST 30)   // uygulamada aranabilen tüm hisseler (grafik verisi)
 import SECTORS from "./sectors.json" with { type: "json" };
 import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
@@ -124,7 +125,33 @@ function tierOf(s) {
   if (s.signal === "SAT") return s.bigDrop ? "GÜÇLÜ SAT" : "SAT";
   return [(s.confidence || 0) >= 85, !!s.pUp, !!s.strongClose, !!s.trendUp].filter(Boolean).length >= 2 ? "GÜÇLÜ AL" : "AL";
 }
-const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺`; };
+// 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (tatiller hariç tutulmaz).
+const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XAU: "Altın (ons $)", XAG: "Gümüş (ons $)", XPD: "Paladyum (ons $)" };
+function viopCode(sym, d = new Date()) {
+  const t = new Date(d.getTime() + 3 * 3600e3), even = sym === "XU030"; let y = t.getUTCFullYear(), m = t.getUTCMonth();
+  for (let k = 0; k < 14; k++) { const last = new Date(Date.UTC(y, m + 1, 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6) last.setUTCDate(last.getUTCDate() - 1);
+    if ((!even || (m + 1) % 2 === 0) && t.toISOString().slice(0, 10) <= last.toISOString().slice(0, 10)) return `F_${sym}${String(m + 1).padStart(2, "0")}${String(y % 100).padStart(2, "0")}`;
+    if (++m > 11) { m = 0; y++; } }
+  return `F_${sym}`;
+}
+const viopNote = s => s.signal === "AL" && VIOPSET.has(s.sym) ? ` · 📑 VİOP: ${viopCode(s.sym)} (pay vadeli, kaldıraçlı)` : "";
+// Endeks / değerli metal için teknik motor (likidite filtresi YOK — hisse değil): sinyal + güven + Elliott + trend
+const EWK = ["W5", "ABC", "W3", "TRI", "IMP", "TRI-"];
+async function assetSig(key) {
+  const d = await fetchDaily(key).catch(() => []), w = await fetchWeekly(key).catch(() => []); if (d.length < 60) return null;
+  const k = getSignals(enrichData(d), getHigherTrend(w), w), pa = paCore(d), tf = trendFlags(d), c = d.at(-1).close, ew = [...pa.sat, ...pa.al].find(x => EWK.includes(x.k));
+  const dir = /SAT/.test(k?.final || "") ? "SAT" : /AL/.test(k?.final || "") ? "AL" : "NÖTR";
+  const mt = d.t || d.at(-1).ts, stale = Date.now() - mt > 3 * 3600e3 && isTradingHours();   // Yahoo endeks/metal verisi bazen güncellenmiyor (30 Kasım: XU030 Cuma kapanışında kaldı)
+  return { key, stale, mt, n: ANAME[key] || key, c, dr: +((c / d.at(-2).close - 1) * 100).toFixed(2), r21: d.length > 22 ? +((c / d.at(-22).close - 1) * 100).toFixed(2) : null, dir, f: k?.final || "NÖTR", conf: k?.confidence || 0, ew: ew ? ew.why : null, tt: !!tf?.tt };
+}
+const assetLine = a => `${a.dir === "AL" ? "🟢" : a.dir === "SAT" ? "🔴" : "⚪"} ${a.n}: ${a.key === "XU030" ? "" : "$"}${a.c.toLocaleString("tr-TR")} (bugün ${pct(a.dr)}${a.r21 != null ? ` · 1 ay ${pct(a.r21)}` : ""}) — motor: ${a.f}${a.conf ? ` %${a.conf}` : ""}${a.ew ? " · " + a.ew.replace(/^Elliott /, "Elliott: ") : ""}${a.tt ? " · trend şablonunda" : ""}${a.stale ? " · ⚠ veri bayat (" + new Date(a.mt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ")" : ""}`;
+// XU030 yön önerisi: motor AL/SAT'a döndüğünde (seansta) Telegram + telefon; aynı yön tekrar edilmez
+async function xu30Watch(st) {
+  const a = await assetSig("XU030"); if (!a || !st || a.stale) return false;   // bayat veriyle öneri yok const prev = st.xu30Dir || "NÖTR"; if (a.dir === prev) return false; st.xu30Dir = a.dir; if (a.dir === "NÖTR") return true;
+  const code = viopCode("XU030"), m = `📈 VİOP ENDEKS ÖNERİSİ · ${fmtTime()}\n${assetLine(a)}\n→ Endekste ${a.dir === "AL" ? "YÜKSELİŞ" : "DÜŞÜŞ"} beklentisi: ${code} ${a.dir === "AL" ? "ALIŞ (uzun)" : "SATIŞ (kısa)"}\nVadeli fiyat = endeks + TL faizi farkı (baz); kaldıraç + günlük teminat riski. Motor endekste ayrıca geriye ölçülmedi.`;
+  await sendTG(m); await pushAll(st, "📈 VİOP endeks", `XU030 ${a.dir === "AL" ? "yükseliş → " + code + " alış" : "düşüş → " + code + " satış"} (motor %${a.conf})`, "viop"); return true;
+}
+const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}`; };
 const SHOW = 5;   // mesajda taraf başına en güçlü 5 (tam liste: /tara)
 function buildScanMsg(signals, gErr = 0, newSet = null, full = false) {   // newSet: bugün İLK KEZ AL olanlar → 🆕
   const _as = s => (s.confidence || 0) + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.ret60 || 0) * 0.3;
@@ -414,7 +441,7 @@ async function ohlcSave(dm) {
 // Biçim: {ts, t0, d:{SYM:[fiyat, dünküKapanış, fiyatZamanı(sn), [15dk sıra no (t0'dan)], [kapanışlar]]}} (küçük tutmak için)
 async function liveSave() {
   if (!GIST_TOKEN || !GIST_ID) return null; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return null;
-  const S = await fetchSpark([...new Set([...ALLSYMS, ...syms, "XU100"])]), keys = Object.keys(S);
+  const S = await fetchSpark([...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])]), keys = Object.keys(S);
   if (keys.length < 100) { console.log(`⚠ Canlı fiyat: yalnız ${keys.length} hisse — yazılmadı.`); return null; }
   const t0 = Math.min(...keys.flatMap(k => S[k].t.slice(0, 1)), Math.floor(Date.now() / 1000)), d = {};
   for (const k of keys) { const x = S[k]; d[k] = [x.p, x.pc, x.mt, x.t.map(t => Math.round((t - t0) / 900)), x.c]; }
@@ -449,7 +476,7 @@ async function quickAlerts(st, S, alarmsOnly = false) {
 // Uygulama yalnız açılan hissenin dosyasını çeker (~25 KB). Ana gist küçük kalır; 80'er dosyalık parçalar halinde yazılır.
 async function histSave() {
   if (!GIST_TOKEN || !GIST_ID) return false; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return false;
-  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100"])];
+  const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])];
   const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanıp 0 olan çok eski fiyatlar atılır */
   // 🧠 HAFIZA (2026-11-30): geçmiş her gün baştan çekilmez — kayıtlı h_<SYM>.json okunur, yalnız son 1 ay günlük / 3 ay haftalık / 6 ay aylık
   // çekilip birleştirilir (aynı gün/hafta/ay yenisiyle değişir). Kayıt yoksa veya 10 günden eskiyse tam çekim. Çekim başarısızsa eski veri korunur.
@@ -465,7 +492,7 @@ async function histSave() {
     if (fresh) { d = mrg(mk(o, "d"), d, dK); w = dedupWeeks(mrg(mk(o, "w"), w, weekKey)).slice(-261); m = mrg(mk(o, "m"), m, mK); if (!q.length) q = mk(o, "i"); }
     if (d.length < 5 && m.length < 5) return;
     let pa = null; try { const P = paCore(d), sl = x => ({ k: x.k, why: x.why, m: x.m }); pa = { al: P.al.map(sl), sat: P.sat.map(sl), warn: P.warn.map(x => ({ k: x.k, t: x.t })) }; } catch {}   // 🌊 motorun Elliott/formasyon sonucu → uygulama ELLIOTT kartı
-    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), pa, d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
+    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), pa, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
   const names = Object.keys(files); if (names.length < 100) { console.log(`⚠ Grafik verisi: yalnız ${names.length} hisse — yazılmadı.`); return false; }
   if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar + 15 dk son 5 seans" } } }) });
     if (!r.ok) { console.error("Grafik gist'i oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, hist: (await r.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); }
@@ -1455,6 +1482,9 @@ async function daySummary(st) {
     if (G.IZLE.length) m += `\n🟡 Bantta (SAT değil, −%1 altı kapanış SAT): ${G.IZLE.map(r => `${r.sym} ${r.lv}₺`).join(", ")}`;
   } catch (e) { console.error("200 HMA:", e.message); }
   try { const b = benchObj(st); _site.bench = b; if (b) m += "\n\n" + benchLine(st); } catch (e) { console.error("Endeks kıyası:", e.message); }
+  try { const X = await assetSig("XU030"); if (X) { _site.xu30 = { ...X, code: viopCode("XU030") }; m += `\n\n📈 VİOP ENDEKS (${viopCode("XU030")})\n` + assetLine(X) + (X.dir !== "NÖTR" ? `\n→ ${X.dir === "AL" ? "yükseliş beklentisi: alış (uzun)" : "düşüş beklentisi: satış (kısa)"} · kaldıraçlı, teminat riski` : ""); } } catch (e) { console.error("XU030:", e.message); }
+  try { const M = []; for (const k of ["XAU", "XAG", "XPD"]) { const a = await assetSig(k); if (a) M.push({ ...a, news: await yahooHeadlines(k, 2) }); }
+    if (M.length) { _site.metals = M; m += "\n\n🥇 DEĞERLİ METALLER (ons, USD · teknik motor)\n" + M.map(a => assetLine(a) + a.news.map(h => `\n   📰 ${h.t}`).join("")).join("\n"); } } catch (e) { console.error("Metaller:", e.message); }
   if (_vixNote) m += "\n\n" + _vixNote;
   try { const k = await shortTermC(), tl = themeLine(k), ml = moversLine(k); if (tl) m += "\n\n" + tl; if (ml) m += "\n\n" + ml; _site.themes = k?.themes || null; _site.movers = k?.movers || null; } catch (e) { console.error("Temalar:", e.message); }
   try { const C = await calendarBuild(st); _site.takvim = C; const cl = calLine(C); if (cl) m += "\n\n" + cl; } catch (e) { console.error("Takvim:", e.message); }
@@ -1493,7 +1523,7 @@ async function runSummaryMode() {
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {
@@ -1679,7 +1709,8 @@ async function main() {
     await liveSave().catch(e => console.error("Canlı fiyat:", e.message));
     const ptr = await gistGet("eagle_ptr.json", {}); let age = Infinity;
     try { const r = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/h_XU100.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); if (r.ok) age = Date.now() - ((await r.json()).ts || 0); } catch {}
-    if (ptr && ptr !== READ_FAILED && age > 20 * 3600e3) await histSave().catch(e => console.error("Grafik hafızası:", e.message)); else console.log(`Grafik hafızası taze (${Math.round(age / 36e5)} sa) — yeniden çekilmedi.`);
+    let miss = false; try { miss = !(await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/h_XPD.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) })).ok; } catch {}   // yeni eklenen varlık (XU030/metaller) dosyası yoksa hemen yaz
+    if (ptr && ptr !== READ_FAILED && (age > 20 * 3600e3 || miss)) await histSave().catch(e => console.error("Grafik hafızası:", e.message)); else console.log(`Grafik hafızası taze (${Math.round(age / 36e5)} sa) — yeniden çekilmedi.`);
     return;
   }
   if (process.env.EAGLE_MODE === "live") {   // taramalar arası 5 dk: canlı fiyat dosyası + fiyat alarmları + portföy stop/sert düşüş uyarısı
@@ -1802,7 +1833,7 @@ async function main() {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
       const minC = st.alertMinConf || 65, al = fresh.filter(s => (s.confidence || 0) >= minC);   // karneye göre eşik (yalnız sıkılaşır)
       if (!doReport && isTradingHours() && !_staleNote && al.length) { await sendTG(`🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
-      if (st && isTradingHours() && !_staleNote && al.length && st.push?.length) { await pushAll(st, "🔔 Yeni AL", al.map(x => `${x.sym} ${tierOf(x)} · giriş ${x.price}₺`).join("\n"), "yeni-al"); dirty = true; }
+      if (st && isTradingHours() && !_staleNote && al.length && st.push?.length) { await pushAll(st, "🔔 Yeni AL", al.map(x => `${x.sym} ${tierOf(x)} · giriş ${x.price}₺${VIOPSET.has(x.sym) ? " · VİOP " + viopCode(x.sym) : ""}`).join("\n"), "yeni-al"); dirty = true; }
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
       dirty = true;
     }
@@ -1810,6 +1841,7 @@ async function main() {
   // Son taramanın özeti (gün sonu özeti için): AL/SAT listeleri + takip hisselerinin canlı sinyali
   if (!_staleNote) { try { await ohlcSave(_dm); } catch (e) { console.error("OHLC:", e.message); } }
   try { const S = await liveSave(); if (st && S && isTradingHours() && await quickAlerts(st, S, true)) dirty = true; } catch (e) { console.error("Canlı fiyat:", e.message); }
+  try { if (st && isTradingHours() && !_staleNote && await xu30Watch(st)) dirty = true; } catch (e) { console.error("XU030:", e.message); }
   if (st) { st.lastScan = { t: Date.now(), gz: signals.filter(s => tierOf(s).startsWith("GÜÇLÜ")).slice(0, 30).map(siteRow), al: signals.filter(s => s.signal === "AL").map(s => s.sym), sat: signals.filter(s => s.signal === "SAT").map(s => s.sym), w: Object.fromEntries(signals.filter(s => WATCH.includes(s.sym)).map(s => [s.sym, { signal: s.signal, confidence: s.confidence, stopLoss: s.stopLoss, target1: s.target1, dip: s.dip, price: s.price, atr: s.atr, pUp: s.pUp, pDn: s.pDn, strongClose: s.strongClose, bigDrop: s.bigDrop, trendUp: s.trendUp, trendDn: s.trendDn }])) }; dirty = true; }
   // BOT DURDU UYARISI (ABD botundan): seans içinde aynı gün önceki çalışmadan 45 dk+ geçtiyse (GitHub zamanlayıcı gecikmesi) bildir
   if (st) {
@@ -1965,5 +1997,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };

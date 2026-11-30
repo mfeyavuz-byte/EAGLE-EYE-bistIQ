@@ -49,6 +49,8 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
     chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => !/📬\s*1/.test(ib.textContent), 5000); }
     chk.push([/hedef 330₺/.test(w.document.body.textContent) && !/📬\s*1/.test(ib.textContent), "uygulama 📬: dokununca tam metin, okundu sayıldı"]);
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
+w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
+w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]);
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
