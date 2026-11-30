@@ -68,7 +68,7 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
   chk.push([okF && /hisse ekranında aç/.test(bw.document.getElementById("qhit").textContent), `site: arama süzgeci (${y} → ${vis.length} satır) + "hisse ekranında aç"`]);
   q.value = ""; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
   chk.push([rows.filter(r => !r.hidden).length === rows.length || rows.some(r => r.hidden), "site: arama temizlenince sekme görünümü geri geldi"]);
-  await sleep(1200); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
+  for (let i = 0; i < 16 && !/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent); i++) await sleep(500); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
   bw.document.getElementById("inb").dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(700);
   const bi = bw.document.querySelector("[data-inb-id]"); chk.push([!!bi && /Yeni AL/.test(bi.textContent), "site 📬: kayıtlı bildirim listede"]);
   if (bi) { bi.dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(600); } chk.push([/hedef 330₺/.test(bw.document.getElementById("inbp").textContent) && !bw.document.getElementById("inbn").textContent, "site 📬: dokununca tam metin, okundu sayıldı"]);
