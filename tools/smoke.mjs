@@ -35,6 +35,7 @@ chk.push([!!(oh && oh.rows && oh.rows.length > 100), `bot günlük verisi okunuy
 console.log(`ℹ canlı fiyat dosyası: ${lv ? Object.keys(lv.d).length + " hisse, " + Math.round((Date.now() - lv.ts) / 6e4) + " dk önce" : "henüz yok (bot seansta yazar)"}`);
 // Hisse grafiği: 50/200 ortalama + XU100 karşılaştırma düğmeleri (çizgi serileri gerçekten eklenebiliyor mu)
 const btn = t => [...w.document.querySelectorAll("button")].find(b => (b.textContent || "").trim() === t);
+await until(() => btn("Ort. 50/200") && btn("XU100"), 15000);
 if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); btn("XU100").dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
   let t = ""; for (let i = 0; i < 10 && !/· XU100 [+−-]?\d/.test(t); i++) { await sleep(800); t = w.document.body.textContent; }
   chk.push([/· XU100 [+−-]?\d/.test(t) && /━ 50g/.test(t), "hisse grafiği: XU100 karşılaştırma + 50/200 ortalama çizildi"]);
