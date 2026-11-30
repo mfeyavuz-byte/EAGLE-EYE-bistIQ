@@ -1279,3 +1279,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-11-30 akşam — Kesintisiz zincir + gün sonu düzeltmesi (sw v137)
 - HATA: 14:12 elle gün sonu testi lastSummaryDay'i işaretledi → 18:20 gerçek gün sonu (site, grafik hafızası) atlandı. Artık yalnız ≥18:00 işaretlenir; cmd modunda işlem günü 18:20 sonrası özet gönderilmemişse telafi edilir.
 - HATA: cron 10 sa gecikti (04:57 → 14:43), sabah seansı kaçtı. trade.yml zincir: seans dışında kapanmaz, 15 dk'da bir komut, açılış ≤ iş süresi ise bekleyip taramaya geçer, süre dolunca kendini dispatch eder; gün sonundan sonra da dispatch. Cron yalnız yedek. gate.mjs nextOpen.
+
+## 2026-11-30 — ELLIOTT göstergesi (sw v138)
+- histSave her hisse dosyasına motorun paCore sonucunu yazar (pa: al/sat/warn, k·why·m). Uygulama hisse ekranında MA TREND…MOMENTUM kartlarının yanına ELLIOTT kartı (ElliottCard, sym=r): Elliott anahtarları W5/ABC/W3/TRI/IMP/TRI-; SAT öncelikli; yoksa NÖTR. Veri gün sonu yazılır, uygulama hesaplamaz.

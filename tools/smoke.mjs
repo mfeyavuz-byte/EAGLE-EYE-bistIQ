@@ -21,6 +21,7 @@ for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length 
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
 const chk = [];
 chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı (izin yokken her sayfada)"]);
+chk.push([/ELLIOTT/.test(w.document.body.textContent), "hisse ekranında ELLIOTT göstergesi"]);
 chk.push([len > 20000, `arayüz çizildi (${len} karakter)`]);
 chk.push([!!w.document.querySelector(".desk-only"), "kenar menüsü var"]);
 let lv = null, oh = null; try { lv = await w.eval("_liveLoad()"); } catch (e) { errs.push("_liveLoad: " + e.message); }
