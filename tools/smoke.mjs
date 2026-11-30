@@ -11,7 +11,7 @@ const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1
   return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()) }) }; };
 const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
-    w.fetch = (u, o) => fetch(u, o); w.AbortSignal = AbortSignal; w.AbortController = AbortController;
+    w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined });   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? {} : () => {} });
@@ -60,7 +60,7 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
 // BOT SİNYALLERİ SİTESİ (bot.html): gerçek veriyle çizim + arama süzgeci + ⭐ favori + sürüm satırı
 { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
-    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
+    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
   chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})`]);
   const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));
