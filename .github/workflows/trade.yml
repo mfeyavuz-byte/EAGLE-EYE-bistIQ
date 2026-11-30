@@ -56,9 +56,13 @@ jobs:
           set +e
           T0=$(date +%s)
           WF="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows"
+          # DEVİR: kuyrukta bekleyen yeni çalışma (push / elle / yedek cron) varsa bu çalışma çıkar → yeni kod ve elle testler en geç 15 dk'da başlar
+          pend() { for S in pending queued; do curl -s -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/runs?status=$S&per_page=1" | grep -q '"total_count": *[1-9]' && return 0; done; return 1; }
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MODE" != "loop" ]; then
             echo "Manuel tetik — ${MODE:-manual}."
-            EAGLE_MODE=${MODE:-manual} node bot/run.mjs; exit 0
+            EAGLE_MODE=${MODE:-manual} node bot/run.mjs
+            pend || curl -s -o /dev/null -w "zincir dispatch HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/dispatches" -d "{\"ref\":\"$GITHUB_REF_NAME\",\"inputs\":{\"mode\":\"loop\"}}"   # tek seferlik çalışmadan sonra zincir sürsün
+            exit 0
           fi
           W=$(node bot/gate.mjs "$T0")
           echo "Tetik: $GITHUB_EVENT_NAME · İstanbul $(TZ=Europe/Istanbul date '+%a %H:%M') · kapı: $W"
@@ -76,6 +80,7 @@ jobs:
                 curl -s -o /dev/null -w "zincir dispatch HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$WF/trade.yml/dispatches" -d "{\"ref\":\"$GITHUB_REF_NAME\",\"inputs\":{\"mode\":\"loop\"}}"
                 exit 0
               fi
+              if pend; then echo "Yeni çalışma kuyrukta — devrediliyor."; exit 0; fi
               sleep 900
             done
           fi
@@ -93,6 +98,7 @@ jobs:
           while :; do
             echo "=== Tarama · İstanbul $(TZ=Europe/Istanbul date +%H:%M) ==="
             EAGLE_MODE=loop node bot/run.mjs
+            if pend; then echo "Yeni çalışma kuyrukta — devrediliyor (yeni kod hemen devreye girer)."; exit 0; fi
             NEXT=$(($(date +%s) + 900))
             if [ "$(node bot/gate.mjs "$NEXT")" != "0" ]; then
               echo "Seans bitti — gün sonu özeti 18:20'de."

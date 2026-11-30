@@ -1282,3 +1282,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-11-30 — ELLIOTT göstergesi (sw v138)
 - histSave her hisse dosyasına motorun paCore sonucunu yazar (pa: al/sat/warn, k·why·m). Uygulama hisse ekranında MA TREND…MOMENTUM kartlarının yanına ELLIOTT kartı (ElliottCard, sym=r): Elliott anahtarları W5/ABC/W3/TRI/IMP/TRI-; SAT öncelikli; yoksa NÖTR. Veri gün sonu yazılır, uygulama hesaplamaz.
+
+## 2026-11-30 gece — zincir devri + gün sonu işareti
+- st.eodDone (yalnız ≥18:00 gün sonu) atlama/telafi için; lastSummaryDay yalnız bilgi. Eski kod 30 Kasım 14:12 elle testte lastSummaryDay koymuştu → telafi engelleniyordu.
+- trade.yml pend(): kuyrukta bekleyen çalışma (push/elle/cron) varsa zincir beklemesi ve seans döngüsü 15 dk içinde devreder (yeni kod hemen devrede). Elle tek seferlik çalışmalar bitince loop dispatch eder (zincir kopmaz).
