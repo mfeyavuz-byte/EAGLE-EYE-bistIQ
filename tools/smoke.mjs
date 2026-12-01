@@ -91,7 +91,7 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
   for (let i = 0; i < 16 && !/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent); i++) await sleep(500); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
   const vs = bw.document.getElementById("vc-s"); vs.value = "THYAO"; vs.dispatchEvent(new bw.Event("input", { bubbles: true }));
   for (let i = 0; i < 24 && !/Teorik değer/.test(bw.document.getElementById("vc-out").textContent); i++) await sleep(500);
-  chk.push([/Teorik değer/.test(bw.document.getElementById("vc-out").textContent), "site 🧮: varant hesaplayıcı (canlı fiyat + oynaklık) hesapladı"]);
+  { const vo = bw.document.getElementById("vc-out").textContent; chk.push([/Teorik değer/.test(vo), "site 🧮: varant hesaplayıcı (canlı fiyat + oynaklık) hesapladı" + (/Teorik değer/.test(vo) ? "" : " — çıktı: [" + vo.slice(0, 120) + "] · Node " + process.version)]); }
   bw.document.getElementById("inb").dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(700);
   const bi = bw.document.querySelector("[data-inb-id]"); chk.push([!!bi && /Yeni AL/.test(bi.textContent), "site 📬: kayıtlı bildirim listede"]);
   if (bi) { bi.dispatchEvent(new bw.MouseEvent("click", { bubbles: true })); await sleep(600); } chk.push([/hedef 330₺/.test(bw.document.getElementById("inbp").textContent) && !bw.document.getElementById("inbn").textContent, "site 📬: dokununca tam metin, okundu sayıldı"]);
