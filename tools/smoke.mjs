@@ -81,10 +81,11 @@ if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t 
 const _probe = await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/eagle_signals.json?t=" + Date.now()).then(r => r.status).catch(() => 0);
 if (_probe !== 200) console.log(`⚠ site testleri atlandı: veri ucu HTTP ${_probe} (ağ sınırı) — kod hatası değil`);
 else { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
-  const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
+  const sErr = [], svc = new VirtualConsole(); svc.on("jsdomError", e => { const m = String(e?.message || e).slice(0, 160); sErr.push(m); if (!/Could not load|Not implemented|navigation|Could not parse CSS/i.test(m)) errs.push("site: " + m); }); svc.on("error", (...a) => sErr.push(a.map(String).join(" ").slice(0, 160)));
+  const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: svc,
     beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
-  chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})`]);
+  chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})` + (rows.length >= 3 ? "" : ` — meta: [${bw.document.getElementById("meta")?.textContent.slice(0, 80)}] · hatalar: ${sErr.slice(0, 3).join(" | ") || "yok"} · Node ${process.version}`)]);
   const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));
   chk.push([fv.length === 0 || fv.every(e => e.classList.contains("fav")), `site: ⭐ favoriler işaretli (${fv.length} satır)`]);
   const y = (rows[0]?.querySelector(".sym")?.textContent.trim() || "THYAO").replace(/^\d+\.\s*/, ""), q = bw.document.getElementById("q"); q.value = y; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
