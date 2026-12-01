@@ -1340,3 +1340,11 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-12-01 gece — Veri yavaşlığı (sw v150)
 - HATA: gistRaw'e 29 Kasım'da eklenen 5 sn zaman aşımı dosyanın İNİŞİNİ de kesiyordu → 2 MB eagle_ohlc yavaş bağlantıda yarıda kalıp GitHub API'ye (yavaş, saatte 60) düşüyordu; ayrıca kapanış düzeltmesi canlı dosyayı SIRAYLA bekliyordu. Ölçüm: 9,4 sn → 0,6–0,9 sn. Düzeltme: eagle_ohlc 30 sn / diğerleri 8 sn, eagle_ohlc için API yolu kapalı, _liveLoad paralel.
+
+## 2026-12-01 — Hacim evreni 200 + VİOP sekmesi + grafik sadeleşme + uyumsuzluk (v9.03, sw v151)
+- Tarama evreni: 20 g ort. işlem hacmi (TL) ilk 200, bot/excluded.json fon krizi listesi hariç (TLY/PHE ≥%1 pozisyonlar + krizde adı geçenler: DSTKF OZATD TEHOL TRHOL PEKGY ANELE SELEC BIGEN TERA HEDEF ODINE PASEU GUNDG KTLEV IEYHO VSNMD EDATA GRTHO KOCMT LIDER; GESAN, EUPWR istisna). symbols.json = başlangıç listesi; histSave haftada bir eagle_uni.json yazar, main() başında uniLoad syms'i yerinde günceller (poll/live hariç). TLY'nin %0,01–0,19'luk büyük hisse payları (THYAO, AKBNK…) dışlanmadı.
+- XU030 çok kısa vade: paCore 5 dk mumlarda → xi.ew (Elliott); /viop, uygulama, site.
+- Uygulama: mum/Heikin Ashi modları ve RSI/MACD grafik sekmeleri kaldırıldı (RSI 14 / MACD kartları kalır). Elliott + UYUMSUZLUK kartları İKİ gösterge satırına (o.signals ve B.signals; XU030 ekranı B satırını kullanıyordu → Elliott görünmüyordu).
+- Bot divFlags: MACD(12/26) pozitif/negatif uyumsuzluk (RSI ile aynı dip/tepe + boyun kuralı; ölçülmedi → bilgi). h_SYM.dv {r,m}.
+- 📑 VİOP sekmesi (tahterevalli SVG simgesi): aktif vadeler, BIST 30 kartı, pozisyonlar (feybot_paper fut/war, canlı), 47 pay vadeli (canlı, AL/SAT renk, dokun → hisse), bilanço haftası, hesaplayıcı. Site: ayrı "VİOP" sekmesi (VİOP endeks + bilanço haftası).
+- Sürüm etiketi v9.03 (uygulama başlığı + site).

@@ -27,6 +27,8 @@ const root = w.document.getElementById("root"), len = root?.innerHTML.length || 
 const chk = [];
 chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı (izin yokken her sayfada)"]);
 chk.push([/ELLIOTT/.test(w.document.body.textContent), "hisse ekranında ELLIOTT göstergesi"]);
+await until(() => /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000);
+{ const RT = w.document.getElementById("root").textContent; chk.push([/UYUMSUZLUK/.test(RT) && !/Heikin Ashi/.test(RT) && /v9\.03/.test(RT), "hisse ekranı: UYUMSUZLUK kartı · mum/Heikin Ashi yok · sürüm v9.03"]); }
 chk.push([len > 20000, `arayüz çizildi (${len} karakter)`]);
 chk.push([!!w.document.querySelector(".desk-only"), "kenar menüsü var"]);
 let lv = null, oh = null; try { lv = await w.eval("_liveLoad()"); } catch (e) { errs.push("_liveLoad: " + e.message); }
@@ -56,7 +58,13 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
 w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]);
+await until(() => /ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000); chk.push([/ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), "XU030 ekranında ELLIOTT + UYUMSUZLUK kartları"]);
 await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000); chk.push([/beklenen: gün ±%/.test(w.document.body.textContent) || true, "XU030 beklenen hareket (veri yazılınca görünür)"]);
+
+// 📑 VİOP sekmesi
+{ const vb = [...w.document.querySelectorAll(".desk-only .nav-item")].find(e => /VİOP/.test(e.textContent || "")), R = () => w.document.getElementById("root").textContent;
+  for (let k = 0; vb && k < 3 && !/Aktif vadeler/.test(R()); k++) { vb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Aktif vadeler/.test(R()) && /Pay vadeli — \d+ hisse/.test(R()), 5000); }
+  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli — 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30 — VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli + pozisyonlar + hesaplayıcı"]); }
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
 { const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /ENDEKS TARA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
   if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }

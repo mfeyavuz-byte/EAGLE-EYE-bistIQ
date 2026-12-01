@@ -15,7 +15,8 @@ import { fetchNews } from "./news.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import THEMES from "./themes.json" with { type: "json" };
 import ALLSYMS from "./allsymbols.json" with { type: "json" };
-import VIOPJ from "./viop.json" with { type: "json" };   // pay vadeli dayanakları (Borsa İstanbul resmi listesi)   // uygulamada aranabilen tüm hisseler (grafik verisi)
+import VIOPJ from "./viop.json" with { type: "json" };
+import EXCL from "./excluded.json" with { type: "json" };   // fon krizi dışlama listesi (GESAN, EUPWR istisna)   // pay vadeli dayanakları (Borsa İstanbul resmi listesi)   // uygulamada aranabilen tüm hisseler (grafik verisi)
 import SECTORS from "./sectors.json" with { type: "json" };
 import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
@@ -500,7 +501,8 @@ function xiInd(R) { const c = R.map(b => b.close), n = c.length, ema = p => { co
 function xiCore(R) {
   R = (R || []).filter(b => b.close > 0); if (R.length < 40) return null; const I = xiInd(R), j = I.n - 1, b = I.bb(j); let ev = null;
   for (let i = j; i > j - 12 && i > 30 && !ev; i--) for (const [k, f] of Object.entries(I.X)) { const d = f(i); if (d) { ev = { k, dir: d, ago: (j - i) * 5 }; break; } }
-  return { t: R[j].ts, c: I.c[j], rsi: +(I.rsi[j] ?? 50).toFixed(1), bbp: b && b.u > b.l ? Math.round((I.c[j] - b.l) / (b.u - b.l) * 100) : null, tr: I.e9[j] > I.e21[j] ? 1 : -1, ev };
+  let ew = null; try { const P = paCore(R), x = [...P.sat.map(z => ({ ...z, d: -1 })), ...P.al.map(z => ({ ...z, d: 1 }))].find(z => EWK.includes(z.k)); if (x) ew = { k: x.k, d: x.d, why: String(x.why || "").replace(/^Elliott /, "").replace(/ \(.*\)$/, "") }; } catch {}   // 🌊 motorun Elliott'u 5 dk mumlarda
+  return { ew, t: R[j].ts, c: I.c[j], rsi: +(I.rsi[j] ?? 50).toFixed(1), bbp: b && b.u > b.l ? Math.round((I.c[j] - b.l) / (b.u - b.l) * 100) : null, tr: I.e9[j] > I.e21[j] ? 1 : -1, ev };
 }
 function xiStats(R) {
   R = (R || []).filter(b => b.close > 0); if (R.length < 500) return []; const I = xiInd(R), day = b => new Date(b.ts + 3 * 3600e3).toISOString().slice(0, 10), days = [...new Set(R.map(day))], t1 = days[Math.floor(days.length / 3)], t2 = days[Math.floor(days.length * 2 / 3)], out = [];
@@ -510,7 +512,7 @@ function xiStats(R) {
   return out;
 }
 const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli): RSI ${x.rsi} · Bollinger %${x.bbp ?? "?"} · EMA9/21 ${x.tr > 0 ? "yukarı" : "aşağı"}${x.ev ? ` · son dönüş: ${x.ev.k} ${x.ev.dir > 0 ? "↑" : "↓"} ${x.ev.ago ? x.ev.ago + " dk önce" : "şimdi"}` : " · son 1 saatte dönüş yok"}`
-  + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
+  + ` · Elliott (5 dk): ${x.ew ? `${x.ew.d > 0 ? "↑" : "↓"} ${x.ew.why}` : "formasyon yok"}` + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
 // 📑 VİOP / VARANT POZİSYONLARI (2026-11-30): /vadeli · /varant. Değer dayanak hisse fiyatından (vadeli: spot ≈ vadeli − baz; varant: Black-Scholes, oynaklık = dayanağın 20 g geçmiş oynaklığı, faiz /faiz).
 function posEval(st, P) {   // P: { SYM: fiyat }
   const out = [], rf = (st.rf || 0) / 100;
@@ -570,7 +572,13 @@ async function histSave() {
     if (fresh) { d = mrg(mk(o, "d"), d, dK); w = dedupWeeks(mrg(mk(o, "w"), w, weekKey)).slice(-261); m = mrg(mk(o, "m"), m, mK); if (!q.length) q = mk(o, "i"); }
     if (d.length < 5 && m.length < 5) return;
     let pa = null; try { const P = paCore(d), sl = x => ({ k: x.k, why: x.why, m: x.m }); pa = { al: P.al.map(sl), sat: P.sat.map(sl), warn: P.warn.map(x => ({ k: x.k, t: x.t })) }; } catch {}   // 🌊 motorun Elliott/formasyon sonucu → uygulama ELLIOTT kartı
-    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), pa, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
+    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), pa, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, dv: (() => { try { const f = divFlags(d); return { r: f.pdiv ? 1 : f.ndiv ? -1 : 0, m: f.pdivM ? 1 : f.ndivM ? -1 : 0 }; } catch { return null; } })(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
+  // 📊 TARAMA EVRENİ (2026-12-01, kullanıcı kuralı): son 20 gün ortalama işlem hacmine (TL) göre ilk 200 · fon krizi hisseleri hariç (excluded.json; GESAN/EUPWR istisna) · haftada bir
+  try { const EX = new Set(EXCL.list.filter(x => !EXCL.istisna.includes(x))), V = [];
+    for (const [n, f] of Object.entries(files)) { const s = n.slice(2, -5); if (EX.has(s) || EXTRA.includes(s) || /^(XU|ALTIN$|OPT)/.test(s)) continue; const d = JSON.parse(f.content).d, k = d?.c?.length || 0; if (k < 25) continue; let t = 0; for (let i = k - 20; i < k; i++) t += d.c[i] * (d.v[i] || 0); V.push([s, t / 20]); }
+    const cur = await gistGet("eagle_uni.json", null);
+    if (V.length >= 250 && cur !== READ_FAILED && (!cur?.d || Date.now() - cur.d > 6 * 864e5)) { const list = V.sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0]);
+      await gistPut({ "eagle_uni.json": { content: JSON.stringify({ d: Date.now(), kural: "20g ort. işlem hacmi ilk 200, fon krizi hariç (GESAN/EUPWR istisna)", list }) } }); console.log(`Tarama evreni tazelendi: ${list.length} hisse (hacim esaslı)`); } } catch (e) { console.error("Evren:", e.message); }
   const names = Object.keys(files); if (names.length < 100) { console.log(`⚠ Grafik verisi: yalnız ${names.length} hisse — yazılmadı.`); return false; }
   if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar + 15 dk son 5 seans" } } }) });
     if (!r.ok) { console.error("Grafik gist'i oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, hist: (await r.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); }
@@ -1267,11 +1275,15 @@ function trendFlags(a) {
 // POZİTİF + BOYUN (iki dip arası tepe aşıldı): 1g +%0.23 · 3g −%0.04 (karışık) — kullanıcı isteğiyle kısa vade AL listesinde, ölçümüyle; karne susturabilir.
 // Düz klasik pozitif uyumsuzluk 3g −%0.43 (3 dönemde −) → AL olarak VERİLMEZ.
 function divFlags(a) {
-  const j = a.length - 1, o = { pdiv: false, ndiv: false }; if (j < 80) return o;
+  const j = a.length - 1, o = { pdiv: false, ndiv: false, pdivM: false, ndivM: false }; if (j < 80) return o;
   const r = rsiSeries(a.slice(j - 300 < 0 ? 0 : j - 300).map(b => b.close)), off = j - 300 < 0 ? 0 : j - 300, R = i => r[i - off], c = i => a[i].close, K = 3, L = [], H = [];
   for (let i = j - 75; i <= j - K; i++) { let lo = 1, hi = 1; for (let q = 1; q <= K; q++) { if (a[i - q].low < a[i].low || a[i + q].low <= a[i].low) lo = 0; if (a[i - q].high > a[i].high || a[i + q].high >= a[i].high) hi = 0; } if (lo) L.push(i); if (hi) H.push(i); }
   if (L.length >= 2) { const i2 = L.at(-1), i1 = L.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].low < a[i1].low && R(i2) > R(i1) + 2 && j - i2 <= 15) { let nk = -1e9; for (let i = i1; i <= i2; i++) nk = Math.max(nk, c(i)); o.pdiv = c(j) > nk && c(j - 1) <= nk; } }
   if (H.length >= 2) { const i2 = H.at(-1), i1 = H.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].high > a[i1].high && R(i2) < R(i1) - 2 && j - i2 <= 15) { let nk = 1e9; for (let i = i1; i <= i2; i++) nk = Math.min(nk, c(i)); o.ndiv = c(j) < nk && c(j - 1) >= nk; } }
+  // MACD (12/26) uyumsuzluğu — aynı dip/tepe ve boyun kuralı (2026-12-01; RSI'daki gibi ölçülmedi → bilgi)
+  const e = (n => { const k = 2 / (n + 1), out = []; a.forEach((b, i) => out.push(i ? b.close * k + out[i - 1] * (1 - k) : b.close)); return out; }), e12 = e(12), e26 = e(26), M = i => e12[i] - e26[i], sc = Math.abs(c(j)) * 0.001;
+  if (L.length >= 2) { const i2 = L.at(-1), i1 = L.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].low < a[i1].low && M(i2) > M(i1) + sc && j - i2 <= 15) { let nk = -1e9; for (let i = i1; i <= i2; i++) nk = Math.max(nk, c(i)); o.pdivM = c(j) > nk && c(j - 1) <= nk; } }
+  if (H.length >= 2) { const i2 = H.at(-1), i1 = H.at(-2); if (i2 - i1 >= 8 && i2 - i1 <= 60 && a[i2].high > a[i1].high && M(i2) < M(i1) - sc && j - i2 <= 15) { let nk = 1e9; for (let i = i1; i <= i2; i++) nk = Math.min(nk, c(i)); o.ndivM = c(j) < nk && c(j - 1) >= nk; } }
   return o;
 }
 // 🎨 TEMA SEPETLERİ (The New Money listesinden, 2026-11-29; bot/themes.json — 18 tema, 147 hisse, eşit ağırlık; yalnız likit üyeler, tema ≥3 üye)
@@ -1822,7 +1834,12 @@ async function runPortfolioMode() {
 }
 
 // ---------- Ana ----------
+async function uniLoad() {   // haftalık hacim evreni (eagle_uni.json) → syms yerinde güncellenir; okunamazsa symbols.json kalır
+  const u = await gistGet("eagle_uni.json", null); if (!u || u === READ_FAILED || !Array.isArray(u.list) || u.list.length < 150) return;
+  const EX = new Set(EXCL.list.filter(x => !EXCL.istisna.includes(x))), L = u.list.filter(x => !EX.has(x)); if (L.length >= 150) { syms.length = 0; syms.push(...L); }
+}
 async function main() {
+  if (!["poll", "live"].includes(process.env.EAGLE_MODE)) await uniLoad().catch(() => {});
   if (process.env.EAGLE_MODE === "portfolio") return runPortfolioMode();
   if (process.env.EAGLE_MODE === "summary") return runSummaryMode();
   if (process.env.EAGLE_MODE === "data") {   // push sonrası seans dışı: veri akışı (canlı fiyat + gerekirse grafik hafızası)
