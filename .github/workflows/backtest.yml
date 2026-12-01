@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 6 * * 0"   # Pazar ~09:00 İstanbul
   workflow_dispatch:
+  push:            # backtest kodu değişince sonuç sitede hemen tazelensin
+    branches: [main]
+    paths: ["bot/portfolio-sim.mjs", "bot/btsave.mjs", "bot/run.mjs", ".github/workflows/backtest.yml"]
 
 jobs:
   backtest:
@@ -20,12 +23,15 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
+          GH_GIST_TOKEN: ${{ secrets.GH_GIST_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
         run: |
           set +e
           OUT=$(node bot/backtest.mjs 2>&1)
           echo "$OUT"
           # Portföy simülatörü: BUGÜNKÜ kural setiyle son 12 ay, gerçek saatlik gün içi yol (strateji bozuluyor mu → erken uyarı)
-          SIM=$(timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet 2>&1 | tail -4)
+          SIM=$(timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --json=/tmp/bt.json 2>&1 | tail -4)
+          node bot/btsave.mjs /tmp/bt.json || true   # site "Backtest" sekmesi
           echo "$SIM"
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
             MSG=$(printf '📐 HAFTALIK BACKTEST\n%s\n\n📊 PORTFÖY SİMÜLASYONU (bugünkü kurallar, son 12 ay)\n%s' "$OUT" "$SIM")

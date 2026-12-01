@@ -219,5 +219,14 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   ok(c("THYAO", "2026-11-30T16:00:00Z") === "F_THYAO1226 F_THYAO0127 F_THYAO0227", "vade günü 18:15 sonrası: 1126 bitti → 1226 · 0127 · 0227");
   ok(c("XU030", "2026-12-01T07:00:00Z") === "F_XU0301226 F_XU0300227 F_XU0300427", "endeks: ardışık 3 çift ay");
   ok(c("THYAO", "2027-01-29T16:00:00Z").startsWith("F_THYAO0227"), "hafta sonuna denk gelen ay sonu: son iş günü (29 Ocak Cuma) sonrası devir"); }
+// ---- 🏦 nakit faizi (%39) + 📑 AI TRADER VİOP defteri ----
+{ const R = await import("./run.mjs");
+  const st = { cash: 100000, start: 100000, pos: {}, trades: [], startDate: "2026-01-01", equityLog: [{ d: "2026-01-01", eq: 100000 }, { d: "2026-12-31", eq: 100000 }] };
+  const t = R.intRetro(st, "2026-12-31"); ok(Math.abs(t - 100000 * 0.39 * 364 / 365) < 50 && st.equityLog[1].eq > 138000 && st.intRetro, "geriye dönük faiz: 100 bin × %39 × 364 gün ≈ 38,9 bin, sermaye günlüğü düzeltildi");
+  const s0 = { cash: 500000, start: 500000, pos: {}, trades: [], seen: {}, equityLog: [], startDate: "2026-12-01", lastIntDay: "2026-12-01", intRetro: { d: "x" } };
+  let s1 = await R.runPaper([{ sym: "THYAO", signal: "AL", confidence: 85, price: 315.5, atr: 6, rr: 2 }, { sym: "A1CAP", signal: "AL", confidence: 90, price: 2.6, atr: 0.1 }], 10977, false, { state: s0, forceTrading: true, today: "2026-12-01", cfg: {}, isClose: true }, {});
+  const f = s1.fpos?.THYAO; ok(f && f.code === "F_THYAO1226" && f.n >= 1 && Math.abs(f.margin - f.n * R.marginOf("THYAO", 315.5)) < 1 && !s1.fpos.A1CAP, "VİOP: güçlü AL'da pay vadeli açıldı, teminat = kontrat × PSR × fiyat × 100, VİOP'suz hisse atlandı");
+  s1 = await R.runPaper([{ sym: "THYAO", signal: "NÖTR", confidence: 0, price: 340 }], 10977, false, { state: s1, forceTrading: true, today: "2026-12-08", cfg: {}, isClose: true }, {});
+  const tr = s1.trades.find(x => x.fut); ok(tr && tr.reason === "Hedef" && tr.pnl > 0 && !s1.fpos.THYAO && s1.intEarned > 0, "VİOP: hedefte kapandı, K/Z nakde döndü, nakit faizi işledi"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

@@ -9,7 +9,7 @@
 // Dahil DEĞİL (geçmişe dönük üretilemez): haber puanı, MCP katmanı (bilanço kara listesi / PE<0 / analist).
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
-const { scanAll, marketContext, runPaper, perfStats, shortCore } = await import("./run.mjs");
+const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats } = await import("./run.mjs");
 const { fetchDaily, fetchWeekly, fetchHourly, istDay, weeklyAsOf } = await import("./data.mjs");
 const { default: syms } = await import("./symbols.json", { with: { type: "json" } });
 
@@ -130,6 +130,14 @@ const tt = st => { const e = st.equityLog || []; if (e.length < 10) return "?"; 
 const xu0 = DAY[days[0]].xuNow, xu1 = L.xuNow, fmt = n => Math.round(n).toLocaleString("tr-TR");
 const res = [];
 for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") || (ONLY.length && !ONLY.includes(id))) continue; res.push({ id, label, ...(await simulate(cfg, intraday, mode)) }); }
+// 📊 SİTE BACKTEST SEKMESİ (2026-12-01): --json=dosya → özet JSON (bot/btsave.mjs gist'e yazar). Nakit %39 faiz ve VİOP defteri simülasyonda dahil.
+{ const J = (ARGS.find(a => a.startsWith("--json=")) || "").slice(7);
+  if (J) { const r = res[0], p = perfStats(r.st), g = (r.eq / START - 1) * 100, x = (xu1 - xu0) / xu0 * 100, ex = {}, T = r.st.trades || [];
+    for (const t of T) { const k = t.reason || "?"; ex[k] = ex[k] || { n: 0, pnl: 0 }; ex[k].n++; ex[k].pnl += t.pnl || 0; }
+    const out = { ts: Date.now(), from: days[0], to: days.at(-1), gun: days.length, yol: HOURLY ? "saatlik" : "günlük", start: START, son: Math.round(r.eq), g: +g.toFixed(2), x: +x.toFixed(2), fark: +(g - x).toFixed(2),
+      dd: +p.maxDD.toFixed(1), n: p.n, isabet: +p.winR.toFixed(0), pf: isFinite(p.pf) ? +p.pf.toFixed(2) : null, beklenti: Math.round(p.expc), faiz: Math.round(r.st.intEarned || 0), faizOran: 39,
+      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), kurulum: setupStats(T), cikis: ex, notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
+    writeFileSync(J, JSON.stringify(out)); console.log("Backtest JSON yazıldı:", J); } }
 if (OZET) {   // haftalık Telegram özeti: yalnız BUGÜNKÜ KOD
   const r = res[0], p = perfStats(r.st), g = (r.eq / START - 1) * 100, x = (xu1 - xu0) / xu0 * 100;
   console.log(`${days[0]} → ${days.at(-1)} · ${HOURLY ? "saatlik" : "günlük"} yol${REV ? " (ters)" : ""}`);

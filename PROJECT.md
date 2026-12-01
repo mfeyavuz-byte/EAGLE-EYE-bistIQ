@@ -1348,3 +1348,12 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Bot divFlags: MACD(12/26) pozitif/negatif uyumsuzluk (RSI ile aynı dip/tepe + boyun kuralı; ölçülmedi → bilgi). h_SYM.dv {r,m}.
 - 📑 VİOP sekmesi (tahterevalli SVG simgesi): aktif vadeler, BIST 30 kartı, pozisyonlar (feybot_paper fut/war, canlı), 47 pay vadeli (canlı, AL/SAT renk, dokun → hisse), bilanço haftası, hesaplayıcı. Site: ayrı "VİOP" sekmesi (VİOP endeks + bilanço haftası).
 - Sürüm etiketi v9.03 (uygulama başlığı + site).
+
+## 2026-12-01 — Faiz, VİOP AI TRADER, teminat, backtest, favoriler, SENKRON (sw v152)
+- 🏦 Nakit faizi: CASH_RATE 0.39 (kullanıcı: bot kurulduğundan beri ort. %39). runPaper boştaki nakde günlük faiz (st.intEarned, st.lastIntDay); ilk çalışmada intRetro: işlem geçmişinden günlük yatırılmış tutar → geriye dönük faiz + equityLog düzeltmesi (gerçek veri: 18.06'dan beri +67.383₺). /performans, gün sonu, uygulama AI TRADER kutusu.
+- 📑 Teminat: bot/teminat.json (Gedik Yatırım VİOP sayfası __NEXT_DATA__, Takasbank 30.11.2026 PSR; 60 kontrat; teminat = p × fiyat × s; XU030D s=10). temRefresh haftalık (st.tem). Uygulama VİOP sekmesi kontrat başı teminat (site verisi tem; yoksa gömülü kopya). Takasbank sitesi otomatik erişimi reddediyor.
+- 📑 AI TRADER VİOP defteri (st.fpos): güven ≥80 AL + pay vadeli → uzun; risk %0,5, teminat tek ≤%15 / toplam ≤%30 / nakdin ≤%50, en çok 3; vadeli fiyat = spot×(1+%39×kalan gün/365); kapanış stop/hedef/SAT/vade ≤1 gün/teminatın %50 kaybı. Sermayeye futVal (bot + uygulama _fv). Hisse defteri değişmedi.
+- 📐 Backtest: portfolio-sim --json → bot/btsave.mjs → eagle_backtest.json; backtest.yml (Pazar + kod değişince) gist anahtarlarıyla; site "Backtest" sekmesi.
+- ⭐ /favoriler: uygulama 📬 → "Favorileri bota aktar" (kopyala → Telegram); takip uyarıları WATCH + st.favs.
+- SENKRON sekmesi kaldırıldı: 📬 kutusu altında 🔔 Bildirim ayarları (NotifSetup) + Gelişmiş (gist kimliği); "Gist'ten yükle" kalktı (AI TRADER zaten otomatik).
+- Kontrol: site testleri veri ucu ağ sınırındaysa atlanır (GitHub'da gist CDN sınırı; kod hatası değil).

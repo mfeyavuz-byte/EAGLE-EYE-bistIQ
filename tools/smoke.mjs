@@ -55,6 +55,7 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
   if (ib) { ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Yeni AL/.test(w.document.body.textContent), 5000); const it = [...w.document.querySelectorAll("div")].find(d => d.children.length && /^🔔 Yeni AL/.test(d.textContent || "") && d.style.cursor === "pointer");
     chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => !/📬\s*1/.test(ib.textContent), 5000); }
     chk.push([/hedef 330₺/.test(w.document.body.textContent) && !/📬\s*1/.test(ib.textContent), "uygulama 📬: dokununca tam metin, okundu sayıldı"]);
+    { const R = w.document.getElementById("root").textContent; chk.push([/Bildirim ayarları/.test(R) && /Favorileri bota aktar/.test(R) && ![...w.document.querySelectorAll(".desk-only .nav-item")].some(e => /SENKRON/.test(e.textContent)), "📬: bildirim ayarları + favorileri bota aktar · SENKRON sekmesi kalktı"]); }
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
 w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]);
@@ -64,7 +65,7 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
 // 📑 VİOP sekmesi
 { const vb = [...w.document.querySelectorAll(".desk-only .nav-item")].find(e => /VİOP/.test(e.textContent || "")), R = () => w.document.getElementById("root").textContent;
   for (let k = 0; vb && k < 3 && !/Aktif vadeler/.test(R()); k++) { vb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Aktif vadeler/.test(R()) && /Pay vadeli — \d+ hisse/.test(R()), 5000); }
-  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli — 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30 — VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli + pozisyonlar + hesaplayıcı"]); }
+  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli — 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30 — VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
 { const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /ENDEKS TARA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
   if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
@@ -72,11 +73,14 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
-  chk.push([/XU100 kıyası/.test(t), "AI TRADER: endeks kıyası satırı"]); chk.push([/Portföy Performansı/.test(t), "AI TRADER: performans bölümü"]);
+  chk.push([/XU100 kıyası/.test(t), "AI TRADER: endeks kıyası satırı"]); chk.push([/Portföy Performansı/.test(t), "AI TRADER: performans bölümü"]); chk.push([/Nakit faizi %39/.test(t) && /VİOP poz\./.test(t), "AI TRADER: nakit faizi (%39) + VİOP pozisyon kutuları"]);
   const m = t.match(/sanal trader [^·]+· XU100 [^→]+→ fark [^p]+puan/); console.log("ℹ " + (m ? m[0] : "kıyas değeri henüz hesaplanmadı"));
 } else chk.push([false, "AI TRADER düğmesi bulunamadı"]);
 // BOT SİNYALLERİ SİTESİ (bot.html): gerçek veriyle çizim + arama süzgeci + ⭐ favori + sürüm satırı
-{ const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+// Ağ sınırı (GitHub sunucusunda gist CDN'i geçici sınırlayabiliyor) kod hatasından ayrılır: veri ucu cevap vermiyorsa site testleri ATLANIR (uyarı yazılır).
+const _probe = await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/eagle_signals.json?t=" + Date.now()).then(r => r.status).catch(() => 0);
+if (_probe !== 200) console.log(`⚠ site testleri atlandı: veri ucu HTTP ${_probe} (ağ sınırı) — kod hatası değil`);
+else { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: vc,
     beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
