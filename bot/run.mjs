@@ -168,16 +168,22 @@ const daysTo = (iso, base = Date.now()) => Math.ceil((Date.parse(iso + "T15:00:0
 const CASH_RATE = 0.39;
 // 📑 VİOP TEMİNATI: teminat/kontrat = PSR × fiyat × sözleşme büyüklüğü (Gedik Yatırım tablosu, Takasbank PSR + kurum uygulaması)
 let TEM = TEMJ.rows || {};
-const marginOf = (sym, price) => { const r = TEM[sym === "XU030" ? "XU030D" : sym]; return r && price > 0 ? +(r.p * price * r.s).toFixed(2) : null; };
+const TKEY = { XU030: "XU030D", XAU: "XAUUSD", XAG: "XAGUSD", XPD: "XPDUSD" }, METALK = new Set(["XAUUSD", "XAGUSD", "XPDUSD", "XPTUSD"]);
+// teminat = PSR × YAKIN VADE fiyatı × büyüklük (kullanıcının Takasbank listesiyle 33/33 doğrulandı); yakın vade ≈ spot × (1 + %39 × kalan gün/365). Metaller: USD, spot.
+const marginOf = (sym, price, base = Date.now()) => { const k = TKEY[sym] || sym, r = TEM[k]; if (!r || !(price > 0)) return null; if (METALK.has(k)) return +(r.p * price * r.s).toFixed(2);
+  const x = viopExp(viopCodes(sym, new Date(base))[0]); return +(r.p * (x ? futPx(price, x.exp, base) : price) * r.s).toFixed(2); };
 async function temRefresh(st) {
   if (!st || (st.tem?.d && Date.now() - st.tem.d < 6 * 864e5)) return false;
   try { const r = await fetch("https://gedik.com/urunler/viop", { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(25000) }); if (!r.ok) return false;
     const m = (await r.text()).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) return false; const rows = {};
     const walk = x => { if (Array.isArray(x)) return x.forEach(walk); if (!x || typeof x !== "object") return; const k = x["Kontrat Adı"];
-      if (k && k !== "Kontrat Adı" && !rows[k]) { const pk = Object.keys(x).find(q => /PSR/.test(q)), p = parseFloat(String(x[pk] || "").replace(",", ".")), sz = parseFloat(String(x["Sözleşme Büyüklüğü"] || "").replace(/,/g, "")); if (p > 0 && p < 1 && sz > 0) rows[k] = { s: sz, p }; }
+      if (k && k !== "Kontrat Adı" && !rows[k]) { const pk = Object.keys(x).find(q => /PSR/.test(q)), p = parseFloat(String(x[pk] || "").replace(",", ".")); if (p > 0 && p < 1) rows[k] = p; }
       Object.values(x).forEach(walk); };
     walk(JSON.parse(m[1])); if (Object.keys(rows).length < 40 || !rows.XU030D || !rows.THYAO) { console.log("Teminat tablosu şüpheli — eski kalıyor"); return false; }
-    st.tem = { d: Date.now(), rows }; TEM = rows; console.log(`Teminat tablosu tazelendi: ${Object.keys(rows).length} kontrat`); return true; } catch (e) { console.error("Teminat:", e.message); return false; }
+    // Takasbank oranı (kullanıcı listesi) esas: Gedik oranı değiştiyse Takasbank oranı AYNI ORANDA güncellenir; Takasbank oranı olmayanlarda (src kurum) Gedik oranı. Kurlar/endeksler alınmaz.
+    const N = {}; let ch = 0; for (const [k, r] of Object.entries(TEM)) { const gn = rows[k]; if (!gn) { N[k] = r; continue; }
+      const p = r.src === "takasbank" && r.g ? +(r.p * gn / r.g).toFixed(5) : gn; if (Math.abs(p - r.p) > 1e-6) ch++; N[k] = { ...r, p, g: gn }; }
+    st.tem = { d: Date.now(), rows: N }; TEM = N; console.log(`Teminat tablosu tazelendi: ${Object.keys(N).length} kontrat, ${ch} değişti`); return true; } catch (e) { console.error("Teminat:", e.message); return false; }
 }
 // VİOP sanal pozisyon değeri: teminat + K/Z (vadeli fiyat ≈ spot × (1 + faiz × kalan gün/365))
 const futPx = (S, exp, base) => S * (1 + CASH_RATE * Math.max(0, daysTo(exp, base)) / 365);
@@ -869,7 +875,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       closed.push(`📑 ${f.code} ${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
   if (ddOK && !bearRegime) { const fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
     for (const sig of signals.filter(x => x.signal === "AL" && (x.confidence || 0) >= 80 && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
-      if (Object.keys(st.fpos).length >= 3) break; const S = sig.price, l = lv(sig), code = viopCodes(sig.sym, new Date(_base))[0], x = viopExp(code), m1 = marginOf(sig.sym, S); if (!x || !m1 || !(l.stop < S)) continue;
+      if (Object.keys(st.fpos).length >= 3) break; const S = sig.price, l = lv(sig), code = viopCodes(sig.sym, new Date(_base))[0], x = viopExp(code), m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(l.stop < S)) continue;
       const n = Math.floor(equity * 0.005 / ((S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;
       const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: 1, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S };
       opened.push(`📑 ${code} UZUN ${n} kontrat @ ~${fp} (dayanak ${S}) · teminat ${Math.round(mg).toLocaleString("tr-TR")}₺ (kontrat başı ${Math.round(m1).toLocaleString("tr-TR")}₺) · stop ${l.stop} · hedef ${l.tgt} · güven %${sig.confidence}`); } }
@@ -1710,7 +1716,7 @@ async function runSummaryMode() {
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], tem: Object.fromEntries([...VIOPSET, "XU030D"].filter(k => TEM[k]).map(k => [k, TEM[k]])), earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], tem: Object.fromEntries([...VIOPSET, "XU030D", ...METALK].filter(k => TEM[k]).map(k => [k, { s: TEM[k].s, p: TEM[k].p, src: TEM[k].src }])), earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // HAFTALIK KARNE (Cuma): haftanın fikir karnesi + AI TRADER / model portföy / XU100 haftası — tek mesaj
   if (ok && new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short" }).format(new Date()) === "Fri") {
     try {

@@ -1357,3 +1357,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - ⭐ /favoriler: uygulama 📬 → "Favorileri bota aktar" (kopyala → Telegram); takip uyarıları WATCH + st.favs.
 - SENKRON sekmesi kaldırıldı: 📬 kutusu altında 🔔 Bildirim ayarları (NotifSetup) + Gelişmiş (gist kimliği); "Gist'ten yükle" kalktı (AI TRADER zaten otomatik).
 - Kontrol: site testleri veri ucu ağ sınırındaysa atlanır (GitHub'da gist CDN sınırı; kod hatası değil).
+
+## 2026-12-01 — Teminat kullanıcı listesiyle doğrulandı (sw v153)
+- Kullanıcının Fintables VİOP listesi (spot, yakın vade, PSR, teminat, kaldıraç): teminat = PSR × YAKIN VADE fiyatı × büyüklük (33/33 birebir). Gedik oranları kurum ekli ve tutarsız (×1,0–2,7) → esas Takasbank PSR (src takasbank); liste HALKB'den başladığı için A–G 19 hisse geçici Gedik oranı (src kurum, *). Kurlar/diğer endeksler çıkarıldı; XU030D + XAUUSD/XAGUSD/XPDUSD/XPTUSD. temRefresh Gedik değişimini Takasbank oranına aynı oranda yansıtır. marginOf yakın vade (spot×(1+%39×kalan gün)) ile; metaller USD/spot. Fintables otomatik erişimi 403.
