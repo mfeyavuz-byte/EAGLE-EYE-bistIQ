@@ -1360,3 +1360,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-12-01 — Teminat kullanıcı listesiyle doğrulandı (sw v153)
 - Kullanıcının Fintables VİOP listesi (spot, yakın vade, PSR, teminat, kaldıraç): teminat = PSR × YAKIN VADE fiyatı × büyüklük (33/33 birebir). Gedik oranları kurum ekli ve tutarsız (×1,0–2,7) → esas Takasbank PSR (src takasbank); liste HALKB'den başladığı için A–G 19 hisse geçici Gedik oranı (src kurum, *). Kurlar/diğer endeksler çıkarıldı; XU030D + XAUUSD/XAGUSD/XPDUSD/XPTUSD. temRefresh Gedik değişimini Takasbank oranına aynı oranda yansıtır. marginOf yakın vade (spot×(1+%39×kalan gün)) ile; metaller USD/spot. Fintables otomatik erişimi 403.
+
+- 2026-12-01: A–G 19 hisse de kullanıcı listesinden Takasbank oranı (52/52 takasbank, formül birebir).
