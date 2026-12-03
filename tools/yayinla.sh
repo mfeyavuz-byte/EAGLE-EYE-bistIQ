@@ -1,6 +1,6 @@
 #!/bin/bash
 # Kullanım: tools/yayinla.sh "commit mesajı" ["PROJECT.md notu"]   — sürüm artırır (uygulama/site değiştiyse), tüm testler, commit. Push'u kullanıcı yapar.
-set -e; cd "$(dirname "$0")/.."; J=${JSDOM_DIR:-/private/tmp/claude-501/-Users-fey-Desktop-bist-bot/4f430827-59a5-462f-862c-b192dfa6655f/scratchpad/jd}
+set -e; cd "$(dirname "$0")/.."; J=${JSDOM_DIR:-$HOME/.cache/eagle-jsdom}
 if git status --porcelain standalone | grep -qE "index.html|bot.html"; then o=$(grep -oE "feysbot-v[0-9]+" standalone/sw.js|head -1); v=feysbot-v$(( ${o#feysbot-v} + 1 ))
   git diff HEAD -- standalone/sw.js | grep -q "^+.*CACHE" || { sed -i '' "s/$o/$v/" standalone/sw.js; sed -i '' "s/window.__BUILD='$o'/window.__BUILD='$v'/" standalone/index.html; echo "sürüm $v"; }; fi
 node tools/check.mjs | tail -1
