@@ -36,7 +36,8 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 - Aynı iş iki yerde olabilir: hisse ekranında **iki gösterge satırı** var (`o.signals` ve `B.signals`). Kart ekliyorsan ikisine de ekle (2026-12-01: XU030 ekranında Elliott görünmüyordu).
 - Veri: `gistRaw` zaman aşımı büyük dosyada uzun (eagle_ohlc 30 sn) — 5 sn zaman aşımı 2 MB'ı kesip çok yavaş API'ye düşürüyordu. Büyük dosya için API yolu kapalı.
 - Kapanış fiyatı: günlük toplu dosya gün sonunda kapanışla yazılır; `_ohlcLoad` aynı günün son mumunu canlı dosyadaki daha yeni fiyatla düzeltir. Grafikte 18:10 kapanışı görünmeli.
-- Duman testinde sayfa metnini `#root` üzerinden oku (`body.textContent` gömülü betik kodunu da içerir → sahte sonuç).
+- Duman testinde sayfa metnini `#root` üzerinden oku (`body.textContent` gömülü betik kodunu da içerir → sahte sonuç). Yeni `chk.push` satırları `const chk = [];`'den SONRA olmalı. Fiyat gibi geç gelen veriyi beklemeden kontrol etme.
+- BIST sekmesi önce **ana sayfa** (BIST 100 alfabetik + günlük %) açar; hisse ekranında "← Geri" + telefonun geri hareketi (`history.pushState`/`popstate`). Hisse ekranı açan yeni bir yol eklersen `go()` üzerinden geç (geri yığını bozulmasın).
 
 ## 3. Bot (bot/run.mjs …)
 - Sinyal/öneri yalnız **ölçülmüş** kurallardan: 5 yıl (ya da veri neyse) üç dönemde aynı yönde (✓) ve maliyet sonrası pozitif. Ölçümde tutmayan kuralı canlıya alma; bilgi olarak gösteriliyorsa "ölçülmedi / kenar yok" yaz.
@@ -49,6 +50,7 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 - XU030 önerisi `xu30Gate`: NÖTR bildirim üretmez, yalnız son bildirilen yönden farklı yön 2 tarama üst üste sürerse ve ≥90 dk geçtiyse.
 - **`//` yorumu satırın geri kalanını yutar** — gerçek olay (2026-12-03): XU030'a eklenen `// bayat veriyle öneri yok` yorumu aynı satırdaki "yön değişmediyse gönderme" kodunu etkisiz bıraktı → endeks SAT önerisi her 15 dk geldi. Kod satırının ORTASINA asla `//` koyma; yorum satır sonunda ya da ayrı satırda. Şüphede: `grep -nE "// .*(\bconst [a-zA-Z_]+ =|\bif \(|\bawait [a-zA-Z_]+\()" bot/*.mjs`.
 - Tarama evreni: 20 g işlem hacmi ilk 200, `bot/excluded.json` fon krizi listesi hariç (GESAN, EUPWR istisna).
+- Hızlı tarama: `fetchDaily` `EAGLE_CACHE_DIR` varsa 2 yıllık geçmişi günde bir çeker, sonra yalnız 5 gün birleştirir. Motor değişikliğinden sonra önbellekli ve önbelleksiz çıktının aynı olduğunu doğrula (2026-12-03: 0/25 fark).
 - Veri: Yahoo ana kaynak; canlı fiyatta Yahoo <100 hisse dönerse TradingView yedeği (yalnız eksikleri doldurur). Investing/Fintables/Takasbank otomatik erişimi engelliyor.
 
 ## 4. Site (standalone/bot.html)
