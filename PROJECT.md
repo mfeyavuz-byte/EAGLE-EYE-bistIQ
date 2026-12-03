@@ -1387,3 +1387,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-03: Yazı tipi: uygulama+site tamamen Mona Sans (ABD paneli), tnum rakam; Inter/SF kaldırıldı. Beceriler + tools/rep.py (güvenli tam metin değiştirme) + tools/yayinla.sh (sürüm+test+commit tek komut).
 
 - 2026-12-03: Yükleme/önbellek yazıları kaldırıldı (hisse ekranı sarı kutu, grafik yer tutucu, fiyat başlığı, uzun dönem, haberler, dayanak, AI TRADER kaydı, site meta/xu30).
+
+- 2026-12-03: Yazı tipi gömülü: standalone/fonts/mona-latin(-ext).woff2 (OFL), head'de @font-face + preload; eski @import (JS ile geç yükleniyordu → telefonda önce sistem yazı tipi görünüyordu) kaldırıldı.
