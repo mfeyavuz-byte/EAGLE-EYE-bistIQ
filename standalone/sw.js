@@ -2,7 +2,7 @@
 const INBOX = 'feybot-inbox';   // 📬 bildirim kutusu (uygulama + site ortak; sürüm değişiminde SİLİNMEZ)
 async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await c.match('inbox.json'), a = r ? await r.json() : [], id = Date.now().toString(36);
   a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '' }); await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
-const CACHE = 'feysbot-v154';
+const CACHE = 'feysbot-v155';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate' || u.pathname === '/' ||
       u.pathname.endsWith('.html') || u.pathname.endsWith('manifest.json') || u.pathname.endsWith('sw.js')) {
     e.respondWith(
-      fetch(e.request).then(r => {
+      fetch(e.request, { cache: 'no-store' }).then(r => {   // tarayıcı HTTP önbelleği atlanır (GitHub Pages 10 dk) → yeni sürüm hemen gelir
         if (r.ok) { const c = r.clone(); caches.open(CACHE).then(cc => cc.put(e.request, c)).catch(()=>{}); }
         return r;
       }).catch(() => caches.match(e.request))

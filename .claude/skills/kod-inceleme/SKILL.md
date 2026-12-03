@@ -1,0 +1,60 @@
+---
+name: kod-inceleme
+description: EAGLE EYE bistIQ (BIST botu + PWA uygulaması + bot sinyalleri sitesi) için commit öncesi kod incelemesi ve "fix bugs / genel tarama / uyum kontrolü" istekleri. Kullanıcının kurallarını ve geçmişte yaşanan hataları kontrol listesi olarak uygular; hata varsa düzeltir, sonucu Türkçe ve kısa raporlar.
+---
+
+# Kod inceleme — EAGLE EYE bistIQ
+
+Kullanıcı "fix bugs", "genel tarama", "uyum kontrolü", "kontrol et" ya da "commit öncesi incele" dediğinde bu listeyi uygula. Amaç: istenen her özelliğin birbirini bozmadan çalışması. Rapor Türkçe, kısa ve somut olur; "hata yok" demeden önce aşağıdaki komutların gerçekten çalıştırılmış olması gerekir.
+
+## 0. Değişmez kurallar (ihlal = hata)
+- Kullanıcıyla her zaman Türkçe konuş; az token harca; dediğinin dışına çıkma, kendi kafana göre özellik ekleme/çıkarma.
+- **Push'u kullanıcı yapar.** Sen commit hazırlarsın, `git push` komutunu verirsin. Commit mesajı sonunda Co-Authored-By satırı.
+- `standalone-yedek-v7.3` klasörüne **asla dokunma**. Başka uygulamaların verilerine erişim izni isteme.
+- Anahtar/token/secret koda veya repoya yazılmaz (repo herkese açık). Secret'lar yalnız GitHub Secrets'ta (`GH_GIST_TOKEN`, `GIST_ID`, `TG_TOKEN`, `TG_CHAT`, `VAPID_PRIVATE` …).
+- Uygulama (`standalone/index.html`) ve site (`standalone/bot.html`) gist'e **yazmaz**; yalnız bot yazar.
+- `READ_FAILED` korumasını değiştirme: gist okunamazsa durum asla "boş/ilk kez" sayılmaz (sanal trader sıfırlanmasın).
+- Kullanıcının e-postası hiçbir dış servise gitmez.
+- Son değişiklikleri geri alma; çekirdek özelliği kullanıcıya sormadan kaldırma.
+- Her uygulama/site değişikliğinde: `standalone/sw.js` içindeki `CACHE = 'feysbot-vN'` **ve** `index.html` içindeki `window.__BUILD='feysbot-vN'` birlikte bir artar (farklıysa telefon eski görünümü açar — 2026-12-03 hatası). `PROJECT.md`'ye kısa not düşülür.
+- Uygulama sürüm etiketi (başlık + site) kullanıcı ne dediyse odur (şu an **v9.03**); önbellek sürümüyle karıştırma.
+
+## 1. Komutlar (hepsi çalıştırılmadan "temiz" deme)
+```bash
+node tools/check.mjs                                   # sözdizimi: bot/*.mjs, uygulama/site betikleri, sw.js, JSON, sürüm eşitliği
+for t in bot/*.test.mjs; do node "$t" >/tmp/t.log 2>&1 || { echo "FAIL $t"; grep "✗" /tmp/t.log; }; done
+node tools/sw.test.mjs                                 # bildirim kutusu (kayıt, tıklama, güncellemede silinmeme)
+JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerçek veriyle (jsdom@24)
+```
+- Bot kodu değiştiyse ayrıca kuru tam tarama: `env -u GH_GIST_TOKEN -u GIST_ID -u TG_TOKEN -u TG_CHAT EAGLE_MODE=manual node bot/run.mjs` → "TypeError/ReferenceError/is not a function" sıfır olmalı.
+- İş akışı değiştiyse: YAML geçerli mi (`ruby -ryaml -e 'YAML.load_file(...)'`) ve run betiği `bash -n` ile temiz mi.
+- GitHub'daki "Kontrol" kırmızıysa hata notunu oku: `api.github.com/repos/mfeyavuz-byte/EAGLE-EYE-bistIQ/check-runs/<job>/annotations` (kayıtlar girişsiz görünmez, notlar görünür). Durum rozetleri: `github.com/.../actions/workflows/<dosya>/badge.svg`.
+
+## 2. Uygulama (standalone/index.html — sıkıştırılmış tek dosya)
+- Düzenleme: Python ile **tam metin** değiştir, `s.count(a)==1` doğrula (iki menü — masaüstü + mobil — gibi bilinçli çoklu yerler hariç). `//` yorumu aynı satırdaki kodu yutar → `/* */` kullan.
+- Hook sırası: yeni hook'u koşullu `return`'den ÖNCE yaz. Yeni bileşeni `function SigCard` / `function MidasChart` önüne kardeş olarak ekle (derin createElement ağacına cerrahi ekleme riskli).
+- Aynı iş iki yerde olabilir: hisse ekranında **iki gösterge satırı** var (`o.signals` ve `B.signals`). Kart ekliyorsan ikisine de ekle (2026-12-01: XU030 ekranında Elliott görünmüyordu).
+- Veri: `gistRaw` zaman aşımı büyük dosyada uzun (eagle_ohlc 30 sn) — 5 sn zaman aşımı 2 MB'ı kesip çok yavaş API'ye düşürüyordu. Büyük dosya için API yolu kapalı.
+- Kapanış fiyatı: günlük toplu dosya gün sonunda kapanışla yazılır; `_ohlcLoad` aynı günün son mumunu canlı dosyadaki daha yeni fiyatla düzeltir. Grafikte 18:10 kapanışı görünmeli.
+- Duman testinde sayfa metnini `#root` üzerinden oku (`body.textContent` gömülü betik kodunu da içerir → sahte sonuç).
+
+## 3. Bot (bot/run.mjs …)
+- Sinyal/öneri yalnız **ölçülmüş** kurallardan: 5 yıl (ya da veri neyse) üç dönemde aynı yönde (✓) ve maliyet sonrası pozitif. Ölçümde tutmayan kuralı canlıya alma; bilgi olarak gösteriliyorsa "ölçülmedi / kenar yok" yaz.
+- Gün sonu 18:40 (kapanış seansı 18:10 + Yahoo ~15 dk gecikme). `eodDone` yalnız ≥18:00'de işaretlenir; elle gün içi test gerçek gün sonunu atlatmamalı.
+- Kesintisiz zincir: `trade.yml` seans dışında kapanmaz, 30 sn'de bir Telegram yoklar (`EAGLE_MODE=poll`), süre dolunca kendini dispatch eder; `pend()` kendi çalışmasını ve eski kayıtları saymaz (GitHub listesi gecikmeli).
+- VİOP vade kuralı: kontrat ayın son iş günü 18:15'te biter; 3 aktif vade (pay ardışık ay, XU030 çift ay). Kodu **asla dosyadan** gösterme, her yerde tarihten hesapla (`viopCodes` / `_viopCodes` / site `VC`).
+- Teminat = Takasbank PSR × **yakın vade** fiyatı × sözleşme büyüklüğü (`bot/teminat.json`, kullanıcı listesiyle 52/52 doğrulandı). Kurlar yok; yalnız hisse + XU030 + metal.
+- Nakit faizi %39/yıl (kullanıcı); AI TRADER VİOP defteri `st.fpos` ayrı; sermaye hesabına `futVal`/`_fv` dahil (bot + uygulama aynı formül).
+- Tarama evreni: 20 g işlem hacmi ilk 200, `bot/excluded.json` fon krizi listesi hariç (GESAN, EUPWR istisna).
+- Veri: Yahoo ana kaynak; canlı fiyatta Yahoo <100 hisse dönerse TradingView yedeği (yalnız eksikleri doldurur). Investing/Fintables/Takasbank otomatik erişimi engelliyor.
+
+## 4. Site (standalone/bot.html)
+- Her dakika yükler; veri değişmediyse yeniden çizmez (açık liste/arama/📬 bozulmasın). Hesaplayıcı yeniden çizilen alanın dışında.
+- Hisse dışı satırlar (radar, takvim, temalar, karne, hareketliler, backtest) `.sym`'e dokununca hisse açmaz (`NOSYM`). Sıra numaralı semboller `symTxt` ile ("1. DOCO" → DOCO).
+- Sekme adları sade (emojisiz), yazı tipi Mona Sans (ABD paneli ile aynı).
+
+## 5. Rapor biçimi
+1. Ne kontrol edildi (komutlar + sayılar: "6 test paketi geçti, duman testi 2/2").
+2. Bulunan hatalar: **neden** + ne düzeltildi + nasıl doğrulandı (gerçek veriyle örnek değer).
+3. Doğrulanamayanlar (ör. "telefonda gerçek bildirimle denenmedi") açıkça yazılır.
+4. Commit kimliği + `git push` komutu (bash kod bloğu). Push sonrası kullanıcıdan bir şey gerekiyorsa tek cümle.

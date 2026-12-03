@@ -521,7 +521,14 @@ ${b.reasons.join(" \xB7 ")||"Risk d\xFC\u015F\xFCk"}`,style:{background:`${b.col
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  /* 🔄 GÜNCEL SÜRÜM GARANTİSİ (2026-12-03): telefonda ara ara eski görünüm (VİOP'suz) açılıyordu — iOS bellekteki eski sayfayı geri getiriyor + GitHub Pages 10 dk önbellek.
+   Uygulama öne gelince / 5 dk'da bir yayındaki sw.js sürümünü önbelleksiz okur; farklıysa bir kez yenilenir. Yeni servis çalışanı devralınca da bir kez yenilenir. */
+window.__BUILD='feysbot-v155';
+window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(()=>{});
+  let _rl = false; const reloadOnce = () => { if (_rl) return; _rl = true; try { if (sessionStorage.getItem('__rl') === window.__BUILD) return; sessionStorage.setItem('__rl', window.__BUILD); } catch (e) {} location.reload(); };
+  try { navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller) reloadOnce(); }); } catch (e) {}
+  const chk = () => fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = t.match(/feysbot-v\d+/); if (m && m[0] !== window.__BUILD) { navigator.serviceWorker.getRegistration().then(g => g && g.update()).catch(()=>{}); reloadOnce(); } }).catch(()=>{});
+  document.addEventListener('visibilitychange', () => { document.visibilityState === 'visible' && chk(); }); setInterval(chk, 5 * 6e4); setTimeout(chk, 3000); });
 }
 </script>
 <!-- BORSA_MCP_START -->

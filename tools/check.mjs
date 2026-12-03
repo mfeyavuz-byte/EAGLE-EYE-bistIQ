@@ -12,5 +12,6 @@ for (const h of ["index.html", "bot.html"]) {
   B.forEach((b, i) => { const f = join(T, h + "." + i + ".js"); writeFileSync(f, b); syn(f, `standalone/${h} betik ${i + 1}/${B.length}`); });
 }
 for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f => f.endsWith(".json")).map(f => "bot/" + f)]) { try { JSON.parse(readFileSync(R + f, "utf8")); ok(true, f); } catch (e) { ok(false, f + ": " + e.message); } }
-ok(/CACHE\s*=\s*['"]feysbot-v\d+['"]/.test(readFileSync(R + "standalone/sw.js", "utf8")), "sw.js önbellek sürümü (feysbot-vN)");
+{ const sw = (readFileSync(R + "standalone/sw.js", "utf8").match(/CACHE\s*=\s*['"](feysbot-v\d+)['"]/) || [])[1], bi = (readFileSync(R + "standalone/index.html", "utf8").match(/window\.__BUILD='(feysbot-v\d+)'/) || [])[1];
+  ok(!!sw && sw === bi, `sw.js önbellek sürümü = uygulamanın __BUILD sürümü (${sw} / ${bi}) — farklıysa telefon eski görünümü açar`); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

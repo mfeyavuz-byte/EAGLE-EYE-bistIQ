@@ -1362,3 +1362,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - Kullanıcının Fintables VİOP listesi (spot, yakın vade, PSR, teminat, kaldıraç): teminat = PSR × YAKIN VADE fiyatı × büyüklük (33/33 birebir). Gedik oranları kurum ekli ve tutarsız (×1,0–2,7) → esas Takasbank PSR (src takasbank); liste HALKB'den başladığı için A–G 19 hisse geçici Gedik oranı (src kurum, *). Kurlar/diğer endeksler çıkarıldı; XU030D + XAUUSD/XAGUSD/XPDUSD/XPTUSD. temRefresh Gedik değişimini Takasbank oranına aynı oranda yansıtır. marginOf yakın vade (spot×(1+%39×kalan gün)) ile; metaller USD/spot. Fintables otomatik erişimi 403.
 
 - 2026-12-01: A–G 19 hisse de kullanıcı listesinden Takasbank oranı (52/52 takasbank, formül birebir).
+
+## 2026-12-03 — Eski görünüm düzeltmesi + kod inceleme becerisi (sw v155)
+- HATA: telefonda ara ara VİOP'suz eski görünüm — iOS bellekteki eski sayfayı geri getiriyor, ağdan-önce stratejisi tarayıcı HTTP önbelleğini (GitHub Pages 10 dk) atlamıyordu. Düzeltme: sw HTML isteği cache:no-store; uygulama window.__BUILD ile yayındaki sw.js sürümünü öne gelince/5 dk'da bir karşılaştırır, farklıysa bir kez yenilenir; controllerchange'da bir kez yenileme; register updateViaCache none. tools/check.mjs: __BUILD = sw CACHE zorunlu.
+- .claude/skills/kod-inceleme/SKILL.md: kullanıcı kuralları + geçmiş hatalardan kontrol listesi.
