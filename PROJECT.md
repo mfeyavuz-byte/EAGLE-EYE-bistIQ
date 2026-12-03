@@ -1373,3 +1373,11 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 
 ## 2026-12-03 — Bildirime basınca kutu açılmıyordu (sw v156)
 - Telefondaki bildirime dokununca anlık postMessage iOS'ta / sürüm yenilemesinde kayboluyordu, iOS #/bildirim adresini de düşürebiliyor. sw notificationclick artık feybot-inbox önbelleğine open.json {id,t} yazar; uygulama (InboxBtn) açılışta ve öne gelince okur (≤10 dk), kutuyu o bildirimle açar, siler. Test: sw.test + duman testi.
+
+## 2026-12-03 — ABD'den kullanım kolaylıkları (sw v157)
+- 🏠 BIST sekmesi ana sayfa: BIST 100 alfabetik (bot gün sonunda Borsa MCP'den xu100; yoksa hacimce ilk 100), sağda günlük değişim (canlı dosya), arama + Enter. Hisse ekranında "← Geri" (geldiği sekmeye / ana sayfaya) + telefonun geri hareketi (history.pushState/popstate).
+- ⚡ Hızlı tarama: data.mjs fetchDaily EAGLE_CACHE_DIR (trade.yml /tmp/eagle_cache) varsa 2y günde 1 kez, sonra 5 gün birleştirme. 25 hissede motor çıktısı birebir aynı (0/25 fark), ~%30 hızlı.
+- 🩺 Sistem sağlığı (st.health scan/cmd/eod) + seansta 35 dk tarama yoksa uyarı (2 sa'te 1, canlı modda). Bildirim teşhisi: st.pushLast (/durum, site, uygulama 📬 ayarları: "bu cihaz kayıtlı mı", izin kapalı uyarısı).
+- ✈️ Tek dokunuş Telegram: bot getMe → site verisi bot; uygulama favorileri t.me/<bot>?start=fav_… (≤64 karakter ≈10 hisse); bot /start fav_ işler.
+- 🏆 Strateji ligi (/lig, site Backtest: srcVerdict). 🗺 Tema ısı haritası (site Piyasa).
+- Model portföy (aylık 8 + 3 aylık 10, Pazartesi) zaten Model 10 karşılığı; ABD'deki gerçek aracı kurum emri bizde yok.

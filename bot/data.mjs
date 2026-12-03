@@ -52,7 +52,23 @@ export async function fetchSpark(list, conc = 6) {
   return out;
 }
 export const fetchRange = (sym, interval, range) => yfetch(sym, interval, range);   // artımlı grafik verisi (kısa aralık)
-export const fetchDaily = sym => yfetch(sym,'1d','2y');
+// ⚡ HIZLI TARAMA (2026-12-03, ABD tarafından): EAGLE_CACHE_DIR verilirse (seans döngüsü) 2 yıllık günlük geçmiş günde 1 kez tam çekilip
+// diske yazılır; aynı gün sonraki taramalarda yalnız son 5 gün çekilip birleştirilir (aynı gün → yenisi). Motor girdisi tam çekimle AYNI.
+// Çekim başarısızsa tam çekime düşülür. Önbellek yoksa / test / simülasyonda eski davranış.
+import { readFileSync as _rf, writeFileSync as _wf, mkdirSync as _mk } from 'node:fs';
+const _dayIst = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10);
+async function fetchDailyFast(sym) {
+  const dir = process.env.EAGLE_CACHE_DIR; if (!dir) return yfetch(sym, '1d', '2y');
+  const f = `${dir}/${sym.replace(/[^A-Z0-9^=]/gi, '_')}.json`, today = _dayIst(Date.now()); let c = null;
+  try { c = JSON.parse(_rf(f, 'utf8')); } catch {}
+  if (c && c.day === today && Array.isArray(c.rows) && c.rows.length > 30) {
+    const nw = await yfetch(sym, '1d', '5d');
+    if (nw.length) { const M = new Map(c.rows.map(r => [_dayIst(r.ts), r])); for (const r of nw) M.set(_dayIst(r.ts), r); const rows = [...M.values()].sort((a, b) => a.ts - b.ts); rows.t = nw.t; return rows; }
+  }
+  const full = await yfetch(sym, '1d', '2y'); if (full.length > 30) { try { _mk(dir, { recursive: true }); _wf(f, JSON.stringify({ day: today, rows: full })); } catch {} }
+  return full;
+}
+export const fetchDaily = sym => fetchDailyFast(sym);
 export const fetchVix = () => yfetch('^VIX','1d','1mo');
 export const fetchGlobal = sym => yfetch(sym,'1d','3mo');
 export const fetchMonthlyMax = sym => yfetch(sym,'1mo','max',15000);   // grafik "Tümü": tüm zamanlar aylık   // risk radarı: ^MOVE, TRY=X   // küresel korku endeksi (ABD); son kapanış

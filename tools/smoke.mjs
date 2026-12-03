@@ -23,8 +23,17 @@ const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pr
   } });
 const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 8000) => { for (let t = 0; t < ms && !f(); t += 250) await sleep(250); return f(); };
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
+// 🏠 ana sayfa (BIST 100, alfabetik, günlük değişim) → THYAO'ya dokun → hisse ekranı (sonraki kontroller hisse ekranında)
+{ const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 15000);
+  const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => e.children.length === 2 && e.firstChild?.tagName === "B" && /^[A-Z0-9]{4,6}$/.test(e.firstChild.textContent));
+  const names = rowsH.map(e => e.firstChild.textContent), sorted = [...names].sort();
+  var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));
+  const th = rowsH.find(e => e.firstChild.textContent === "THYAO"); th && th.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await until(() => /ELLIOTT/.test(R0()) && /← BIST 100/.test(R0()), 10000); var _stockOk = /← BIST 100/.test(R0()); }
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
+
 const chk = [];
+chk.push([_homeOk, "ana sayfa: BIST 100 alfabetik, günlük değişim sağda"]); chk.push([_stockOk, "ana sayfadan hisseye dokun → hisse ekranı + ← geri düğmesi"]);
 chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı (izin yokken her sayfada)"]);
 chk.push([/ELLIOTT/.test(w.document.body.textContent), "hisse ekranında ELLIOTT göstergesi"]);
 await until(() => /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000);
