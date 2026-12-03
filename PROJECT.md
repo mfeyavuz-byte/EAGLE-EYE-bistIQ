@@ -1385,3 +1385,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-03: BIST 100 listesi açık kaynaktan: TradingView tarama servisi (symbolset SYML:BIST;XU100, 100 hisse). Bot ana kaynak bu (haftalık), Borsa MCP yedek; uygulamanın gömülü yedek listesi de gerçek BIST 100 (sw v158).
 
 - 2026-12-03: Yazı tipi: uygulama+site tamamen Mona Sans (ABD paneli), tnum rakam; Inter/SF kaldırıldı. Beceriler + tools/rep.py (güvenli tam metin değiştirme) + tools/yayinla.sh (sürüm+test+commit tek komut).
+
+- 2026-12-03: Yükleme/önbellek yazıları kaldırıldı (hisse ekranı sarı kutu, grafik yer tutucu, fiyat başlığı, uzun dönem, haberler, dayanak, AI TRADER kaydı, site meta/xu30).
