@@ -216,8 +216,10 @@ function ElliottCard({sym}){const[pa,setPa]=useState(void 0);useEffect(()=>{let 
 const _INB="feybot-inbox";async function _inbox(){try{if(!("caches"in window))return[];const c=await caches.open(_INB),r=await c.match("inbox.json");return r?await r.json():[]}catch(e){return[]}}
 async function _inboxEdit(fn){try{const c=await caches.open(_INB),r=await c.match("inbox.json"),a=fn(r?await r.json():[]);await c.put("inbox.json",new Response(JSON.stringify(a.slice(0,100)),{headers:{"Content-Type":"application/json"}}));return a}catch(e){return null}}
 function InboxBtn(){const[a,setA]=useState([]),[open,setOpen]=useState(!1),[sel,setSel]=useState(null),load=()=>_inbox().then(setA);
-  useEffect(()=>{load();const show=id=>{load();setOpen(!0);setSel(id||null)},hs=()=>{const m=(location.hash||"").match(/^#\/bildirim\/?([a-z0-9]*)/);m&&show(m[1])},msg=ev=>{ev.data&&ev.data.t==="openInbox"&&show(ev.data.id)},vis=()=>{document.visibilityState==="visible"&&load()};
-    hs();window.addEventListener("hashchange",hs);try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",msg)}catch(e){}document.addEventListener("visibilitychange",vis);const it=setInterval(load,6e4);
+  useEffect(()=>{load();const show=id=>{load();setOpen(!0);setSel(id||null)},hs=()=>{const m=(location.hash||"").match(/^#\/bildirim\/?([a-z0-9]*)/);m&&show(m[1])},msg=ev=>{ev.data&&ev.data.t==="openInbox"&&show(ev.data.id)},
+      pend=()=>{try{"caches"in window&&caches.open(_INB).then(c=>c.match("open.json").then(r=>r&&r.json()).then(o=>{if(o&&Date.now()-(o.t||0)<10*6e4){show(o.id);c.delete("open.json")}})).catch(()=>{})}catch(e){}},/* telefondaki bildirime basılınca servis çalışanının bıraktığı kalıcı istek */
+      vis=()=>{if(document.visibilityState==="visible"){load();pend()}};
+    hs();pend();window.addEventListener("hashchange",hs);try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",msg)}catch(e){}document.addEventListener("visibilitychange",vis);const it=setInterval(load,6e4);
     return()=>{window.removeEventListener("hashchange",hs);try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener("message",msg)}catch(e){}document.removeEventListener("visibilitychange",vis);clearInterval(it)}},[]);
   const un=a.filter(x=>!x.read).length,mark=ids=>_inboxEdit(b=>b.map(y=>ids===!0||ids.indexOf(y.id)>=0?{...y,read:!0}:y)).then(b=>b&&setA(b)),
     tm=t=>new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),B={background:"#F6F6F5",border:"1px solid #E2E2E2",borderRadius:8,padding:"5px 10px",fontSize:12,fontWeight:600,color:"#231F20",cursor:"pointer"};
@@ -523,7 +525,7 @@ ${b.reasons.join(" \xB7 ")||"Risk d\xFC\u015F\xFCk"}`,style:{background:`${b.col
 if ('serviceWorker' in navigator) {
   /* 🔄 GÜNCEL SÜRÜM GARANTİSİ (2026-12-03): telefonda ara ara eski görünüm (VİOP'suz) açılıyordu — iOS bellekteki eski sayfayı geri getiriyor + GitHub Pages 10 dk önbellek.
    Uygulama öne gelince / 5 dk'da bir yayındaki sw.js sürümünü önbelleksiz okur; farklıysa bir kez yenilenir. Yeni servis çalışanı devralınca da bir kez yenilenir. */
-window.__BUILD='feysbot-v155';
+window.__BUILD='feysbot-v156';
 window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(()=>{});
   let _rl = false; const reloadOnce = () => { if (_rl) return; _rl = true; try { if (sessionStorage.getItem('__rl') === window.__BUILD) return; sessionStorage.setItem('__rl', window.__BUILD); } catch (e) {} location.reload(); };
   try { navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller) reloadOnce(); }); } catch (e) {}

@@ -1370,3 +1370,6 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-12-03 — Bildirim düzeni + endeks SAT hatası
 - HATA: xu30Watch satırına (30 Kasım bayat koruma) eklenen `//` yorumu aynı satırdaki "yön değişmediyse gönderme" kodunu yuttu → XU030 SAT önerisi her 15 dk geldi. xu30Gate: NÖTR bildirim üretmez; yalnız son bildirilen yönden farklı yön, 2 tarama teyit, ≥90 dk ara.
 - Tarama raporu 30 → 90 dk (slot = dakika/90). qMsg/flushQ: yeni AL, tetik, endeks dönüşü, VİOP endeks, MA20 limit, AI TRADER işlemleri kuyrukta → 90 dk raporunda tek mesaj + tek push (gün sonunda da boşalır). Anında: /alarm, portföy stop/sert düşüş, VİOP/varant uyarıları.
+
+## 2026-12-03 — Bildirime basınca kutu açılmıyordu (sw v156)
+- Telefondaki bildirime dokununca anlık postMessage iOS'ta / sürüm yenilemesinde kayboluyordu, iOS #/bildirim adresini de düşürebiliyor. sw notificationclick artık feybot-inbox önbelleğine open.json {id,t} yazar; uygulama (InboxBtn) açılışta ve öne gelince okur (≤10 dk), kutuyu o bildirimle açar, siler. Test: sw.test + duman testi.

@@ -8,7 +8,7 @@ const { JSDOM, VirtualConsole } = createRequire((process.env.JSDOM_DIR || proces
 const html = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), errs = [];
 const vc = new VirtualConsole(); vc.on("jsdomError", e => { const m = String(e?.message || e); if (!/Could not load (link|img)|Not implemented|navigation|Could not parse CSS/i.test(m)) errs.push(m.slice(0, 300)); });
 const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1", t: Date.now(), title: "🔔 Yeni AL", body: "THYAO GÜÇLÜ AL · giriş 314₺ · hedef 330₺", read: false }])]]);
-  return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()) }) }; };
+  return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()), delete: async k => st.delete(k) }) }; };
 const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
     w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined });   // jsdom AbortSignal ≠ Node AbortSignal   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
@@ -55,6 +55,11 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
   if (ib) { ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Yeni AL/.test(w.document.body.textContent), 5000); const it = [...w.document.querySelectorAll("div")].find(d => d.children.length && /^🔔 Yeni AL/.test(d.textContent || "") && d.style.cursor === "pointer");
     chk.push([!!it, "uygulama 📬: kayıtlı bildirim listede"]); if (it) { it.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => !/📬\s*1/.test(ib.textContent), 5000); }
     chk.push([/hedef 330₺/.test(w.document.body.textContent) && !/📬\s*1/.test(ib.textContent), "uygulama 📬: dokununca tam metin, okundu sayıldı"]);
+    // telefondaki bildirime basılmış gibi: servis çalışanının bıraktığı kalıcı istek → uygulama öne gelince kutuyu o bildirimle açmalı
+    ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(400);   // kutuyu kapat
+    await (await w.caches.open("feybot-inbox")).put("open.json", new Response(JSON.stringify({ id: "k1", t: Date.now() })));
+    w.document.dispatchEvent(new w.Event("visibilitychange")); await until(() => /📬 Bildirimler/.test(w.document.getElementById("root").textContent), 5000);
+    chk.push([/📬 Bildirimler/.test(w.document.getElementById("root").textContent) && !(await (await w.caches.open("feybot-inbox")).match("open.json")), "telefondaki bildirime basınca uygulamada bildirim kutusu açıldı (kalıcı istek okundu, silindi)"]);
     { const R = w.document.getElementById("root").textContent; chk.push([/Bildirim ayarları/.test(R) && /Favorileri bota aktar/.test(R) && ![...w.document.querySelectorAll(".desk-only .nav-item")].some(e => /SENKRON/.test(e.textContent)), "📬: bildirim ayarları + favorileri bota aktar · SENKRON sekmesi kalktı"]); }
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);

@@ -2,7 +2,7 @@
 const INBOX = 'feybot-inbox';   // 📬 bildirim kutusu (uygulama + site ortak; sürüm değişiminde SİLİNMEZ)
 async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await c.match('inbox.json'), a = r ? await r.json() : [], id = Date.now().toString(36);
   a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '' }); await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
-const CACHE = 'feysbot-v155';
+const CACHE = 'feysbot-v156';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -57,5 +57,6 @@ self.addEventListener('push', (e) => {
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close(); const id = (e.notification.data && e.notification.data.id) || '', url = './#/bildirim/' + id;   // bildirime dokun → uygulamada o bildirim açık
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) { c.postMessage({ t: 'openInbox', id }); return c.focus(); } } return self.clients.openWindow(url); }));
+  // KALICI İSTEK (2026-12-03): anlık mesaj iOS'ta / sayfa yenilenirken kayboluyordu → "açılacak bildirim" önbelleğe yazılır; uygulama açılınca/öne gelince okur
+  e.waitUntil(caches.open(INBOX).then(c => c.put('open.json', new Response(JSON.stringify({ id, t: Date.now() }), { headers: { 'Content-Type': 'application/json' } }))).catch(() => {}).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { for (const c of cs) { if ('focus' in c) { c.postMessage({ t: 'openInbox', id }); return c.focus(); } } return self.clients.openWindow(url); })));
 });

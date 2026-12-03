@@ -11,5 +11,6 @@ ok(a.length === 1 && a[0].title === "🔔 Yeni AL" && a[0].id, "push → bildiri
 ok(shown[0]?.o.data.id === a[0].id, "telefon bildirimi kutudaki kayda bağlı (id)");
 w = []; L.notificationclick(ev({ notification: { close() {}, data: shown[0].o.data } })); await Promise.all(w);
 ok(msgs[0]?.t === "openInbox" && msgs[0].id === a[0].id, "bildirime dokununca açık uygulamaya 'o bildirimi aç' mesajı");
+ok(JSON.parse(store.get("feybot-inboxopen.json") || "{}").id === a[0].id, "bildirime dokununca kalıcı açma isteği yazıldı (mesaj kaybolsa da uygulama açar)");
 w = []; L.activate && L.activate(ev({})); await Promise.all(w);
 ok(!store.has("DEL:feybot-inbox") && store.has("DEL:feysbot-v1"), "sürüm güncellemesinde bildirim kutusu SİLİNMEDİ (eski önbellek silindi)");
