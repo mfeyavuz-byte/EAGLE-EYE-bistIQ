@@ -1391,3 +1391,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-03: Yazı tipi gömülü: standalone/fonts/mona-latin(-ext).woff2 (OFL), head'de @font-face + preload; eski @import (JS ile geç yükleniyordu → telefonda önce sistem yazı tipi görünüyordu) kaldırıldı.
 
 - 2026-12-03: Yazı tipi farkının asıl sebebi: genel stilde Inter'e özel font-feature-settings 'cv11','ss01','cv02' + letter-spacing -0.011em (Mona Sans'ta alternatif rakam/harf). Kaldırıldı; tnum yalnız .tnum sınıfında.
+
+- 2026-12-03: Mona Sans: ABD ile aynı Google bağlantısı + gömülü dosya birlikte.
