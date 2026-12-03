@@ -1381,3 +1381,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - ✈️ Tek dokunuş Telegram: bot getMe → site verisi bot; uygulama favorileri t.me/<bot>?start=fav_… (≤64 karakter ≈10 hisse); bot /start fav_ işler.
 - 🏆 Strateji ligi (/lig, site Backtest: srcVerdict). 🗺 Tema ısı haritası (site Piyasa).
 - Model portföy (aylık 8 + 3 aylık 10, Pazartesi) zaten Model 10 karşılığı; ABD'deki gerçek aracı kurum emri bizde yok.
+
+- 2026-12-03: BIST 100 listesi açık kaynaktan: TradingView tarama servisi (symbolset SYML:BIST;XU100, 100 hisse). Bot ana kaynak bu (haftalık), Borsa MCP yedek; uygulamanın gömülü yedek listesi de gerçek BIST 100 (sw v158).
