@@ -17,7 +17,7 @@
 <title>EAGLE EYE: bistIQ — BIST Sinyal</title>
 <style>
   /* ═══ TEMEL — LIGHT MODE ═══ */
-  html,body{background:#ffffff;margin:0;padding:0;overscroll-behavior:none;font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:'cv11','ss01','cv02';letter-spacing:-0.011em;color:#231F20}
+  html,body{background:#ffffff;margin:0;padding:0;overscroll-behavior:none;font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;color:#231F20}
   body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #root{min-height:100vh;min-height:100dvh}
   #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#387744;font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;font-weight:500;z-index:1000;background:#ffffff;letter-spacing:0.2px}
@@ -28,7 +28,7 @@
   /* ═══ TİPOGRAFİ HİYERARŞİSİ — Midas+Robinhood ═══ */
   /* Sayı odaklı tabular numerals herkesin için */
   *{-webkit-tap-highlight-color:transparent}
-  .tnum,[class*="tnum"]{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';letter-spacing:-0.02em}
+  .tnum,[class*="tnum"]{font-variant-numeric:tabular-nums}
   /* Mono SF Mono'a düzelt */
   code,kbd,samp,pre{font-family:ui-monospace,'SF Mono','Menlo',monospace}
 
@@ -168,7 +168,7 @@ async function loadGist(){
   return JSON.parse(content);
 }const T=(()=>{const a={bg:"#ffffff",bg1:"#ffffff",bg2:"#F6F6F5",border:"#E2E2E2",border2:"#CFCFCF",text:"#231F20",muted:"#6B6768",dim:"#A3A0A1",green:"#387744",red:"#D54D4D",yellow:"#B7791F",blue:"#3E7F4A",orange:"#C2551C",purple:"#6D4AA8"},e=a;/* 2026-11-30: koyu tema tamamen kaldırıldı — yalnız yeşil-beyaz (The New Money) tema; tema düğmesi yok */try{localStorage.removeItem("feybot_theme")}catch{}try{document.documentElement.style.setProperty("--bg",e.bg),document.documentElement.style.setProperty("--text",e.text),document.body&&(document.body.style.background=e.bg,document.body.style.color=e.text)}catch{}return{...e,font:"'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",fontD:"'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",fontMono:"ui-monospace, 'SF Mono', 'Menlo', 'Roboto Mono', 'Consolas', monospace"}})(),CSS=`
   *{box-sizing:border-box;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale} html,body{background:${T.bg};margin:0;padding:0;font-family:${T.font};letter-spacing:-0.011em;font-size:14px;line-height:1.45}
-  body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.45;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}input,select,textarea,button{font-family:inherit}
+  body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-family:'Mona Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}input,select,textarea,button{font-family:inherit}
   h1,h2,h3{font-family:${T.fontD};letter-spacing:-0.02em;font-weight:700}
   /* Say\u0131lar tabular-nums ile hizal\u0131, fiyat tablolar\u0131nda titreme yok */
   input,button{font-family:inherit;letter-spacing:inherit}
@@ -540,7 +540,7 @@ ${b.reasons.join(" \xB7 ")||"Risk d\xFC\u015F\xFCk"}`,style:{background:`${b.col
 if ('serviceWorker' in navigator) {
   /* 🔄 GÜNCEL SÜRÜM GARANTİSİ (2026-12-03): telefonda ara ara eski görünüm (VİOP'suz) açılıyordu — iOS bellekteki eski sayfayı geri getiriyor + GitHub Pages 10 dk önbellek.
    Uygulama öne gelince / 5 dk'da bir yayındaki sw.js sürümünü önbelleksiz okur; farklıysa bir kez yenilenir. Yeni servis çalışanı devralınca da bir kez yenilenir. */
-window.__BUILD='feysbot-v161';
+window.__BUILD='feysbot-v162';
 window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(()=>{});
   let _rl = false; const reloadOnce = () => { if (_rl) return; _rl = true; try { if (sessionStorage.getItem('__rl') === window.__BUILD) return; sessionStorage.setItem('__rl', window.__BUILD); } catch (e) {} location.reload(); };
   try { navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller) reloadOnce(); }); } catch (e) {}
