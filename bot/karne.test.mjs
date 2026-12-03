@@ -228,5 +228,13 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   const f = s1.fpos?.THYAO; ok(f && f.code === "F_THYAO1226" && f.n >= 1 && Math.abs(f.margin - f.n * R.marginOf("THYAO", 315.5, Date.parse("2026-12-01T12:00:00Z"))) < 1 && !s1.fpos.A1CAP, "VİOP: güçlü AL'da pay vadeli açıldı, teminat = kontrat × PSR × fiyat × 100, VİOP'suz hisse atlandı");
   s1 = await R.runPaper([{ sym: "THYAO", signal: "NÖTR", confidence: 0, price: 340 }], 10977, false, { state: s1, forceTrading: true, today: "2026-12-08", cfg: {}, isClose: true }, {});
   const tr = s1.trades.find(x => x.fut); ok(tr && tr.reason === "Hedef" && tr.pnl > 0 && !s1.fpos.THYAO && s1.intEarned > 0, "VİOP: hedefte kapandı, K/Z nakde döndü, nakit faizi işledi"); }
+// ---- 🗂 bildirim kuyruğu + XU030 öneri filtresi (2026-12-03: SAT her taramada geliyordu) ----
+{ const R = await import("./run.mjs"), st = { xu30Dir: "SAT" }, T0 = Date.UTC(2026, 11, 3, 8), M = 15 * 6e4;
+  const seq = ["SAT", "NÖTR", "SAT", "NÖTR", "SAT", "AL", "NÖTR", "AL", "AL", "SAT", "SAT"].map((d, i) => R.xu30Gate(st, d, T0 + i * M));
+  ok(seq.slice(0, 5).every(x => !x), "SAT→NÖTR→SAT gidip gelmesi bildirim üretmez (son bildirilen yön SAT)");
+  ok(seq[8] === true && seq.filter(Boolean).length === 1, "yön değişimi (AL) yalnız 2 tarama üst üste teyitle (araya NÖTR girerse teyit sıfırlanır), bir kez bildirilir; 90 dk dolmadan SAT'a dönüş bildirilmez");
+  ok(R.xu30Gate(st, "SAT", T0 + 200 * 6e4) === false && R.xu30Gate(st, "SAT", T0 + 215 * 6e4) === true, "90 dk sonra kalıcı SAT (2 tarama) bildirilir");
+  const s2 = {}; await R.qMsg(s2, "🔔 Yeni AL: X", "A"); await R.qMsg(s2, "🎯 Tetik: Y", "B"); ok(s2.pendQ.length === 2, "acil olmayan bildirimler kuyrukta birikir");
+  ok(await R.flushQ(s2) === 2 && s2.pendQ.length === 0, "90 dk raporunda kuyruk tek mesajla boşaltılır"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM KARNE TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

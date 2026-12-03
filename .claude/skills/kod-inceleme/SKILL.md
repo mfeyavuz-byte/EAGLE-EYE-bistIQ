@@ -45,6 +45,9 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 - VİOP vade kuralı: kontrat ayın son iş günü 18:15'te biter; 3 aktif vade (pay ardışık ay, XU030 çift ay). Kodu **asla dosyadan** gösterme, her yerde tarihten hesapla (`viopCodes` / `_viopCodes` / site `VC`).
 - Teminat = Takasbank PSR × **yakın vade** fiyatı × sözleşme büyüklüğü (`bot/teminat.json`, kullanıcı listesiyle 52/52 doğrulandı). Kurlar yok; yalnız hisse + XU030 + metal.
 - Nakit faizi %39/yıl (kullanıcı); AI TRADER VİOP defteri `st.fpos` ayrı; sermaye hesabına `futVal`/`_fv` dahil (bot + uygulama aynı formül).
+- **Bildirim düzeni (kullanıcı 2026-12-03):** tarama raporu 90 dk'da bir; acil olmayan anlık mesajlar (yeni AL, takip tetiği, endeks dönüşü, VİOP endeks önerisi, MA20 limit, AI TRADER işlemleri) `qMsg` ile kuyruğa → raporla tek mesaj + tek telefon bildirimi (`flushQ`; gün sonunda da boşalır). ANINDA kalanlar: `/alarm`, portföy stop/sert düşüş, VİOP/varant pozisyon uyarıları. Yeni bir otomatik mesaj eklerken bu ayrıma uy; doğrudan `sendTG` yalnız acil olanlarda.
+- XU030 önerisi `xu30Gate`: NÖTR bildirim üretmez, yalnız son bildirilen yönden farklı yön 2 tarama üst üste sürerse ve ≥90 dk geçtiyse.
+- **`//` yorumu satırın geri kalanını yutar** — gerçek olay (2026-12-03): XU030'a eklenen `// bayat veriyle öneri yok` yorumu aynı satırdaki "yön değişmediyse gönderme" kodunu etkisiz bıraktı → endeks SAT önerisi her 15 dk geldi. Kod satırının ORTASINA asla `//` koyma; yorum satır sonunda ya da ayrı satırda. Şüphede: `grep -nE "// .*(\bconst [a-zA-Z_]+ =|\bif \(|\bawait [a-zA-Z_]+\()" bot/*.mjs`.
 - Tarama evreni: 20 g işlem hacmi ilk 200, `bot/excluded.json` fon krizi listesi hariç (GESAN, EUPWR istisna).
 - Veri: Yahoo ana kaynak; canlı fiyatta Yahoo <100 hisse dönerse TradingView yedeği (yalnız eksikleri doldurur). Investing/Fintables/Takasbank otomatik erişimi engelliyor.
 

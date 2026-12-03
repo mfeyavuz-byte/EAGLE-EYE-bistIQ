@@ -1366,3 +1366,7 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 ## 2026-12-03 — Eski görünüm düzeltmesi + kod inceleme becerisi (sw v155)
 - HATA: telefonda ara ara VİOP'suz eski görünüm — iOS bellekteki eski sayfayı geri getiriyor, ağdan-önce stratejisi tarayıcı HTTP önbelleğini (GitHub Pages 10 dk) atlamıyordu. Düzeltme: sw HTML isteği cache:no-store; uygulama window.__BUILD ile yayındaki sw.js sürümünü öne gelince/5 dk'da bir karşılaştırır, farklıysa bir kez yenilenir; controllerchange'da bir kez yenileme; register updateViaCache none. tools/check.mjs: __BUILD = sw CACHE zorunlu.
 - .claude/skills/kod-inceleme/SKILL.md: kullanıcı kuralları + geçmiş hatalardan kontrol listesi.
+
+## 2026-12-03 — Bildirim düzeni + endeks SAT hatası
+- HATA: xu30Watch satırına (30 Kasım bayat koruma) eklenen `//` yorumu aynı satırdaki "yön değişmediyse gönderme" kodunu yuttu → XU030 SAT önerisi her 15 dk geldi. xu30Gate: NÖTR bildirim üretmez; yalnız son bildirilen yönden farklı yön, 2 tarama teyit, ≥90 dk ara.
+- Tarama raporu 30 → 90 dk (slot = dakika/90). qMsg/flushQ: yeni AL, tetik, endeks dönüşü, VİOP endeks, MA20 limit, AI TRADER işlemleri kuyrukta → 90 dk raporunda tek mesaj + tek push (gün sonunda da boşalır). Anında: /alarm, portföy stop/sert düşüş, VİOP/varant uyarıları.

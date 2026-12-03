@@ -71,9 +71,9 @@ console.log("Takip listesi TETİK uyarısı (alttan üste geçiş, günde 1):");
   const W = hit => [{ sym: "YEOTK", c: 27, trig: { t: "ma50", hit, text: "MA50 26.85₺ üstüne çıktı" } }, { sym: "ASTOR", c: 150, trig: { t: "ma20", hit: true, text: "MA20 üstü" } }];
   const st = { watchPrev: { YEOTK: "ma50:0", ASTOR: "hi20:0" } };
   _setWatchCache(W(true)); let n = await watchAlerts([], false, st);
-  ok(n === 1 && got.length === 1 && got[0].includes("YEOTK @27₺: MA50 26.85₺ üstüne çıktı") && !got[0].includes("ASTOR"), "YEOTK alttan üste geçti → uyarı · ASTOR tetik TÜRÜ değişti (hi20→ma20) → uyarı YOK");
+  const Q = () => (st.pendQ || []).map(x => x.text); ok(n === 1 && got.length === 0 && Q().length === 1 && Q()[0].includes("YEOTK @27₺: MA50 26.85₺ üstüne çıktı") && !Q()[0].includes("ASTOR"), "YEOTK alttan üste geçti → uyarı (90 dk kuyruğunda) · ASTOR tetik TÜRÜ değişti (hi20→ma20) → uyarı YOK");
   _setWatchCache(W(false)); await watchAlerts([], false, st); _setWatchCache(W(true)); n = await watchAlerts([], false, st);
-  ok(n === 0 && got.length === 1, "aynı gün tekrar alttan üste geçse de ikinci uyarı YOK (günde 1)");
+  ok(n === 0 && Q().length === 1, "aynı gün tekrar alttan üste geçse de ikinci uyarı YOK (günde 1)");
   const st2 = {}; _setWatchCache(W(true)); n = await watchAlerts([], false, st2);
   ok(n === 0 && st2.watchPrev.YEOTK === "ma50:1", "ilk kez görülen (önceki durum yok) → uyarı yok, sadece kaydedilir");
 }

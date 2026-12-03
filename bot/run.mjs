@@ -209,10 +209,19 @@ async function assetSig(key) {
 }
 const assetLine = a => `${a.dir === "AL" ? "🟢" : a.dir === "SAT" ? "🔴" : "⚪"} ${a.n}: ${a.key === "XU030" ? "" : "$"}${a.c.toLocaleString("tr-TR")} (bugün ${pct(a.dr)}${a.r21 != null ? ` · 1 ay ${pct(a.r21)}` : ""}) — motor: ${a.f}${a.conf ? ` %${a.conf}` : ""}${a.ew ? " · " + a.ew.replace(/^Elliott /, "Elliott: ") : ""}${a.tt ? " · trend şablonunda" : ""}${a.em && a.key === "XU030" ? ` · beklenen hareket: gün ±%${a.em.g} · hafta ±%${a.em.h}` : ""}${a.stale ? " · ⚠ veri bayat (" + new Date(a.mt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ")" : ""}`;
 // XU030 yön önerisi: motor AL/SAT'a döndüğünde (seansta) Telegram + telefon; aynı yön tekrar edilmez
+function xu30Gate(st, dir, now = Date.now()) {   // true = şimdi bildir (durumu günceller)
+  if (dir === "NÖTR" || dir === (st.xu30Sent || (st.xu30Dir !== "NÖTR" ? st.xu30Dir : null))) { st.xu30Pend = null; return false; }
+  const pd = st.xu30Pend; if (!pd || pd.dir !== dir) { st.xu30Pend = { dir, n: 1 }; return false; }
+  if (++pd.n < 2 || (st.xu30At && now - st.xu30At < 90 * 6e4)) return false;
+  st.xu30Sent = st.xu30Dir = dir; st.xu30At = now; st.xu30Pend = null; return true;
+}
 async function xu30Watch(st) {
-  const a = await assetSig("XU030"); if (!a || !st || a.stale) return false;   // bayat veriyle öneri yok const prev = st.xu30Dir || "NÖTR"; if (a.dir === prev) return false; st.xu30Dir = a.dir; if (a.dir === "NÖTR") return true;
+  const a = await assetSig("XU030"); if (!a || !st || a.stale) return false;   // bayat veriyle öneri yok
+  // GÜRÜLTÜ FİLTRESİ (2026-12-03: SAT→NÖTR→SAT gidip gelmeleri gün içinde çok mesaj üretiyordu): NÖTR bildirim üretmez; yalnız SON BİLDİRİLEN yönden
+  // farklı yön, 2 tarama üst üste (~30 dk) sürerse ve son bildirimden ≥90 dk geçtiyse bildirilir.
+  if (!xu30Gate(st, a.dir)) return !!st.xu30Pend;
   const code = viopCode("XU030"), m = `📈 VİOP ENDEKS ÖNERİSİ · ${fmtTime()}\n${assetLine(a)}\n→ Endekste ${a.dir === "AL" ? "YÜKSELİŞ" : "DÜŞÜŞ"} beklentisi: ${code} ${a.dir === "AL" ? "ALIŞ (uzun)" : "SATIŞ (kısa)"}\nVadeli fiyat = endeks + TL faizi farkı (baz); kaldıraç + günlük teminat riski. Motor endekste ayrıca geriye ölçülmedi.`;
-  await sendTG(m); await pushAll(st, "📈 VİOP endeks", `XU030 ${a.dir === "AL" ? "yükseliş → " + code + " alış" : "düşüş → " + code + " satış"} (motor %${a.conf})`, "viop"); return true;
+  await qMsg(st, `📈 VİOP endeks ${a.dir === "AL" ? "yükseliş" : "düşüş"}`, m); return true;
 }
 const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}${hvNote(s)}`; };
 const SHOW = 5;   // mesajda taraf başına en güçlü 5 (tam liste: /tara)
@@ -546,6 +555,13 @@ function xiStats(R) {
 }
 const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli): RSI ${x.rsi} · Bollinger %${x.bbp ?? "?"} · EMA9/21 ${x.tr > 0 ? "yukarı" : "aşağı"}${x.ev ? ` · son dönüş: ${x.ev.k} ${x.ev.dir > 0 ? "↑" : "↓"} ${x.ev.ago ? x.ev.ago + " dk önce" : "şimdi"}` : " · son 1 saatte dönüş yok"}`
   + ` · Elliott (5 dk): ${x.ew ? `${x.ew.d > 0 ? "↑" : "↓"} ${x.ew.why}` : "formasyon yok"}` + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
+// 🗂 BİLDİRİM KUYRUĞU (2026-12-03, kullanıcı: "otomatik bildirimler 90 dk'da bir gelsin"): acil olmayan anlık mesajlar (yeni AL, takip tetiği,
+// endeks dönüşü, VİOP endeks önerisi, MA20 limit, AI TRADER işlemleri) kuyruğa girer; 90 dk'lık raporla TEK Telegram mesajı + TEK telefon bildirimi.
+// ANINDA kalanlar (para doğrudan risk altında): /alarm fiyat alarmları, portföy stop/sert düşüş, VİOP/varant pozisyon uyarıları; gün sonu özeti.
+function qMsg(st, title, text) { if (!st) return sendTG(text); st.pendQ = [...(st.pendQ || []), { t: Date.now(), title, text }].slice(-30); return Promise.resolve(true); }
+async function flushQ(st) { const q = st?.pendQ || []; if (!q.length) return 0; st.pendQ = [];
+  await sendTG(`🗂 SON 90 DK — ${q.length} bildirim · ${fmtTime()}\n\n` + q.map(x => x.text).join("\n\n— — —\n\n"));
+  await pushAll(st, "🗂 90 dk özeti", q.map(x => x.title).join(" · "), "ozet90"); return q.length; }
 // 📑 VİOP / VARANT POZİSYONLARI (2026-11-30): /vadeli · /varant. Değer dayanak hisse fiyatından (vadeli: spot ≈ vadeli − baz; varant: Black-Scholes, oynaklık = dayanağın 20 g geçmiş oynaklığı, faiz /faiz).
 function posEval(st, P) {   // P: { SYM: fiyat }
   const out = [], rf = (st.rf || 0) / 100;
@@ -892,7 +908,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   st.equityLog = st.equityLog.slice(-260);
   st.trades = st.trades.slice(0, 300);
   // YENİ POZİSYON açıldıysa saatlik raporu BEKLEMEDEN hemen bildir (kapanış + saatlik özet aynen devam)
-  if (opened.length) { try { await sendTG(`🆕 AI TRADER — yeni işlem · ${fmtTime()}\n` + opened.join("\n")); } catch {} }
+  if (opened.length) { try { await qMsg(_test ? null : st, "🆕 AI TRADER işlem", `🆕 AI TRADER — yeni işlem · ${fmtTime()}\n` + opened.join("\n")); } catch {} }
   // Aç/kapat'ları saatlik özete de biriktir (saat başı rapor olduğu gibi sürer)
   st.hourOpens = (st.hourOpens || []).concat(opened);
   st.hourCloses = (st.hourCloses || []).concat(closed);
@@ -1191,7 +1207,7 @@ async function watchAlerts(signals, bearRegime, st) {
   }
   if (!hits.length) return 0;
   for (const x of hits) if (x.atr > 0 && !/^X[A-Z]/.test(x.sym)) _newIdeas.push({ k: "TETIK", sym: x.sym, d: d, e: x.c, s: +(x.c - 2 * x.atr).toFixed(2), t: +(x.c + 4 * x.atr).toFixed(2), h: 10 });
-  await sendTG(`🎯 TETİK — takip listesi · ${fmtTime()}\n` + hits.map(x => `${x.sym} @${x.c}₺: ${x.trig.text}`).join("\n") + "\n\nGün içi fiyat; teyit için kapanışı bekle.\n⚠ Yatırım tavsiyesi değildir.");
+  await qMsg(st, `🎯 Tetik: ${hits.map(x => x.sym).join(", ")}`, `🎯 TETİK — takip listesi · ${fmtTime()}\n` + hits.map(x => `${x.sym} @${x.c}₺: ${x.trig.text}`).join("\n") + "\n\nGün içi fiyat; teyit için kapanışı bekle.\n⚠ Yatırım tavsiyesi değildir.");
   return 1;
 }
 
@@ -1708,6 +1724,7 @@ async function runSummaryMode() {
   // seans içi fiyatlar görünüyordu (30 Kasım: 19 hissenin 15'inde fark). Gün sonunda kapanışla yeniden yazılır.
   try { const dm = new Map(), L = [...new Set(syms)]; for (let i = 0; i < L.length; i += CONC) await Promise.all(L.slice(i, i + CONC).map(async s => { const d = await fetchDaily(s).catch(() => []); if (d.length > 30) dm.set(s, d); }));
     if (dm.size >= 50) console.log(`Kapanış fiyatlarıyla günlük dosya: ${dm.size} hisse ${await ohlcSave(dm) ? "yazıldı" : "YAZILAMADI"}`); } catch (e) { console.error("Kapanış ohlc:", e.message); }
+  try { await flushQ(st); } catch (e) { console.error("Bildirim kuyruğu:", e.message); }   // seansın son 90 dk birikimi
   const _ds = await daySummary(st), ok = await sendTG(_ds + (karne ? "\n\n" + karne : ""));
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
@@ -2022,13 +2039,13 @@ async function main() {
   // ---------- RAPOR: 30 dk'da bir (tarama 15 dk'da bir; yeni AL ayrıca ANINDA) ----------
   const istHour = +new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul", hour: "2-digit", hour12: false });
   const istMin = +new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul", minute: "2-digit" });
-  const slot = istHour * 2 + (istMin >= 30 ? 1 : 0);   // yarım saat dilimi
+  const slot = Math.floor((istHour * 60 + istMin) / 90);   // 90 dk dilimi (2026-12-03: 30 dk → 90 dk, kullanıcı isteği)
   const istDay = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });   // YYYY-MM-DD (İstanbul)
   // manual = elle "Run workflow" (her seferinde rapor). Döngü koşusu (EAGLE_MODE=loop) workflow_dispatch olsa da saatlik raporlar.
   const manual = (process.env.EAGLE_MODE || (process.env.GITHUB_EVENT_NAME === "workflow_dispatch" ? "manual" : "")) === "manual";
   // Anahtar GÜN + yarım saat dilimi (dünün son dilimi sabahın raporunu yutmasın). State yoksa (gist erişilemiyor) her taramada
   // mesaj yerine yaklaşık 30 dk'da bir: yalnız dilimin ilk 15 dk'sındaki tarama.
-  const doReport = manual || (st ? (st.lastReportSlot !== slot || st.lastReportDay !== istDay) : (istMin % 30) < 15);
+  const doReport = manual || (st ? (st.lastReportSlot !== slot || st.lastReportDay !== istDay) : ((istHour * 60 + istMin) % 90) < 15);
   let sent = 0;
   // YENİ AL → rapor beklemeden ANINDA bildir (hisse başına günde 1 kez). Rapor taramasında ayrı mesaj atılmaz, HİSSE TARA'da 🆕.
   let newSet = null, dirty = false;
@@ -2038,8 +2055,8 @@ async function main() {
     if (fresh.length) {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
       const minC = st.alertMinConf || 65, al = fresh.filter(s => (s.confidence || 0) >= minC);   // karneye göre eşik (yalnız sıkılaşır)
-      if (!doReport && isTradingHours() && !_staleNote && al.length) { await sendTG(`🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
-      if (st && isTradingHours() && !_staleNote && al.length && st.push?.length) { await pushAll(st, "🔔 Yeni AL", al.map(x => `${x.sym} ${tierOf(x)} · giriş ${x.price}₺${VIOPSET.has(x.sym) ? " · VİOP " + viopCode(x.sym) : ""}`).join("\n"), "yeni-al"); dirty = true; }
+      if (!doReport && isTradingHours() && !_staleNote && al.length) { await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}`, `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      /* yeni AL telefon bildirimi 90 dk özetinde (kuyruk) */
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
       dirty = true;
     }
@@ -2063,7 +2080,7 @@ async function main() {
       const xt = idxRows.at(-1), xp = idxRows.at(-2)?.close;
       if (xt && xp && istDayOf(xt.ts) === istDay && st.revDay !== istDay && xt.low <= xp * 0.99 && xt.close > xp) {
         const k = await shortTermC();
-        if (k?.rev) { await sendTG(`🔄 ENDEKS DÖNÜŞÜ (gün içi) · ${fmtTime()}\n` + shortTermMsg(k, false) + "\n\nGün içi fiyat (~15 dk gecikmeli); kesin liste gün sonu özetinde.\n⚠ Yatırım tavsiyesi değildir."); st.revDay = istDay; sent++; dirty = true; }
+        if (k?.rev) { await qMsg(st, "🔄 Endeks dönüşü", `🔄 ENDEKS DÖNÜŞÜ (gün içi) · ${fmtTime()}\n` + shortTermMsg(k, false) + "\n\nGün içi fiyat (~15 dk gecikmeli); kesin liste gün sonu özetinde.\n⚠ Yatırım tavsiyesi değildir."); st.revDay = istDay; sent++; dirty = true; }
       }
     } catch (e) { console.error("Endeks dönüşü:", e.message); }
     // 📌 MA20 LİMİT DOLDU: dünkü listedeki hisse bugün gün içi MA20 limitine değdi → anında bildirim + karne (giriş = limit, 5 gün)
@@ -2071,7 +2088,7 @@ async function main() {
       const hits = [];
       for (const r of st.ma20.items) { if (st.ma20.hit.includes(r.sym)) continue; const b = (await fetchDaily(r.sym).catch(() => [])).at(-1);
         if (b && istDayOf(b.ts) === istDay && b.low <= r.lim) { st.ma20.hit.push(r.sym); hits.push(r); _newIdeas.push({ k: "MA20", sym: r.sym, d: istDay, e: Math.min(r.lim, b.open), s: r.stop, t: r.tgt, h: 5 }); } }
-      if (hits.length) { await sendTG(`✅ MA20 LİMİT DOLDU · ${fmtTime()}\n` + hits.map(r => `🟢 ${r.sym} · alım ${r.lim}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · en çok 5 gün`).join("\n") + "\n\nÖlçüm: aynı gün piyasaya +%0.58, 3g +%0.45 (limit fiyattan alımda).\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      if (hits.length) { await qMsg(st, `✅ MA20 limit: ${hits.map(r => r.sym).join(", ")}`, `✅ MA20 LİMİT DOLDU · ${fmtTime()}\n` + hits.map(r => `🟢 ${r.sym} · alım ${r.lim}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · en çok 5 gün`).join("\n") + "\n\nÖlçüm: aynı gün piyasaya +%0.58, 3g +%0.45 (limit fiyattan alımda).\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       dirty = true;
     }
     // 17:30 sonrası HER taramada (kapanışa en yakın fiyat); uyarılan hisse st.mp.stopped'da → tekrar yok
@@ -2081,6 +2098,7 @@ async function main() {
   if (_newIdeas.length) { try { await ideasAdd(_newIdeas); } catch (e) { console.error("Fikir karnesi:", e.message); } }
 
   if (doReport) {
+    try { if (st && await flushQ(st)) dirty = true; } catch (e) { console.error("Bildirim kuyruğu:", e.message); }   // son 90 dk'nın birikmiş bildirimleri
     // 1) HİSSE TARA — TÜM AL/SAT (en güçlü 15 ayrıntılı + kalanı kısa liste)
     await sendTG(buildScanMsg(signals, gistErr, newSet)); sent++;
     // 1b) TAKİP LİSTESİ — kullanıcının hisseleri için ayrı trade önerisi mesajı (her raporda)
@@ -2203,5 +2221,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
