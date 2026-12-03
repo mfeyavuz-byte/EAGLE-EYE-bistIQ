@@ -20,6 +20,7 @@ Kullanıcı "fix bugs", "genel tarama", "uyum kontrolü", "kontrol et" ya da "co
 - Uygulama sürüm etiketi (başlık + site) kullanıcı ne dediyse odur (şu an **v9.03**); önbellek sürümüyle karıştırma.
 
 ## 1. Komutlar (hepsi çalıştırılmadan "temiz" deme)
+Kısa yol: `tools/yayinla.sh "mesaj" "not"` hepsini çalıştırır + commit eder. Düzenleme: `uygulama-duzenle`, kural: `olcum`, `bildirim-politikasi`, kaynak: `veri-kaynaklari`.
 ```bash
 node tools/check.mjs                                   # sözdizimi: bot/*.mjs, uygulama/site betikleri, sw.js, JSON, sürüm eşitliği
 for t in bot/*.test.mjs; do node "$t" >/tmp/t.log 2>&1 || { echo "FAIL $t"; grep "✗" /tmp/t.log; }; done

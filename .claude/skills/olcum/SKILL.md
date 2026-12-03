@@ -1,0 +1,9 @@
+---
+name: olcum
+description: Yeni sinyal, strateji, filtre ya da bildirim kuralı canlıya alınmadan önce ölçüm. Kural ancak üç dönemde aynı yönde ve maliyet sonrası pozitifse canlıya girer; değilse "bilgi / kenar yok" olarak gösterilir.
+---
+- Veri: Yahoo 5y (ya da ne varsa) günlük; `bot/data.mjs` `fetchDaily` (EAGLE_CACHE_DIR ile hızlı). Evren: 20 g hacim ilk 200, `bot/excluded.json` hariç.
+- Yöntem: dönemi 3'e böl; her dönemde isabet %, ortalama getiri (komisyon+kayma ≈ %0.2 gidiş-dönüş düş), XU100'e göre fazla getiri. Üçü aynı yönde ✓ ve toplam > 0 → canlıya al. Aksi → alma, kullanıcıya sayılarla söyle.
+- Karşılaştırma tabanı: hafıza `measurement-baseline` (2026-11-22 tabanı; eskiyle kıyaslama). Nakit faizi %39/yıl hesaba katılır.
+- Sonuç kaydı: `bot/btsave.mjs` → gist `eagle_backtest.json` (site Backtest sekmesi). Ölçülmeyen kuralı asla "AL" diye bildirme.
+- Örnek ret: endekse karşı korumalı strateji 3 dönemde negatif; XU030 5 dk dönüş kuralları isabet %43–54 → yalnız bilgi.

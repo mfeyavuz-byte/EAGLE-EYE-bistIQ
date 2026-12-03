@@ -1,0 +1,10 @@
+---
+name: veri-kaynaklari
+description: EAGLE EYE bistIQ veri kaynakları ve sabit kurallar başvurusu (fiyat, endeks listesi, VİOP vade/teminat, gist dosyaları). Yeniden araştırma yapmadan önce buna bak.
+---
+- **Fiyat:** Yahoo (ana; günlük 2y günde 1, sonra 5g birleştir). Canlıda Yahoo <100 hisse → TradingView tarama servisi yedeği (`scanner.tradingview.com/turkey/scan`, yalnız eksikleri doldurur).
+- **BIST 100 listesi:** TradingView `{"symbols":{"symbolset":["SYML:BIST;XU100"]}}` → 100 hisse (açık, anahtarsız). Yedek Borsa MCP `get_index_data`. Haftalık, `st.xu100` (src "tv").
+- **Erişim engelli (deneme):** Investing, Fintables, Takasbank, fonoloji (üyelik).
+- **VİOP:** vade ayın son iş günü 18:15; 3 aktif vade (pay ardışık ay, XU030 çift ay); kod her zaman tarihten (`viopCodes`). Teminat = Takasbank PSR (`bot/teminat.json`, 52 kontrat) × yakın vade fiyatı `S×(1+0.39×gün/365)` × büyüklük. Kur yok.
+- **Gist:** ana `1ed22561…` (feybot_paper, eagle_signals, eagle_ptr, eagle_ideas, eagle_backtest, eagle_uni); ptr → ohlc, hist (h_SYM), live. Yalnız bot yazar. Okuma `gistRaw` (`?t=dakika`), ohlc zaman aşımı 30 sn.
+- **Saatler:** kapanış seansı 18:10, gün sonu 18:40 (`eodDone` ≥18:00).
