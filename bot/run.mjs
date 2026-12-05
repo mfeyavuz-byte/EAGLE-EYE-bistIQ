@@ -2082,7 +2082,7 @@ async function main() {
     const seen = new Set(st.alSeen.s), fresh = signals.filter(s => s.signal === "AL" && !seen.has(s.sym));
     if (fresh.length) {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
-      const minC = st.alertMinConf || 65, al = fresh.filter(s => (s.confidence || 0) >= minC);   // karneye göre eşik (yalnız sıkılaşır)
+      const minC = st.alertMinConf || 65, _rk = s => { const i = syms.indexOf(s.sym); return i < 0 ? 999 : i; }, al = fresh.filter(s => (s.confidence || 0) >= minC && _rk(s) < 150).sort((a, b) => _rk(a) - _rk(b));   // karneye göre eşik · 2026-12-06: yalnız hacimce ilk 150 (evren hacim sıralı), hacme göre sıralı
       if (!doReport && isTradingHours() && !_staleNote && al.length) { await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}`, `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       /* yeni AL telefon bildirimi 90 dk özetinde (kuyruk) */
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
