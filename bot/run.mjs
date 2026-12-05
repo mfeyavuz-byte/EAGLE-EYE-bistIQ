@@ -5,7 +5,7 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
-import { fetchTV, yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey } from "./data.mjs";
+import { fetchTV, yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
 import { sendPush, parseSub, vapidKeys } from "./webpush.mjs";
@@ -565,6 +565,31 @@ const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli):
   + ` · Elliott (5 dk): ${x.ew ? `${x.ew.d > 0 ? "↑" : "↓"} ${x.ew.why}` : "formasyon yok"}` + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
 // 🩺 SİSTEM SAĞLIĞI (ABD tarafından): son tarama / canlı fiyat / komut / gün sonu zamanları (st.health) → site kartı; seansta tarama 35 dk susarsa uyarı (2 saatte en çok 1)
 const hMark = (st, k) => { if (st) { st.health = st.health || {}; st.health[k] = Date.now(); } };
+// 📑 TEMEL VERİ + ALTIN BAĞI (2026-12-06, kullanıcı): F/K, PD/DD, piyasa değeri, 52 hafta en yüksek/düşük → TradingView açık tarama servisi (tüm BIST, tek istek),
+// günde 1 kez gist eagle_fund.json. Altın hisseleri (TRALT/TRMET/TRENJ) için XAUTRY (ons altın × USD/TRY) ile son 120 işlem günü günlük getiri korelasyonu ve betası:
+// "altın %1 düşünce hisse ortalama %b düşer" — basit doğrusal regresyon (ölçüm, öneri değil). Uygulama grafik altında gösterir.
+const GOLDS = ["TRALT", "TRMET", "TRENJ"];
+async function goldLink() {
+  const [g, u] = await Promise.all([fetchRange("XAU", "1d", "1y").catch(() => []), fetchRange("TRY=X", "1d", "1y").catch(() => [])]);
+  const day = ts => istDay(ts), U = new Map(u.map(r => [day(r.ts), r.close])), X = new Map(g.filter(r => U.has(day(r.ts))).map(r => [day(r.ts), r.close * U.get(day(r.ts))]));
+  const out = {};
+  for (const sym of GOLDS) { try { const d = await fetchDaily(sym), P = d.filter(r => X.has(day(r.ts))).slice(-121); if (P.length < 60) continue;
+    const a = [], b = []; for (let i = 1; i < P.length; i++) { a.push(X.get(day(P[i].ts)) / X.get(day(P[i - 1].ts)) - 1); b.push(P[i].close / P[i - 1].close - 1); }
+    const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n; let cv = 0, va = 0, vb = 0;
+    for (let i = 0; i < n; i++) { cv += (a[i] - ma) * (b[i] - mb); va += (a[i] - ma) ** 2; vb += (b[i] - mb) ** 2; }
+    out[sym] = { r: +(cv / Math.sqrt(va * vb)).toFixed(2), b: +(cv / va).toFixed(2), n, x1: +((X.get(day(P.at(-1).ts)) / X.get(day(P.at(-2).ts)) - 1) * 100).toFixed(2) }; } catch {} }
+  return out;
+}
+async function fundRefresh(force = false) {
+  try { const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+    if (!force) { const cur = await gistGet("eagle_fund.json", null); if (cur && cur !== READ_FAILED && cur.day === today) return false; }
+    const r = await fetch("https://scanner.tradingview.com/turkey/scan", { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ columns: ["name", "market_cap_basic", "price_earnings_ttm", "price_book_fq", "price_52_week_high", "price_52_week_low"], filter: [{ left: "type", operation: "equal", right: "stock" }], range: [0, 2000] }) }).then(x => x.json());
+    const f = {}; for (const x of r?.data || []) { const [s, mc, pe, pb, h52, l52] = x.d; f[s] = [mc ? Math.round(mc / 1e6) : null, pe != null ? +pe.toFixed(2) : null, pb != null ? +pb.toFixed(2) : null, h52, l52]; }
+    if (Object.keys(f).length < 300) return false;
+    await gistPut({ "eagle_fund.json": { content: JSON.stringify({ day: today, ts: Date.now(), kaynak: "TradingView (piyasa değeri mn TL, F/K, PD/DD, 52H yüksek, 52H düşük)", f, g: await goldLink() }) } });
+    console.log(`Temel veri: ${Object.keys(f).length} hisse`); return true; } catch (e) { console.error("Temel veri:", e.message); return false; }
+}
 async function silentCheck(st) { const h = st?.health || {}, now = Date.now(); if (!isTradingHours() || !h.scan || now - h.scan < 35 * 6e4 || (st.silentAt && now - st.silentAt < 2 * 3600e3)) return false;
   st.silentAt = now; await sendTG(`🩺 SİSTEM UYARISI · ${fmtTime()}\nSon tarama ${Math.round((now - h.scan) / 6e4)} dk önce — tarama döngüsü durmuş olabilir (GitHub Actions). Canlı fiyat ve komutlar çalışıyor; zincir kendini yeniden başlatmayı dener.`); return true; }
 // Telegram bot kullanıcı adı (uygulamadaki tek dokunuş bağlantısı t.me/<bot>?start=... için) — günde bir
@@ -1965,7 +1990,7 @@ async function main() {
     return;
   }
   if (process.env.EAGLE_MODE === "live") {   // taramalar arası 5 dk: canlı fiyat dosyası + fiyat alarmları + portföy stop/sert düşüş uyarısı
-    const S = await liveSave(); if (!S || !isTradingHours()) return;
+    const S = await liveSave(); await fundRefresh(); if (!S || !isTradingHours()) return;
     const st = await gistGet(PAPER_FILE, null); if (!st || st === READ_FAILED || typeof st.cash !== "number") return;
     const a1 = await quickAlerts(st, S), a2 = await silentCheck(st); if (a1 || a2) await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } });
     return;
@@ -2250,5 +2275,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { hMark, silentCheck, xu100List, eqFill, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { hMark, silentCheck, xu100List, eqFill, goldLink, fundRefresh, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
