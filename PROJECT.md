@@ -1395,3 +1395,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-03: Mona Sans: ABD ile aynı Google bağlantısı + gömülü dosya birlikte.
 
 - 2026-12-03: En güçlü 5 AL / En zayıf 5 SAT kutuları ve 'TARA sekmesine git' ipucu kaldırıldı (Hisse Tara'da var).
+
+- 2026-12-06: Sekme adları/sırası; trader kutusu taşındı; iOS iç içe kaydırma düzeltmesi (iframe postMessage yüksekliği, alt boşluk 110px); excluded.json 'kalici' listesi (Tera + sertifika/fon).

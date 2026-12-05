@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>bistIQ Bot Sinyalleri</title>
+<title>EAGLE SİNYALLERİ</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=3">
@@ -58,7 +58,7 @@ section .sub{color:var(--mut);font-size:13px;margin-bottom:10px}
 </head>
 <body>
 <div class="wrap">
-<header><h1>🦅 Bot Sinyalleri</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button><button id="inb" type="button" title="Bildirimler" style="position:relative">📬<span id="inbn"></span></button></header>
+<header><h1>🦅 EAGLE SİNYALLERİ</h1><a class="btn" id="back" href="./">← Uygulama</a><button id="rf">Yenile</button><button id="inb" type="button" title="Bildirimler" style="position:relative">📬<span id="inbn"></span></button></header>
 <div id="inbp" hidden></div>
 <div class="meta" id="meta"></div>
 <div class="meta" id="ver"></div>
@@ -105,7 +105,7 @@ function render(d){
   var sc=d.scan||{},k=d.kisa,notes="";
   $("meta").textContent=(sc.vix!=null?"VIX "+(+sc.vix).toFixed(1)+" · ":"")+"Tarama: "+when(sc.t)+" · Gün sonu: "+(k&&k.day?k.day:"–")+" · Son güncelleme: "+when(d.ts);
   if(sc.stale)notes+='<div class="note">⚠ '+esc(sc.stale)+"</div>";
-  if(d.bench&&d.bench.s){var B=d.bench,F=function(v){return (v>=0?"+":"")+(+v).toFixed(1).replace(".",",")+"%"};notes+='<div class="note">🆚 '+esc(B.s)+"'ten beri: sanal trader <b>"+F(B.p)+"</b> · XU100 <b>"+F(B.x)+'</b> → fark <b style="color:'+(B.a>=0?"#387744":"#D54D4D")+'">'+(B.a>=0?"+":"")+(+B.a).toFixed(1).replace(".",",")+" puan</b>"+(B.a>=0?" (endeksi geçiyor)":" (endeksin gerisinde)")+"</div>"}
+  if(d.bench&&d.bench.s&&!/[?&]gom=1/.test(location.search)){var B=d.bench,F=function(v){return (v>=0?"+":"")+(+v).toFixed(1).replace(".",",")+"%"};notes+='<div class="note">🆚 '+esc(B.s)+"'ten beri: sanal trader <b>"+F(B.p)+"</b> · XU100 <b>"+F(B.x)+'</b> → fark <b style="color:'+(B.a>=0?"#387744":"#D54D4D")+'">'+(B.a>=0?"+":"")+(+B.a).toFixed(1).replace(".",",")+" puan</b>"+(B.a>=0?" (endeksi geçiyor)":" (endeksin gerisinde)")+"</div>"}
   if(sc.macro)notes+='<div class="note">📅 '+esc(sc.macro)+"</div>";
   if(sc.vixNote)notes+='<div class="note">'+esc(sc.vixNote)+"</div>";
   if(sc.bear)notes+='<div class="note">🐻 Endeks düşüş rejiminde: AL sinyallerinde temkin.</div>';
@@ -153,7 +153,7 @@ function render(d){
   var t=d.trader;
   if(t){var val=(t.cash||0)+(t.pos||[]).reduce(function(a,p){return a+p.lot*(p.last||p.entry)},0);
     var tr=function(p){return '<div class="row"><span class="sym">'+esc(p.sym)+'</span><span class="lv">'+n(p.lot)+" lot @ "+n(p.entry)+"₺ → "+n(p.last)+"₺ "+pc((p.last/p.entry-1)*100)+" · stop <b>"+n(p.sl)+"₺</b> · hedef <b>"+n(p.tp)+"₺</b>"+(p.setup?" · "+esc(p.setup):"")+"</span></div>"};
-    add("trader","AI TRADER",sec("trader","🤖 AI TRADER (kağıt)","Değer ≈ "+n(val)+"₺ "+pc(t.start?(val/t.start-1)*100:null)+" · nakit "+n(t.cash)+"₺",((t.pos&&t.pos.length)?t.pos.map(tr).join(""):'<div class="empty">Açık pozisyon yok.</div>')+(t.closed&&t.closed.length?'<h2 style="margin-top:12px">Son kapanan işlemler</h2>'+list(t.closed,function(x){return '<div class="row"><span class="sym">'+esc(x.sym)+'</span><span class="lv">'+esc(x.open||"")+" → "+esc(x.close||"")+" · "+n(x.entry)+"₺ → "+n(x.exit)+"₺ "+pc(x.pnlPct)+" · "+esc(x.reason||"")+(x.setup?" · "+esc(x.setup):"")+"</span></div>"},5,"xt"):"")));}
+    if(!/[?&]gom=1/.test(location.search))add("trader","EAGLE TRADER",sec("trader","🤖 EAGLE TRADER (kağıt)","Değer ≈ "+n(val)+"₺ "+pc(t.start?(val/t.start-1)*100:null)+" · nakit "+n(t.cash)+"₺",((t.pos&&t.pos.length)?t.pos.map(tr).join(""):'<div class="empty">Açık pozisyon yok.</div>')+(t.closed&&t.closed.length?'<h2 style="margin-top:12px">Son kapanan işlemler</h2>'+list(t.closed,function(x){return '<div class="row"><span class="sym">'+esc(x.sym)+'</span><span class="lv">'+esc(x.open||"")+" → "+esc(x.close||"")+" · "+n(x.entry)+"₺ → "+n(x.exit)+"₺ "+pc(x.pnlPct)+" · "+esc(x.reason||"")+(x.setup?" · "+esc(x.setup):"")+"</span></div>"},5,"xt"):"")));}
   var TM=d.themes,MV=d.movers,TK=d.takvim;
   if(TM&&TM.length){var trow=function(t,i){return '<div class="row"><span class="sym">'+(i+1)+". "+esc(t.n)+'</span><span class="lv">1G '+pc(t.d1)+" · 1H "+pc(t.w1)+" · 1A <b>"+pc(t.m1)+"</b> · 3A "+pc(t.m3)+" · "+t.k+" hisse · lider "+esc(t.lead||"")+"</span></div>"};
     add("temalar","Temalar",sec("temalar","🎨 TEMALAR","1 aylık getiriye göre sıralı (eşit ağırlık) · ölçüm (5 yıl): en güçlü 3 temanın hisseleri 10g +%0.5, en zayıf 3 temanınki 10g −%0.6 (3 dönemde ✓)",TM.map(trow).join("")),"piyasa");
@@ -238,7 +238,7 @@ async function load(){
     if(!cc)$("meta").textContent="Veri alınamadı.";
   }
 }
-if(/[?&]gom=1/.test(location.search)){$("back").hidden=true;document.body.style.paddingTop="4px"}   // uygulama içinde sekme olarak açıldıysa "← Uygulama" gereksiz
+if(/[?&]gom=1/.test(location.search)){$("back").hidden=true;document.body.style.paddingTop="4px";/* uygulama içinde: çerçeve içerik boyunda (iOS iç içe kaydırma → en alta inilemiyordu) */var _lh=0;setInterval(function(){var h=document.documentElement.scrollHeight;if(h!==_lh){_lh=h;try{parent.postMessage({eagleH:h},"*")}catch(_){}}},700)}   // uygulama içinde sekme olarak açıldıysa "← Uygulama" gereksiz
 /* 🧮 hesaplayıcı (uygulamayla aynı formül; dayanak fiyatı canlı dosyadan, oynaklık hisse geçmişinden) */
 (function(){var NC=function(x){var t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 function bs(S,K,T,r,v,c){if(!(S>0&&K>0&&v>0))return null;if(T<=0)return{p:Math.max(0,c?S-K:K-S),d:c?(S>K?1:0):(S<K?-1:0),th:0};var q=v*Math.sqrt(T),d1=(Math.log(S/K)+(r+v*v/2)*T)/q,d2=d1-q,df=Math.exp(-r*T),pd=Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI);return{p:c?S*NC(d1)-K*df*NC(d2):K*df*NC(-d2)-S*NC(-d1),d:c?NC(d1):NC(d1)-1,th:(-(S*pd*v)/(2*Math.sqrt(T))-(c?r*K*df*NC(d2):-r*K*df*NC(-d2)))/365}}

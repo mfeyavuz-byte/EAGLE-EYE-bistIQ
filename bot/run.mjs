@@ -645,7 +645,7 @@ async function histSave() {
     let pa = null; try { const P = paCore(d), sl = x => ({ k: x.k, why: x.why, m: x.m }); pa = { al: P.al.map(sl), sat: P.sat.map(sl), warn: P.warn.map(x => ({ k: x.k, t: x.t })) }; } catch {}   // 🌊 motorun Elliott/formasyon sonucu → uygulama ELLIOTT kartı
     const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), pa, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, dv: (() => { try { const f = divFlags(d); return { r: f.pdiv ? 1 : f.ndiv ? -1 : 0, m: f.pdivM ? 1 : f.ndivM ? -1 : 0 }; } catch { return null; } })(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
   // 📊 TARAMA EVRENİ (2026-12-01, kullanıcı kuralı): son 20 gün ortalama işlem hacmine (TL) göre ilk 200 · fon krizi hisseleri hariç (excluded.json; GESAN/EUPWR istisna) · haftada bir
-  try { const EX = new Set(EXCL.list.filter(x => !EXCL.istisna.includes(x))), V = [];
+  try { const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]), V = [];
     for (const [n, f] of Object.entries(files)) { const s = n.slice(2, -5); if (EX.has(s) || EXTRA.includes(s) || /^(XU|ALTIN$|OPT)/.test(s)) continue; const d = JSON.parse(f.content).d, k = d?.c?.length || 0; if (k < 25) continue; let t = 0; for (let i = k - 20; i < k; i++) t += d.c[i] * (d.v[i] || 0); V.push([s, t / 20]); }
     const cur = await gistGet("eagle_uni.json", null);
     if (V.length >= 250 && cur !== READ_FAILED && (!cur?.d || Date.now() - cur.d > 6 * 864e5)) { const list = V.sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0]);
@@ -1942,7 +1942,7 @@ async function runPortfolioMode() {
 // ---------- Ana ----------
 async function uniLoad() {   // haftalık hacim evreni (eagle_uni.json) → syms yerinde güncellenir; okunamazsa symbols.json kalır
   const u = await gistGet("eagle_uni.json", null); if (!u || u === READ_FAILED || !Array.isArray(u.list) || u.list.length < 150) return;
-  const EX = new Set(EXCL.list.filter(x => !EXCL.istisna.includes(x))), L = u.list.filter(x => !EX.has(x)); if (L.length >= 150) { syms.length = 0; syms.push(...L); }
+  const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]), L = u.list.filter(x => !EX.has(x)); if (L.length >= 150) { syms.length = 0; syms.push(...L); }
 }
 async function main() {
   if (!["poll", "live"].includes(process.env.EAGLE_MODE)) await uniLoad().catch(() => {});

@@ -1,5 +1,41 @@
 {
   "_not": "Fon krizi (2026) dışlama listesi — kullanıcı kuralı 2026-12-01: TLY ve PHE'de yer alan / krize konu hisseler sürekli taramaya alınmaz; GESAN ve EUPWR istisna. Kaynak: fonoloji.com KAP portföy raporları (TLY 35. hf 2026, PHE Ağu 2026; %1 altı büyük hisse payları sayılmadı), tr.wikipedia '2026 Türkiye fon krizi', finanshub haberleri. Düzenlemek için bu dosyayı değiştir.",
-  "list": ["DSTKF", "OZATD", "TEHOL", "TRHOL", "PEKGY", "ANELE", "SELEC", "BIGEN", "TERA", "HEDEF", "ODINE", "PASEU", "GUNDG", "KTLEV", "IEYHO", "VSNMD", "EDATA", "GRTHO", "KOCMT", "LIDER"],
-  "istisna": ["GESAN", "EUPWR"]
+  "list": [
+    "DSTKF",
+    "OZATD",
+    "TEHOL",
+    "TRHOL",
+    "PEKGY",
+    "ANELE",
+    "SELEC",
+    "BIGEN",
+    "TERA",
+    "HEDEF",
+    "ODINE",
+    "PASEU",
+    "GUNDG",
+    "KTLEV",
+    "IEYHO",
+    "VSNMD",
+    "EDATA",
+    "GRTHO",
+    "KOCMT",
+    "LIDER"
+  ],
+  "istisna": [
+    "GESAN",
+    "EUPWR"
+  ],
+  "kalici": [
+    "ALTIN",
+    "ZGOLD",
+    "GMSTR",
+    "QTEMZ",
+    "USDTR",
+    "OPT25",
+    "TERA",
+    "TRHOL",
+    "TEHOL"
+  ],
+  "_kalici_not": "Kullanıcı 2026-12-06: Tera grubu (TERA, TRHOL, TEHOL) motordan tamamen çıkarıldı; hisse olmayan sertifika/fonlar (ALTIN, ZGOLD, GMSTR, QTEMZ, USDTR, OPT25) da çıkarıldı. allsymbols/symbols'tan silindi; geri eklenmesin."
 }

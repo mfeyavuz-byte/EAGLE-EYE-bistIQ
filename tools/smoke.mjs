@@ -81,11 +81,11 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
   for (let k = 0; vb && k < 3 && !/Aktif vadeler/.test(R()); k++) { vb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Aktif vadeler/.test(R()) && /Pay vadeli — \d+ hisse/.test(R()), 5000); }
   const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli — 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30 — VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
-{ const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /ENDEKS TARA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
+{ const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /PİYASA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
   if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
   chk.push([/BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade \(5 dk/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
-const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /AI TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
+const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /EAGLE TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
   chk.push([/XU100 kıyası/.test(t), "AI TRADER: endeks kıyası satırı"]); chk.push([/Portföy Performansı/.test(t), "AI TRADER: performans bölümü"]); chk.push([/Nakit faizi %39/.test(t) && /VİOP poz\./.test(t), "AI TRADER: nakit faizi (%39) + VİOP pozisyon kutuları"]);
   const m = t.match(/sanal trader [^·]+· XU100 [^→]+→ fark [^p]+puan/); console.log("ℹ " + (m ? m[0] : "kıyas değeri henüz hesaplanmadı"));
