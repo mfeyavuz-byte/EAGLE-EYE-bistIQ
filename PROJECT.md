@@ -1419,3 +1419,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Gösterge denetimi: tools/indcheck.mjs; TV-tipi ATR/StochRSI K=3 ölçüldü, düşürdü, alınmadı
 
 - 2026-12-06: Stop kancası (.claude/settings.json) — check.mjs
+
+- 2026-12-06: AI?/Anthropic, backtest, pozisyon aç, TG gönder kaldırıldı; TV logosu kapalı; başlık ABD ölçüsü; tools/rmel.py
