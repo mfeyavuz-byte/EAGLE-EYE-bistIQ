@@ -1405,3 +1405,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Adlar/logolar: tools/meta.mjs → standalone/meta.json (KAP bist-sirketler + TradingView logoid); standalone/logos/TRALT.png (turkaltinisletmeleri.com). Ana sayfa araması tüm hisselerde.
 
 - 2026-12-06: Temel veri: fundRefresh (canlı modda günde 1, TradingView) + goldLink (XAUTRY=GC=F×TRY=X, 120 gün, korelasyon/beta) → gist eagle_fund.json; uygulama FundRow (FİYAT sekmesi, grafik altı).
+
+- 2026-12-06: Ana sayfa endeks şeridi (HomeIdx); tahvil geçmişi tbHist (CNBC); XUTUM/USDTRY EXTRA'ya eklendi; PİYASA'dan XU30Card çıkarıldı

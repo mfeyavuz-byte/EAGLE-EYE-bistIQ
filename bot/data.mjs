@@ -4,7 +4,7 @@
 const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'};
 
 // DEĞERLİ METALLER (2026-11-30): uygulama/bot anahtarı → Yahoo vadeli sembolü (ons, USD)
-export const YMAP = { XAU: "GC=F", XAG: "SI=F", XPD: "PA=F" };
+export const YMAP = { XAU: "GC=F", XAG: "SI=F", XPD: "PA=F", USDTRY: "TRY=X" };
 const YREV = Object.fromEntries(Object.entries(YMAP).map(([k, v]) => [v, k]));
 async function yfetch(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)

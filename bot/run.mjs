@@ -128,7 +128,7 @@ function tierOf(s) {
   return [(s.confidence || 0) >= 85, !!s.pUp, !!s.strongClose, !!s.trendUp].filter(Boolean).length >= 2 ? "GÜÇLÜ AL" : "AL";
 }
 // 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (tatiller hariç tutulmaz).
-const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XAU: "Altın (ons $)", XAG: "Gümüş (ons $)", XPD: "Paladyum (ons $)" };
+const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XUTUM", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XUTUM: "BIST TÜM", USDTRY: "ABD doları / TL", XAU: "Altın (ons $)", XAG: "Gümüş (ons $)", XPD: "Paladyum (ons $)" };
 // VADE KURALI (2026-12-01): kontrat ayın son iş gününde biter; o gün 18:15'ten (seans sonu) sonra BİTMİŞ sayılır → sonraki vade.
 // Aynı anda 3 vade işlem görür: pay vadeli ardışık 3 ay · endeks (XU030) ardışık 3 çift ay. viopCodes → [en yakın, sonraki, sonraki].
 function viopCodes(sym, d = new Date(), n = 3) {
@@ -580,6 +580,10 @@ async function goldLink() {
     out[sym] = { r: +(cv / Math.sqrt(va * vb)).toFixed(2), b: +(cv / va).toFixed(2), n, x1: +((X.get(day(P.at(-1).ts)) / X.get(day(P.at(-2).ts)) - 1) * 100).toFixed(2) }; } catch {} }
   return out;
 }
+/* 📉 2026-12-06: TR 2 yıllık tahvil faizi geçmişi (ana sayfa kartı) — CNBC açık grafik verisi: 5Y haftalık + 1Y günlük birleşik. Yahoo'da yok, TradingView pencere aracı göstermiyor. */
+async function tbHist() { try { const g = async r => ((await (await fetch(`https://ts-api.cnbc.com/harmony/app/charts/${r}.json?symbol=TR2Y`, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20000) })).json())?.barData?.priceBars || []).map(b => [Math.round(b.tradeTimeinMills / 1000), +(+b.close).toFixed(2)]).filter(x => x[0] > 0 && x[1] > 0);
+    const [w, d] = await Promise.all([g("5Y"), g("1Y")]), d0 = d.length ? d[0][0] : Infinity, A = [...w.filter(x => x[0] < d0), ...d].sort((a, b) => a[0] - b[0]);
+    return A.length > 50 ? { t: A.map(x => x[0]), c: A.map(x => x[1]) } : null; } catch (e) { console.error("Tahvil geçmişi:", e.message); return null; } }
 async function fundRefresh(force = false) {
   try { const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
     if (!force) { const cur = await gistGet("eagle_fund.json", null); if (cur && cur !== READ_FAILED && cur.day === today) return false; }
@@ -587,7 +591,7 @@ async function fundRefresh(force = false) {
       body: JSON.stringify({ columns: ["name", "market_cap_basic", "price_earnings_ttm", "price_book_fq", "price_52_week_high", "price_52_week_low"], filter: [{ left: "type", operation: "equal", right: "stock" }], range: [0, 2000] }) }).then(x => x.json());
     const f = {}; for (const x of r?.data || []) { const [s, mc, pe, pb, h52, l52] = x.d; f[s] = [mc ? Math.round(mc / 1e6) : null, pe != null ? +pe.toFixed(2) : null, pb != null ? +pb.toFixed(2) : null, h52, l52]; }
     if (Object.keys(f).length < 300) return false;
-    await gistPut({ "eagle_fund.json": { content: JSON.stringify({ day: today, ts: Date.now(), kaynak: "TradingView (piyasa değeri mn TL, F/K, PD/DD, 52H yüksek, 52H düşük)", f, g: await goldLink() }) } });
+    await gistPut({ "eagle_fund.json": { content: JSON.stringify({ day: today, ts: Date.now(), kaynak: "TradingView (piyasa değeri mn TL, F/K, PD/DD, 52H yüksek, 52H düşük)", f, g: await goldLink(), tb: await tbHist() }) } });
     console.log(`Temel veri: ${Object.keys(f).length} hisse`); return true; } catch (e) { console.error("Temel veri:", e.message); return false; }
 }
 async function silentCheck(st) { const h = st?.health || {}, now = Date.now(); if (!isTradingHours() || !h.scan || now - h.scan < 35 * 6e4 || (st.silentAt && now - st.silentAt < 2 * 3600e3)) return false;
@@ -2275,5 +2279,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { hMark, silentCheck, xu100List, eqFill, goldLink, fundRefresh, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { hMark, silentCheck, xu100List, eqFill, goldLink, tbHist, fundRefresh, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
