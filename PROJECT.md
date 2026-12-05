@@ -1399,3 +1399,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Sekme adları/sırası; trader kutusu taşındı; iOS iç içe kaydırma düzeltmesi (iframe postMessage yüksekliği, alt boşluk 110px); excluded.json 'kalici' listesi (Tera + sertifika/fon).
 
 - 2026-12-06: Bildirim: bistSeans() kapısı (hafta sonu uyarısı bitti), anlık öneri metni (giriş/stop/hedef), yalnız hacimce ilk 150 + hacim sırası (uygulama+bot); bildirim kutusunda hisse düğmeleri; Telegram düğmeleri kaldırıldı.
+
+- 2026-12-06: Hisse Tara/kart uyumu: _ohlcLoad canlıdan bugünün mumunu ekler (açılış=ilk fiyat, uçlar=gün içi, hacim=20g ort.×seans payı). Teknik kartlar 'TEKNİK SİNYALLER' iç sekmesinde (La).

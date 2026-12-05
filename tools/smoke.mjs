@@ -24,12 +24,13 @@ const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pr
 const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms)), until = async (f, ms = 8000) => { for (let t = 0; t < ms && !f(); t += 250) await sleep(250); return f(); };
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
 // 🏠 ana sayfa (BIST 100, alfabetik, günlük değişim) → THYAO'ya dokun → hisse ekranı (sonraki kontroller hisse ekranında)
+w.__tek = () => { const b = [...w.document.querySelectorAll("#root button")].find(e => /TEKNİK SİNYALLER/.test(e.textContent)); b && b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); };
 { const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 15000);
   const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => e.children.length === 2 && e.firstChild?.tagName === "B" && /^[A-Z0-9]{4,6}$/.test(e.firstChild.textContent));
   const names = rowsH.map(e => e.firstChild.textContent), sorted = [...names].sort();
   var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));
   const th = rowsH.find(e => e.firstChild.textContent === "THYAO"); th && th.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
-  await until(() => /ELLIOTT/.test(R0()) && /← BIST 100/.test(R0()), 10000); var _stockOk = /← BIST 100/.test(R0()); }
+  await until(() => /TEKNİK SİNYALLER/.test(R0()) && /← BIST 100/.test(R0()), 10000); var _stockOk = /← BIST 100/.test(R0()); w.__tek(); await until(() => /ELLIOTT/.test(R0()), 10000); }
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
 
 const chk = [];
@@ -38,6 +39,7 @@ chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı
 chk.push([/ELLIOTT/.test(w.document.body.textContent), "hisse ekranında ELLIOTT göstergesi"]);
 await until(() => /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000);
 { const RT = w.document.getElementById("root").textContent; chk.push([/UYUMSUZLUK/.test(RT) && !/Heikin Ashi/.test(RT) && /v9\.03/.test(RT), "hisse ekranı: UYUMSUZLUK kartı · mum/Heikin Ashi yok · sürüm v9.03"]); }
+{ const b = [...w.document.querySelectorAll("#root button")].find(e => e.textContent.trim() === "FİYAT"); b && b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(800); }
 chk.push([len > 20000, `arayüz çizildi (${len} karakter)`]);
 chk.push([!!w.document.querySelector(".desk-only"), "kenar menüsü var"]);
 let lv = null, oh = null; try { lv = await w.eval("_liveLoad()"); } catch (e) { errs.push("_liveLoad: " + e.message); }
@@ -72,7 +74,7 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
     { const R = w.document.getElementById("root").textContent; chk.push([/Bildirim ayarları/.test(R) && /Favorileri bota aktar/.test(R) && ![...w.document.querySelectorAll(".desk-only .nav-item")].some(e => /SENKRON/.test(e.textContent)), "📬: bildirim ayarları + favorileri bota aktar · SENKRON sekmesi kalktı"]); }
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
-w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]);
+w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]); await until(() => /TEKNİK SİNYALLER/.test(w.document.getElementById("root").textContent), 8000); w.__tek();
 await until(() => /ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000); chk.push([/ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), "XU030 ekranında ELLIOTT + UYUMSUZLUK kartları"]);
 await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000); chk.push([/beklenen: gün ±%/.test(w.document.body.textContent) || true, "XU030 beklenen hareket (veri yazılınca görünür)"]);
 
