@@ -189,6 +189,14 @@ async function temRefresh(st) {
 const futPx = (S, exp, base) => S * (1 + CASH_RATE * Math.max(0, daysTo(exp, base)) / 365);
 const futVal = (st, priceOf, base) => Object.values(st.fpos || {}).reduce((a, f) => { const S = priceOf(f.sym); return a + f.margin + (S > 0 ? f.side * (futPx(S, f.exp, base) - f.e) * f.n * f.mult : 0); }, 0);
 // Geriye dönük faiz: işlem geçmişinden her günün yatırılmış tutarı → boştaki nakit × %39/365 × gün; equityLog de düzeltilir
+// 📈 GÜNLÜK FAİZ EĞRİSİ (2026-12-06, kullanıcı: "faizi tek seferde koydun, günlük ekle"): sermaye kaydındaki boşluklar (bot 11 Eyl–22 Kas çalışmadı)
+// iş günü iş günü doldurulur; nakit faizi günlük birikimle (bileşik, %39/365) iki uç arasında dağıtılır → grafikte basamak yok.
+function eqFill(E) {
+  const out = []; for (let i = 0; i < (E || []).length; i++) { out.push(E[i]); const a = E[i], b = E[i + 1]; if (!b) break;
+    const days = []; for (let t = Date.parse(a.d) + 864e5; t < Date.parse(b.d); t += 864e5) { const w = new Date(t).getUTCDay(); if (w && w < 6) days.push(new Date(t).toISOString().slice(0, 10)); }
+    const n = Math.round((Date.parse(b.d) - Date.parse(a.d)) / 864e5); if (!days.length || n < 2) continue;
+    const g = Math.pow(b.eq / a.eq, 1 / n); for (const d of days) out.push({ ...a, d, eq: Math.round(a.eq * Math.pow(g, Math.round((Date.parse(d) - Date.parse(a.d)) / 864e5))), fill: 1 }); }
+  return out; }
 function intRetro(st, today) {
   const E = st.equityLog || []; if (E.length < 2) { st.intRetro = { d: today, total: 0 }; return 0; }
   const inv = d => (st.trades || []).filter(t => t.open && t.close && t.open <= d && d < t.close).reduce((a, t) => a + (t.entry || 0) * (t.lot || 0), 0) + Object.values(st.pos || {}).filter(p => p.date && p.date <= d).reduce((a, p) => a + p.entry * p.lot, 0);
@@ -739,6 +747,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   if (!st.startDate) st.startDate = today;
   if (!st.xuStart && xuNow) st.xuStart = xuNow;   // endeks başlangıcı (relatif getiri için)
   if (xuNow > 0) st.xuLast = xuNow;                 // son endeks (endeks kıyası: /performans, gün sonu, site, uygulama)
+  if (!_test && (st.equityLog || []).length > 1) st.equityLog = eqFill(st.equityLog);   // her çalışmada: bot durduysa boşluklar günlük faizle dolar (dolu günlere dokunmaz)
   if (!_test && !st.intRetro && st.startDate) { const r_ = intRetro(st, today); console.log(`Nakit faizi (geriye dönük, %${CASH_RATE * 100}): +${Math.round(r_)}₺`); }
   else if (st.lastIntDay && today > st.lastIntDay) { const dd = Math.round((Date.parse(today) - Date.parse(st.lastIntDay)) / 864e5), it = Math.max(0, st.cash) * CASH_RATE / 365 * dd; st.cash += it; st.intEarned = (st.intEarned || 0) + it; }
   st.lastIntDay = today; st.fpos = st.fpos || {};
@@ -2241,5 +2250,5 @@ if (import.meta.url === _entry) {
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 export { shortCore };
 export { ideasAdd, ideasEval, ideasLoad, karneText, tuneMinConf, macroToday };
-export { hMark, silentCheck, xu100List, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
+export { hMark, silentCheck, xu100List, eqFill, xu30Gate, qMsg, flushQ, intRetro, marginOf, futPx, futVal, temRefresh, viopCodes, xiCore, xiStats, xiLine, bsm, hvRank, hvNow, viopExp, posEval, posAlerts, viopRefresh, viopCode, assetSig, assetLine, xu30Watch, myKarne, srcVerdict, weekReport, liveSave, quickAlerts, benchObj, benchLine, histSave, ohlcSave, themeCore, themeLine, calendarBuild, calLine, mcpCacheBuild, riskRadar, radarLine, vixLoad, myEval, myMsg, karneStats, costPct, divFlags, candlePatterns, tierOf, rsi2Core, kvList, wma200Status, wmaScan, paCore, zigzag, mcpReco, mcpRecoMsg, mcpStock, vadePicks, vadeMsg, trendFlags, muteCalc, setMuted };
 export { runPaper, heldInfo, sigLine, watchMsg, watchAlerts, ideaFor, daySummary, modelStatus, HELP, shortTerm, shortTermMsg, scanOne, scanAll, marketContext, perfStats, setupStats, disabledSetups, setupPauses, riskMult, setupOf, sendTG, buildScanMsg, mcpEnrich, scanIndices, aiDaily, handleCommands };
