@@ -34,4 +34,17 @@ jobs:
           path: standalone
       - name: Pages'e deploy et
         id: deployment
+        continue-on-error: true   # 2026-12-03: GitHub geçici hatası ("No artifacts named github-pages") yayını düşürdü → 2. deneme
         uses: actions/deploy-pages@v4
+      - name: Bekle (geçici hata)
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Pages'e deploy et (2. deneme)
+        id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Canlı sürümü doğrula
+        run: |
+          V=$(grep -o "feysbot-v[0-9]*" standalone/sw.js | head -1)
+          for i in $(seq 1 20); do L=$(curl -s "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/sw.js?x=$RANDOM" | grep -o "feysbot-v[0-9]*" | head -1); [ "$L" = "$V" ] && { echo "canlı $L ✓"; exit 0; }; sleep 15; done
+          echo "::error::Canlı sürüm $L, beklenen $V"; exit 1
