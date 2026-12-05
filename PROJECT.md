@@ -1413,3 +1413,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Kayan bant ABD paneli ölçüleri
 
 - 2026-12-06: SektorRotasyon kaldırıldı (ısı haritası ile çakışıyordu)
+
+- 2026-12-06: Eski Koza/İpek kodları kaldırıldı (src, standalone-crypto)
