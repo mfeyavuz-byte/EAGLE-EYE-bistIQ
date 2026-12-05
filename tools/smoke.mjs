@@ -26,7 +26,7 @@ for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length 
 // 🏠 ana sayfa (BIST 100, alfabetik, günlük değişim) → THYAO'ya dokun → hisse ekranı (sonraki kontroller hisse ekranında)
 w.__tek = () => { const b = [...w.document.querySelectorAll("#root button")].find(e => /TEKNİK SİNYALLER/.test(e.textContent)); b && b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); };
 { const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 15000);
-  const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => e.children.length === 2 && e.style.cursor === "pointer" && e.querySelector("b") && /^[A-Z0-9]{4,6}$/.test(e.querySelector("b").textContent));
+  const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => !e.closest(".ticker-bar") && e.children.length === 2 && e.style.cursor === "pointer" && e.querySelector("b") && /^[A-Z0-9]{4,6}$/.test(e.querySelector("b").textContent));
   const names = rowsH.map(e => e.querySelector("b").textContent), sorted = [...names].sort();
   var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));
   const th = rowsH.find(e => e.querySelector("b").textContent === "THYAO"); th && th.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));

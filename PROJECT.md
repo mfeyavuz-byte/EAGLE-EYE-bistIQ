@@ -1409,3 +1409,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Ana sayfa endeks şeridi (HomeIdx); tahvil geçmişi tbHist (CNBC); XUTUM/USDTRY EXTRA'ya eklendi; PİYASA'dan XU30Card çıkarıldı
 
 - 2026-12-06: Grafik saatleri yerel saat (O→O0+offset, gün içi etiket, kripto mum etiketleri)
+
+- 2026-12-06: Kayan bant ABD paneli ölçüleri
