@@ -1411,3 +1411,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Grafik saatleri yerel saat (O→O0+offset, gün içi etiket, kripto mum etiketleri)
 
 - 2026-12-06: Kayan bant ABD paneli ölçüleri
+
+- 2026-12-06: SektorRotasyon kaldırıldı (ısı haritası ile çakışıyordu)
