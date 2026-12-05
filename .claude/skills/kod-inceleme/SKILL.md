@@ -27,6 +27,7 @@ for t in bot/*.test.mjs; do node "$t" >/tmp/t.log 2>&1 || { echo "FAIL $t"; grep
 node tools/sw.test.mjs                                 # bildirim kutusu (kayıt, tıklama, güncellemede silinmeme)
 JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerçek veriyle (jsdom@24)
 ```
+- Motor (`bot/engine.mjs` / uygulamadaki motor) değiştiyse: `node tools/indcheck.mjs` → RSI/MACD/ADX/Bollinger/SMA TradingView ile aynı kalmalı; ardından `node bot/backtest.mjs` eski/yeni kıyası (ölçüm kuralı: düşüren değişiklik canlıya girmez — 2026-12-06: TV tipi ATR ve Stoch RSI K=3 düşürdü, alınmadı).
 - Bot kodu değiştiyse ayrıca kuru tam tarama: `env -u GH_GIST_TOKEN -u GIST_ID -u TG_TOKEN -u TG_CHAT EAGLE_MODE=manual node bot/run.mjs` → "TypeError/ReferenceError/is not a function" sıfır olmalı.
 - İş akışı değiştiyse: YAML geçerli mi (`ruby -ryaml -e 'YAML.load_file(...)'`) ve run betiği `bash -n` ile temiz mi.
 - GitHub'daki "Kontrol" kırmızıysa hata notunu oku: `api.github.com/repos/mfeyavuz-byte/EAGLE-EYE-bistIQ/check-runs/<job>/annotations` (kayıtlar girişsiz görünmez, notlar görünür). Durum rozetleri: `github.com/.../actions/workflows/<dosya>/badge.svg`.

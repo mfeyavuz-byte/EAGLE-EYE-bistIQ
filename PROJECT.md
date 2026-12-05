@@ -1415,3 +1415,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: SektorRotasyon kaldırıldı (ısı haritası ile çakışıyordu)
 
 - 2026-12-06: Eski Koza/İpek kodları kaldırıldı (src, standalone-crypto)
+
+- 2026-12-06: Gösterge denetimi: tools/indcheck.mjs; TV-tipi ATR/StochRSI K=3 ölçüldü, düşürdü, alınmadı
