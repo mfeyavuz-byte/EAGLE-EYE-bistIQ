@@ -1,5 +1,5 @@
 // 🏷 HİSSE ADI + LOGO (2026-12-06): resmi unvan KAP şirket listesinden (Türkçe karakterli), logo TradingView'dan (açık, logoid).
-// İstisna: TRALT/TRMET/TRENJ (eski Koza/İpek — TradingView hâlâ eski logo) → standalone/logos/ (resmi siteden) ya da baş harfler.
+// İstisna (standalone/logos/ öncelikli): BJKAS/GSRAY (yıldızsız güncel arma, Wikimedia) · TRALT/TRMET/TRENJ (eski Koza/İpek — TradingView hâlâ eski logo) → standalone/logos/ (resmi siteden) ya da baş harfler.
 // Çalıştır: node tools/meta.mjs → standalone/meta.json  ·  BIST endeks/şirket değişiminde yeniden çalıştır (veri-kaynaklari becerisi).
 import { writeFileSync, existsSync } from "node:fs";
 const UA = { "User-Agent": "Mozilla/5.0" };

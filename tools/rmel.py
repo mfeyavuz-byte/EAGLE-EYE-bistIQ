@@ -40,11 +40,12 @@ def remove(s,label):
     if s[a-1]==',': a-=1
     elif s[e]==',': e+=1
     return s[:a]+s[e:],True
-p,label=sys.argv[1],sys.argv[2]; n=int(sys.argv[3]) if len(sys.argv)>3 else 1
-s=open(p,encoding='utf-8').read(); c=0
-while c<n:
-    s,ok=remove(s,label)
-    if not ok: break
-    c+=1
-if c!=n or label in s: raise SystemExit(f'HATA: {c} silindi (beklenen {n}), kalan {s.count(label)} — yazılmadı')
-open(p,'w',encoding='utf-8').write(s); print(f'silindi: {c} × {label[:40]}')
+if __name__=='__main__':
+  p,label=sys.argv[1],sys.argv[2]; n=int(sys.argv[3]) if len(sys.argv)>3 else 1
+  s=open(p,encoding='utf-8').read(); c=0
+  while c<n:
+      s,ok=remove(s,label)
+      if not ok: break
+      c+=1
+  if c!=n or label in s: raise SystemExit(f'HATA: {c} silindi (beklenen {n}), kalan {s.count(label)} — yazılmadı')
+  open(p,'w',encoding='utf-8').write(s); print(f'silindi: {c} × {label[:40]}')

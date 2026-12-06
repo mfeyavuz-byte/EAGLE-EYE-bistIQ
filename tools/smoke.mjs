@@ -31,13 +31,13 @@ w.__tek = () => { const b = [...w.document.querySelectorAll("#root button")].fin
 { const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 15000);
   const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => !e.closest(".ticker-bar") && e.children.length === 2 && e.style.cursor === "pointer" && e.querySelector("b") && /^[A-Z0-9]{4,6}$/.test(e.querySelector("b").textContent));
   const names = rowsH.map(e => e.querySelector("b").textContent), sorted = [...names].sort();
-  var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));
+  var _dbgH = [rowsH.length, names.slice(0, 5).join(" "), names.join() === sorted.join()]; var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));
   const th = rowsH.find(e => e.querySelector("b").textContent === "THYAO"); th && th.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
   await until(() => /TEKNİK SİNYALLER/.test(R0()) && /← BIST 100/.test(R0()), 10000); var _stockOk = /← BIST 100/.test(R0()); w.__tek(); await until(() => /ELLIOTT/.test(R0()), 10000); }
 const root = w.document.getElementById("root"), len = root?.innerHTML.length || 0;
 
 const chk = [];
-chk.push([_homeOk, "ana sayfa: BIST 100 alfabetik, günlük değişim sağda"]); chk.push([_stockOk, "ana sayfadan hisseye dokun → hisse ekranı + ← geri düğmesi"]);
+chk.push([_homeOk, "ana sayfa: BIST 100 alfabetik, günlük değişim sağda" + (process.env.DBG ? " [" + _dbgH + "]" : "")]); chk.push([_stockOk, "ana sayfadan hisseye dokun → hisse ekranı + ← geri düğmesi"]);
 chk.push([/Bildirimleri aç/.test(w.document.body.textContent), "bildirim kartı (izin yokken her sayfada)"]);
 chk.push([/ELLIOTT/.test(w.document.body.textContent), "hisse ekranında ELLIOTT göstergesi"]);
 await until(() => /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000);
@@ -56,10 +56,8 @@ if (btn("Ort. 50/200") && btn("XU100")) { btn("Ort. 50/200").dispatchEvent(new w
   let t = ""; for (let i = 0; i < 10 && !/· XU100 [+−-]?\d/.test(t); i++) { await sleep(800); t = w.document.body.textContent; }
   chk.push([/· XU100 [+−-]?\d/.test(t) && /━ 50g/.test(t), "hisse grafiği: XU100 karşılaştırma + 50/200 ortalama çizildi"]);
 } else chk.push([false, "hisse grafiği düğmeleri (Ort. 50/200 · XU100) bulunamadı"]);
-// 🧮 uygulama hesaplayıcısı (THYAO ekranı)
-{ const cb = [...w.document.querySelectorAll("button")].find(b => /Varant \/ opsiyon hesapla/.test(b.textContent || ""));
-  if (cb) { cb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Teorik değer/.test(w.document.body.textContent), 5000); }
-  chk.push([!!cb && /Teorik değer/.test(w.document.body.textContent) && /Delta/.test(w.document.body.textContent), "uygulama 🧮: varant hesaplayıcı açıldı ve hesapladı"]); }
+// 🧮 varant/opsiyon hesaplayıcı kaldırıldı (2026-12-06, BIST'te opsiyon yok) · ALARM KUR/KART yok · OYNAKLIK yerine BETA
+{ const BT = w.document.getElementById("root").textContent; chk.push([!/Varant \/ opsiyon hesapla/.test(BT) && !/ALARM KUR/.test(BT) && (!/ZARAR DUR/.test(BT) || /BETA \(XU100\)/.test(BT)), "hisse ekranı: varant/alarm/kart düğmesi yok · BETA kutusu var" + (process.env.DBG ? " [" + [/Varant \/ opsiyon hesapla/.test(BT), /ALARM KUR/.test(BT), /ZARAR DUR/.test(BT), /BETA/.test(BT)] + "]" : "")]); }
 // Bağlantı: #/h/SEMBOL ve bot sitesinden (iframe) gelen "openSym" mesajı hisse ekranını açar
 const symShown = y => [...w.document.querySelectorAll("div,span,h1,h2")].some(e => e.children.length === 0 && (e.textContent || "").trim() === y);
 w.location.hash = "#/h/ASELS"; await until(() => symShown("ASELS")); chk.push([symShown("ASELS"), "#/h/ASELS linki hisse ekranını açtı"]);
@@ -72,8 +70,8 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
     // telefondaki bildirime basılmış gibi: servis çalışanının bıraktığı kalıcı istek → uygulama öne gelince kutuyu o bildirimle açmalı
     ib.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await sleep(400);   // kutuyu kapat
     await (await w.caches.open("feybot-inbox")).put("open.json", new Response(JSON.stringify({ id: "k1", t: Date.now() })));
-    w.document.dispatchEvent(new w.Event("visibilitychange")); await until(() => /📬 Bildirimler/.test(w.document.getElementById("root").textContent), 5000);
-    chk.push([/📬 Bildirimler/.test(w.document.getElementById("root").textContent) && !(await (await w.caches.open("feybot-inbox")).match("open.json")), "telefondaki bildirime basınca uygulamada bildirim kutusu açıldı (kalıcı istek okundu, silindi)"]);
+    w.document.dispatchEvent(new w.Event("visibilitychange")); await until(() => /🔔 Bildirimler/.test(w.document.getElementById("root").textContent), 5000);
+    chk.push([/🔔 Bildirimler/.test(w.document.getElementById("root").textContent) && !(await (await w.caches.open("feybot-inbox")).match("open.json")), "telefondaki bildirime basınca uygulamada bildirim kutusu açıldı (kalıcı istek okundu, silindi)"]);
     { const R = w.document.getElementById("root").textContent; chk.push([/Bildirim ayarları/.test(R) && /Favorileri bota aktar/.test(R) && ![...w.document.querySelectorAll(".desk-only .nav-item")].some(e => /SENKRON/.test(e.textContent)), "📬: bildirim ayarları + favorileri bota aktar · SENKRON sekmesi kalktı"]); }
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
 w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
@@ -84,11 +82,11 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
 // 📑 VİOP sekmesi
 { const vb = [...w.document.querySelectorAll(".desk-only .nav-item")].find(e => /VİOP/.test(e.textContent || "")), R = () => w.document.getElementById("root").textContent;
   for (let k = 0; vb && k < 3 && !/Aktif vadeler/.test(R()); k++) { vb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Aktif vadeler/.test(R()) && /Pay vadeli — \d+ hisse/.test(R()), 5000); }
-  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli — 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30 — VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
+  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli[:—] 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30[:—] VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
 { const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /PİYASA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
-  if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
-  chk.push([/BIST 30 — VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade \(5 dk/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
+  if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
+  chk.push([/BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade \(5 dk/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /EAGLE TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
@@ -112,7 +110,7 @@ else { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url
   chk.push([okF && /hisse ekranında aç/.test(bw.document.getElementById("qhit").textContent), `site: arama süzgeci (${y} → ${vis.length} satır) + "hisse ekranında aç"`]);
   q.value = ""; q.dispatchEvent(new bw.Event("input", { bubbles: true }));
   chk.push([rows.filter(r => !r.hidden).length === rows.length || rows.some(r => r.hidden), "site: arama temizlenince sekme görünümü geri geldi"]);
-  for (let i = 0; i < 16 && !/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent); i++) await sleep(500); chk.push([/Site\/uygulama v\d+/.test(bw.document.getElementById("ver").textContent), "site: sürüm satırı (" + bw.document.getElementById("ver").textContent + ")"]);
+  chk.push([!bw.document.getElementById("ver").textContent && !/Bot sürümü|VIX \d/.test(bw.document.getElementById("out")?.textContent + bw.document.getElementById("meta").textContent), "site: VIX/tarama/sürüm satırı yok (kullanıcı isteği)"]);
   const vs = bw.document.getElementById("vc-s"); vs.value = "THYAO"; vs.dispatchEvent(new bw.Event("input", { bubbles: true }));
   for (let i = 0; i < 24 && !/Teorik değer/.test(bw.document.getElementById("vc-out").textContent); i++) await sleep(500);
   { const vo = bw.document.getElementById("vc-out").textContent; chk.push([/Teorik değer/.test(vo), "site 🧮: varant hesaplayıcı (canlı fiyat + oynaklık) hesapladı" + (/Teorik değer/.test(vo) ? "" : " — çıktı: [" + vo.slice(0, 120) + "] · Node " + process.version)]); }
