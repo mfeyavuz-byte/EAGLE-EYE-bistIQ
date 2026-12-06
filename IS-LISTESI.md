@@ -148,3 +148,5 @@
 - [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · deney 3 aylık kayan pencere · erken-olc --tepe/--dip (bilgi katmanı, sıradaki iş)
 - [ ] run.mjs bölme: onay bekliyor
 - [x] Etiket kapısı onaylı akışa çevrildi (kullanıcı: "Onayımla olsun"): kanıt → Telegram önerisi → /kural KOD ac · test 12 ✓
+- [x] SKER canlı · WH kapatıldı · sabah hacim açık · eski kaynak arsiv/ (kullanıcı kararları 2026-12-07)
+- [x] Puan denetimi: AL puanı hiçbir dilimde kenarsız (5 yıl), yüksek puan = uzamış giriş; ayrıntı ONERILER.md

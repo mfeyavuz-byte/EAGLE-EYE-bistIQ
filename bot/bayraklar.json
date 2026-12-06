@@ -16,6 +16,22 @@
     "avgR": -0.31
    },
    "deney": "2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al'"
+  },
+  {
+   "bayrak": "scoreEr",
+   "deger": true,
+   "sen": "SKER",
+   "acilis": "2026-12-07",
+   "beklenti": {
+    "getiri": "+52,2% / +48,8% (taban RR3 +51,6 / +48,2)",
+    "dd": "%1,6 / %1,4 (taban ile aynı)",
+    "netPoz": "+331₺ / +93₺ (taban +275 / +32)"
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-07 tools/deney.mjs SKER (RR3 tabanı): ≈ iki yolda getiri ve net ↑, test %40 eşit, olasılık %69/%72. Kullanıcı 2026-12-07: '1 evet'"
   }
  ],
  "kapali": []

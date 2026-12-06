@@ -1451,3 +1451,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-07: Gemini denetimi: deneyler kapalı (stAvoid, scoreEr varsayılan false), canlı değişmedi
 
 - 2026-12-07: Etiket kapısı: st.ruleOn (onay) + st.ruleAsk (bir kez öneri); ruleOff kaldırıldı
+
+- 2026-12-07: Kullanıcı kararları 1 evet 2 kapat 3 açık 4 yalnız arşiv; puan denetimi: AL puanı 5 yılda kenarsız, yüksek puan = uzamış giriş

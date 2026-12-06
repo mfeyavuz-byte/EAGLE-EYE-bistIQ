@@ -169,3 +169,11 @@ Taban B: +%51,61 / +%48,18 · DD %1,6 / %1,4 · net +275 / +32₺/poz.
 | SKER | Aday sırası: verimlilik oranı + kırılım + RS (güven/upside çıkar) | +%52,21 | +%48,77 | ≈ iki yolda hafif iyi, test eşit, olasılık %69/%72 → karar sende |
 | WH | "Bekle" uyarısında limit emir | +%48,17 | +%48,60 | ✗ RR3 sonrası geçmiyor |
 | ST | Supertrend aşağı dönüşünde AL yok + çıkış | = taban | = taban | Ölçülemedi / etkisiz |
+
+## Puan denetimi · 2026-12-07 ("yüksek puan neden işe yaramıyor")
+- Formül: puan = 48 + 1,3 × (indikatör oylarının net toplamı). İndikatörler aynı fiyat hareketini ölçtüğü için oylar bağımsız değil; çok oy = hareket zaten olmuş.
+- 5 yıl, motorun tüm AL sinyalleri (src-backtest, 3176 sinyal, 10 gün, XU100'e göre, maliyet sonrası): 50-59 −%2,41 · 60-69 −%1,88 · 70-79 −%1,13 · 80-89 −%2,01 · 90+ −%0,42. HİÇBİR dilimde kenar yok; yüksek puan daha kötü değil, AL puanının kendisi kenarsız. SAT puanı ise tutarlı kenarlı (+%1,5…+%3,2, 3 dilim ✓).
+- Son 1 yıl 120 hisse 3706 AL: puan 73-97 girişleri ortalama MA20'nin %8 üstünde, RSI 63, 20 günde +%15 gitmiş (geç giriş). MA20'den %8+ uzak girişler 10 günde −%0,97. MA20'ye yakın (≤%4) girişlerde yüksek puan yarısı +%0,42, düşük yarısı −%1,38 → puan yalnız uzamamış girişte işe yarıyor.
+- Eagle'da "düşük puan iyi" görünmesi karışıklık: düşük puanlı pozisyonlar dip kurulumu (ort. puan 66). RR3 tabanında 46 pozisyon: trend 90+ +0,67R, counter 90+ +0,83R (örnek küçük).
+- Haftalık backtest'te puan bölümü boş geliyor (kenar "veri yok"): src-backtest CI'da 10 dk sınırında kesiliyor → o.src yazılmıyor.
+- Öneriler (karar bekliyor): (a) UZAMA deneyi: AL girişinde MA20 uzaklığı ≤ %4/%5 şartı · (b) CI src-backtest süre sınırı 10 → 25 dk (araç hatası)
