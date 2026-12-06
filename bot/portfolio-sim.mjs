@@ -92,6 +92,8 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["RR3", "Stockton: yalnız R:R ≥ 3", true, { minRR: 3 }],
   ["CD5", "Tendler: stoptan sonra 5 gün aynı hisse yok", true, { slCool: 5 }],
   ["LH", "Tendler: 3 ardışık zarar → yarım risk", true, { lossHalf: true }],
+  ["ST", "Supertrend aşağı dönüşü: yeni AL yok + elde tutulandan kapanışta çık (Gemini)", true, { stAvoid: true }],
+  ["SKER", "Aday sırası: güven/upside yerine verimlilik oranı (er) + kırılım + RS (Gemini SKOR_ER)", true, { scoreEr: true }],
   ["BP10", "Sosnoff: tek pozisyon ≤ %10 (taban %30)", true, { maxCost: 0.10 }],
   ["F", "düşüş rejiminde HİÇ alım yok", true, { bearMode: "none" }],
   ["G", "düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)", true, { bearMode: "leader" }],

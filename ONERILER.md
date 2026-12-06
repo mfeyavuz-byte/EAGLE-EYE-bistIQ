@@ -161,3 +161,11 @@ Durum: 6'sı da kuruldu (8. istek, kullanıcı onayı). Kanıt bugünkü ölçü
 10. Bekleyen eski kararlar: WH (bekle uyarısında limit emir) · S1 (pivot diverjans motoru)
 
 **Beceri önerisi:** `deney` becerisine "kaynak kuralı" kalıbı: dış kaynaktan gelen her kural → SCEN satırı + cfg bayrağı + bu tablo (aynı gün).
+
+## Yeni taban (RR3 canlı) üzerinde ölçümler · 2026-12-07
+Taban B: +%51,61 / +%48,18 · DD %1,6 / %1,4 · net +275 / +32₺/poz.
+| Kod | Kural | Normal | Ters | Karar |
+|---|---|---|---|---|
+| SKER | Aday sırası: verimlilik oranı + kırılım + RS (güven/upside çıkar) | +%52,21 | +%48,77 | ≈ iki yolda hafif iyi, test eşit, olasılık %69/%72 → karar sende |
+| WH | "Bekle" uyarısında limit emir | +%48,17 | +%48,60 | ✗ RR3 sonrası geçmiyor |
+| ST | Supertrend aşağı dönüşünde AL yok + çıkış | = taban | = taban | Ölçülemedi / etkisiz |

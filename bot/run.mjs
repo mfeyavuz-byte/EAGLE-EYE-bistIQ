@@ -847,7 +847,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   // Çıkış ayarları. Varsayılanlar = CANLI davranış; yalnız portföy simülatörü _test.cfg ile senaryo dener
   // (beR: başabaşı +%2 yerine ilk riskin (2×ATR) katında yap · sigExitDip:false → dip kurulumunu SAT sinyali kapatmaz).
   const cfg = { beR: null, sigExitDip: true, failExit: false, weakExit: true, bearMode: "dip", short: false, shortRevOnly: false, avoidWeak: false,
-    beCost: false, mergeStats: false, rmR: false, noRrUp: false, stopCard: false, waitHint: false, sigClose: true, rsCap: false, caSkip: true,   /* 2026-12-06 ABD: sigClose + caSkip simülatörde tabanla birebir (simülatör zaten kapanışta çıkar, verisi düzeltilmiş) → canlı simülatöre eşitlendi · rsCap iki yolda tutmadı (+58,7 / +41,1) kapalı */   // 2026-12-06 DENEYLER (simülatörde ölçülür; canlıya ancak iki yolda da tabanı geçerse): başabaş = giriş + maliyet · yarım satış birleşik istatistik · risk çarpanı ort. R · skordan rr/upside çıkar · kart stopu/hedefi · motorun "bekle" uyarısına limit emir   // 2026-11-22 SAATLİK simülasyon: dip + zayıflama çıkışı iki yolda da eski kodu geçti; lider karışıktı → geri alındı
+    beCost: false, mergeStats: false, rmR: false, noRrUp: false, stopCard: false, waitHint: false, sigClose: true, rsCap: false, caSkip: true, stAvoid: false, scoreEr: false,   /* 2026-12-06 ABD: sigClose + caSkip simülatörde tabanla birebir (simülatör zaten kapanışta çıkar, verisi düzeltilmiş) → canlı simülatöre eşitlendi · rsCap iki yolda tutmadı (+58,7 / +41,1) kapalı */   // 2026-12-06 DENEYLER (simülatörde ölçülür; canlıya ancak iki yolda da tabanı geçerse): başabaş = giriş + maliyet · yarım satış birleşik istatistik · risk çarpanı ort. R · skordan rr/upside çıkar · kart stopu/hedefi · motorun "bekle" uyarısına limit emir   // 2026-11-22 SAATLİK simülasyon: dip + zayıflama çıkışı iki yolda da eski kodu geçti; lider karışıktı → geri alındı
     ...LIVE_FLAGS, ...((_test && _test.cfg) || {}) };
   const tag = ["beCost", "mergeStats", "rmR", "noRrUp", "stopCard", "waitHint", "minRR"].filter(k => cfg[k]).join(",") || undefined;   // açık deney bayrakları → pozisyon etiketi (karne bayrak bazlı izler)
   const atClose = !_test || _test.isClose !== false;   // simülatör gün içi noktalarda false verir
@@ -941,6 +941,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     // TAM KAPAMA: stop(breakeven dahil) / trailing / SAT sinyali / (kısmi yapılmadıysa hedef)
     const hitSL = ps.sl && cur <= ps.sl, hitTS = !!trailLv && cur <= trailLv, hitSIG = satSet.has(sym) && (cfg.sigExitDip || ps.setup !== "dip") && (!cfg.sigClose || nearClose);   /* ABD #5: gün içi kısmi mumla SAT çıkışı */
     const hitTP = !ps.partial && ps.tp && cur >= ps.tp;
+    const hitSTX = !!cfg.stAvoid && nearClose && scanMap[sym]?.ew === "stDonus";   /* deney ST: elde tutulana Supertrend aşağı dönüşünde çık */
     const hitTIME = daysHeld >= 14 && Math.abs(pct) < 0.02;
     const hitKISA = ps.setup === "kisa" && daysHeld >= 5;   // kısa vade: ~3 iş günü (5 takvim günü) sonra çık
     const sm = scanMap[sym];   // DENEY çıkışları (cfg; canlıda kapalı)
@@ -951,9 +952,9 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       const hi = sm?.ma20 != null ? sm : (_test ? {} : await heldInfo(sym, mkt.idxRet60 || 0));
       hitWEAK = hi.ma20 > 0 && cur < hi.ma20 && (hi.volR || 0) > 1.2 && (hi.rs ?? 0) < -5;
     }   // ÖLÜ PARA: 14 günde kıpırdamadı → sermayeyi boşalt
-    if (hitSL || hitTS || hitSIG || hitTP || hitTIME || hitFAIL || hitWEAK || hitKISA) {
-      const reason = hitSL ? (ps.sl >= ps.entry ? "BE" : "SL")   /* stop girişin üstünde/eşit: başabaş ya da ekleme sonrası kâr stopu */ : hitTS ? "TS" : hitSIG ? "SIG" : hitTP ? "TP" : hitFAIL ? "FAIL" : hitWEAK ? "WEAK" : hitKISA ? "KISA" : "ZAMAN";
-      const label = { SL: "Zarar Durdur", BE: "Başabaş (kâr korundu)", TS: "Trailing Stop", SIG: "SAT sinyali", TP: "Hedef", ZAMAN: "Ölü para (zaman stopu)", FAIL: "Başarısız kırılım", WEAK: "Zayıflama", KISA: "Kısa vade süresi doldu" }[reason];
+    if (hitSL || hitTS || hitSIG || hitTP || hitTIME || hitFAIL || hitWEAK || hitKISA || hitSTX) {
+      const reason = hitSL ? (ps.sl >= ps.entry ? "BE" : "SL")   /* stop girişin üstünde/eşit: başabaş ya da ekleme sonrası kâr stopu */ : hitTS ? "TS" : hitSIG ? "SIG" : hitTP ? "TP" : hitFAIL ? "FAIL" : hitWEAK ? "WEAK" : hitSTX ? "ST" : hitKISA ? "KISA" : "ZAMAN";
+      const label = { SL: "Zarar Durdur", BE: "Başabaş (kâr korundu)", TS: "Trailing Stop", SIG: "SAT sinyali", TP: "Hedef", ZAMAN: "Ölü para (zaman stopu)", FAIL: "Başarısız kırılım", WEAK: "Zayıflama", ST: "Supertrend aşağı", KISA: "Kısa vade süresi doldu" }[reason];
       const pnl = +((cur - ps.entry) * ps.lot).toFixed(0), pnlPct = +(pct * 100).toFixed(2);
       st.cash += ps.lot * cur;
       st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: ps.lot, pnl, pnlPct, open: ps.date, close: today, reason, setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0, ver: ps.ver, tag: ps.tag });
@@ -1009,11 +1010,12 @@ ${ETIKET[k].yon < 0 ? "Bu etiketli hisseye yeni giriş yapılmaz." : "Bu etiketl
 Kapatmak için: /kural ${k} kapat`); }
   if (cfg.caSkip) candidates = candidates.filter(s => !s.ca);
   if (cfg.minRR) candidates = candidates.filter(s => (s.rr || 0) >= cfg.minRR);
+  if (cfg.stAvoid) candidates = candidates.filter(s => s.ew !== "stDonus");   /* deney ST: Supertrend aşağı dönen hisseye AL yok */
   if (!_test) for (const b of BAYR.acik || []) if (!(st.flagSeen || []).includes(b.bayrak)) { st.flagSeen = [...(st.flagSeen || []), b.bayrak];   /* onaylı canlı bayrak: bir kez bildir */
     await qMsg(st, "🚦 Canlı kural", `🚦 CANLI KURAL AÇILDI: ${b.sen}${b.bayrak === "minRR" ? ` · Eagle Trader yalnız R:R ≥ ${b.deger} sinyale girer` : ""}\nBeklenti (12 ay simülatör): getiri ${b.beklenti?.getiri || "?"} · en büyük düşüş ${b.beklenti?.dd || "?"}\nGeri alma: ${b.geriAl?.n || 20} işlemde ort. R < ${b.geriAl?.avgR ?? "?"} → kapatılır`); }   /* Stockton 3:1 deneyi */
   if (cfg.slCool) { const lim = Date.parse(today) - cfg.slCool * 864e5; candidates = candidates.filter(s => !(st.trades || []).some(t => t.sym === s.sym && t.reason === "SL" && Date.parse(t.close) >= lim)); }   /* Tendler intikam kilidi: stoptan sonra N gün aynı hisse yok */   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
   candidates = candidates
-    .map(s => ({ ...s, _score: (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
+    .map(s => ({ ...s, _score: (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (cfg.scoreEr ? (s.er || 0) * 40 : (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3)) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
     .sort((a, b) => b._score - a._score);
   st.aday = st.aday || {}; st.aday[today] = candidates.slice(0, 5).map(c => [c.sym, Math.round(c._score)]);   // uzlastir: günün ilk 5 adayı (son tarama), 90 gün
   for (const d of Object.keys(st.aday).sort().slice(0, -90)) delete st.aday[d];

@@ -33,6 +33,9 @@ function boot(a, b, from = 0) {   // eşli blok bootstrap: P(ortalama günlük f
 const f = n => (n >= 0 ? "+" : "") + n.toFixed(2), tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺";
 console.log(`\nDENEY · ${R[0].from} → ${R[0].to} · evren ${R[0].evren} · ${((Date.now() - t0) / 60e3).toFixed(1)} dk\n`);
 const L = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")), sonuc = [];
+/* taban kimliği (Gemini denetimi 2026-12-07): hangi canlı bayraklar + hangi commit üzerinde ölçüldü (RR3 sonrası taban değişti) */
+const { execSync: _ex } = await import("node:child_process");
+const TABAN = (() => { let sha = "?"; try { sha = _ex("git rev-parse --short HEAD", { cwd: ROOT }).toString().trim(); } catch {} return { sha, bayrak: (JSON.parse(readFileSync(join(ROOT, "bot/bayraklar.json"), "utf8")).acik || []).map(b => b.bayrak + "=" + (b.deger ?? true)) }; })();
 for (const id of SEN) {
   const ad = KOK ? id + "@kok" : id, satir = [], krit = [];
   for (const yol of [0, 1]) {
@@ -45,7 +48,7 @@ for (const id of SEN) {
   console.log(`${ad}: ${pick(R[2], id)?.label || ""}`); satir.forEach(s => console.log("  " + s));
   console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor" : "✗ tabanı geçmedi → kapalı kalır"}\n`);
   sonuc.push([ad, gec ? "✓" : kis ? "≈" : "✗", satir]);
-  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
+  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);

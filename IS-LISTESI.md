@@ -137,3 +137,13 @@
 - [x] 15 dk dosyası boştu (m15.json {}) → veri modu boşsa yazar
 - [x] 4 kaynak (Sosnoff/Stockton/Big Short/Tendler) ölçüldü: RR3 · CD5 · LH · BP10 (ONERILER.md)
 - [x] RR3 (yalnız R:R ≥ 3) CANLI · kullanıcı onayı 2026-12-07 · bot/bayraklar.json · geri alma: 20 işlemde ort. R < −0,31
+
+## 11. istek · Gemini denetimi (2026-12-07)
+- [x] ST deneyi: giriş tarafı etkisiz (AL + Supertrend aşağı aynı gün yok denecek kadar az); çıkış tarafı ölçülemedi (NÖTR hisse taramaya girmiyor) → kapalı
+- [x] SAT60: yapılmadı, AL ve SAT aynı taramada aynı hissede olamaz; elde tutulan SAT zaten SAT çıkışıyla kapanıyor
+- [x] SKOR_ER deneyi: ≈ iki yolda hafif iyi, olasılık %69/%72 → BEKLEYEN
+- [x] WH yeni tabanda yeniden ölçüldü → geçmedi (BEKLEYEN)
+- [x] Kural defterine taban kimliği (canlı bayraklar + commit) eklendi (tools/deney.mjs)
+- [x] BEKLEYEN: etiket kapısı · eski src/ · run.mjs bölme · sabah hacim ölçeği · Ocak uzlaştırma hatırlatması
+- [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · deney 3 aylık kayan pencere · erken-olc --tepe/--dip (bilgi katmanı, sıradaki iş)
+- [ ] run.mjs bölme: onay bekliyor
