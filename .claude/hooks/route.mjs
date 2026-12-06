@@ -12,6 +12,8 @@ const KISA = {
   bt: ["backtest / ölçüm", "olcum"],
   zs: ["sıfır toplam süzgeci", "sifir-toplam", "olcum"],
   ip: ["büyük istek: iş planı", "is-plani"],
+  kr: ["Eagle Trader kâr/zarar atfı", "karne"],
+  uz: ["canlı ↔ simülatör uzlaştırması", "uzlastir"],
 };
 const KUR = [
   [/fix|bug|hata|bozuk|çalışmıyor|düzelt|genel tarama|uyum kontrol|son kontrol/, ["kod-inceleme", "hata-gunlugu"]],
@@ -21,6 +23,8 @@ const KUR = [
   [/sıfır toplam|sifir toplam|karşı taraf|spread|kayma|stop av|kalabalık|kelly|baz fark/, ["sifir-toplam"]],
   [/yazı tipi|font|simge|ikon|icon|logo|\u{1F916}|emoji/u, ["uygulama-duzenle", "ui-bilesen"]],
   [/eagle trader|paper|kağıt hesap|faiz işlen|portföy performans/, ["paper-denetim"]],
+  [/karne|kâr nereden|kar nereden|faiz hariç|kurulum kaybet|nakitten iyi|başabaş/, ["karne"]],
+  [/uzlaştır|uzlastir|simülatör canlı|canlıyla tutuyor|backtest.{0,20}güven/, ["uzlastir"]],
   [/rejim|\bvix\b|temkin|radar|düşüş rejimi|ma200/, ["rejim"]],
   [/tradingview|indikatör|\brsi\b|macd|\badx\b|bollinger/, ["indikator-esitle"]],
   [/model portföy|tema|sektör endeks|hareketli/, ["portfoy-modelleri"]],

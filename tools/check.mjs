@@ -28,4 +28,12 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(!/t===\"crypto\"|fetchCryptoKlines|_binanceDirect|crypto_tr|DAY TRADE/.test(A) && !existsSync(R + "standalone-crypto"), "kilit: kripto bu repodan çıktı (2026-12-06) · Hisse Tara GÜN İÇİ");
   ok(/Bu uygulamada yer alan bilgiler, yatırım tavsiyesi değildir\./.test(A) && /<title>EAGLE EYE: bistIQ<\/title>/.test(A) && /label:"BACKTEST"/.test(A) && /label:"FAVORİLER"|"FAVORİLER"\+/.test(A) && /Value\.Traded/.test(A), "kilit: alt bilgi metni · sekme başlığı · BACKTEST sekmesi · ana sayfa FAVORİLER · üst bant hacim ilk 200");
   ok(!/ — /.test(A.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "")), "kilit: uygulama metinlerinde ' — ' yok (':' ya da ',')"); }
+// 🔒 MOTOR EŞİTLİĞİ (2026-12-06): bot/engine.mjs gövdesi = uygulamadaki motor bloğu (calcEMA … getSignals) BİREBİR. Yalnız geliştirmede çalışır, siteye yük getirmez.
+{ const A = readFileSync(R + "standalone/index.html", "utf8"), E = readFileSync(R + "bot/engine.mjs", "utf8"), m = "stopPct:+Ce.toFixed(4)}}", s0 = A.indexOf("const calcEMA=(t,a)=>"), s1 = A.indexOf(m, s0);
+  const body = E.split("\n").filter(l => l.trim() && !l.startsWith("//") && !l.startsWith("export")).join("\n"), app = s0 >= 0 && s1 > s0 ? A.slice(s0, s1 + m.length) : "";
+  let k = 0; while (k < body.length && body[k] === app[k]) k++;
+  ok(!!app && body === app, "kilit: motor eşitliği (bot/engine.mjs = uygulama motoru)" + (body === app ? "" : ` · ilk fark ${k}. karakter: bot «${body.slice(k, k + 40)}» / uygulama «${app.slice(k, k + 40)}» → ikisini aynı değiştir`)); }
+// 🔒 TATİL TAKVİMİ (2026-12-06): uygulamadaki _TATIL = bot/tatil.json (seans kapısı + VİOP vade günü aynı takvimden)
+{ const A = readFileSync(R + "standalone/index.html", "utf8"), J = JSON.parse(readFileSync(R + "bot/tatil.json", "utf8")), m = A.match(/const _TATIL=\{k:(\[[^\]]*\]),y:(\{[^}]*\})\}/);
+  ok(!!m && JSON.stringify(JSON.parse(m[1])) === JSON.stringify(J.kapali) && JSON.stringify(JSON.parse(m[2])) === JSON.stringify(J.yarim), "kilit: tatil takvimi uygulama = bot (bot/tatil.json)"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

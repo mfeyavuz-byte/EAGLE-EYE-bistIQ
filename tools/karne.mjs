@@ -1,0 +1,28 @@
+// 📒 KARNE (karne becerisi, 2026-12-06): Eagle Trader kâr/zararı NEREDEN geliyor? Faiz · kurulum · çıkış türü · faiz engeli · özellik katkısı.
+// Yarım kâr satışı + kalanı TEK pozisyon sayılır (bot/atif.mjs). Yalnız OKUR: gist'e/Telegram'a yazmaz, anahtar gerekmez.
+// Kullanım: node tools/karne.mjs [--dosya=feybot_paper.json] [--json]
+import { readFileSync } from "node:fs";
+import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } from "../bot/atif.mjs";
+const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
+const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
+const F = arg("dosya");
+const st = F ? JSON.parse(readFileSync(F, "utf8")) : await (await fetch(G + "feybot_paper.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json();
+const tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺", f2 = n => (n >= 0 ? "+" : "") + n.toFixed(2);
+const M = mergeTrades(st.trades || [], st.pos || {}), P = posStats(M), K = setupKarne(M), X = exitKarne(M), Hd = hurdle(M), FT = featKarne(M);
+const posVal = Object.values(st.pos || {}).reduce((a, p) => a + p.lot * (p.last || p.entry), 0), eq = st.cash + posVal;
+const tradePnl = (st.trades || []).reduce((a, t) => a + (t.pnl || 0), 0), openPnl = Object.values(st.pos || {}).reduce((a, p) => a + p.lot * ((p.last || p.entry) - p.entry), 0), faiz = st.intEarned || 0;
+if (process.argv.includes("--json")) { console.log(JSON.stringify({ eq, start: st.start, faiz, tradePnl, openPnl, poz: P, kurulum: K, cikis: X, engel: Hd, feat: FT })); process.exit(0); }
+console.log(`EAGLE TRADER KARNE · ${st.startDate} → bugün`);
+console.log(`Toplam   ${Math.round(st.start).toLocaleString("tr-TR")}₺ → ${Math.round(eq).toLocaleString("tr-TR")}₺ (${f2((eq / st.start - 1) * 100)}%)`);
+console.log(`  = nakit faizi ${tl(faiz)} · kapanan işlemler ${tl(tradePnl)} · açık pozisyon ${tl(openPnl)}` + (st.xuStart && st.xuLast ? ` · aynı dönem XU100 ${f2((st.xuLast / st.xuStart - 1) * 100)}%` : ""));
+console.log(`Faiz hariç işlem sonucu: ${tl(tradePnl + openPnl)} → ${tradePnl + openPnl >= 0 ? "işlemler katkı sağlıyor" : "getirinin tamamı faizden, işlemler zararda"}`);
+console.log(`\nPozisyon bazlı (yarım satış birleşik): ${P.n} poz · isabet %${P.winR.toFixed(0)} · PF ${isFinite(P.pf) ? P.pf.toFixed(2) : "∞"} · beklenti ${tl(P.expc)}/poz · ort. R ${f2(P.avgR)}`);
+if (Hd) console.log(`Faiz engeli (%39): ort. pozisyon ${Math.round(Hd.notional).toLocaleString("tr-TR")}₺ × ${Hd.hold.toFixed(1)} gün → aynı para nakitte ${tl(Hd.cost)} kazanırdı · işlem ${tl(Hd.pnl)} · net ${tl(Hd.net)}/poz ${Hd.net >= 0 ? "✓" : "✗ nakit daha iyi"}`);
+console.log("\nKuruluma göre (kazanan/adet · ort. R · küçültülmüş R · PF · ₺):");
+for (const [k, v] of Object.entries(K).sort((a, b) => b[1].pnl - a[1].pnl)) console.log(`  ${k.padEnd(8)} ${v.w}/${v.n} · R ${f2(v.avgR)} · küçük örnek düzeltmeli ${f2(v.shrunkR)} · PF ${isFinite(v.pf) ? v.pf.toFixed(2) : "∞"} · ${tl(v.pnl)}`);
+console.log("\nÇıkış sebebine göre (pozisyonun son çıkışı):");
+for (const [k, v] of Object.entries(X).sort((a, b) => a[1].pnl - b[1].pnl)) console.log(`  ${k.padEnd(10)} ${v.n} poz · ${tl(v.pnl)}`);
+const be = M.filter(m => m.reason === "BE" && m.pnl < 0); if (be.length) console.log(`  ⚠ başabaş çıkışı olup ZARARLA kapanan: ${be.map(m => `${m.sym} ${tl(m.pnl)}`).join(", ")} (fiyat stopun altından geçti / bot o sırada çalışmıyordu)`);
+if (Object.keys(FT).length) { console.log("\nÖzellik katkısı (girişteki değer 3 dilim → ort. R; puanlamayı değiştirmez):"); for (const [k, v] of Object.entries(FT)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${f2(x.avgR)}`).join(" · ")); }
+else console.log("\nÖzellik katkısı: en az 9 pozisyon gerekir.");
+const op = Object.entries(st.pos || {}); if (op.length) console.log("\nAçık: " + op.map(([s, p]) => `${s} (${p.setup}, ${p.date})`).join(" · "));

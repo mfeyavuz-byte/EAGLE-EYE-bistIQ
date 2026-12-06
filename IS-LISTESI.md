@@ -51,3 +51,27 @@
 - [x] 15 dk teyidi: AYLIK bozuktu (15 dk MA200 yok), SWING şişkindi → vade sınıfı günlük mumdan, karar 15 dk
 - [x] Kancalar (route/start/kilit) + tools/live.mjs + HARITA/ISTEKLER (yeni oturum geçişi)
 - [x] CI duman testi ağ kaynaklı düşüş → 1 kez tekrar
+
+## 5. istek (2026-12-06, fey-bot-3) · kural: trade mantığı ölçülmeden değişmez; ölçüm iki yolda (normal + ters) tabanı geçmezse canlıya girmez, sorulur
+- [x] Ö0. Önceki oturumların devir dosyası bulundu ve okundu: FEY-BOT-3-DEVIR.md (+ FEY-BOT-2-DEVIR.md, hafıza notları)
+- [x] A1. BIST tatil takvimi: gate (seans kapısı), gün sonu saati (arife yarım gün), VİOP vade günü → bot/tatil.json (2026 + 2027 taslak), gate/eod/VİOP vade/özet; uygulamada _TATIL + check kilidi
+- [x] A2. Cron güvenilirliği: yalnız otomasyonu/motoru/siteyi/push'u bozmayacağı kesinse → DEĞİŞİKLİK YOK: 30 Kasım zincir düzeltmesinden beri 100 koşuda >20 dk boşluk yok; dış tetikleyici token'ı dışarı taşırdı
+- [x] A3. Motor eşitlik kilidi (bot/engine.mjs = uygulama motoru), site hızını düşürmeden → check.mjs kilidi (motor gövdesi birebir), çalışma anına maliyeti 0
+- [x] A4. Hayatta kalma yanlılığı: simülatörde gün gün geçmiş evren (canlıdaki kural: 20 gün ort. hacim ilk 200, 616 hisseden) → simülatör + src-backtest + olc-sablon varsayılan geçmiş evren (--evren=sabit eski hal); B: +%52,74 → +%45,44
+- [x] A5. Canlı ↔ simülatör uzlaştırması (araç + beceri `uzlastir`) → tools/uzlastir.mjs: 36 canlı / 37 sim poz, eşleşen 0 (seçim farklı, istatistik benzer: ikisi de zararda); Eyl–Kas boşluğu simde de var (rejim, cron değil)
+- [x] A6. Plasebo tabanı + kural sayımı (ölçüm aracı; trade mantığına dokunmaz) → plasebo (sim 1000, src/olc 500), bot/kural-defteri.json (54 + 80 kural×ufuk)
+- [x] S1. Sinyal motoru: diverjans pivot tabanlı (ölçerek) → ÖLÇÜLDÜ, UYGULANMADI (sorulacak): sinyal düzeyinde kenar yok; simde B +%53,78/+%49,47 ama ters yol test %15,66 < %15,95
+- [x] S2. Sinyal motoru: sabit "1:1.3" R:R yerine gerçek değer → riskReward "1:"+hedef (uygulama + bot)
+- [x] S3. "Güven" adı → "Puan" (uygulama, site, Telegram) → uygulama, site, Telegram metinleri "puan"
+- [x] S4. Puan → ölçülmüş isabet tablosu (ölçüm + Backtest sekmesinde gösterim; trade mantığı aynı) → src-backtest "Puan → ölçülmüş isabet": AL puanı isabeti artırmıyor (hiçbir dilim +), SAT 60+ tutarlı
+- [x] E1. Başabaş: seviye giriş + maliyet, gerçek sonucu yazan etiket, ekleme (pyramiding) sonrası doğru etiket → etiket canlıda ("Başabaş stopu: fiyat stopun altından geçti"); giriş+maliyet (BC) ÖLÇÜLDÜ: ters yolda B'nin altında → kapalı
+- [x] E2. Yarım kâr satışı ayrı işlem sayılmasın (kurulum istatistiği / duraklatma) → bot/atif.mjs mergeTrades; raporlama birleşik (perfStats). Duraklatma/çarpanda birleşik (MS) ÖLÇÜLDÜ: iki yolda kötü → kapalı
+- [x] E3. Risk çarpanı ortalama R ile (küçük örnekte sıfıra çekilerek) → riskMultR (k=10 sıfıra çekme); ÖLÇÜLDÜ (RR): ters yolda kötü → kapalı
+- [x] E4. Kart stopu (1×ATR) ↔ Eagle stopu (2×ATR): ölç, raporla, sormadan değiştirme → KS: normal +%73,68 ama ters yol +%16,04 (PF 0,31) → yola bağlı, alınmadı
+- [x] E5. Skordan rr + upside çıkarılmış hali simülatörde karşılaştır (canlı değişmez) → NS: normal %42,69 < B, ters %45,80 > B → karışık, alınmadı
+- [x] E6. `feat` alanlarının ölçülmüş katkısı (ölçüm aracı) → featKarne + sim --feat + karne: puan üst dilimi R −0,07 (alt +0,20); er ve kırılım üst dilimi en iyi
+- [x] E7. Faiz engeli: simülatörde ortalama pozisyon, tutma süresi, işlem başı beklenti kesinleşsin → simde kesinleşti: ort. poz 45.106₺ × 6,3 gün, işlem 311₺ − faiz engeli 396₺ = −86₺/poz
+- [x] E8. Eagle motorun "bekle" uyarısını özümsesin (geri çekilme / tepki bekle), dipten ani dönüşleri kaçırmadan; ölçerek → WH (bekle → 0,5 ATR altına limit, dip hemen alır): +%51,64 / +%50,80, DD düştü; ters test %15,82 ≈ %15,95 → onay bekliyor, kapalı
+- [x] B1. Beceri `karne` (K/Z: faiz · kurulum · çıkış; yarım satışlar birleşik) → tools/karne.mjs + beceri (kısa kod kr)
+- [x] B2. Beceri `uzlastir` (A5) → tools/uzlastir.mjs + beceri (kısa kod uz)
+- [x] B3. `olcum` güncellemesi: plasebo tabanı, kural sayımı, faiz engeli, hayatta kalma notu → olcum SKILL yeniden yazıldı

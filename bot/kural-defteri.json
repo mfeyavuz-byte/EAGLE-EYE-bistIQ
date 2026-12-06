@@ -1,0 +1,275 @@
+{
+ "_not": "🧮 KURAL SAYIMI (2026-12-06 başlatıldı): ölçülen her kural bir satır. Öncesi PROJECT.md ve kod notlarından derlendi (alt sınır, eksik olabilir). Yeni ölçüm: node tools/olc-sablon.mjs --kaydet=\"kural adı\" kendisi ekler. src-backtest.mjs kendi satırlarını ayrıca sayar.",
+ "kurallar": [
+  {
+   "ad": "200 HMA kırılımı / geri çekilme (haftalık)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "200 HMA güven bandı −%1",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Elliott ABC",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Elliott 3. dalga",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Elliott 5. dalga",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "52 hafta zirvesi",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Dipten dönüş formasyonu",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Düşen trend kırılımı",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Dantes bobin / at nalı",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "RSI2 dönüşü",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "RSI pozitif uyumsuzluk + boyun",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "RSI negatif uyumsuzluk + boyun",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "MACD uyumsuzluğu",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Temalar: ilk 3 tema",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Temalar: son 3 tema",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Tek lider tema",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Kısa vade: endeks dönüş günü",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Kısa vade: güçlü kapanış",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Kısa vade: gün ≤−%4 düşen",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "XU030 ani dönüş (5 dk, ≥1,5 ATR)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Kısa vadeli dönüş kutusu (TRALT tipi)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Haber etkisi puanı",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "TOBO",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Genişlik patlaması",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Yükselen trend (MA20>MA50)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "GÜÇLÜ AL teyitleri (puan≥85, mum, trend)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "GÜÇLÜ SAT teyitleri",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Model portföy tutuş listesi",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Tarama 15 dk vs günlük",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Aşırı alımda geç giriş filtresi (RSI≥63)",
+   "kaynak": "PROJECT.md / kod notları",
+   "tarih": "2026-06…12"
+  },
+  {
+   "ad": "Simülatör B: BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör F: düşüş rejiminde HİÇ alım yok",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör G: düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör H: + başarısız kırılım çıkışı (3 gün içinde girişin %1 altı)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör I: zayıflama çıkışı KAPALI (2026-11-22 öncesi kod)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör J: + TOBO kurulumu",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör K: + genişlik patlaması → savunmadan erken çıkış",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör S1: + KISA VADE: dönüş günü + güçlü kapanış (≤3 poz, 3 gün)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör S2: + KISA VADE: yalnız endeks dönüş günü",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör S3: + gün ≤−%4 düşeni alma",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör S4: + S1 + S3",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör SV: + KISA VADE (vade ölçümü): 5. dalga + 52h zirve + 3. dalga (≤3 poz, 3 gün)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör R15: işlem başı risk %1,5 (taban %1)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör R2: işlem başı risk %2",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör RD: düşüşte risk yarıya inmesin (×1)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör RP: risk %1,5 + 2 pozisyon fazla",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör RS1: risk %1,5 + KISA VADE (S1)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör BC: + başabaş = giriş + maliyet",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör MS: + yarım satış birleşik istatistik (duraklatma + çarpan)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör RR: + risk çarpanı ortalama R (birleşik istatistik)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör NS: skordan rr + upside çıkarıldı",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör KS: kart stopu/hedefi (motor profili, ~1×ATR)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör WH: + motorun 'bekle' uyarısına limit emir (dip hariç)",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  },
+  {
+   "ad": "Simülatör E: + BC + MS + RR + WH birlikte",
+   "kaynak": "bot/portfolio-sim.mjs",
+   "tarih": "2026-11/12"
+  }
+ ]
+}

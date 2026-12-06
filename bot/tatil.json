@@ -1,0 +1,7 @@
+{
+  "_not": "BIST tatil takvimi (gate.mjs seans kapısı, gün sonu saati, VİOP vade günü; uygulamada _TATIL aynı liste, check.mjs eşitliği kilitler). 2026: borsaistanbul.com/resmi-tatil-gunleri (arife: işlemler 13:00'e kadar). 2027: BIST henüz yayımlamadı (2026-12-06) → resmi tatil kanunu + Diyanet bayram takvimi; BIST duyurusu çıkınca doğrula. Hafta sonuna düşen günler yazılmadı.",
+  "kapali": ["2026-01-01", "2026-03-20", "2026-04-23", "2026-05-01", "2026-05-19", "2026-05-27", "2026-05-28", "2026-05-29", "2026-07-15", "2026-10-29",
+             "2027-01-01", "2027-03-09", "2027-03-10", "2027-03-11", "2027-04-23", "2027-05-17", "2027-05-18", "2027-05-19", "2027-07-15", "2027-08-30", "2027-10-29"],
+  "yarim": { "2026-03-19": "13:00", "2026-05-26": "13:00", "2026-10-28": "13:00", "2027-03-08": "13:00", "2027-10-28": "13:00" },
+  "dogrula": "2027"
+}

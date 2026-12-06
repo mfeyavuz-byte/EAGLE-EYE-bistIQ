@@ -17,3 +17,4 @@
 - `src-backtest.mjs` (Hisse Tara · MCP · Eagle ölçümü) → `btsave.mjs` → eagle_backtest.json `src` · `portfolio-sim.mjs` (senaryolar) · `backtest.mjs`
 ## tools/
 - `check.mjs` (sözdizimi + KULLANICI KİLİTLERİ) · `smoke.mjs` (jsdom 34) · `yayinla.sh` · `rmel.py` (`end_of`) · `indcheck.mjs` · `meta.mjs` (ad+logo; logos/ öncelikli) · `live.mjs` (canlı durum) · `cerrah.py` (güvenli düzenleme) · `olc-sablon.mjs` (yeni kural ölçümü)
+- 2026-12-06: `bot/atif.mjs` (mergeTrades, riskMultR, setupKarne, hurdle, featKarne, posStats) · `bot/tatil.json` (gate.mjs `isHoliday/closeMin`, uygulamada `_TATIL`) · `bot/kural-defteri.json` (kural sayımı) · `tools/karne.mjs` · `tools/uzlastir.mjs` · runPaper cfg: beCost, mergeStats, rmR, noRrUp, stopCard, waitHint (`st.pend` limit emirleri) · sim `--evren=pit` (varsayılan), `--islemler=`, `--feat` · check.mjs: motor eşitliği + tatil kilidi

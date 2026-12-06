@@ -10,25 +10,47 @@
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
 const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats } = await import("./run.mjs");
+const { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } = await import("./atif.mjs");
 const { fetchDaily, fetchWeekly, fetchHourly, istDay, weeklyAsOf } = await import("./data.mjs");
 const { default: syms } = await import("./symbols.json", { with: { type: "json" } });
+const { default: ALLS } = await import("./allsymbols.json", { with: { type: "json" } }), { default: EXCL } = await import("./excluded.json", { with: { type: "json" } });
 
 const ARGS = process.argv.slice(2), OFF = Object.fromEntries(((ARGS.find(a => a.startsWith("--off=")) || "").slice(6)).split(",").filter(Boolean).map(k => [k, 1])), CACHE = (ARGS.find(a => a.startsWith("--cache=")) || "").slice(8), REV = ARGS.includes("--ters-yol"), HOURLY = ARGS.includes("--saatlik"), OZET = ARGS.includes("--ozet"), START = 500000, STEPS = 4;
 const FROM = ARGS.find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)) || (ARGS.includes("12ay") ? new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10) : "2026-06-16");   // segment başına 4 nokta → günde 13 kontrol
 
-console.log(`Veri çekiliyor (${syms.length} hisse × günlük+haftalık + XU100)…`);
+console.log(`Veri çekiliyor…`);
 const D = {}, W = {};
 const HB = {}, HR = {};   // --saatlik: hisse → (gün → saatlik mumlar)
 // --cache=dosya: veriyi bir kez çek, diske yaz; sonraki koşular oradan okur (paralel sadeleştirme testi Yahoo'yu yormasın)
 const { existsSync, readFileSync, writeFileSync } = await import("node:fs");
+// 🧬 HAYATTA KALMA YANLILIĞI (2026-12-06): varsayılan evren GEÇMİŞE GÖRE (--evren=pit): her hafta, o günkü veriyle 607 hisseden
+// "20 gün ort. işlem hacmi (TL) ilk 200, fon krizi hariç" — canlıdaki haftalık evren kuralının aynısı. Bugünkü listeyle (symbols.json) geçmişi
+// test etmek, sonradan yükselip listeye giren hisseleri geçmişe taşır. Eski davranış: --evren=sabit.
+const EVREN = (ARGS.find(a => a.startsWith("--evren=")) || "--evren=pit").slice(8), SYM0 = syms.slice();
+const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]);
+const POOL = EVREN === "pit" ? ALLS.filter(s => !EX.has(s) && !/^(XU|ALTIN$|OPT)/.test(s)) : SYM0;
+const pool8 = async (xs, f) => { for (let b = 0; b < xs.length; b += 8) await Promise.all(xs.slice(b, b + 8).map(f)); };
 if (CACHE && existsSync(CACHE)) { const c = JSON.parse(readFileSync(CACHE, "utf8")); Object.assign(D, c.D); Object.assign(W, c.W); Object.assign(HR, c.HR || {}); }
 else {
-  for (let b = 0; b < syms.length; b += 8) await Promise.all(syms.slice(b, b + 8).map(async s => { [D[s], W[s]] = await Promise.all([fetchDaily(s), fetchWeekly(s)]); if (HOURLY) HR[s] = await fetchHourly(s); }));
-  if (CACHE) writeFileSync(CACHE, JSON.stringify({ D, W, HR, IDX: await fetchDaily("XU100") }));
+  await pool8(POOL, async s => { D[s] = await fetchDaily(s).catch(() => []); });
 }
-if (HOURLY) for (const s of syms) { const m = new Map(); for (const h of HR[s] || []) { const d = istDay(h.ts); (m.get(d) || m.set(d, []).get(d)).push(h); } HB[s] = m; }
-if (HOURLY) console.log(`Saatlik veri: ${Object.values(HB).filter(m => m.size).length}/${syms.length} hisse`);
-const IDX = CACHE && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")).IDX : await fetchDaily("XU100");
+const IDX0 = CACHE && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")).IDX : await fetchDaily("XU100");
+const UNI = new Map();   // hafta başı günü → o haftanın evreni
+{ const dd = IDX0.map(x => istDay(x.ts)).filter(d => d >= FROM); let wk = null, cur = SYM0;
+  for (const day of dd) { const k = new Date(Date.parse(day) - ((new Date(day).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    if (k !== wk) { wk = k; if (EVREN === "pit") { const V = []; for (const s of POOL) { const a = D[s] || []; let j = -1; for (let q = a.length - 1; q >= 0; q--) if (istDay(a[q].ts) < day) { j = q; break; } if (j < 25) continue; let t = 0; for (let i = j - 19; i <= j; i++) t += a[i].close * (a[i].volume || 0); V.push([s, t / 20]); }
+        cur = V.sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0]); } }
+    UNI.set(day, cur); } }
+const EVER = [...new Set([...UNI.values()].flat())];
+if (!(CACHE && existsSync(CACHE))) {
+  await pool8(EVER, async s => { W[s] = await fetchWeekly(s).catch(() => []); if (HOURLY) HR[s] = await fetchHourly(s).catch(() => []); });
+  for (const s of Object.keys(D)) if (!EVER.includes(s)) delete D[s];   // hiç evrene girmeyen hisse gereksiz
+  if (CACHE) writeFileSync(CACHE, JSON.stringify({ D, W, HR, IDX: IDX0 }));
+}
+console.log(`Evren: ${EVREN === "pit" ? `geçmişe göre (her hafta hacim ilk 200, ${POOL.length} hisseden) · dönem boyunca ${EVER.length} farklı hisse` : `sabit (bugünkü liste, ${SYM0.length})`}`);
+if (HOURLY) for (const s of EVER) { const m = new Map(); for (const h of HR[s] || []) { const d = istDay(h.ts); (m.get(d) || m.set(d, []).get(d)).push(h); } HB[s] = m; }
+if (HOURLY) console.log(`Saatlik veri: ${Object.values(HB).filter(m => m.size).length}/${EVER.length} hisse`);
+const IDX = IDX0;
 const days = IDX.map(x => istDay(x.ts)).filter(d => d >= FROM);
 if (days.length < 5) { console.log("Yeterli gün yok."); process.exit(1); }
 const upto = (a, day) => { let j = -1; for (let k = (a || []).length - 1; k >= 0; k--) if (istDay(a[k].ts) <= day) { j = k; break; } return j; };
@@ -39,6 +61,7 @@ console.log(`Sinyaller yeniden üretiliyor: ${days.length} işlem günü (${days
 async function buildDays(opts) {
 const DAY = {};
 for (const day of days) {
+  { const u = UNI.get(day) || SYM0; syms.length = 0; syms.push(...u); }   // o haftanın evreni (scanAll ve kısa vade aynı listeyi kullanır)
   const io = { opts: { ...opts, off: OFF },
     fetchDaily: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : a.slice(0, j + 1); },
     fetchWeekly: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : weeklyAsOf(W[s] || [], a, j); },
@@ -78,6 +101,14 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["RD", "düşüşte risk yarıya inmesin (×1)", true, { defMult: 1 }],
   ["RP", "risk %1,5 + 2 pozisyon fazla", true, { risk: 0.015, posAdd: 2 }],
   ["RS1", "risk %1,5 + KISA VADE (S1)", true, { risk: 0.015, short: true }],
+  // 2026-12-06 kullanıcı (fey-bot-3): başabaş, yarım satış istatistiği, ortalama R çarpanı, skor sadeleştirme, kart stopu, "bekle" uyarısı → ölçüm
+  ["BC", "+ başabaş = giriş + maliyet", true, { beCost: true }],
+  ["MS", "+ yarım satış birleşik istatistik (duraklatma + çarpan)", true, { mergeStats: true }],
+  ["RR", "+ risk çarpanı ortalama R (birleşik istatistik)", true, { mergeStats: true, rmR: true }],
+  ["NS", "skordan rr + upside çıkarıldı", true, { noRrUp: true }],
+  ["KS", "kart stopu/hedefi (motor profili, ~1×ATR)", true, { stopCard: true }],
+  ["WH", "+ motorun 'bekle' uyarısına limit emir (dip hariç)", true, { waitHint: true }],
+  ["E", "+ BC + MS + RR + WH birlikte", true, { beCost: true, mergeStats: true, rmR: true, waitHint: true }],
 ];
 const ONLY = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean);   // ör. --sen=B,L
 const pathPrice = (b, k, N) => {
@@ -121,7 +152,7 @@ async function simulate(cfg, intraday, mode) {
       for (let k = 0; k < N; k++) {
         const last = k === N - 1;
         const sigs = last ? signals.map(s => ({ ...s })) : [];
-        for (const s of Object.keys(st.pos)) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
+        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
         st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { breadth: mc.breadth, volScale: mc.volScale, short: last ? DD[day].short : null });
       }
       st.hourOpens = []; st.hourCloses = [];
@@ -142,8 +173,10 @@ for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") 
     for (const t of T) { const k = t.reason || "?"; ex[k] = ex[k] || { n: 0, pnl: 0 }; ex[k].n++; ex[k].pnl += t.pnl || 0; }
     const out = { ts: Date.now(), from: days[0], to: days.at(-1), gun: days.length, yol: HOURLY ? "saatlik" : "günlük", start: START, son: Math.round(r.eq), g: +g.toFixed(2), x: +x.toFixed(2), fark: +(g - x).toFixed(2),
       dd: +p.maxDD.toFixed(1), n: p.n, isabet: +p.winR.toFixed(0), pf: isFinite(p.pf) ? +p.pf.toFixed(2) : null, beklenti: Math.round(p.expc), faiz: Math.round(r.st.intEarned || 0), faizOran: 39,
-      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), kurulum: setupStats(T), cikis: ex, notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
+      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), kurulum: setupStats(T), cikis: ex, evren: EVREN, ...(() => { const M = mergeTrades(T, r.st.pos), h = hurdle(M); return { poz: posStats(M), kurulumR: setupKarne(M), engel: h && { notional: Math.round(h.notional), gun: +h.hold.toFixed(1), islem: Math.round(h.pnl), faiz: Math.round(h.cost), net: Math.round(h.net) }, plasebo: placebo(M) }; })(), notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
     writeFileSync(J, JSON.stringify(out)); console.log("Backtest JSON yazıldı:", J); } }
+{ const F = (ARGS.find(a => a.startsWith("--islemler=")) || "").slice(11);   // uzlaştırma için: ilk senaryonun işlemleri (tools/uzlastir.mjs okur)
+  if (F) { const r = res[0]; writeFileSync(F, JSON.stringify({ id: r.id, from: days[0], to: days.at(-1), evren: EVREN, trades: r.st.trades, pos: r.st.pos, intEarned: r.st.intEarned || 0, eq: r.eq })); console.log("İşlem dökümü yazıldı:", F); } }
 if (OZET) {   // haftalık Telegram özeti: yalnız BUGÜNKÜ KOD
   const r = res[0], p = perfStats(r.st), g = (r.eq / START - 1) * 100, x = (xu1 - xu0) / xu0 * 100;
   console.log(`${days[0]} → ${days.at(-1)} · ${HOURLY ? "saatlik" : "günlük"} yol${REV ? " (ters)" : ""}`);
@@ -177,5 +210,20 @@ for (const r of res) {
   const by = {}; for (const t of r.st.trades) { const k = t.setup; (by[k] = by[k] || { n: 0, w: 0, pnl: 0 }); by[k].n++; if (t.pnl > 0) by[k].w++; by[k].pnl += t.pnl; }
   console.log(`  ${r.id}: ` + Object.entries(by).map(([k, v]) => `${k} ${v.w}/${v.n} (${v.pnl >= 0 ? "+" : ""}${fmt(v.pnl)}₺)`).join(" · "));
 }
+// 📐 POZİSYON BAZLI KARNE (2026-12-06): yarım satış + kalanı tek işlem · faiz engeli · kurulum ortalama R · plasebo
+function placebo(M, reps = 1000) {   // aynı günlerde, o haftanın evreninden RASTGELE hisse → aynı tutma süresi; strateji ortalaması kaçıncı yüzdelikte?
+  const L = M.filter(m => !m.fut && m.notional > 0 && m.open && m.close); if (L.length < 10) return null;
+  const px = (s, d) => { const a = D[s] || [], j = upto(a, d); return j < 0 ? null : a[j].close; };
+  const real = L.reduce((a, m) => a + m.pnl / m.notional, 0) / L.length; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const means = []; for (let r = 0; r < reps; r++) { let t = 0, n = 0; for (const m of L) { const U = UNI.get(m.open) || SYM0; for (let k = 0; k < 5; k++) { const s = U[Math.floor(rnd() * U.length)], a = px(s, m.open), b = px(s, m.close); if (a > 0 && b > 0) { t += b / a - 1; n++; break; } } } means.push(n ? t / n : 0); }
+  means.sort((a, b) => a - b); return { real: real * 100, p50: means[reps >> 1] * 100, p95: means[Math.floor(reps * 0.95)] * 100, pct: Math.round(means.filter(x => x < real).length / reps * 100), n: L.length };
+}
+console.log("\nPozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):");
+for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStats(M), h = hurdle(M), pl = placebo(M), K = setupKarne(M);
+  console.log(`  ${r.id}: ${p.n} poz · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · ort. R ${p.avgR.toFixed(2)}` + (h ? ` · ort. pozisyon ${fmt(h.notional)}₺ × ${h.hold.toFixed(1)} gün · işlem ${fmt(h.pnl)}₺ − faiz engeli ${fmt(h.cost)}₺ = ${h.net >= 0 ? "+" : ""}${fmt(h.net)}₺/poz` : "")
+    + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
+  console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }
+if (ARGS.includes("--feat")) { const r = res[0], F = featKarne(mergeTrades(r.st.trades, r.st.pos)); console.log(`\nÖzellik katkısı (${r.id}, pozisyonlar 3 dilim → ort. R; puanlamayı değiştirmez):`);
+  for (const [k, v] of Object.entries(F)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${x.avgR >= 0 ? "+" : ""}${x.avgR.toFixed(2)}`).join(" · ")); }
 console.log(`\nAğ sızıntısı (simülasyon sırasında dış istek): ${leaks} ${leaks ? "✗" : "✓"}`);
 process.exit(leaks ? 1 : 0);

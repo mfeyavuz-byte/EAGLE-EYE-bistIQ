@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:            # backtest kodu değişince sonuç sitede hemen tazelensin
     branches: [main]
-    paths: ["bot/portfolio-sim.mjs", "bot/btsave.mjs", "bot/src-backtest.mjs", "bot/engine.mjs", "bot/run.mjs", ".github/workflows/backtest.yml"]
+    paths: ["bot/portfolio-sim.mjs", "bot/btsave.mjs", "bot/src-backtest.mjs", "bot/engine.mjs", "bot/run.mjs", "bot/atif.mjs", ".github/workflows/backtest.yml"]
 
 jobs:
   backtest:
