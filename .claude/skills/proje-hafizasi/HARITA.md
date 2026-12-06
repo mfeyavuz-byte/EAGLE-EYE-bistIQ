@@ -1,0 +1,19 @@
+# Harita (2026-12-06)
+## standalone/index.html (uygulama, tek dosya, sıkıştırılmış)
+- Ana sayfa: `HomeList` (BIST 100 | FAVORİLER sekmesi, `_favLd`, olay "favs"), endeks şeridi `HomeIdx` + `_HIX` (TradingView)
+- Üst bant: `TickerRow` (TradingView hacim ilk 200) · başlık `className:"app-top"` · bildirim `InboxBtn` (🔔) · yenile ↻ (`dt()`)
+- Hisse ekranı: `BISTBot` içinde `t==="market"`; başlık (SymLogo 52), `B=getSignals(...)` öneri kutusu, `BetaCell`, `_kvDon` (kısa vadeli dönüş), TEKNİK sekmesi (çipler + StatBox + SigCard), `FundRow` (F/K, PD/DD ← eagle_fund.json)
+- Grafik: `MidasChart` (hd: başlık tekrarı yok, seans 09:55–18:10 `_s1`), `LWChartC` (mum)
+- Hisse Tara: `scanner` sayfası, tarama 15 dk (`fetchYahooChart(R,"15m","5d")` + `getHigherTrend`), satır = sembol+ad+güven
+- Endeks tara: `callMCP` → gist eagle_mcp.json, yoksa `_tvScan` (TradingView, haftalık/aylık)
+- PİYASA: `EndeksTara`, `XU30Card` (`_xiTxt`) · VİOP: `ViopTab` (`_viopCodes`, `_temOf`) · Eagle Trader: `t==="sim"`, `TraderVs` (🆚)
+- Sayfalar/menü: `NavBtn` (market, scanner, endeks, viop, bot, sim, bt) · geri `BackBar` + `_pv` · `_openH(sym)` · alt bilgi `AppFoot`
+- Motor: `calcEMA … getSignals` bloğu (= bot/engine.mjs; kripto da aynı blok)
+- Güncelleme: `window.__BUILD`, `reloadOnce`; kütüphaneler `vendor/` (sw STATIC önbellek)
+## standalone/bot.html (site / uygulamada EAGLE SİNYALLERİ + BACKTEST iframe)
+- `render(d)`, `sec()` (ölçüm cümleleri → `MEAS` → BACKTEST), `add(id,label,html,tab)`, `TABS`, `SOLO` (?tab=bt), `liveMark` (canlı fiyat + `[data-lq]`), `sekLoad` (sektör endeksleri), favoriler `favLd`, `SITEV`
+## bot/
+- `run.mjs`: tarama `scanAll`, rejim `marketContext`, kağıt `runPaper` (cfg risk/defMult/posAdd), `xiCore/xiInd` (XU030 5 dk, "Ani dönüş"), `themeCore`, `benchObj`, `siteSave`, `fundRefresh` (poll günde 1), `mcpCacheBuild`
+- `src-backtest.mjs` (Hisse Tara · MCP · Eagle ölçümü) → `btsave.mjs` → eagle_backtest.json `src` · `portfolio-sim.mjs` (senaryolar) · `backtest.mjs`
+## tools/
+- `check.mjs` (sözdizimi + KULLANICI KİLİTLERİ) · `smoke.mjs` (jsdom 34) · `yayinla.sh` · `rmel.py` (`end_of`) · `indcheck.mjs` · `meta.mjs` (ad+logo; logos/ öncelikli) · `live.mjs` (canlı durum)

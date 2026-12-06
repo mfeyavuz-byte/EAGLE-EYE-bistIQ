@@ -1,0 +1,12 @@
+# İstek defteri (kalıcı kurallar · kullanıcı söyledi)
+- Türkçe konuş; kısa, kanıtlı rapor; her işin sonunda yapılanların kanıtı.
+- Push'u kullanıcı yapar: commit hazırla, `git push` komutunu ver.
+- Repo herkese açık: anahtar/token koda yazılmaz (yalnız GitHub Secrets). Uygulama gist'e asla yazmaz. READ_FAILED korumasına dokunma.
+- `standalone-yedek-v7.3` klasörüne dokunma. Başka uygulamaların verisine erişim isteme. "api key yakmayacağım" (anahtarlı AI yok).
+- Yazı tipi = ABD / The New Money (Mona Sans, 15px/1.45) — kilitli, kullanıcı demeden değişmez. 🤖 yasak → 🦾.
+- Motor/kural değişikliği önce ölçülür (3 dönem, maliyet sonrası); değilse "bilgi".
+- Sade, şık: tekrar eden bilgi yok, statik kalıp uyarı yok, ' — ' yok, yükleniyor yazısı yok, gereksiz emoji yok.
+- Hisse Tara = kartla AYNI hesap (15 dk mum + günlük üst trend).
+- Push sonrası kapat-aç → anında son sürüm (sw CACHE = __BUILD = SITEV).
+- Grafik seansı 09:55–18:10; XAU/XAG adları Altın/USD, Gümüş/USD (VİOP hariç).
+- 2026-12-06: Backtest ayrı sekmede (Hisse Tara · MCP · Eagle ayrı ölçüm), ölçüm cümleleri orada toplanır.

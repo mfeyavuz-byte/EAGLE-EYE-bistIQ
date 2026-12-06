@@ -72,6 +72,12 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["S3", "+ gün ≤−%4 düşeni alma", true, { avoidWeak: true }],
   ["S4", "+ S1 + S3", true, { short: true, avoidWeak: true }],
   ["SV", "+ KISA VADE (vade ölçümü): 5. dalga + 52h zirve + 3. dalga (≤3 poz, 3 gün)", true, { short: true, shortSrc: "vade" }],
+  // 2026-12-06 kullanıcı: "Eagle Trader günlük/kısa vade açabilsin, daha fazla risk alsın" → ölçüm
+  ["R15", "işlem başı risk %1,5 (taban %1)", true, { risk: 0.015 }],
+  ["R2", "işlem başı risk %2", true, { risk: 0.02 }],
+  ["RD", "düşüşte risk yarıya inmesin (×1)", true, { defMult: 1 }],
+  ["RP", "risk %1,5 + 2 pozisyon fazla", true, { risk: 0.015, posAdd: 2 }],
+  ["RS1", "risk %1,5 + KISA VADE (S1)", true, { risk: 0.015, short: true }],
 ];
 const ONLY = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean);   // ör. --sen=B,L
 const pathPrice = (b, k, N) => {

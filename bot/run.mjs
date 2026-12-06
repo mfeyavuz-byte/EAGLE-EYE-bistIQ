@@ -882,8 +882,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const defensive = bearRegime || (mkt.breadth != null && mkt.breadth < 0.4);   // breadth proxy: AL oranı <%40 → savunma
   const _eq = (st.equityLog || []).map(e => e.eq), _eqMA = _eq.length >= 20 ? _eq.slice(-20).reduce((a, b) => a + b, 0) / 20 : null;
   const eqRisk = (_eqMA && _eq[_eq.length - 1] < _eqMA) ? 0.6 : 1; st.eqRisk = eqRisk;   // equity-curve de-risking: kendi MA20 altı → risk kıs
-  const MAX_POS = defensive ? 2 : 5;                 // düşüş/zayıf-genişlik → az pozisyon
-  const RISK_PCT = 0.01 * (defensive ? 0.5 : 1) * (mkt.volScale || 1) * eqRisk;   // %1 risk × vol × equity-curve
+  const MAX_POS = (defensive ? 2 : 5) + (cfg.posAdd || 0);   // düşüş/zayıf-genişlik → az pozisyon · cfg.posAdd: simülatör deneyi
+  const RISK_PCT = (cfg.risk || 0.01) * (defensive ? (cfg.defMult || 0.5) : 1) * (mkt.volScale || 1) * eqRisk;   // cfg.risk/defMult: "daha fazla risk" deneyi (2026-12-06)   // %1 risk × vol × equity-curve
   const MAXCOST = 0.30;                               // tek pozisyon en fazla portföyün %30'u
   const upside = s => (s.target1 && s.price) ? (s.target1 - s.price) / s.price * 100 : 0;
   const ddOK = !st.dayStart || (equity - st.dayStart) / st.dayStart > -0.03;

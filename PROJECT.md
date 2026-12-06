@@ -1423,3 +1423,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: AI?/Anthropic, backtest, pozisyon aç, TG gönder kaldırıldı; TV logosu kapalı; başlık ABD ölçüsü; tools/rmel.py
 
 - 2026-12-06: Kritikler K1–K4 + kilitler
+
+- 2026-12-06: 2026-12-06 (4): Hisse Tara karar 15 dk, vade sınıfı günlük; GÜN İÇİ adı; kısa vadeli dönüş kutusu; risk senaryoları ölçüldü (değişiklik yok); kripto motoru; kancalar + live.mjs

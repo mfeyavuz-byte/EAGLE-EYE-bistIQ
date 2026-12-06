@@ -28,7 +28,7 @@ const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms)), until =
 for (let i = 0; i < 30 && !(w.document.getElementById("root")?.innerHTML.length > 20000); i++) await sleep(1000);
 // 🏠 ana sayfa (BIST 100, alfabetik, günlük değişim) → THYAO'ya dokun → hisse ekranı (sonraki kontroller hisse ekranında)
 w.__tek = () => { const b = [...w.document.querySelectorAll("#root button")].find(e => /TEKNİK SİNYALLER/.test(e.textContent)); b && b.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); };
-{ const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 15000);
+{ const R0 = () => w.document.getElementById("root").textContent; await until(() => /BIST 100/.test(R0()) && /THYAO/.test(R0()) && /\d,\d{2}%/.test(R0()), 25000);   /* ağ yavaşsa canlı % geç gelir (2026-12-06 CI düşüşü) */
   const rowsH = [...w.document.querySelectorAll("#root div")].filter(e => !e.closest(".ticker-bar") && e.children.length === 2 && e.style.cursor === "pointer" && e.querySelector("b") && /^[A-Z0-9]{4,6}$/.test(e.querySelector("b").textContent));
   const names = rowsH.map(e => e.querySelector("b").textContent), sorted = [...names].sort();
   var _dbgH = [rowsH.length, names.slice(0, 5).join(" "), names.join() === sorted.join()]; var _homeOk = rowsH.length >= 90 && names.join() === sorted.join() && rowsH.some(e => /[+-]?\d+,\d{2}%/.test(e.textContent));

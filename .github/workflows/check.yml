@@ -23,4 +23,4 @@ jobs:
       - name: Servis çalışanı (bildirim kutusu)
         run: node tools/sw.test.mjs
       - name: Uygulama duman testi
-        run: npm i --prefix /tmp/jd jsdom@24 --no-audit --no-fund --silent && JSDOM_DIR=/tmp/jd node tools/smoke.mjs
+        run: npm i --prefix /tmp/jd jsdom@24 --no-audit --no-fund --silent && { JSDOM_DIR=/tmp/jd node tools/smoke.mjs || { echo "== ağ kaynaklı olabilir, 1 kez tekrar"; JSDOM_DIR=/tmp/jd node tools/smoke.mjs; }; }

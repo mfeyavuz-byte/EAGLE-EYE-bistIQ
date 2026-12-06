@@ -1,0 +1,17 @@
+// CANLI DURUM (canli-durum becerisi): anahtarsız tek komut → gist verisi yaşı · Pages'teki sürüm vs yerel · son Actions koşuları.
+// Kullanım: node tools/live.mjs
+import { readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/", PG = "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", REPO = "mfeyavuz-byte/EAGLE-EYE-bistIQ";
+const get = (u, txt) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: AbortSignal.timeout(8e3) }).then(r => r.ok ? (txt ? r.text() : r.json()) : null).catch(() => null);
+const age = ts => { if (!ts) return "?"; const m = Math.round((Date.now() - (ts < 1e12 ? ts * 1e3 : ts)) / 6e4); return m < 120 ? m + " dk" : Math.round(m / 60) + " sa"; };
+const cv = s => (String(s || "").match(/CACHE\s*=\s*['"]([^'"]+)/) || [])[1] || "?";
+const [sig, pap, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "feybot_paper.json", "eagle_fund.json", "eagle_mcp.json", "eagle_backtest.json"].map(f => get(G + f)).concat(get(PG + "sw.js", 1)));
+const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u);
+console.log("GIST  sinyal " + age(ts(sig)) + " · kağıt hesap " + age(ts(pap)) + " · F/K " + age(ts(fund)) + " · MCP " + age(ts(mcp)) + " · backtest " + age(ts(bt)));
+const loc = cv(readFileSync(new URL("../standalone/sw.js", import.meta.url), "utf8"));
+console.log("PAGES canlı " + cv(sw) + " · yerel " + loc + (cv(sw) === loc ? " ✓" : " ✗ (push bekliyor ya da Pages derleniyor)"));
+const ah = (() => { try { return execSync("git rev-list --count @{u}..HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return "?"; } })();
+console.log("GIT   push bekleyen commit: " + ah);
+const ru = await get(`https://api.github.com/repos/${REPO}/actions/runs?per_page=8`);
+for (const r of ru?.workflow_runs || []) console.log(`ACT   ${r.name.padEnd(22)} ${r.status === "completed" ? (r.conclusion === "success" ? "✓" : "✗ " + r.conclusion) : "… " + r.status} · ${age(Date.parse(r.updated_at))} önce`);

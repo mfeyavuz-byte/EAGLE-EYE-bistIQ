@@ -1,0 +1,8 @@
+// OTURUM BAŞI (SessionStart): canlı durumun tek satır özeti (≤ 4 sn; ayrıntı: node tools/live.mjs) + devir dosyaları hatırlatması.
+import { execSync } from "node:child_process";
+const sh = c => { try { return execSync(c, { cwd: process.env.CLAUDE_PROJECT_DIR || ".", timeout: 3e3, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return ""; } };
+const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
+const j = await fetch(`${G}eagle_signals.json?t=${Date.now()}`, { signal: AbortSignal.timeout(4e3) }).then(r => r.json()).catch(() => null);
+const ts = j?.ts || j?.scan?.ts || j?.t, age = ts ? Math.round((Date.now() - (ts < 1e12 ? ts * 1e3 : ts)) / 60e3) + " dk" : "?";
+const head = sh("git rev-parse --short HEAD"), ahead = sh("git rev-list --count @{u}..HEAD"), dirty = sh("git status --porcelain -- bot standalone tools | wc -l").trim();
+console.log(`Canlı: sinyal ${age} önce · yerel ${head}${+ahead ? ` · ${ahead} commit push bekliyor (kullanıcı: git push)` : ""}${+dirty ? ` · ${dirty} dosya commit edilmedi` : ""} · Önce oku: IS-LISTESI.md, .claude/skills/proje-hafizasi/HARITA.md, .claude/skills/oneri/ISTEKLER.md`);
