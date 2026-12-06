@@ -6,6 +6,7 @@
 - Yazı tipi = ABD / The New Money (Mona Sans, 15px/1.45) — kilitli, kullanıcı demeden değişmez. 🤖 yasak → 🦾.
 - Motor/kural değişikliği önce ölçülür (3 dönem, maliyet sonrası); değilse "bilgi".
 - Sade, şık: tekrar eden bilgi yok, statik kalıp uyarı yok, ' — ' yok, yükleniyor yazısı yok, gereksiz emoji yok.
+- 2026-12-06: Seans bandı yalnız İstanbul saati + BIST AÇIK/KAPALI; açılış/kapanış saati yazısı YOK. Doğrulanmamış piyasa saati/kuralı uygulamaya yazılmaz.
 - Hisse Tara = kartla AYNI hesap (15 dk mum + günlük üst trend).
 - 2026-12-06: Liste satırlarına gerekçe/açıklama yazısı ekleme ("süzgeç: …", "kartla aynı karar" gibi); puan yeter. Veri çekme/tazeleme süresi, paket boyu, önbellek kuralını SORMADAN değiştirme (hız düzeltmesi aynı veriyi daha az istekle almaksa yapılır, söylenir).
 - Push sonrası kapat-aç → anında son sürüm (sw CACHE = __BUILD = SITEV).

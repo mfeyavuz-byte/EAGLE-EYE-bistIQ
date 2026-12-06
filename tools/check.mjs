@@ -31,7 +31,8 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
 { const A = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");   // 2026-12-06 (kullanıcı): liste satırına gerekçe/açıklama yazısı yok, puan yeter · önbellek her hissede baştan yazılmaz · vekil kaybedenleri iptal edilir
   ok(!/Kartla aynı karar|süzgeç: /.test(A), "kilit: Hisse Tara satırında gerekçe/süzgeç yazısı yok (puan yeter)");
   ok(!/function saveCache\(t\)\{try\{const a=JSON\.parse/.test(A) && /_scT=setTimeout\(_scF/.test(A), "kilit: saveCache tek gecikmeli yazım (her hissede ~4 MB yeniden yazılmaz)");
-  ok(/finally\{C\.abort\(\)\}/.test(A), "kilit: fetchJSON ilk cevaptan sonra kalan vekil isteklerini iptal eder"); }
+  ok(/finally\{C\.abort\(\)\}/.test(A), "kilit: fetchJSON ilk cevaptan sonra kalan vekil isteklerini iptal eder");
+  ok(!/\d\d:\d\d'da (açılır|kapanır)/.test(A), "kilit: seans bandında açılış/kapanış saati yazısı yok (yanlış bilgi verdi)"); }
 // 🔒 MOTOR EŞİTLİĞİ (2026-12-06): bot/engine.mjs gövdesi = uygulamadaki motor bloğu (calcEMA … getSignals) BİREBİR. Yalnız geliştirmede çalışır, siteye yük getirmez.
 { const A = readFileSync(R + "standalone/index.html", "utf8"), E = readFileSync(R + "bot/engine.mjs", "utf8"), m = "stopPct:+Ce.toFixed(4)}}", s0 = A.indexOf("const calcEMA=(t,a)=>"), s1 = A.indexOf(m, s0);
   const body = E.split("\n").filter(l => l.trim() && !l.startsWith("//") && !l.startsWith("export")).join("\n"), app = s0 >= 0 && s1 > s0 ? A.slice(s0, s1 + m.length) : "";
