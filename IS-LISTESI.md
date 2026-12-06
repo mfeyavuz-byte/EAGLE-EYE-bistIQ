@@ -88,3 +88,23 @@
 - [x] D9. bot/atif.test.mjs (yayinla zaten bot/*.test.mjs koşar)
 - [x] D10. fb (kod inceleme) + cd (canlı durum)
 - [x] D11. Kapanış rutini: her büyük iş sonunda fb + cd + kısa beceri önerisi otomatik (is-plani + route); ONERILER.md commit'e girer
+
+## 7. istek (2026-12-06) · görünür hatalar önce · trade mantığı ölçülmeden değişmez
+- [x] G1. Endeksler: üstte XTUMY (XUTUM değil) + aynı zaman dilimleriyle geriye dönük grafik · ✓ uygulama + bot XTUMY "BIST TÜM-100"; Yahoo günlük tek mum → saatlikten günlük/haftalık/aylık toplama (bot 730 gün, haftalık 153 mum)
+- [x] G2. "Altın" diye dolaşan fiyatı düzelt (Altın/USD adı kuralı) · ✓ bantta ALTIN/GMSTR/GLDTR sertifikaları ve XU endeksleri süzüldü; metaller "Altın/USD (ons)"
+- [x] G3. Şirket adı: ASELSAN büyük harf · ✓ uygulama listesi + meta.json + tools/meta.mjs
+- [x] G4. Hisse kartında ad altındaki "Y: … · D: …" satırı kalksın · ✓ kart başlığındaki Y/D satırı kaldırıldı
+- [x] G5. Grafik kutusundaki ikinci fiyat satırı kalksın (tüm grafikler; fiyat yalnız ad altında) · ✓ grafik kutusu başlık satırı (sembol, fiyat, Y/D) kaldırıldı; fiyat yalnız ad altında
+- [x] G6. Üstte akan hisseler alfabetik · ✓ localeCompare tr, yedek liste de sıralı
+- [x] G7. Sol sekme listesi sabit (sayfa kayarken inmesin) · ✓ sticky + --toph (başlık yüksekliği ResizeObserver)
+- [x] G8. Her grafik varsayılan 1G açılsın (kullanıcı seçmediyse), 1G = 5 dk mum · ✓ varsayılan 1G, seçim eagle_rg ile hatırlanır; 1G = Yahoo 5 dk, dakikada bir tazelenir
+- [x] G9. 2Y tahvil ve USD/TRY: endeksler gibi geri düğmeli, aynı zaman dilimleri · ✓ TR02Y CNBC grafiği (CORS açık), USD/TRY = USDTRY=X; ikisi de endeks gibi pick() + geri düğmesi
+- [x] G10. Yıllık hisse grafiği: 5 saatlik mum, günlük sonuç gösterimi (bilgiye boğmadan) · ✓ 1Y = 1 saatlik veriden günde ~2 adet 5 saatlik mum, etiket "gün +x,xx%"
+- [x] G11. Üst bant: ABD ile aynı ölçüler (yükseklik, logo, punto) + ABD'deki gibi piyasa açık/kapalı + İstanbul saati bandı · ✓ başlık/bant ölçüleri ABD ile aynı; SessBand: İstanbul saati + BIST AÇIK/KAPALI + kapanış/açılış (tatil ve arife dahil)
+- [x] H1. Hisse Tara = kart (uyuşmazlığın kökü) · ✓ tarama kartla aynı motor + üst trend; kart kararı her satırda, elenen satır "süzgeç: …" nedeniyle görünür
+- [x] H2. Hisse Tara hızlandırma planı + uygulama · ✓ seans dışında kapanış sonrası veri yeniden kullanılır (_f15), paket 8 → 12
+- [x] H3. Hisse Tara neredeyse hiç AL vermiyor: sebep + en sağlam düzeltme önerisi (ölçerek) · ✓ kök: düşüş rejimi (XU100 10922 < MA200 13338), 119 hissenin 75'i NÖTR; kart 11 AL ↔ tarama 3 (puan<65, RSI≥63, ADX<20). Ölçüm: AL'ın hiçbir puan diliminde kenarı yok → süzgeç körlemesine gevşetilmedi, neden satırda yazıyor
+- [x] H4. Endeks Tara: hisse kartı kalksın; gerekli bilgi bot aklına yazılsın · ✓ Endeks Tara sekme satırı kalktı; pivot/direnç/destek + bölünme uyarısı bota (scanOne pv/ca, /hisse)
+- [x] R1. Eylül 2026 düşüşü: XTUMY hisselerinde hangi formasyonlar önden yakaladı (geriye dönük ölçüm) · ✓ tools/erken-olc.mjs → bot/erken-uyari.json. Tepeden önce güvenilir formasyon yok; hisse: Supertrend aşağı dönüşü (%45 ↔ %21, 3 dönem kenar); piyasa: dağıtım alarmı %75 / 20 gün −%13,5, Supertrend yukarı %65 (dip teyidi)
+- [x] R2. Bulguları kod aklına (motor bilgisi, ölçülmüş) + beceri + öneriler · ✓ bot/erken-uyari.mjs; run.mjs ew + rejim satırına ewLine (yalnız bilgi); beceri erken-uyari, kısa kod eu; deney adayı ONERILER.md
+- [x] Z1. Kapanış: fb + cd + beceri önerisi, aynı commit · ✓ fb (sözdizimi + kilitler + 7 test + 15 hisse kuru tarama 0 hata) · cd · ONERILER kapanış

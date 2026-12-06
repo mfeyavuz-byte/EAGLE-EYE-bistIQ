@@ -89,3 +89,9 @@ Durum: yukarıdaki 9 öneri kuruldu (deney, canliya-al, kenar-haritasi, BEKLEYEN
 1. **deney'e kayan pencere:** WH ve S1'in ikisi de yalnız "ters yol test %40" ölçütünde düştü. Tek bir 100 günlük dilim kararı belirliyor. 3 aylık kayan pencerelerde "B'yi kaç pencerede geçti" satırı tek dilime bağımlılığı kaldırır.
 2. **Taban kimliği:** bir bayrak canlıya alınınca simülatördeki B değişir. Kural defterine her deneyin hangi B'ye (bayraklar.json + commit) karşı ölçüldüğü yazılmalı, yoksa eski kayıtlar yanlış okunur.
 3. **uzlastir 2 hatırlatması:** aday kaydı bugün başladı; ~20 işlem günü sonra (Ocak 2027 başı) ilk karar uzlaştırması koşulmalı. BEKLEYEN.md'ye tarihli satır.
+
+## Kapanış önerileri (7. istekten sonra, 2026-12-06)
+Kaynak: Eylül 2026 çöküşü ölçümü (`tools/erken-olc.mjs`, `bot/erken-uyari.json`).
+1. **deney adayı "ST": Eagle Supertrend aşağı dönen hisseye girmesin / elindekinden çıksın.** Çöküşte en çok düşenleri ayıran tek hisse işareti (%45 ↔ %21), 2 yılda 3 dönem 10 gün kenarı. Bugün yalnız bilgi. Ölçmek için cfg bayrağı + SCEN satırı, sonra `node tools/deney.mjs --sen=ST`.
+2. **Dağıtım alarmında boyut kısma, ölçüm sınırıyla:** alarm 2 yılda yalnız 5 kez çaldı (%75, 20 günde −%13,5). Örnek az, tek başına kural olamaz. Önce simülatörde "alarm varken yeni pozisyon %50" senaryosu, plasebo yüzdeliği ≥95 değilse bilgi olarak kalır.
+3. **erken-olc'a olay parametresi:** tepe/dip tarihleri kodda sabit. `--tepe=... --dip=...` ile bir sonraki çöküş ya da rallide aynı ölçüm tek komutla tekrarlanır ve bulgunun ikinci olayda tutup tutmadığı görülür (tek olaya dayalı bulgu zayıf).

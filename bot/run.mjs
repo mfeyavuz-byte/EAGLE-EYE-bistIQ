@@ -5,6 +5,9 @@
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
+import { erkenUyari, piyasaAlarm } from "./erken-uyari.mjs";   // 🚨 erken uyarı (tools/erken-olc.mjs ile ölçüldü; yalnız BİLGİ)
+import EWJ from "./erken-uyari.json" with { type: "json" };
+const EWC = { n: 0, k: {} };   // tarama başına: kaç hissede hangi dedektör tetiklendi (piyasa geneli alarm)
 import { fetchTV, yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
@@ -134,7 +137,7 @@ function tierOf(s) {
   return [(s.confidence || 0) >= 85, !!s.pUp, !!s.strongClose, !!s.trendUp].filter(Boolean).length >= 2 ? "GÜÇLÜ AL" : "AL";
 }
 // 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (resmi tatiller bot/tatil.json ile düşülür; arifede 13:00).
-const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XUTUM", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XUTUM: "BIST TÜM", USDTRY: "ABD doları / TL", XAU: "Altın/USD", XAG: "Gümüş/USD", XPD: "Paladyum/USD" };   // 2026-12-06: kullanıcı adı (VİOP hariç her yerde)
+const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XTUMY", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XTUMY: "BIST TÜM-100", USDTRY: "ABD doları / TL", XAU: "Altın/USD", XAG: "Gümüş/USD", XPD: "Paladyum/USD" };   // 2026-12-06: kullanıcı adı (VİOP hariç her yerde)
 // VADE KURALI (2026-12-01): kontrat ayın son iş gününde biter; o gün 18:15'ten (seans sonu) sonra BİTMİŞ sayılır → sonraki vade.
 // Aynı anda 3 vade işlem görür: pay vadeli ardışık 3 ay · endeks (XU030) ardışık 3 çift ay. viopCodes → [en yakın, sonraki, sonraki].
 function viopCodes(sym, d = new Date(), n = 3) {
@@ -305,6 +308,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   const ed = enrichData(daily);
   const last = ed[ed.length - 1];
   if (!last) return null;
+  let _ew = null; try { _ew = erkenUyari(ed); EWC.n++; for (const q of [..._ew.dusus, ..._ew.yukselis]) EWC.k[q] = (EWC.k[q] || 0) + 1; } catch {}
   const _ago = daily[Math.max(0, daily.length - 60)]; const ret60 = _ago ? (last.close - _ago.close) / _ago.close * 100 : 0;
   // Likidite: günlük ortalama işlem hacmi (son 20 gün) × fiyat < 5M TL ise ele
   const avgVol = daily.slice(-20).reduce((a, b) => a + (b.volume || 0), 0) / Math.min(20, daily.length);
@@ -347,11 +351,14 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // 12 ay saatlik simülasyonda getiri VE sinyal sayısı birebir aynıydı (motor bu durumları zaten eliyor). Kullanıcı onayıyla.                        // trendsiz/choppy gürültü (dip hariç)
   if (!off.vol && !isDip && k.final === "AL" && (last.volume || 0) < avgVol * 0.7) return null; // hacim kuruması = teyitsiz AL
   if (!off.rsi && !isDip && k.final === "AL" && (last.rsi || 0) >= 63) return null; // aşırı-alımda/geç girişi ele (backtest: erken giriş %42 vs geç %34)
-  return { sym, hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
+  // 🧠 Endeks Tara "hisse kartı"ndan bota taşınan bilgi (2026-12-06, kullanıcı): klasik pivot (önceki günün Y/D/K) + olası bölünme/bedelsiz boşluğu (son 5 günde ±%30 kapanış sıçraması: veri düzeltilmemiş olabilir, sinyal yanıltıcı). Yalnız BİLGİ; karar mantığı değişmez.
+  const _pd = daily[daily.length - 2], _P = _pd ? (_pd.high + _pd.low + _pd.close) / 3 : 0, pv = _P > 0 ? { p: +_P.toFixed(2), r1: +(2 * _P - _pd.low).toFixed(2), s1: +(2 * _P - _pd.high).toFixed(2) } : null;
+  const ca = daily.slice(-6).some((b, i, a) => i && a[i - 1].close > 0 && Math.abs(b.close / a[i - 1].close - 1) > 0.3);
+  return { sym, pv, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
            stopLoss: k.stopLoss, target1: k.target1, mod: k.mod, hint: k.entryHint, adx: Math.round(k.adx || 0), htf: k.higherTrend, ret60: +ret60.toFixed(1), aboveMa50, ..._tierIn, rr: (k.target1 && k.stopLoss && last.close > k.stopLoss) ? +((k.target1 - last.close) / (last.close - k.stopLoss)).toFixed(2) : 0 };
 }
 async function scanAll(io) {   // io verilmezse canlı Yahoo (scanOne varsayılanı)
-  const out = [];
+  const out = []; EWC.n = 0; EWC.k = {};
   for (let i = 0; i < syms.length; i += CONC) {
     const r = await Promise.all(syms.slice(i, i + CONC).map(s => scanOne(s, io).catch(() => null)));
     r.forEach(x => x && out.push(x));
@@ -1176,7 +1183,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt.startsWith("/hisse")) {
       const sym = (raw.split(/\s+/)[1] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (!sym) await sendTG("Kullanım: /hisse SEMBOL  (örn. /hisse THYAO)");
-      else { const x = await ideaFor(sym, ctx.signals || [], !!ctx.bearRegime, st), mc = await mcpStock(sym, x.c).catch(() => ""); await sendTG(`🔎 HİSSE ÖNERİSİ · ${fmtTime()}\n\n${x.text}${mc ? "\n   " + mc : ""}\n\nKural: yalnız botun kalite filtrelerini geçen sinyal AL/SAT; diğerleri BEKLE + tetik seviyesi.\n⚠ Yatırım tavsiyesi değildir.`); }
+      else { const x = await ideaFor(sym, ctx.signals || [], !!ctx.bearRegime, st), mc = await mcpStock(sym, x.c).catch(() => ""); await sendTG(`🔎 HİSSE ÖNERİSİ · ${fmtTime()}\n\n${x.text}${(() => { const g = (ctx.signals || []).find(z => z.sym === sym); return g && g.pv ? `\n   pivot ${g.pv.p} · direnç ${g.pv.r1} · destek ${g.pv.s1}${g.ca ? " · ⚠ son günlerde %30+ sıçrama: bölünme/bedelsiz olabilir, sinyale temkinli bak" : ""}${g.ew ? "\n   🚨 Supertrend bugün aşağı döndü (Eylül 2026 çöküşünde en çok düşenleri önden ayıran işaret)" : ""}` : ""; })()}${mc ? "\n   " + mc : ""}\n\nKural: yalnız botun kalite filtrelerini geçen sinyal AL/SAT; diğerleri BEKLE + tetik seviyesi.\n⚠ Yatırım tavsiyesi değildir.`); }
       replied++; await sleep(300);
     } else if (txt.startsWith("/yorum")) {
       // Grok + X (Twitter) duyarlılığı — istek üzerine: /yorum ASELS
@@ -1202,6 +1209,11 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
 // PİYASA BAĞLAMI — main() ve portföy simülatörü AYNI kodu kullanır: rejim (XU100 < MA200 → savunma), genişlik (AL oranı),
 // piyasa vol ölçeği, göreli güç (RS vs XU100 60g) + zayıf-RS AL elemesi (dip hariç), sektör gücü. Sinyaller yerinde
 // zenginleşir (rs, secStrong); filtrelenmiş dizi döner.
+// 🚨 Piyasa geneli erken uyarı satırı: dedektörün bugün tetiklendiği hisse oranı ≥ 2 × 2 yıllık ortalama (bot/erken-uyari.json). Yalnız ölçümde isabeti ≥%65 olanlar:
+// dağıtım günleri (▼ isabet %75, 20 gün XTUMY −%13,5) · Supertrend yukarı dönüşü (▲ %65, +%3,5). Yeni mesaj DEĞİL: rapordaki rejim satırına eklenir (bildirim-politikasi).
+function ewLine() { if (EWC.n < 100) return ""; const A = [];
+  for (const [k, p] of Object.entries(EWJ.piyasa || {})) { if (p.isabet < 65 || p.alarm < 5 || p.yon * p.ileri20 < 2) continue;   /* isabet ≥%65 VE 20 gün sonucu doğru yönde ≥2 puan (bugün: dağıtım, Supertrend yukarı) */ const pay = (EWC.k[k] || 0) / EWC.n * 100; if (piyasaAlarm(pay, p.ort)) A.push(`${p.yon < 0 ? "▼" : "▲"} ${p.ad.split(" (")[0].toLowerCase()} %${pay.toFixed(0)} (olağan %${p.ort.toFixed(0)}; geçmişte 20 günde ${p.yon < 0 ? "düşüş" : "yükseliş"} %${p.isabet})`); }
+  return A.length ? `\n🚨 Erken uyarı (piyasa geneli): ${A.join(" · ")}` : ""; }
 function marketContext(signals, idxRows, xuNow, off = {}) {   // off.rs: yalnız sadeleştirme testi
   const idxRet60 = idxRows.length >= 60 ? (idxRows[idxRows.length - 1].close - idxRows[idxRows.length - 60].close) / idxRows[idxRows.length - 60].close * 100 : 0;
   const _xc = idxRows.map(r => r.close);
@@ -2239,7 +2251,7 @@ async function main() {
         m2 += `\n🏛 XU100: ${idxRet >= 0 ? "+" : ""}${idxRet.toFixed(2)}%`;
         m2 += `\n⚖️ Endekse relatif: ${rel >= 0 ? "+" : ""}${rel.toFixed(2)}% ${rel >= 0 ? "✅ üstünde" : "🔻 altında"}`;
       }
-      m2 += `\n🌐 Rejim: ${bearRegime ? "DÜŞÜŞ — savunma" : "NORMAL"} · genişlik %${Math.round(breadth * 100)} · risk ölçeği ${volScale}${st.eqRisk < 1 ? " · 🛡 kısık (eq MA20 altı)" : ""}`;
+      m2 += `\n🌐 Rejim: ${bearRegime ? "DÜŞÜŞ — savunma" : "NORMAL"} · genişlik %${Math.round(breadth * 100)} · risk ölçeği ${volScale}${st.eqRisk < 1 ? " · 🛡 kısık (eq MA20 altı)" : ""}` + ewLine();
       const ss = setupStats(st.trades);
       if (Object.keys(ss).length) m2 += "\n🧪 Kurulum (kazanan/toplam): " + Object.entries(ss).map(([k, v]) => `${k} ${v.w}/${v.n}${v.pnl ? ` (${v.pnl >= 0 ? "+" : ""}${Math.round(v.pnl)}₺)` : ""}`).join(" · ");
       const pz = Object.entries(setupPauses(st.trades, st.dayKey));   // neden işlem açılmıyor? → görünür olsun

@@ -17,6 +17,7 @@ const KISA = {
   dn: ["trade değişikliği deneyi (iki yol, taban kıyası)", "deney"],
   ca: ["onaylı değişikliği canlıya al / izle", "canliya-al"],
   kh: ["kenar haritası (puan → isabet, özellik katkısı)", "kenar-haritasi"],
+  eu: ["erken uyarı (öncü formasyon ölçümü, piyasa alarmı)", "erken-uyari"],
   md: ["motor değişikliği (uygulama = bot)", "motor-degistir", "olcum", "deney"],
 };
 const KUR = [
@@ -32,6 +33,7 @@ const KUR = [
   [/deney|senaryo|tabanı geç|gürültü mü|simülatörde dene|simülatörde ölç/, ["deney"]],
   [/canlıya al|bayrağı aç|bayrağı kapat|geri al(ma)? ölçüt|onaylıyorum|onay veriyorum/, ["canliya-al"]],
   [/kenar nerede|kenar harita|puan işe yarıyor|hangi özellik/, ["kenar-haritasi"]],
+  [/erken uyar|önceden yakala|önden tespit|akıllı para|çöküşten önce|formasyon.*(önce|önden)/, ["erken-uyari"]],
   [/motoru değiştir|motor değiş|diverjans|getsignals|enrichdata|puan formül|motor eşitliği/, ["motor-degistir"]],
   [/rejim|\bvix\b|temkin|radar|düşüş rejimi|ma200/, ["rejim"]],
   [/tradingview|indikatör|\brsi\b|macd|\badx\b|bollinger/, ["indikator-esitle"]],

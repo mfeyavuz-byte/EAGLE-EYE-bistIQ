@@ -6,7 +6,20 @@ const UA={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWeb
 // DEĞERLİ METALLER (2026-11-30): uygulama/bot anahtarı → Yahoo vadeli sembolü (ons, USD)
 export const YMAP = { XAU: "GC=F", XAG: "SI=F", XPD: "PA=F", USDTRY: "TRY=X" };
 const YREV = Object.fromEntries(Object.entries(YMAP).map(([k, v]) => [v, k]));
+// 🧩 SAATLİKTEN GÜNLÜK (2026-12-06): Yahoo bazı endekslerde (XTUMY) günlük/haftalık geçmişi TEK mum veriyor, saatlik 2 yıl tam.
+// Günlük/haftalık/aylık istek 5 mumdan az dönerse 1 saatlik 730 gün çekilip İstanbul gününe (haftaya/aya) toplanır. Uygulamada _yAgg aynı kural.
+export function aggBars(h, interval) {
+  const key = ts => { const d = new Date(ts + 3 * 3600e3), x = d.toISOString().slice(0, 10); if (interval === '1mo') return x.slice(0, 7); if (interval === '1wk') { const w = new Date(Date.parse(x) - ((d.getUTCDay() + 6) % 7) * 864e5); return w.toISOString().slice(0, 10); } return x; };
+  const M = new Map(); for (const b of h) { const k = key(b.ts), m = M.get(k); if (!m) M.set(k, { ...b, date: '' }); else { m.high = Math.max(m.high, b.high); m.low = Math.min(m.low, b.low); m.close = b.close; m.volume += b.volume || 0; } }
+  return [...M.values()].sort((a, b) => a.ts - b.ts);
+}
 async function yfetch(sym, interval, range, timeout=8000){
+  const r = await yfetch0(sym, interval, range, timeout);
+  if (r.length >= 5 || !/^1(d|wk|mo)$/.test(interval)) return r;
+  const h = await yfetch0(sym, '1h', '730d', 15000); if (h.length < 50) return r;
+  const a = aggBars(h, interval); a.t = h.t; return a.length > r.length ? a : r;
+}
+async function yfetch0(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)
     const ys=YMAP[sym]?encodeURIComponent(YMAP[sym]):/^\^|=/.test(sym)?encodeURIComponent(sym):sym+'.IS';   // ^VIX, ^MOVE, TRY=X gibi küresel semboller .IS almaz
     const u=`https://${host}.finance.yahoo.com/v8/finance/chart/${ys}?interval=${interval}&range=${range}&includePrePost=false`;

@@ -14,6 +14,8 @@ const OLD = new Set(["TRALT", "TRMET", "TRENJ"]), out = {};
 for (const r of tv.data) { const [s, lg, d] = r.d; const own = existsSync(`standalone/logos/${s}.png`) ? `logos/${s}.png` : null;
   out[s] = [N[s] ? tc(N[s]) : d, own || (OLD.has(s) || !lg ? "" : `https://s3-symbol-logo.tradingview.com/${lg}.svg`)]; }
 for (const [s, n] of Object.entries(N)) if (!out[s]) out[s] = [tc(n), ""];
+const UP = { ASELS: ["Aselsan", "ASELSAN"] };   // 2026-12-06 kullanıcı: marka adı büyük harf (uygulamadaki ad listesiyle aynı)
+for (const [s, [a, b]] of Object.entries(UP)) if (out[s]) out[s][0] = out[s][0].replace(a, b);
 writeFileSync("standalone/meta.json", JSON.stringify(out));
 console.log("hisse", Object.keys(out).length, "· KAP adı", Object.keys(out).filter(s => N[s]).length, "· logo", Object.values(out).filter(x => x[1]).length);
 for (const s of ["THYAO", "SISE", "TRALT", "TRMET", "TRENJ", "EREGL", "ISCTR", "GARAN"]) console.log(s, JSON.stringify(out[s]));
