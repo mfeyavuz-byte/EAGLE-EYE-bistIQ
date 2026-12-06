@@ -42,9 +42,9 @@
 
 ## Beceri / süreç / rapor
 - [x] S1. ABD becerileri + kancaları (is-plani, oneri+ISTEKLER, proje-hafizasi, hata-gunlugu, canli-durum, ui-bilesen, telefon-onizleme, yönlendirici, oturum başı)
-- [ ] S2. GitHub gizlilik / erişim denetimi
-- [ ] S3. Fix bugs · genel tarama
-- [ ] S4. Birleşik öneri + beceri listesi (oyun teorisi, Özkent, Çevik, video) — yan panelde
+- [x] S2. GitHub gizlilik / erişim denetimi: izlenen dosyalar + tüm git geçmişi temiz (anahtar/token/e-posta yok), secret'lar yalnız GitHub Secrets; repo Pages için public kalmalı
+- [x] S3. Fix bugs · genel tarama: CI "Kontrol" kırmızıydı (duman testi ağ beklemesi) → düzeltildi; kuru bot taraması 0 hata; YAML temiz; Hisse Tara AYLIK/SWING hatası düzeltildi
+- [x] S4. Birleşik öneri + beceri listesi: ONERILER.md (yan panelde)
 
 ## 4. istek (2026-12-06)
 - [x] Hisse Tara: DAY TRADE → GÜN İÇİ
