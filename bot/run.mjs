@@ -532,6 +532,15 @@ async function mcpCacheBuild(st) {
 
 // ⚡ UYGULAMA HIZI (2026-11-29): HİSSE TARA tarayıcıda 195 hisse × 2 istek (CORS aracıları, 5 sn zaman aşımı) → dakikalar sürüyordu.
 // Bot her taramada çektiği günlük veriyi tek dosyaya yazar (son 260 gün, sütun dizileri); uygulama tek istekle alır, hesaplamayı yerelde yapar.
+async function ohlcFix() {   /* günlük toplu dosyada XTUMY/XU030 yoksa yalnız onları ekle (tam tarama beklenmez) */
+  const ptr = await gistGet("eagle_ptr.json", {}); if (!ptr?.ohlc || !GIST_TOKEN) return;
+  const o = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.ohlc}/raw/eagle_ohlc.json?t=${Date.now()}`, { signal: AbortSignal.timeout(30000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!o?.d || (o.d.XTUMY && o.d.XU030)) return; let n = 0;
+  for (const k of ["XU030", "XTUMY"]) if (!o.d[k]) { const b = (await fetchDaily(k).catch(() => [])).slice(-260); if (b.length) { o.d[k] = { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }; n++; } }
+  if (!n) return; o.n = Object.keys(o.d).length;
+  const r = await fetch("https://api.github.com/gists/" + ptr.ohlc, { method: "PATCH", headers: { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "eagle_ohlc.json": { content: JSON.stringify(o) } } }) });
+  console.log(`Günlük dosya: ${n} endeks eklendi (${r.status})`);
+}
 async function ohlcSave(dm) {
   if (dm.size < 50) return false;
   for (const k of ["XU100", "XU030", "XTUMY"]) if (!dm.has(k)) { const x = await fetchDaily(k).catch(() => []); if (x.length) dm.set(k, x); }   /* endeks grafikleri bot dosyasından (XTUMY vekilsiz) */
@@ -973,8 +982,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const _eq = (st.equityLog || []).map(e => e.eq), _eqMA = _eq.length >= 20 ? _eq.slice(-20).reduce((a, b) => a + b, 0) / 20 : null;
   const eqRisk = (_eqMA && _eq[_eq.length - 1] < _eqMA) ? 0.6 : 1; st.eqRisk = eqRisk;   // equity-curve de-risking: kendi MA20 altı → risk kıs
   const MAX_POS = (defensive ? 2 : 5) + (cfg.posAdd || 0);   // düşüş/zayıf-genişlik → az pozisyon · cfg.posAdd: simülatör deneyi
-  const RISK_PCT = (cfg.risk || 0.01) * (defensive ? (cfg.defMult || 0.5) : 1) * (mkt.volScale || 1) * eqRisk;   // cfg.risk/defMult: "daha fazla risk" deneyi (2026-12-06)   // %1 risk × vol × equity-curve
-  const MAXCOST = 0.30;                               // tek pozisyon en fazla portföyün %30'u
+  const RISK_PCT = (cfg.risk || 0.01) * (defensive ? (cfg.defMult || 0.5) : 1) * (mkt.volScale || 1) * eqRisk * (cfg.lossHalf && (st.trades || []).slice(0, 3).length === 3 && st.trades.slice(0, 3).every(t => t.pnl < 0) ? 0.5 : 1);   /* cfg.lossHalf: Tendler sarı bölge, 3 ardışık zarar → yarım risk */   // cfg.risk/defMult: "daha fazla risk" deneyi (2026-12-06)   // %1 risk × vol × equity-curve
+  const MAXCOST = cfg.maxCost || 0.30;   /* cfg.maxCost: Sosnoff alım gücü tavanı deneyi */                               // tek pozisyon en fazla portföyün %30'u
   const upside = s => (s.target1 && s.price) ? (s.target1 - s.price) / s.price * 100 : 0;
   const ddOK = !st.dayStart || (equity - st.dayStart) / st.dayStart > -0.03;
   const disabled = disabledSetups(st.trades, today, cfg.mergeStats ? st.pos : null);
@@ -998,7 +1007,9 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
 ${karneSatir(k, _ekK[k])}
 ${ETIKET[k].yon < 0 ? "Bu etiketli hisseye yeni giriş yapılmaz." : "Bu etiketli aday sıralamada öne alınır."}
 Kapatmak için: /kural ${k} kapat`); }
-  if (cfg.caSkip) candidates = candidates.filter(s => !s.ca);   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
+  if (cfg.caSkip) candidates = candidates.filter(s => !s.ca);
+  if (cfg.minRR) candidates = candidates.filter(s => (s.rr || 0) >= cfg.minRR);   /* Stockton 3:1 deneyi */
+  if (cfg.slCool) { const lim = Date.parse(today) - cfg.slCool * 864e5; candidates = candidates.filter(s => !(st.trades || []).some(t => t.sym === s.sym && t.reason === "SL" && Date.parse(t.close) >= lim)); }   /* Tendler intikam kilidi: stoptan sonra N gün aynı hisse yok */   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
   candidates = candidates
     .map(s => ({ ...s, _score: (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
     .sort((a, b) => b._score - a._score);
@@ -2117,12 +2128,17 @@ async function main() {
     await liveSave().catch(e => console.error("Canlı fiyat:", e.message));
     const ptr = await gistGet("eagle_ptr.json", {}); let age = Infinity;
     try { const r = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/h_XU100.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); if (r.ok) age = Date.now() - ((await r.json()).ts || 0); } catch {}
-    let miss = false; try { miss = !(await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/h_XPD.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) })).ok; } catch {}   // yeni eklenen varlık (XU030/metaller) dosyası yoksa hemen yaz
+    let miss = false; for (const f of ["h_XPD", "h_XTUMY"]) try { miss = miss || !(await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/${f}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) })).ok; } catch {}   /* XTUMY grafik dosyası yoksa da yeniden yaz */
+    if (TG_TOKEN && await setMenuApp(PANEL_URL)) console.log("📊 Telegram menü düğmesi kuruldu");   /* seans dışı push sonrası da (yalnız runPaper'da kalınca hafta sonu hiç kurulmadı) */
+    try { const R = ptr?.rt?.id ? await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.rt.id}/raw/m15.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+      if (!R || !Object.keys(R.d || {}).length) await m15Save(false); } catch (e) { console.error("15 dk mum:", e.message); }   /* 15 dk dosyası boşsa seans dışında da yaz (Hisse Tara) */
+    try { await ohlcFix(); } catch (e) { console.error("Günlük dosya endeks:", e.message); }   // yeni eklenen varlık (XU030/metaller) dosyası yoksa hemen yaz
     if (ptr && ptr !== READ_FAILED && (age > 20 * 3600e3 || miss)) await histSave().catch(e => console.error("Grafik hafızası:", e.message)); else console.log(`Grafik hafızası taze (${Math.round(age / 36e5)} sa) — yeniden çekilmedi.`);
     return;
   }
   if (process.env.EAGLE_MODE === "poll") {   // ⚡ ~30 sn'de bir (ABD tarafından): yalnız Telegram'a bak; yeni komut varsa komut modu (yoksa gist'e dokunmaz)
-    if (!TG_TOKEN || !TG_CHAT) return; const fs = await import("node:fs"), F = "/tmp/eagle_tgoff"; let off = 0; try { off = +fs.readFileSync(F, "utf8") || 0; } catch {}
+    if (!TG_TOKEN || !TG_CHAT) return; const fs = await import("node:fs"), F = "/tmp/eagle_tgoff"; let off = 0;
+    if (!fs.existsSync("/tmp/eagle_menu") && await setMenuApp(PANEL_URL)) try { fs.writeFileSync("/tmp/eagle_menu", "1"); } catch {}   /* 📊 menü düğmesi: iş başına bir kez */ try { off = +fs.readFileSync(F, "utf8") || 0; } catch {}
     if (!off) { const s0 = await gistGet(PAPER_FILE, null); off = s0 && s0 !== READ_FAILED ? s0.tgOffset || 0 : 0; }
     let ups = []; try { ups = (await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?offset=${off}&timeout=0`, { signal: AbortSignal.timeout(10000) })).json()).result || []; } catch { return; }
     if (ups.some(u => String(u.message?.chat?.id) === String(TG_CHAT) && (u.message?.text || "").startsWith("/"))) { process.env.EAGLE_MODE = "cmd"; await main(); }

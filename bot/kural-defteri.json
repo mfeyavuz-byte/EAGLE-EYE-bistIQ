@@ -300,6 +300,48 @@
    "kaynak": "tools/deney.mjs",
    "tarih": "2026-12-06",
    "sonuc": "✗ normal · getiri +45.44% (B +45.44) ✗ · test %40 +13.38% (B +13.38) ✗  | ters · getiri +41.65% (B +41.65) ✗ · test %40 +15.95% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: BE1",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +61.75% (B +45.44) ✓ · test %40 +10.99% (B +13.38) ✗  | ters · getiri +69.63% (B +41.65) ✓ · test %40 +9.76% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: BE0",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +57.36% (B +45.44) ✓ · test %40 +12.18% (B +13.38) ✗  | ters · getiri +67.88% (B +41.65) ✓ · test %40 +10.00% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: BC",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +47.27% (B +45.44) ✓ · test %40 +13.78% (B +13.38) ✓  | ters · getiri +40.73% (B +41.65) ✗ · test %40 +12.90% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: RR3",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "≈ normal · getiri +51.61% (B +45.44) ✓ · test %40 +15.66% (B +13.38) ✓  | ters · getiri +48.18% (B +41.65) ✓ · test %40 +15.75% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: CD5",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +45.44% (B +45.44) ✗ · test %40 +13.38% (B +13.38) ✗  | ters · getiri +41.65% (B +41.65) ✗ · test %40 +15.95% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: LH",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +45.52% (B +45.44) ✓ · test %40 +15.49% (B +13.38) ✓  | ters · getiri +37.67% (B +41.65) ✗ · test %40 +15.87% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: BP10",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "✗ normal · getiri +43.96% (B +45.44) ✗ · test %40 +13.39% (B +13.38) ✓  | ters · getiri +43.03% (B +41.65) ✓ · test %40 +15.97% (B +15.95) ✓ "
   }
  ]
 }

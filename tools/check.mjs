@@ -47,5 +47,6 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(!!app && body === app, "kilit: motor eşitliği (bot/engine.mjs = uygulama motoru)" + (body === app ? "" : ` · ilk fark ${k}. karakter: bot «${body.slice(k, k + 40)}» / uygulama «${app.slice(k, k + 40)}» → ikisini aynı değiştir`)); }
 // 🔒 TATİL TAKVİMİ (2026-12-06): uygulamadaki _TATIL = bot/tatil.json (seans kapısı + VİOP vade günü aynı takvimden)
 { const A = readFileSync(R + "standalone/index.html", "utf8"), J = JSON.parse(readFileSync(R + "bot/tatil.json", "utf8")), m = A.match(/const _TATIL=\{k:(\[[^\]]*\]),y:(\{[^}]*\})\}/);
+  ok(!/new ResizeObserver\(\(\)=>[a-zA-Z_$]+\.applyOptions\(\{width:[a-zA-Z_$]+\.current\./.test(A), "kilit: grafik boyut gözlemcisi silinmiş öğeyi okumaz (2026-12-07: kartlar açılmıyordu)");
   ok(!!m && JSON.stringify(JSON.parse(m[1])) === JSON.stringify(J.kapali) && JSON.stringify(JSON.parse(m[2])) === JSON.stringify(J.yarim), "kilit: tatil takvimi uygulama = bot (bot/tatil.json)"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

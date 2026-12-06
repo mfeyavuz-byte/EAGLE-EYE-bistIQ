@@ -129,3 +129,35 @@ Durum: 6'sı da kuruldu (8. istek, kullanıcı onayı). Kanıt bugünkü ölçü
    - ana ekranda açıklama/gerekçe metni
 
    Bugünkü "süzgeç" yazısı gibi şeyler bir daha çıkmaz.
+
+## 4 kaynak değerlendirmesi (Sosnoff · Stockton · Big Short · Tendler) · 2026-12-07
+Ölçüm: 12 ay saatlik simülatör, normal + ters yol, taban B +%45,44 / +%41,65 (DD %3,8 / %4,1). Kural: iki yolda da tabanı geçen canlıya girer.
+
+| Kod | Kural (kaynak) | Normal | Ters | DD | Karar |
+|---|---|---|---|---|---|
+| RR3 | Yalnız R:R ≥ 3 (Stockton) | +%51,6 | +%48,2 | %1,6 / %1,4 | En iyi aday: iki yolda getiri ↑, DD yarıya iner; yalnız ters yol test %40'ta −0,2 puan. Olasılık %54/%49 → gürültüden ayrılmıyor. **Onayınla canlı ya da gölge etiket** |
+| BE1 | Başabaş +1R'de (ABD #6) | +%61,8 | +%69,6 | %4,0 / %7,2 | Toplam çok iyi ama test %40 kötü ve ters yolda DD ikiye katlanıyor → kapalı |
+| BE0 | Başabaş yok | +%57,4 | +%67,9 | %5,6 / %7,4 | DD bozuluyor → kapalı |
+| BC | Başabaş = giriş + maliyet | +%47,3 | +%40,7 | %3,8 / %5,1 | Karışık → kapalı |
+| LH | 3 ardışık zarar → yarım risk (Tendler sarı bölge) | +%45,5 | +%37,7 | %2,4 / %2,5 | DD iyi, getiri ters yolda düşük → kapalı |
+| BP10 | Tek pozisyon ≤ %10 (Sosnoff BPR) | +%44,0 | +%43,0 | %2,5 / %2,8 | DD iyi, getiri ≈ taban → kapalı (taban %30 tavan + %1 risk zaten Sosnoff ile uyumlu) |
+| CD5 | Stoptan sonra 5 gün aynı hisse yok (Tendler intikam kilidi) | = taban | = taban | = | Etkisiz: bot zaten stop sonrası aynı hisseye dönmüyor |
+| RC | RS ±30 tavanı (ABD #2) | +%58,7 | +%41,1 | = | Ters yolda tutmadı → kapalı |
+
+**BIST'e uymayan (elendi, dürüst):** opsiyon/prim satışı, POP ≥ %70 (opsiyon kavramı), açığa satış kapıları (short interest, borrow fee, meme), sympathy short, ETF short hedge, pressing/covering, implied move, call skew. Bot yalnız uzun, BIST'te bu veriler yok. Bid-ask/derinlik verisi de yok; likidite kapısı zaten var (20 gün hacim ilk 200).
+
+**Zaten var:** alım gücü tavanı (tek pozisyon %30, işlem başı %1 risk, nakit dışı alım yok) · makro rejim (XU100 MA200, genişlik, VIX, erken uyarı) · sektör gücü (secStrong) · edge kapısı benzeri (kurulum karnesi riskMult) · altın/metal grafikleri · gölge etiket + otomatik canlı kapı.
+
+**Açık öneriler (ölçülmeli ya da karar bekliyor):**
+1. RR3: onay → canlı (ya da önce gölge etiket, 20+20 sonuç)
+2. Güven kalibrasyonu (Sosnoff POP ↔ gerçekleşen; ABD S3): her girişte puan kaydı zaten var → /performans'a "puan dilimi → gerçek isabet" satırı (bilgi)
+3. Performans metrikleri (ABD S2): faiz üstü getiri, Sharpe/Sortino, birim sermaye getirisi → /performans + site (bilgi)
+4. Atlanan sinyal karnesi (Tendler journal; ABD S4): elenen adayların 10 gün sonrası → hangi süzgeç fırsat kaçırıyor
+5. Slow Stoch(12,3) 20 dönüşü destek yakınında (Stockton; ABD S6) → gölge etiket
+6. SMA200 eğimi yatay = yatay piyasa rejimi (Stockton; ABD S7) → etiket + ölçüm
+7. 2 kapanış onayı kırılımda (Stockton; ABD S5) → deney
+8. MACD histogram zayıflaması gölge çıkışı (ABD S9) → deney
+9. Edge kapısı: son 100 işlemde EV ≤ 0 → yalnız bildirim (canlı karne zaten −0,31R; işlemi durdurmak faiz getirisini bozmaz ama kullanıcı kararı)
+10. Bekleyen eski kararlar: WH (bekle uyarısında limit emir) · S1 (pivot diverjans motoru)
+
+**Beceri önerisi:** `deney` becerisine "kaynak kuralı" kalıbı: dış kaynaktan gelen her kural → SCEN satırı + cfg bayrağı + bu tablo (aynı gün).

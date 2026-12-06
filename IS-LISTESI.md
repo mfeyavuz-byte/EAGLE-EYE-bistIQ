@@ -128,4 +128,11 @@
 - [x] ABD #5 SAT sinyali çıkışı yalnız kapanışa yakın (simülatörle aynı)
 - [x] ABD #7 SAT kartında stop/hedef ters değil (motor, uygulama = bot)
 - [x] ABD #3 komisyon: kullanıcı 2026-12-06 "Hayır, komisyon yok" → eklenmez (kalıcı kural)
-- [ ] ABD #6 başabaş +%2 erken: beR/beCost ölçümü
+- [x] ABD #6 ölçüldü: BE1 (+1R) +61,8/+69,6 ama test %40 ve ters yol DD kötü · BE0 (yok) DD %5,6/%7,4 · BC karışık → hiçbiri iki yolda geçmedi, taban kalır
+
+## 10. istek (2026-12-07)
+- [x] Bazı hisse kartları açılmıyordu: grafik boyut gözlemcisi silinmiş öğeyi okuyordu → HATA ekranı (16/16 kart önizlemede açılıyor, kilit)
+- [x] Telegram Panel: hafta sonu bot yalnız veri/yoklama modunda çalıştığı için kurulmamıştı → iki moda da eklendi
+- [x] XTUMY: grafik dosyası (h_XTUMY) hiç yazılmamıştı + günlük toplu dosyada yoktu → veri modu yazar
+- [x] 15 dk dosyası boştu (m15.json {}) → veri modu boşsa yazar
+- [x] 4 kaynak (Sosnoff/Stockton/Big Short/Tendler) ölçüldü: RR3 · CD5 · LH · BP10 (ONERILER.md)
