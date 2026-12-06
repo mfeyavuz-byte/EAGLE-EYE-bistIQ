@@ -1,6 +1,6 @@
 // 15 dk dosyası (bot/m15.mjs) + gölge etiket kapısı (bot/etiket.mjs): ağsız test
 import * as M from "./m15.mjs";
-import { etiketler, etiketKarne, canliKurallar, VK } from "./etiket.mjs";
+import { etiketler, etiketKarne, canliKurallar, onerilecek, VK } from "./etiket.mjs";
 let ok = 0, bad = 0; const t = (c, m) => { c ? ok++ : (bad++, console.log("✗ " + m)); };
 const T0 = Date.UTC(2026, 11, 1, 7, 0), R = Array.from({ length: 200 }, (_, i) => ({ ts: T0 + i * 9e5 + Math.floor(i / 33) * 864e5, open: 10 + i / 100, high: 10.5 + i / 100, low: 9.5 + i / 100, close: 10.2 + i / 100, volume: 1000 + i }));
 const p = M.pack({ A: R }), u = M.unpack(p, "A");
@@ -14,7 +14,8 @@ const tr = (ek, pnl, i) => ({ sym: "S" + i, entry: 100, exit: 100 + pnl, lot: 10
 const az = [...Array.from({ length: 10 }, (_, i) => tr(["st"], -3, i)), ...Array.from({ length: 10 }, (_, i) => tr([], 1, 100 + i))];
 t(!etiketKarne(az).st.kanit, "az örnekte canlıya geçmez");
 const cok = [...Array.from({ length: VK.n }, (_, i) => tr(["st"], -3, i)), ...Array.from({ length: VK.n }, (_, i) => tr([], 1, 100 + i))], K = etiketKarne(cok);
-t(K.st.kanit && canliKurallar(K).has("st") && !canliKurallar(K, ["st"]).has("st"), "kanıt → canlı · /kural kapat");
+t(K.st.kanit && !canliKurallar(K).has("st") && canliKurallar(K, ["st"]).has("st"), "kanıt tek başına canlı DEĞİL · /kural ac (onay) ile canlı");
+t(onerilecek(K).includes("st") && !onerilecek(K, ["st"]).includes("st") && !onerilecek(K, [], ["st"]).includes("st"), "kanıtlanan kural bir kez önerilir");
 t(!K.k15.kanit, "etiketsiz kural canlı değil");
 const ters = [...Array.from({ length: VK.n }, (_, i) => tr(["st"], 3, i)), ...Array.from({ length: VK.n }, (_, i) => tr([], 1, 100 + i))];
 t(!etiketKarne(ters).st.kanit, "beklenenin tersi yönde canlıya geçmez");

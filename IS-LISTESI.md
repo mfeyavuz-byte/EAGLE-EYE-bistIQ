@@ -147,3 +147,4 @@
 - [x] BEKLEYEN: etiket kapısı · eski src/ · run.mjs bölme · sabah hacim ölçeği · Ocak uzlaştırma hatırlatması
 - [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · deney 3 aylık kayan pencere · erken-olc --tepe/--dip (bilgi katmanı, sıradaki iş)
 - [ ] run.mjs bölme: onay bekliyor
+- [x] Etiket kapısı onaylı akışa çevrildi (kullanıcı: "Onayımla olsun"): kanıt → Telegram önerisi → /kural KOD ac · test 12 ✓
