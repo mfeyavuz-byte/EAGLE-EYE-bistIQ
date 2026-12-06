@@ -1991,6 +1991,9 @@ async function main() {
     let ups = []; try { ups = (await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getUpdates?offset=${off}&timeout=0`, { signal: AbortSignal.timeout(10000) })).json()).result || []; } catch { return; }
     if (ups.some(u => String(u.message?.chat?.id) === String(TG_CHAT) && (u.message?.text || "").startsWith("/"))) { process.env.EAGLE_MODE = "cmd"; await main(); }
     if (ups.length) try { fs.writeFileSync(F, String(ups.at(-1).update_id + 1)); } catch {}
+    /* 2026-12-06: temel veri (F/K, PD/DD, piyasa değeri, 52H, tahvil geçmişi, altın bağı) seans dışında / hafta sonu da günde bir yazılsın — yalnız canlı modda çağrıldığı için hiç yazılmamıştı */
+    { const FD = "/tmp/eagle_fundday", td = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }); let last = ""; try { last = fs.readFileSync(FD, "utf8"); } catch {}
+      if (last !== td && GIST_TOKEN && GIST_ID) { await fundRefresh(); try { fs.writeFileSync(FD, td); } catch {} } }
     return;
   }
   if (process.env.EAGLE_MODE === "live") {   // taramalar arası 5 dk: canlı fiyat dosyası + fiyat alarmları + portföy stop/sert düşüş uyarısı

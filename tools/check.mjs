@@ -13,6 +13,7 @@ for (const h of ["index.html", "bot.html"]) {
 }
 for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f => f.endsWith(".json")).map(f => "bot/" + f)]) { try { JSON.parse(readFileSync(R + f, "utf8")); ok(true, f); } catch (e) { ok(false, f + ": " + e.message); } }
 { const sw = (readFileSync(R + "standalone/sw.js", "utf8").match(/CACHE\s*=\s*['"](feysbot-v\d+)['"]/) || [])[1], bi = (readFileSync(R + "standalone/index.html", "utf8").match(/window\.__BUILD='(feysbot-v\d+)'/) || [])[1];
+  const sv = (readFileSync(R + "standalone/bot.html", "utf8").match(/var SITEV='(feysbot-v\d+)'/) || [])[1]; ok(sv === sw, `site sürüm damgası = sw.js (${sv} / ${sw}) — push sonrası site kendini yeniler`);
   ok(!!sw && sw === bi, `sw.js önbellek sürümü = uygulamanın __BUILD sürümü (${sw} / ${bi}) — farklıysa telefon eski görünümü açar`); }
 // 🔒 KULLANICI KİLİTLERİ (2026-12-06): kullanıcının açıkça istediği ve "değiştirme" dediği kararlar — bozulursa commit edilemez
 { const A = readFileSync(R + "standalone/index.html", "utf8"), S = readFileSync(R + "standalone/bot.html", "utf8");

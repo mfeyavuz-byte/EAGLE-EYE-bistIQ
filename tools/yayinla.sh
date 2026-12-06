@@ -2,7 +2,7 @@
 # Kullanım: tools/yayinla.sh "commit mesajı" ["PROJECT.md notu"]   — sürüm artırır (uygulama/site değiştiyse), tüm testler, commit. Push'u kullanıcı yapar.
 set -e; cd "$(dirname "$0")/.."; J=${JSDOM_DIR:-$HOME/.cache/eagle-jsdom}
 if git status --porcelain standalone | grep -qE "index.html|bot.html"; then o=$(grep -oE "feysbot-v[0-9]+" standalone/sw.js|head -1); v=feysbot-v$(( ${o#feysbot-v} + 1 ))
-  git diff HEAD -- standalone/sw.js | grep -q "^+.*CACHE" || { sed -i '' "s/$o/$v/" standalone/sw.js; sed -i '' "s/window.__BUILD='$o'/window.__BUILD='$v'/" standalone/index.html; echo "sürüm $v"; }; fi
+  git diff HEAD -- standalone/sw.js | grep -q "^+.*CACHE" || { sed -i '' "s/$o/$v/" standalone/sw.js; sed -i '' "s/window.__BUILD='$o'/window.__BUILD='$v'/" standalone/index.html; sed -i '' "s/var SITEV='$o'/var SITEV='$v'/" standalone/bot.html; echo "sürüm $v"; }; fi
 node tools/check.mjs | tail -1
 for t in bot/*.test.mjs; do node "$t" >/tmp/t.log 2>&1 || { echo "FAIL $t"; grep "✗" /tmp/t.log; exit 1; }; done; echo "bot testleri ✓"
 node tools/sw.test.mjs >/tmp/t.log 2>&1 && echo "sw ✓" || { tail -5 /tmp/t.log; exit 1; }

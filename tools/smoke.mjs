@@ -4,12 +4,15 @@ import { readFileSync } from "node:fs";
 const _ann = m => console.log("::error::" + String(m).replace(/\n/g, " | ").slice(0, 900));   // GitHub hata notu (kayıtlar girişsiz görünmüyor)
 process.on("uncaughtException", e => { _ann("yakalanmamış: " + (e?.stack || e)); process.exit(1); }); process.on("unhandledRejection", e => { _ann("yakalanmamış söz: " + (e?.stack || e)); process.exit(1); });
 import { createRequire } from "node:module";
-const { JSDOM, VirtualConsole } = createRequire((process.env.JSDOM_DIR || process.cwd()) + "/")("jsdom");
+const { JSDOM, VirtualConsole, ResourceLoader } = createRequire((process.env.JSDOM_DIR || process.cwd()) + "/")("jsdom");
+// vendor/ kütüphaneleri yerel dosyadan (push öncesi de test edilebilsin)
+class _RL extends ResourceLoader { fetch(u, o) { const m = /\/(vendor\/[\w.-]+\.js)/.exec(u); if (m) { const b = readFileSync(new URL("../standalone/" + m[1], import.meta.url)); const p = Promise.resolve(b); p.abort = () => {}; return p; } return super.fetch(u, o); } }
+const resources = new _RL();
 const html = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), errs = [];
 const vc = new VirtualConsole(); vc.on("jsdomError", e => { const m = String(e?.message || e); if (!/Could not load (link|img)|Not implemented|navigation|Could not parse CSS/i.test(m)) errs.push(m.slice(0, 300)); });
 const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1", t: Date.now(), title: "🔔 Yeni AL", body: "THYAO GÜÇLÜ AL · giriş 314₺ · hedef 330₺", read: false }])]]);
   return { open: async () => ({ match: async k => st.has(k) ? { json: async () => JSON.parse(st.get(k)) } : undefined, put: async (k, r) => st.set(k, await r.text()), delete: async k => st.delete(k) }) }; };
-const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
+const dom = new JSDOM(html, { runScripts: "dangerously", resources, pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
     w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined });   // jsdom AbortSignal ≠ Node AbortSignal   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });

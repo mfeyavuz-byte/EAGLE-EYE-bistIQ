@@ -4,13 +4,16 @@ async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await
   a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '' }); await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
 const CACHE = 'feysbot-v175';
 
+const STATIC = 'eagle-static-1';   // ⚡ 2026-12-06: değişmeyen dosyalar (kütüphane + yazı tipi) — sürüm değişiminde SİLİNMEZ, ilk kurulumda önceden yüklenir
+const STATIC_FILES = ['vendor/react.min.js', 'vendor/react-dom.min.js', 'vendor/lwc.min.js', 'fonts/mona-latin.woff2', 'fonts/mona-latin-ext.woff2'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();
+  e.waitUntil(caches.open(STATIC).then(c => Promise.all(STATIC_FILES.map(f => c.match(f).then(h => h || c.add(f))))).catch(() => {}));
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== INBOX).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== INBOX && k !== STATIC).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -36,6 +39,11 @@ self.addEventListener('fetch', (e) => {
         return r;
       }).catch(() => caches.match(e.request))
     );
+    return;
+  }
+  // ⚡ kütüphane + yazı tipi: kalıcı önbellek (anında)
+  if (u.pathname.includes('/vendor/') || u.pathname.includes('/fonts/')) {
+    e.respondWith(caches.open(STATIC).then(c => c.match(e.request, { ignoreSearch: true }).then(res => res || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; }))));
     return;
   }
   // PNG, ikonlar: CACHE-FIRST

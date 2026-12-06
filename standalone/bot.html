@@ -8,8 +8,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/mona-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'Mona Sans';font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/mona-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Mona Sans';font-style:normal;font-weight:200 900;font-display:swap;src:url(fonts/mona-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
@@ -264,6 +262,8 @@ if(/[?&]gom=1/.test(location.search))$("inb").hidden=true;   /* uygulama içinde
 document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb")){p.hidden=!p.hidden;load2();return}var b=t.closest("[data-inb]");if(b){var k=b.getAttribute("data-inb");if(k==="x")p.hidden=true;else if(k==="all")edit(function(a){return a.map(function(y){y.read=true;return y})}).then(function(a){A=a;draw()});else if(k==="clr"&&confirm("Tüm bildirimler silinsin mi?"))edit(function(){return[]}).then(function(a){A=a;draw()});return}
   var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
 document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
+/* 🔄 2026-12-06: push sonrası site açılınca / öne gelince en son sürüm — yayındaki sw.js sürümü bu sayfanınkinden farklıysa ?v=yeni ile (CDN önbelleğini aşarak) bir kez yenilenir */
+var SITEV='feysbot-v175';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
 })();
 </script>
 </body>
