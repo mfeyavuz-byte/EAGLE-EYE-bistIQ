@@ -1425,3 +1425,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Kritikler K1–K4 + kilitler
 
 - 2026-12-06: 2026-12-06 (4): Hisse Tara karar 15 dk, vade sınıfı günlük; GÜN İÇİ adı; kısa vadeli dönüş kutusu; risk senaryoları ölçüldü (değişiklik yok); kripto motoru; kancalar + live.mjs
+
+- 2026-12-06: 2026-12-06 (5): kripto çıkarıldı (standalone-crypto/ + uygulamadaki ölü kripto sayfaları, -18 KB); kriptoIQ yalnız abd-bot panel/kripto/

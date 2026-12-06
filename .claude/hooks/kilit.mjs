@@ -8,7 +8,7 @@ const newTxt = [x.new_string, x.content, ...(x.edits || []).map(e => e.new_strin
 const oldTxt = [x.old_string, ...(x.edits || []).map(e => e.old_string)].filter(Boolean).join("\n");
 if ((newTxt + cmd).includes("\u{1F916}")) out("deny", "🔒 Robot emojisi kullanıcı tarafından yasaklandı: yerine 🦾 kullan.");
 if (/standalone-yedek-v7\.3/.test(path) || (/standalone-yedek-v7\.3/.test(cmd) && !/^\s*(ls|cat|grep|git (diff|log|status))\b/.test(cmd))) out("deny", "🔒 standalone-yedek-v7.3 klasörüne asla dokunulmaz (kullanıcı kuralı).");
-const ICON = /standalone(-crypto)?\/(apple-touch-icon|icon-\d+|eagle-logo|bist-logo|favicon[\w-]*)\.(png|ico)/;
+const ICON = /standalone\/(apple-touch-icon|icon-\d+|eagle-logo|bist-logo|favicon[\w-]*)\.(png|ico)/;
 const FONT = /Mona Sans|font-family:'Mona|fonts\/|15px\/1\.45/;
 if (["Edit", "Write", "MultiEdit"].includes(t)) {
   if (ICON.test(path)) out("ask", "🔒 Simge kilidi: uygulama simgesi/logo değişecek. Kullanıcı AÇIKÇA istedi mi?");

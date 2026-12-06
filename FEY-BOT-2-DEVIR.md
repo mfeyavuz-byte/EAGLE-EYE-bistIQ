@@ -48,7 +48,7 @@ Push'u ben yaparım: commit'i hazırla, komutu ver.
 |---|---|
 | `standalone/` | **EAGLE EYE: bistIQ**: aktif BIST PWA. Dosyalar: index.html, bot.html (bot sinyalleri sayfası, vade sekmeli), sw.js (`feysbot-v111`), manifest, ikonlar |
 | `src/feybot_src.jsx` | ⚠ ESKİ kaynak (2026-06-15). Derleme için KULLANMA — index.html çok ileride |
-| `standalone-crypto/` | **kriptoIQ**: ayrı kripto botu. 4 sekme, sw `kriptoiq-v2` |
+| ~~`standalone-crypto/`~~ | 2026-12-06 kaldırıldı: kriptoIQ yalnız abd-bot `panel/kripto/`de |
 | `standalone-yedek-v7.3/` | 🔒 DOKUNULMAZ YEDEK |
 | `bot/` | GitHub Actions bulut botu (Telegram, AI TRADER, backtest/sim). Ayrıntı PROJECT.md'de |
 | `PROJECT.md` | Ana doküman: fazlar, "📦 OTURUM PAKETİ", açık işler |

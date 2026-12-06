@@ -8,7 +8,7 @@
 - Endeks tara: `callMCP` → gist eagle_mcp.json, yoksa `_tvScan` (TradingView, haftalık/aylık)
 - PİYASA: `EndeksTara`, `XU30Card` (`_xiTxt`) · VİOP: `ViopTab` (`_viopCodes`, `_temOf`) · Eagle Trader: `t==="sim"`, `TraderVs` (🆚)
 - Sayfalar/menü: `NavBtn` (market, scanner, endeks, viop, bot, sim, bt) · geri `BackBar` + `_pv` · `_openH(sym)` · alt bilgi `AppFoot`
-- Motor: `calcEMA … getSignals` bloğu (= bot/engine.mjs; kripto da aynı blok)
+- Motor: `calcEMA … getSignals` bloğu (= bot/engine.mjs; kripto bu repoda yok, abd-bot panel/kripto/)
 - Güncelleme: `window.__BUILD`, `reloadOnce`; kütüphaneler `vendor/` (sw STATIC önbellek)
 ## standalone/bot.html (site / uygulamada EAGLE SİNYALLERİ + BACKTEST iframe)
 - `render(d)`, `sec()` (ölçüm cümleleri → `MEAS` → BACKTEST), `add(id,label,html,tab)`, `TABS`, `SOLO` (?tab=bt), `liveMark` (canlı fiyat + `[data-lq]`), `sekLoad` (sektör endeksleri), favoriler `favLd`, `SITEV`

@@ -1,53 +1,58 @@
-# EAGLE EYE bistIQ: Beceriler + Öneriler (2026-12-06)
+# EAGLE EYE bistIQ: taze göz önerileri (2026-12-06)
 
-## 1. Beceri listesi (19) · `.claude/skills/`
-| Beceri | Ne zaman | Kısa kod |
+Bu liste kod okumaya ve gist'teki canlı verilere dayanıyor: `feybot_paper.json` ve `eagle_backtest.json`.
+Önceki liste (beceri tablosu ve ilk 5) git'te duruyor: `a0f9783`.
+
+## Önce rakamlar: Eagle Trader'ın kârı nereden geliyor?
+
+| | Canlı (18 Haz – 4 Ara) | Backtest (12 ay, saatlik) |
 |---|---|---|
-| is-plani | Çok maddeli / büyük istek: IS-LISTESI.md, sırayla bitir, kanıt tablosu | ip |
-| kod-inceleme | fix bugs, genel tarama, commit öncesi kontrol | fb |
-| hata-gunlugu | Her düzeltmeden sonra: kök neden → kontrol listesi + check.mjs kilidi | fb |
-| yayinla | Sürüm (sw CACHE = __BUILD = SITEV) + tüm testler + commit; push'u sen yaparsın | yay |
-| uygulama-duzenle | Sıkıştırılmış tek dosya uygulama/site: grep + tam metin değiştirme | |
-| ui-bilesen | Kart, satır, sekme, rozet, renk ve yazı tipi kalıpları | |
-| proje-hafizasi | HARITA.md: özellik → dosya/fonksiyon (keşif yok, token tasarrufu) | |
-| telefon-onizleme | Telefon boyutunda açıp ekran görüntüsüyle doğrulama | tel |
-| canli-durum | "Bot çalışıyor mu, mesaj gelmedi": `node tools/live.mjs` | cd |
-| olcum | Yeni kural: 3 dönem, maliyet sonrası +; değilse "bilgi" | bt |
-| sifir-toplam | Karşı taraf, spread/kayma, stop avı, kalabalık işlem, Kelly | zs |
-| rejim | XU100 / MA200, genişlik, VIX, temkin notları | |
-| paper-denetim | Eagle Trader: işlem, faiz, XU100'e göre fark | pd |
-| portfoy-modelleri | Model portföy, TEMALAR, sektör endeksleri | |
-| indikator-esitle | RSI/MACD/ADX/Bollinger TradingView ile birebir | |
-| telegram | Mesaj şablonu, komutlar | |
-| bildirim-politikasi | Spam yok, acil/kuyruk ayrımı | |
-| veri-kaynaklari | Yahoo/TV/gist, VİOP vade/teminat kuralları | |
-| oneri | Bu liste; ISTEKLER.md (kalıcı kuralların) | on |
+| Toplam | 500.000 → 560.731 (+%12,1) | +%52,7 (XU100 −%1,35) |
+| Nakit faizi | +69.177 | +200.385 (kârın %76'sı) |
+| İşlem kâr/zararı | **−8.353** | +63.305 |
+| trend | 12 işlem, 1 kazanan, −18.090 | 57 işlem, −9.911 |
+| dip | 12 işlem, 1 kazanan, −4.376 | 21 işlem, −11.023 |
+| counter | 7 işlem, 0 kazanan, −11.899 | 45 işlem, **+81.720** |
+| Başabaş (BE) çıkışı | 2 işlem; ALBRK −%5,46, A1CAP −%4,91 | 73 işlem, −25.026 |
 
-**Kancalar** (`.claude/hooks/`): `route.mjs` mesajındaki kelimeden ve kısa koddan doğru beceriyi seçer. `start.mjs` oturum açılınca canlı durumu ve push bekleyen commitleri tek satırda verir. `kilit.mjs` ise robot emojisini reddeder (🦾 kullanılır), yedek klasörü korur, yazı tipine ya da simgeye dokunan her düzenlemede sana sorar. `Stop` kancası her bitişte check.mjs'i çalıştırır.
+**Sonuç:** Canlıda tüm getiri faizden geliyor. Kurulumlu 31 işlemde yalnız 2 kazanan var. Backtest'te de trend ve dip kurulumları zarar ediyor; kârın tamamı counter kurulumundan geliyor. Ayrıca 3 Eylül ile 23 Kasım arasında hiç yeni pozisyon açılmamış.
 
-## 2. Bugün eklenen beceri ve araçlar
-- Yeni beceriler: is-plani, hata-gunlugu, canli-durum, telefon-onizleme, indikator-esitle, rejim, paper-denetim, telegram, portfoy-modelleri, sifir-toplam, oneri (+ISTEKLER.md), proje-hafizasi (+HARITA.md), ui-bilesen.
-- Yeni araçlar ve kilitler: `tools/live.mjs`, üç kanca, CLAUDE.md'de beceri haritası ve kısa kodlar.
-- Hisse Tara ile kart AYNI hesabı kullanır: 15 dk karar, vade sınıfı günlükten.
-- Backtest sekmesi Hisse Tara, MCP ve Eagle'ı ayrı ölçer.
+## En iyi 5
 
-## 3. Öneriler (önce en iyi 5)
-1. **MCP aşırı satım AL'ı Hisse Tara'ya rozet olarak ekle.** Kaynak ölçümünde tek tutarlı kural bu: 5/10 gün ortalaması +%1,55 / +%2,15, 3 dönemde de ✓. Ölçüm hazır; yalnız gösterim kaldı.
-2. **Sıfır toplam süzgeci: açılış ilk 15 dk ve kapanış seansında yeni giriş yok.** Kayma/spread en yüksek o anlarda. `olcum` ile 15 dk veride ölçülmeli.
-3. **Kalabalık işlem cezası.** Hacmi 20 günlük ortalamanın 3 katından fazla olan ve ilk 200'de üst üste 3 gün kalan hissede güveni düşür; karşı tarafta dağıtım olabilir. Önce ölç.
-4. **Kelly/2 ile pozisyon boyu.** Eagle Trader'da kurulum başına isabet ve ödül/risk verisi var: dip ve trend kurulumları negatif, counter kurulumu pozitif. Kurulum bazlı boyut 12 ay simülasyonunda ölçülmeli. Bugün sabit risk artışı (%1,5 / %2) iki yolda tutmadı.
-5. **Kısa vadeli dönüş (TRALT tipi) Telegram'a "bilgi" satırı olarak eklensin.** Karar değiştirmez, 10 gün ufkunda 3 dönem ✓. `bildirim-politikasi` gereği kuyruğa girer, ayrı mesaj olmaz.
+1. **Eagle Trader'da trend ve dip kurulumlarını kapat.** Yalnız counter, VİOP ve kısa vade kalsın.
+   - **Neden:** İki kurulum da hem canlıda hem backtest'te negatif.
+   - **Nasıl ölçülür:** `portfolio-sim.mjs`'e `cfg.setups` beyaz listesi eklenir, 12 ay ve iki yol (saatlik/günlük) koşulur. Test döneminde iki yolda da bugünkü ayarı geçerse canlıya alınır.
+2. **"Faiz hariç işlem getirisi" her yerde ayrı satır olsun.** Uygulama, site, Telegram ve Backtest sekmesi.
+   - **Neden:** XU100 kıyası bugün faizle şişiyor. Örneğin backtest'teki +%54 farkın 39 puanı faiz. Gerçek alfa yalnız işlem kâr/zararıdır.
+   - **Nasıl ölçülür:** Ölçüm gerekmiyor, muhasebe ayrımı. Kıyas ölçütü "XU100 + mevduat" olur.
+3. **Başabaş seviyesi giriş + maliyet olsun (~%0,3) ve etiketi doğru yazsın.**
+   - **Neden:** Bugün "Başabaş (kâr korundu)" yazıp −%5,46'da kapatabiliyor. Fiyat tarama aralığında stopun altına sarkınca o anki fiyattan çıkıyor. Tam girişte çıkış da maliyet yüzünden zaten zarar: backtest'te 73 BE çıkışı −25 bin.
+   - **Nasıl ölçülür:** `beR` / BE ofseti simülatörde denenir. Etiket, gerçek kâr/zarar negatifse "Stop (başabaş seviyesi)" olur.
+4. **Ölçüm yöntemine plasebo tabanı, çoklu test ve hayatta kalma notu eklensin** (`olcum` becerisi).
+   - **Neden:** Kenarı olmayan bir kuralın 3 dönemde de pozitif çıkma şansı ~%12,5. Onlarca kural denendiği için tesadüfen geçen kural kaçınılmaz. Ayrıca 5 yıllık testler bugünkü BIST 100 listesiyle yapılıyor; endeksten düşen hisseler testte yok.
+   - **Nasıl ölçülür:** Her kural, aynı tutma süreli rastgele girişlerin (1000 tekrar) %95 üstünde olmalı. Rapor kaç kural denendiğini de yazar.
+5. **check.mjs'e motor eşitlik kilidi.** `bot/engine.mjs` ve `standalone/index.html` aynı motoru taşımalı (kripto artık abd-bot `panel/kripto/`de).
+   - **Neden:** Bugün üçü birebir aynı, ama bunu koruyan bir kilit yok. Uygulamada değişen bir eşik sessizce botla ayrışabilir; K2 hatası da (Hisse Tara ≠ kart) bu türdendi.
+   - **Nasıl ölçülür:** Kilit; `getSignals`, `enrichData` ve `getHigherTrend` gövdeleri birebir aynı değilse commit'i durdurur.
 
-**Diğerleri**
-- **Varant sekmesi:** hesaplayıcı gizli. Varant ayrı bir sekme olursa şunlar olmalı: dayanak hisse sinyaliyle eşleşen varantlar, kaldıraç, vadeye kalan gün, örtük oynaklık ile 20 günlük gerçekleşen oynaklık farkı (VRP). Veri kaynağı önce `veri-kaynaklari` ile doğrulanmalı.
-- **VİOP pay vadeli grafikleri:** TradingView'de `BIST:<KOD><ay><yıl>` sembolleri var. Yakın vadenin 15 dk grafiği ve spot ile baz farkı tek satırda gösterilebilir (`sifir-toplam`: baz anormalliği).
-- **Oyun teorisi:** stop seviyesini yuvarlak sayıya ve önceki dip/tepenin hemen altına koyma; 0,3 ATR kaydır. Ölçülebilir; stop avı süzgeci olarak denenebilir.
-- **Özkent / Çevik tarzı yorumlar:** bir analistin söylediği kural yazıya dökülür (giriş, çıkış, ufuk) ve `olcum`'dan geçer. Tutarsa "ölçümde tutarlı" etiketiyle girer, tutmazsa girmez.
-- **Video fikirleri (uygulamayı tanıtmak için):** "15 dk karar + günlük vade nasıl çalışır", "Backtest sekmesini okumak", "Eagle Trader neden işlem açmadı (rejim)". Her biri 60 sn ekran kaydı olabilir.
-- **Süreç:** hata günlüğündeki her kök neden için check.mjs kilidi yazılsın (bugün ' — ', kaldırılan öğeler ve sürüm damgası kilitlendi).
+## Motor / bot
+- **3 Eylül – 23 Kasım arası işlem yok denetimi.** Sebep rejim mi (düşüşte en fazla 2 pozisyon ve yalnız dip), yoksa cron gecikmesi mi? `paper-denetim` ile gün gün ayrılmalı. Bot durduysa canlı karne o dönemi kapsamıyor.
+- **Kurulum sigortası.** Bir kurulum son 20 işlemde kâr faktörü < 1 ise otomatik "izleme"ye alınsın: sinyal görünür, kağıt hesap işlem açmaz. Counter canlıda 7/0; örnek küçük ama izlenmeli. Ölçüm: simülatörde kural açık/kapalı.
+- **BIST tatil takvimi.** `gate.mjs` yalnız hafta sonunu biliyor. VİOP vadesinde "tatiller hariç tutulmaz" notu var; ay sonu bir bayrama denk gelirse vade günü yanlış hesaplanır. Arife günleri yarım gün olduğu için gün sonu özeti ve vade saatini de etkiler. Tek dosyada `holidays` listesi, gate ve VİOP ortak kullanır.
+- **Stop dolumu gerçekçiliği.** Backtest'te stop, stop fiyatından mı, yoksa boşluklu açılışta açılış fiyatından mı doluyor, kontrol edilmeli. Canlı −%12'lik SL'ler (PSGYO, ANELE, SMRTG) %8 tavanından önceye ait, ama boşluk riski sürüyor.
 
-## 4. Yeni oturuma geçiş: görüşüm
-Bu oturum çok uzadı ve bağlam iki kez özetlendi. Yeni oturum **daha hızlı ve daha ucuz olur**, bir şey de kaybolmaz:
-- Her şey repoda: CLAUDE.md (beceri haritası), IS-LISTESI.md (açık ve kapalı işler), `.claude/skills/oneri/ISTEKLER.md` (kalıcı kuralların), `.claude/skills/proje-hafizasi/HARITA.md` (kod haritası), PROJECT.md (sürüm notları), `FEY-BOT-2-DEVIR.md`.
-- `start.mjs` kancası açılışta canlı durumu ve bekleyen push'u yazar, okunacak dosyaları hatırlatır. Hafıza dosyaları (`~/.claude/.../memory`) yeni oturuma otomatik yüklenir.
-- Öneri: önce iki `git push` komutunu çalıştır, sonra yeni oturumu aç ve "cd" yaz (canlı durum). Ardından işini yaz.
+## Uygulama
+- **Eagle Trader'da kurulum karnesi.** Her kurulum için tek satır: işlem sayısı, isabet, kâr faktörü, faiz hariç ₺. Tablo yukarıdaki gibi.
+- **Backtest sekmesinde canlı ve backtest yan yana.** Aynı kurulumun canlı sonucu backtest'ten belirgin kötüyse "sapma" rozeti gösterilsin; bu aşırı uyum (overfit) uyarısıdır.
+
+## Site
+- Aynı iki satır: faiz hariç getiri ve canlı/backtest sapması. Kağıt hesap kıyası "XU100 + mevduat" olsun.
+
+## Telegram
+- **Haftalık karne:** Cuma gün sonu özetine tek satır, ayrı mesaj değil (`bildirim-politikasi`). Satır: haftanın işlem kâr/zararı (faiz hariç), en iyi ve en kötü kurulum.
+
+## Beceri / süreç
+- **Yeni beceri `karne`:** "Eagle Trader neden kazanıyor/kaybediyor" sorusu için tek komut. Kâr/zararı faiz, kurulum ve çıkış türüne böler; canlıyı backtest'le kıyaslar. Bugün bu hesabı elle yaptım; araç olursa her hafta 1 dakika sürer.
+- **`olcum` güncellemesi:** plasebo tabanı, denenen kural sayısı, hayatta kalma notu (madde 4).
+- **`veri-kaynaklari` içine BIST tatil listesi:** her yıl başında bir kez güncellenir.
+- **Önceki listeden açık kalanlar:** MCP aşırı satım rozeti, açılış/kapanış giriş süzgeci, kalabalık işlem cezası, Kelly/2 boyutlama. Bu dördü 1. maddeden sonra yeniden ölçülmeli, çünkü kurulum karışımı değişince sonuçları da değişir.
