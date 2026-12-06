@@ -22,5 +22,9 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
     ok(md5("standalone/fonts/mona-latin.woff2") === "344f39e54a04fc7d3bc8f7afba9b3b37" && md5("standalone/fonts/mona-latin-ext.woff2") === "42920ef1539a2f13c0c84b0d6e01f0ef"
       && /font:400 15px\/1\.45 'Mona Sans'/.test(A) && /font:15px\/1\.45 "Mona Sans"/.test(S) && !/fontWeight:(800|900)|font-weight:(800|900)/.test(A + S),
       "kilit: yazı tipi ABD / The New Money ile birebir (Mona Sans Google değişken dosyası, gövde 15px/1.45 400, en çok 700 kalınlık)"); }
-  ok(!/\u{1F916}|\\u\{1F916\}|\\uD83E\\uDD16/u.test(A + S), "kilit: 🤖 emojisi hiçbir yerde yok (kullanıcı istemiyor)"); }
+  ok(!/\u{1F916}|\\u\{1F916\}|\\uD83E\\uDD16/u.test(A + S), "kilit: 🤖 emojisi hiçbir yerde yok (kullanıcı istemiyor)");
+  // 2026-12-06 kullanıcı kaldırttı / istedi — geri gelmesin
+  ok(!/Borsa MCP ·|MCP · BIST\/Kripto|Borsa MCP taraması|React\.createElement\(KarsilastirPanel|React\.createElement\(VarCalc|alfabetik · günlük değişim|vade fark etmez|BIST 200\+ \\xB7|beklenen: gün ±|"ORB: "/.test(A) && !/Bot sürümü "\+|Site\/uygulama v9/.test(S), "kilit: kaldırılan öğeler geri gelmedi (MCP atıfları, karşılaştır, varant, ORB, beklenen hareket, sürüm satırı…)");
+  ok(/Bu uygulamada yer alan bilgiler, yatırım tavsiyesi değildir\./.test(A) && /<title>EAGLE EYE: bistIQ<\/title>/.test(A) && /label:"BACKTEST"/.test(A) && /label:"FAVORİLER"|"FAVORİLER"\+/.test(A) && /Value\.Traded/.test(A), "kilit: alt bilgi metni · sekme başlığı · BACKTEST sekmesi · ana sayfa FAVORİLER · üst bant hacim ilk 200");
+  ok(!/ — /.test(A.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "")), "kilit: uygulama metinlerinde ' — ' yok (':' ya da ',')"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

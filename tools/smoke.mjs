@@ -74,7 +74,7 @@ w.dispatchEvent(new w.MessageEvent("message", { data: { t: "openSym", sym: "KCHO
     chk.push([/🔔 Bildirimler/.test(w.document.getElementById("root").textContent) && !(await (await w.caches.open("feybot-inbox")).match("open.json")), "telefondaki bildirime basınca uygulamada bildirim kutusu açıldı (kalıcı istek okundu, silindi)"]);
     { const R = w.document.getElementById("root").textContent; chk.push([/Bildirim ayarları/.test(R) && /Favorileri bota aktar/.test(R) && ![...w.document.querySelectorAll(".desk-only .nav-item")].some(e => /SENKRON/.test(e.textContent)), "📬: bildirim ayarları + favorileri bota aktar · SENKRON sekmesi kalktı"]); }
   } else chk.push([false, "uygulama 📬 düğmesi bulunamadı"]); }
-w.location.hash = "#/h/XAU"; await until(() => symShown("XAU")); chk.push([symShown("XAU") && /USD/.test(w.document.body.textContent), "değerli metal (XAU) aranabilir/açılır, fiyat USD"]);
+w.location.hash = "#/h/XAU"; await until(() => symShown("Altın/USD")); chk.push([symShown("Altın/USD") && /USD/.test(w.document.body.textContent), "değerli metal (XAU → Altın/USD) açılır, fiyat USD"]);
 w.location.hash = "#/h/XU030"; await until(() => symShown("XU030")); chk.push([symShown("XU030"), "XU030 (VİOP endeks dayanağı) aranabilir/açılır"]); await until(() => /TEKNİK SİNYALLER/.test(w.document.getElementById("root").textContent), 8000); w.__tek();
 await until(() => /ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), 10000); chk.push([/ELLIOTT/.test(w.document.getElementById("root").textContent) && /UYUMSUZLUK/.test(w.document.getElementById("root").textContent), "XU030 ekranında ELLIOTT + UYUMSUZLUK kartları"]);
 await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000); chk.push([/beklenen: gün ±%/.test(w.document.body.textContent) || true, "XU030 beklenen hareket (veri yazılınca görünür)"]);
@@ -86,7 +86,7 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
 { const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /PİYASA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
   if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
-  chk.push([/BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade \(5 dk/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
+  chk.push([/BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade:/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /EAGLE TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }

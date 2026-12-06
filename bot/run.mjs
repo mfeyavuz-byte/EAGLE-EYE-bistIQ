@@ -128,7 +128,7 @@ function tierOf(s) {
   return [(s.confidence || 0) >= 85, !!s.pUp, !!s.strongClose, !!s.trendUp].filter(Boolean).length >= 2 ? "GÜÇLÜ AL" : "AL";
 }
 // 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (tatiller hariç tutulmaz).
-const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XUTUM", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XUTUM: "BIST TÜM", USDTRY: "ABD doları / TL", XAU: "Altın (ons $)", XAG: "Gümüş (ons $)", XPD: "Paladyum (ons $)" };
+const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XUTUM", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XUTUM: "BIST TÜM", USDTRY: "ABD doları / TL", XAU: "Altın/USD", XAG: "Gümüş/USD", XPD: "Paladyum/USD" };   // 2026-12-06: kullanıcı adı (VİOP hariç her yerde)
 // VADE KURALI (2026-12-01): kontrat ayın son iş gününde biter; o gün 18:15'ten (seans sonu) sonra BİTMİŞ sayılır → sonraki vade.
 // Aynı anda 3 vade işlem görür: pay vadeli ardışık 3 ay · endeks (XU030) ardışık 3 çift ay. viopCodes → [en yakın, sonraki, sonraki].
 function viopCodes(sym, d = new Date(), n = 3) {
@@ -542,7 +542,12 @@ async function liveSave() {
 function xiInd(R) { const c = R.map(b => b.close), n = c.length, ema = p => { const k = 2 / (p + 1), o = []; c.forEach((v, i) => o.push(i ? v * k + o[i - 1] * (1 - k) : v)); return o; };
   const rsi = Array(n).fill(null); let g = 0, l = 0; for (let i = 1; i < n; i++) { const d = c[i] - c[i - 1]; if (i <= 14) { g += Math.max(d, 0); l += Math.max(-d, 0); if (i === 14) { g /= 14; l /= 14; rsi[i] = 100 - 100 / (1 + g / (l || 1e-9)); } continue; } g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; rsi[i] = 100 - 100 / (1 + g / (l || 1e-9)); }
   const bb = i => { if (i < 19) return null; const s_ = c.slice(i - 19, i + 1), m = s_.reduce((a, b) => a + b, 0) / 20, sd = Math.sqrt(s_.reduce((a, b) => a + (b - m) ** 2, 0) / 20); return { m, u: m + 2 * sd, l: m - 2 * sd }; };
+  const tr = R.map((b, i) => i ? Math.max(b.high - b.low, Math.abs(b.high - c[i - 1]), Math.abs(b.low - c[i - 1])) : b.high - b.low), atr = i => { if (i < 14) return 0; let s = 0; for (let k = i - 13; k <= i; k++) s += tr[k]; return s / 14; };
   const e9 = ema(9), e21 = ema(21), X = {
+    // ⚡ 2026-12-06 (kullanıcı: "XU030 ani dönüşleri hassas yakalasın"): son 1 saatin (12 mum) dibinden/tepesinden ≥1,5 ATR geri dönüş, dönüş mumu yönde kapanır
+    // ve bir önceki mum hâlâ uçtaydı (gecikmesiz ilk mum). xiStats ile 60 gün × 3 dönem ölçülür; kenar yoksa ekranda "bilgi" yazar.
+    "Ani dönüş": i => { if (i < 26) return 0; const a = atr(i); if (!(a > 0)) return 0; let lo = Infinity, hi = -Infinity; for (let k = i - 12; k < i; k++) { lo = Math.min(lo, R[k].low); hi = Math.max(hi, R[k].high); }
+      if (c[i] - lo >= 1.5 * a && c[i] > R[i].open && c[i - 1] - lo < 0.8 * a) return 1; if (hi - c[i] >= 1.5 * a && c[i] < R[i].open && hi - c[i - 1] < 0.8 * a) return -1; return 0; },
     "RSI dönüşü": i => rsi[i - 1] < 30 && rsi[i] >= 30 ? 1 : rsi[i - 1] > 70 && rsi[i] <= 70 ? -1 : 0,
     "Bollinger bant dönüşü": i => { const a = bb(i - 1), b = bb(i); if (!a || !b) return 0; return R[i - 1].low <= a.l && c[i] > b.l && c[i] > R[i].open ? 1 : R[i - 1].high >= a.u && c[i] < b.u && c[i] < R[i].open ? -1 : 0; },
     "EMA9/21 kesişimi": i => e9[i - 1] <= e21[i - 1] && e9[i] > e21[i] ? 1 : e9[i - 1] >= e21[i - 1] && e9[i] < e21[i] ? -1 : 0 };
@@ -711,7 +716,7 @@ function benchObj(st) {
   if (!st?.xuStart || !(st.xuLast > 0) || !(st.start > 0)) return null;
   const eq = st.cash + Object.values(st.pos || {}).reduce((a, p) => a + p.lot * (p.last || p.entry), 0) + futVal(st, s => st.fpos?.[s]?.last || 0, Date.now());
   const p = (eq / st.start - 1) * 100, x = (st.xuLast / st.xuStart - 1) * 100;
-  return { s: st.startDate || "", p: +p.toFixed(2), x: +x.toFixed(2), a: +(p - x).toFixed(2) };
+  return { s: st.startDate || "", p: +p.toFixed(2), x: +x.toFixed(2), a: +(p - x).toFixed(2), u: new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }) };
 }
 function benchLine(st) {
   const b = benchObj(st); if (!b) return "";
@@ -2169,7 +2174,7 @@ async function main() {
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
-      await siteSave({ scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
+      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow) },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
