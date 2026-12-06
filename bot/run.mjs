@@ -849,7 +849,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const cfg = { beR: null, sigExitDip: true, failExit: false, weakExit: true, bearMode: "dip", short: false, shortRevOnly: false, avoidWeak: false,
     beCost: false, mergeStats: false, rmR: false, noRrUp: false, stopCard: false, waitHint: false, sigClose: true, rsCap: false, caSkip: true,   /* 2026-12-06 ABD: sigClose + caSkip simülatörde tabanla birebir (simülatör zaten kapanışta çıkar, verisi düzeltilmiş) → canlı simülatöre eşitlendi · rsCap iki yolda tutmadı (+58,7 / +41,1) kapalı */   // 2026-12-06 DENEYLER (simülatörde ölçülür; canlıya ancak iki yolda da tabanı geçerse): başabaş = giriş + maliyet · yarım satış birleşik istatistik · risk çarpanı ort. R · skordan rr/upside çıkar · kart stopu/hedefi · motorun "bekle" uyarısına limit emir   // 2026-11-22 SAATLİK simülasyon: dip + zayıflama çıkışı iki yolda da eski kodu geçti; lider karışıktı → geri alındı
     ...LIVE_FLAGS, ...((_test && _test.cfg) || {}) };
-  const tag = ["beCost", "mergeStats", "rmR", "noRrUp", "stopCard", "waitHint"].filter(k => cfg[k]).join(",") || undefined;   // açık deney bayrakları → pozisyon etiketi (karne bayrak bazlı izler)
+  const tag = ["beCost", "mergeStats", "rmR", "noRrUp", "stopCard", "waitHint", "minRR"].filter(k => cfg[k]).join(",") || undefined;   // açık deney bayrakları → pozisyon etiketi (karne bayrak bazlı izler)
   const atClose = !_test || _test.isClose !== false;   // simülatör gün içi noktalarda false verir
   // zayıflama çıkışı simülasyondaki gibi KAPANIŞA YAKIN değerlendirilir (17:30 sonrası; gün içi kısmi hacimle erken tetiklenmesin)
   const nearClose = _test ? atClose : (() => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value >= 1050; })();
@@ -1008,7 +1008,9 @@ ${karneSatir(k, _ekK[k])}
 ${ETIKET[k].yon < 0 ? "Bu etiketli hisseye yeni giriş yapılmaz." : "Bu etiketli aday sıralamada öne alınır."}
 Kapatmak için: /kural ${k} kapat`); }
   if (cfg.caSkip) candidates = candidates.filter(s => !s.ca);
-  if (cfg.minRR) candidates = candidates.filter(s => (s.rr || 0) >= cfg.minRR);   /* Stockton 3:1 deneyi */
+  if (cfg.minRR) candidates = candidates.filter(s => (s.rr || 0) >= cfg.minRR);
+  if (!_test) for (const b of BAYR.acik || []) if (!(st.flagSeen || []).includes(b.bayrak)) { st.flagSeen = [...(st.flagSeen || []), b.bayrak];   /* onaylı canlı bayrak: bir kez bildir */
+    await qMsg(st, "🚦 Canlı kural", `🚦 CANLI KURAL AÇILDI: ${b.sen}${b.bayrak === "minRR" ? ` · Eagle Trader yalnız R:R ≥ ${b.deger} sinyale girer` : ""}\nBeklenti (12 ay simülatör): getiri ${b.beklenti?.getiri || "?"} · en büyük düşüş ${b.beklenti?.dd || "?"}\nGeri alma: ${b.geriAl?.n || 20} işlemde ort. R < ${b.geriAl?.avgR ?? "?"} → kapatılır`); }   /* Stockton 3:1 deneyi */
   if (cfg.slCool) { const lim = Date.parse(today) - cfg.slCool * 864e5; candidates = candidates.filter(s => !(st.trades || []).some(t => t.sym === s.sym && t.reason === "SL" && Date.parse(t.close) >= lim)); }   /* Tendler intikam kilidi: stoptan sonra N gün aynı hisse yok */   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
   candidates = candidates
     .map(s => ({ ...s, _score: (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)

@@ -1,5 +1,22 @@
 {
  "_not": "🚦 CANLI BAYRAKLAR (canliya-al becerisi, 2026-12-06): kullanıcı onayıyla açılan Eagle Trader değişiklikleri. run.mjs runPaper cfg'si bunları okur (simülatördeki B de aynı). Her kayıtta beklenti (deney çıktısı) ve ÖNCEDEN yazılmış geri alma ölçütü olur; karne açıldıktan sonraki pozisyonları bayrağa göre izler. Bayrağı kapatmak = kaydı 'kapali'ya taşımak.",
- "acik": [],
+ "acik": [
+  {
+   "bayrak": "minRR",
+   "deger": 3,
+   "sen": "RR3",
+   "acilis": "2026-12-07",
+   "beklenti": {
+    "getiri": "+51,6% / +48,2% (taban +45,4 / +41,7)",
+    "dd": "%1,6 / %1,4 (taban %3,8 / %4,1)",
+    "netPoz": "+275₺ / +32₺ (taban −86 / −122)"
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al'"
+  }
+ ],
  "kapali": []
 }

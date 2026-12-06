@@ -1445,3 +1445,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: 9. istek: menü düğmesi, XTUMY bot dosyası, ABD düzeltmeleri 1/2/5/7 (sigClose+caSkip canlı, simülatörde taban aynı; rsCap kapalı)
 
 - 2026-12-07: 10. istek: kart hatası (ResizeObserver), Panel/XTUMY/m15 veri modunda, 4 kaynak + ABD #6 deneyleri (canlı değişmedi)
+
+- 2026-12-07: RR3 canlıya alındı (bayraklar.json minRR=3). Simülatör tabanı B artık RR3'ü taşır.

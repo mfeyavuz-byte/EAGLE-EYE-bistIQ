@@ -136,3 +136,4 @@
 - [x] XTUMY: grafik dosyası (h_XTUMY) hiç yazılmamıştı + günlük toplu dosyada yoktu → veri modu yazar
 - [x] 15 dk dosyası boştu (m15.json {}) → veri modu boşsa yazar
 - [x] 4 kaynak (Sosnoff/Stockton/Big Short/Tendler) ölçüldü: RR3 · CD5 · LH · BP10 (ONERILER.md)
+- [x] RR3 (yalnız R:R ≥ 3) CANLI · kullanıcı onayı 2026-12-07 · bot/bayraklar.json · geri alma: 20 işlemde ort. R < −0,31

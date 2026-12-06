@@ -6,7 +6,7 @@ let fail = 0;
 const ok = (c, m) => { if (c) console.log("  ✓ " + m); else { console.log("  ✗ " + m); fail++; } };
 const today = new Date().toISOString().slice(0, 10);
 const old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, confidence: 75, target1: x.tp ?? null, stopLoss: x.sl ?? null, dip: x.dip ?? 0, htf: x.htf ?? "YUKARI", rs: x.rs ?? 3, rr: x.rr ?? 2, atr: x.atr ?? null, avgVol: x.avgVol ?? 1e6, secStrong: false });
+const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, confidence: 75, target1: x.tp ?? null, stopLoss: x.sl ?? null, dip: x.dip ?? 0, htf: x.htf ?? "YUKARI", rs: x.rs ?? 3, rr: x.rr ?? 3,   /* 2026-12-07: canlı minRR=3 (RR3) → test adayları eşikte */ atr: x.atr ?? null, avgVol: x.avgVol ?? 1e6, secStrong: false });
 
 // ---------- SENARYO 1: normal rejim — kapama + zaman-stopu + pyramiding + açma ----------
 console.log("SENARYO 1 (normal rejim):");
@@ -22,8 +22,8 @@ console.log("SENARYO 1 (normal rejim):");
     sig("WINR", "AL", 112, { sl: 95, tp: 120, atr: 2 }),   // kazanan + AL → pyramid
     sig("STOPX", "NÖTR", 77),                               // stop'un altı → SL
     sig("DEADX", "NÖTR", 50.2),                             // yatay → zaman-stopu
-    sig("NEWA", "AL", 50, { sl: 48, tp: 56, atr: 1, rr: 2 }),
-    sig("NEWB", "AL", 20, { sl: 19, tp: 22, atr: 0.5, rr: 2 }),
+    sig("NEWA", "AL", 50, { sl: 48, tp: 56, atr: 1, rr: 3 }),
+    sig("NEWB", "AL", 20, { sl: 19, tp: 22, atr: 0.5, rr: 3 }),
   ];
   const st = await runPaper(signals, 14000, false, { state, forceTrading: true });
   ok(st && st.pos, "runPaper çöküşsüz döndü");
@@ -107,5 +107,11 @@ console.log("SENARYO 6 (zayıflama çıkışı):");
   ok(!!(await go({ signal: "AL", ma20: 50, volR: 1.5, rs: -8 })), "o gün AL sinyali varsa zayıflama sayılmaz");
 }
 
+{ // RR3 canlı bayrağı: R:R < 3 aday alınmaz, ≥ 3 alınır
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+  const st = await runPaper([sig("LOWRR", "AL", 50, { rr: 2, atr: 1 }), sig("HIRR", "AL", 50, { rr: 3.2, atr: 1 })], 14000, false,
+    { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] }, forceTrading: true });
+  ok(!st.pos.LOWRR && !!st.pos.HIRR, "RR3: R:R 2 alınmadı, R:R 3,2 alındı");
+}
 console.log(fail ? `\n❌ ${fail} ASSERT BAŞARISIZ` : "\n✅ TÜM ENTEGRASYON TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);
