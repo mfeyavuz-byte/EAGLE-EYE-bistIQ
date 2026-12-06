@@ -1,0 +1,5 @@
+{
+ "_not": "🚦 CANLI BAYRAKLAR (canliya-al becerisi, 2026-12-06): kullanıcı onayıyla açılan Eagle Trader değişiklikleri. run.mjs runPaper cfg'si bunları okur (simülatördeki B de aynı). Her kayıtta beklenti (deney çıktısı) ve ÖNCEDEN yazılmış geri alma ölçütü olur; karne açıldıktan sonraki pozisyonları bayrağa göre izler. Bayrağı kapatmak = kaydı 'kapali'ya taşımak.",
+ "acik": [],
+ "kapali": []
+}

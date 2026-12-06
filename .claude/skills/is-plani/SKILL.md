@@ -9,7 +9,8 @@ description: EAGLE EYE bistIQ'da çok maddeli / büyük her istekte (mega mesaj,
 4. Sıra: kullanıcıyı en çok kızdıran (görünür hata) → kritik → küçük metin işleri (toplu, tek betik) → motor (ölçerek) → süreç.
 5. Benzer metin silme/değiştirmeleri TEK python betiğinde topla (`rep(a,b,n)` sayım kontrollü); React öğesi silmek için `tools/rmel.py` (`end_of`).
 6. Her grup sonunda: `node tools/check.mjs` + duman testi → `tools/yayinla.sh "mesaj"` (commit). Push'u kullanıcı yapar.
-7. Bitişte **kanıt tablosu**: madde · ne yapıldı · commit · doğrulama (test/ölçüm sayısı). Yapılamayan varsa açıkça yaz.
+7. **Kapanış rutini (kullanıcı 2026-12-06, her büyük işte kendiliğinden, sormadan):** commit öncesi `fb` (kod-inceleme: değişen dosyalar + kuru tarama) → `cd` (`node tools/live.mjs`) → kısa beceri önerisi (oneri: yalnız bu işte yaşanan sürtünmeden, kanıtlı, en fazla 3; önceki listeleri tekrar etme) ONERILER.md'ye → hepsi AYNI commit'te (ONERILER.md, BEKLEYEN.md dahil; çalışma ağacında commit edilmemiş dosya bırakma).
+8. Bitişte **kanıt tablosu**: madde · ne yapıldı · commit · doğrulama (test/ölçüm sayısı). Yapılamayan varsa açıkça yaz.
 Token: dosyayı baştan okuma (grep/`ff.py`), aynı yeri iki kez okuma, ara rapor kısa.
 
 ## Kalıcılık (2026-12-06)

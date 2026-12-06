@@ -1,58 +1,91 @@
-# EAGLE EYE bistIQ: taze göz önerileri (2026-12-06)
+# Beceri geliştirme önerileri (2026-12-06, 5. istekten sonra)
 
-Bu liste kod okumaya ve gist'teki canlı verilere dayanıyor: `feybot_paper.json` ve `eagle_backtest.json`.
-Önceki liste (beceri tablosu ve ilk 5) git'te duruyor: `a0f9783`.
-
-## Önce rakamlar: Eagle Trader'ın kârı nereden geliyor?
-
-| | Canlı (18 Haz – 4 Ara) | Backtest (12 ay, saatlik) |
-|---|---|---|
-| Toplam | 500.000 → 560.731 (+%12,1) | +%52,7 (XU100 −%1,35) |
-| Nakit faizi | +69.177 | +200.385 (kârın %76'sı) |
-| İşlem kâr/zararı | **−8.353** | +63.305 |
-| trend | 12 işlem, 1 kazanan, −18.090 | 57 işlem, −9.911 |
-| dip | 12 işlem, 1 kazanan, −4.376 | 21 işlem, −11.023 |
-| counter | 7 işlem, 0 kazanan, −11.899 | 45 işlem, **+81.720** |
-| Başabaş (BE) çıkışı | 2 işlem; ALBRK −%5,46, A1CAP −%4,91 | 73 işlem, −25.026 |
-
-**Sonuç:** Canlıda tüm getiri faizden geliyor. Kurulumlu 31 işlemde yalnız 2 kazanan var. Backtest'te de trend ve dip kurulumları zarar ediyor; kârın tamamı counter kurulumundan geliyor. Ayrıca 3 Eylül ile 23 Kasım arasında hiç yeni pozisyon açılmamış.
+Bu listenin her maddesi bu oturumda yaşanan bir sorundan çıktı, kanıtı yanında yazıyor. Önceki listeler git'te: `a0f9783`, `86c56a5` öncesi.
+Hepsi kurallarına uyuyor: trade mantığını kendi başına değiştirmiyor, ölçüp soruyor, API anahtarı istemiyor, uygulama gist'e yazmıyor.
 
 ## En iyi 5
 
-1. **Eagle Trader'da trend ve dip kurulumlarını kapat.** Yalnız counter, VİOP ve kısa vade kalsın.
-   - **Neden:** İki kurulum da hem canlıda hem backtest'te negatif.
-   - **Nasıl ölçülür:** `portfolio-sim.mjs`'e `cfg.setups` beyaz listesi eklenir, 12 ay ve iki yol (saatlik/günlük) koşulur. Test döneminde iki yolda da bugünkü ayarı geçerse canlıya alınır.
-2. **"Faiz hariç işlem getirisi" her yerde ayrı satır olsun.** Uygulama, site, Telegram ve Backtest sekmesi.
-   - **Neden:** XU100 kıyası bugün faizle şişiyor. Örneğin backtest'teki +%54 farkın 39 puanı faiz. Gerçek alfa yalnız işlem kâr/zararıdır.
-   - **Nasıl ölçülür:** Ölçüm gerekmiyor, muhasebe ayrımı. Kıyas ölçütü "XU100 + mevduat" olur.
-3. **Başabaş seviyesi giriş + maliyet olsun (~%0,3) ve etiketi doğru yazsın.**
-   - **Neden:** Bugün "Başabaş (kâr korundu)" yazıp −%5,46'da kapatabiliyor. Fiyat tarama aralığında stopun altına sarkınca o anki fiyattan çıkıyor. Tam girişte çıkış da maliyet yüzünden zaten zarar: backtest'te 73 BE çıkışı −25 bin.
-   - **Nasıl ölçülür:** `beR` / BE ofseti simülatörde denenir. Etiket, gerçek kâr/zarar negatifse "Stop (başabaş seviyesi)" olur.
-4. **Ölçüm yöntemine plasebo tabanı, çoklu test ve hayatta kalma notu eklensin** (`olcum` becerisi).
-   - **Neden:** Kenarı olmayan bir kuralın 3 dönemde de pozitif çıkma şansı ~%12,5. Onlarca kural denendiği için tesadüfen geçen kural kaçınılmaz. Ayrıca 5 yıllık testler bugünkü BIST 100 listesiyle yapılıyor; endeksten düşen hisseler testte yok.
-   - **Nasıl ölçülür:** Her kural, aynı tutma süreli rastgele girişlerin (1000 tekrar) %95 üstünde olmalı. Rapor kaç kural denendiğini de yazar.
-5. **check.mjs'e motor eşitlik kilidi.** `bot/engine.mjs` ve `standalone/index.html` aynı motoru taşımalı (kripto artık abd-bot `panel/kripto/`de).
-   - **Neden:** Bugün üçü birebir aynı, ama bunu koruyan bir kilit yok. Uygulamada değişen bir eşik sessizce botla ayrışabilir; K2 hatası da (Hisse Tara ≠ kart) bu türdendi.
-   - **Nasıl ölçülür:** Kilit; `getSignals`, `enrichData` ve `getHigherTrend` gövdeleri birebir aynı değilse commit'i durdurur.
+### 1. `deney`: simülatör kararını tek komuta bağla
+- **Neden:**
+  - 8 senaryoyu iki yolda koşup tabanla elle kıyaslamak bu oturumun en uzun işiydi.
+  - WH ve pivot diverjans, ters yolun test diliminde tabanın çok az altında kaldı (%15,82 ve %15,66, taban %15,95). Bu fark gürültü mü, gerçek mi, bunu bilen bir ölçü yok; karar gözle verildi.
+  - `portfolio-sim.mjs` denediği senaryoyu kural defterine yazmıyor, yani kural sayımı eksik kalıyor.
+- **Ne yapar:** `tools/deney.mjs --sen=WH` komutuyla:
+  - Taban ve aday iki yolda, önbellekten paralel koşar (bugün tek tek ~6 dk).
+  - Sabit ölçütlerle ✓/✗ tablosu basar: toplam getiri, test %40, max DD, faiz engeli sonrası net ₺/poz, plasebo yüzdeliği.
+  - **Günlük getirilerden eşli bootstrap** yapar: "aday tabanı %X olasılıkla geçiyor".
+  - Sonucu `kural-defteri.json`'a yazar.
+  - Canlı bayrağa asla dokunmaz; çıktının son satırı sana sorulacak tek cümledir.
+- **Bitti sayılır:** WH ve S1 için "geçme olasılığı" çıkar. Marjinal karar gözle değil sayıyla verilir.
 
-## Motor / bot
-- **3 Eylül – 23 Kasım arası işlem yok denetimi.** Sebep rejim mi (düşüşte en fazla 2 pozisyon ve yalnız dip), yoksa cron gecikmesi mi? `paper-denetim` ile gün gün ayrılmalı. Bot durduysa canlı karne o dönemi kapsamıyor.
-- **Kurulum sigortası.** Bir kurulum son 20 işlemde kâr faktörü < 1 ise otomatik "izleme"ye alınsın: sinyal görünür, kağıt hesap işlem açmaz. Counter canlıda 7/0; örnek küçük ama izlenmeli. Ölçüm: simülatörde kural açık/kapalı.
-- **BIST tatil takvimi.** `gate.mjs` yalnız hafta sonunu biliyor. VİOP vadesinde "tatiller hariç tutulmaz" notu var; ay sonu bir bayrama denk gelirse vade günü yanlış hesaplanır. Arife günleri yarım gün olduğu için gün sonu özeti ve vade saatini de etkiler. Tek dosyada `holidays` listesi, gate ve VİOP ortak kullanır.
-- **Stop dolumu gerçekçiliği.** Backtest'te stop, stop fiyatından mı, yoksa boşluklu açılışta açılış fiyatından mı doluyor, kontrol edilmeli. Canlı −%12'lik SL'ler (PSGYO, ANELE, SMRTG) %8 tavanından önceye ait, ama boşluk riski sürüyor.
+### 2. `canliya-al`: onaylanan değişikliği canlıya al, geri alma ölçütünü baştan yaz
+- **Neden:**
+  - Şu an 6 bayrak kapalı, 2'si onayını bekliyor.
+  - Onay versen bile, canlıda işe yarayıp yaramadığını anlayacak bir düzen yok.
+  - Uzlaştırma gösterdi ki canlı ve simülatör işlem işlem eşleşmiyor (36'ya 0). Bu yüzden kıyas ancak dağılım düzeyinde yapılabilir.
+- **Ne yapar:** Onay gelince şunları yapar:
+  - Bayrağı açar ve o tarihten sonraki işlemlere etiket koyar (`cfg: "WH"`).
+  - PROJECT.md'ye not ve kural defterine satır ekler.
+  - **Geri alma ölçütünü önceden kaydeder.** Örnek: "ilk 20 pozisyonun ortalama R'si simülatör dağılımının alt %10'unun altındaysa kapatmayı öner".
+  - `karne` bayraklı işlemleri ayrıca gösterir.
+- **Bitti sayılır:** her canlı değişikliğin "ne zaman açıldı, ne bekleniyordu, şu an nerede" satırı karnede görünür.
 
-## Uygulama
-- **Eagle Trader'da kurulum karnesi.** Her kurulum için tek satır: işlem sayısı, isabet, kâr faktörü, faiz hariç ₺. Tablo yukarıdaki gibi.
-- **Backtest sekmesinde canlı ve backtest yan yana.** Aynı kurulumun canlı sonucu backtest'ten belirgin kötüyse "sapma" rozeti gösterilsin; bu aşırı uyum (overfit) uyarısıdır.
+### 3. `kenar-haritasi`: kenarın nerede olduğunu her ay yeniden ölç
+- **Neden:** Bu oturumun en önemli bulguları:
+  - Günlük AL'ın hiçbir puan diliminde kenarı yok.
+  - SAT tarafı tutarlı: 60+ puan 10 günde XU100'e göre ortalama +%2,02, plasebonun 99. yüzdeliği.
+  - Eagle'da en yüksek puan dilimi en kötü sonucu veriyor: R −0,07, en düşük dilim +0,20.
+  - Bu bilgi bugün yalnız benim çıktı dosyamda duruyor.
+- **Ne yapar:**
+  - Aylık backtest koşusunda puan → isabet tablosunu ve özellik katkısını yeniler. `karne`, src-backtest ve feat zaten var; yalnız birleştirir.
+  - Sıralama tersine dönerse işaret koyar.
+  - Ölçüme değer adayları `deney`e senaryo olarak önerir. Örnek: "SAT puanı 60+ olan hisseyi Eagle almasın", "puan yerine er + kırılım ile sırala".
+  - Kendisi hiçbir kuralı değiştirmez.
+- **Bitti sayılır:** "kenar nerede" sorusunun cevabı tek ekranda, aylık ve tarihli.
 
-## Site
-- Aynı iki satır: faiz hariç getiri ve canlı/backtest sapması. Kağıt hesap kıyası "XU100 + mevduat" olsun.
+### 4. Bekleyen kararlar: oturum açılışında göster
+- **Neden:**
+  - WH ve S1 onayı şu an yalnız bu sohbette ve benim hafıza notumda duruyor.
+  - FEY-BOT-3-DEVIR.md'nin "Açık işler" bölümü eski listeyi gösteriyor.
+  - Bu oturumda sohbet iki kez özetlendi. Kararlar kaybolmaya en açık yerde.
+- **Ne yapar:**
+  - `BEKLEYEN.md` dosyası tutar. Her karar tek satır: ne, kanıt rakamı, hangi tarihten beri bekliyor.
+  - Açılış kancası (`start.mjs`) bunu canlı durum satırının altına basar.
+  - `yayinla` commit'te "onay bekliyor" diye işaretlenen maddeyi oraya ekler.
+- **Bitti sayılır:** yeni oturumun ilk satırı "2 karar bekliyor: WH, pivot diverjans" olur.
 
-## Telegram
-- **Haftalık karne:** Cuma gün sonu özetine tek satır, ayrı mesaj değil (`bildirim-politikasi`). Satır: haftanın işlem kâr/zararı (faiz hariç), en iyi ve en kötü kurulum.
+### 5. `uzlastir` 2. sürüm: sonucu değil kararı uzlaştır
+- **Neden:**
+  - Canlıda 36, simülatörde 37 pozisyon var; eşleşen sıfır.
+  - Bot, site dosyasına kod sürümünü (`GITHUB_SHA`) zaten yazıyor, ama işlem kayıtları sürüm taşımıyor.
+  - Bu yüzden fark kod değişikliğinden mi, veriden mi, tarama saatinden mi geliyor, bugün ayırt edilemiyor.
+- **Ne yapar:**
+  - Her işleme `ver` (commit) alanı ekler.
+  - Her tarama gününün ilk 5 adayını puanlarıyla küçük bir gist dosyasına yazar (bot yazar, uygulama yazmaz).
+  - `uzlastir` iki şeyi kıyaslar: "canlının 1. adayı simülatörde kaçıncıydı" ve "aynı commit'te aynı gün aynı seçim yapılır mıydı".
+  - İşlem mantığına dokunmaz, yalnız kayıt ekler.
+- **Bitti sayılır:** 1 ay sonra eşleşmeyen her işlem kod, veri ya da zamanlama diye sınıflanır.
 
-## Beceri / süreç
-- **Yeni beceri `karne`:** "Eagle Trader neden kazanıyor/kaybediyor" sorusu için tek komut. Kâr/zararı faiz, kurulum ve çıkış türüne böler; canlıyı backtest'le kıyaslar. Bugün bu hesabı elle yaptım; araç olursa her hafta 1 dakika sürer.
-- **`olcum` güncellemesi:** plasebo tabanı, denenen kural sayısı, hayatta kalma notu (madde 4).
-- **`veri-kaynaklari` içine BIST tatil listesi:** her yıl başında bir kez güncellenir.
-- **Önceki listeden açık kalanlar:** MCP aşırı satım rozeti, açılış/kapanış giriş süzgeci, kalabalık işlem cezası, Kelly/2 boyutlama. Bu dördü 1. maddeden sonra yeniden ölçülmeli, çünkü kurulum karışımı değişince sonuçları da değişir.
+## Diğerleri
+
+- **`evren-arsivi`:**
+  - **Neden:** Geçmiş evren düzeltmesi yalnız bugün listede olan 607 hisse içinde çalışıyor. Borsadan çıkmış hisseler 5 yıllık testlerde hâlâ yok; düzeltilen ~7 puan farkın bir kısmı. Bot her hafta o haftanın ilk 200'ünü ve çıkan hisseleri gist'e kaydederse, bundan sonraki ölçümler gerçekten o günün evreniyle yapılır.
+  - **Maliyet:** dosya başına birkaç KB.
+- **`motor-degistir`:**
+  - **Neden:** Motor değişikliği iki dosyada aynı anda yapılmak zorunda. Kilit bu oturumda bir etiket farkını yakaladı, ama bot motorunu ben elle yeniden ürettim.
+  - **Ne yapar:** `tools/motor-esitle.mjs` uygulamadaki motordan `bot/engine.mjs`'i otomatik üretir. Sıra: sinyal düzeyi `olcum`, ardından `deney`.
+- **Tatil bekçisi:**
+  - **Neden:** `tatil.json`'da 2027 taslak.
+  - **Ne yapar:** Kasımdan itibaren gelecek yıl eksik ya da doğrulanmamışsa `live.mjs` ve açılış kancası uyarı verir. BIST takvimi yayımlayınca tek satır işaretlenir.
+- **`atif.mjs` testi:**
+  - **Neden:** Yarım satış birleştirme, R ve faiz engeli hesabı artık karne ve simülatörün temeli, ama ağsız testi yok.
+  - **Ne yapar:** `bot/atif.test.mjs` yazılır, `yayinla` bunu da koşar.
+
+## Bilerek önermediklerim
+Haftalık Telegram karnesi, Kelly boyutlama, açılış/kapanış giriş yasağı ve kalabalık işlem cezası önceki listede vardı. `deney` kurulmadan bunları yeniden önermek, aynı elle kıyaslamayı tekrar etmek olur. `deney` kurulunca her biri tek komutla ölçülür.
+
+## Kapanış önerileri (6. istekten sonra, 2026-12-06)
+Durum: yukarıdaki 9 öneri kuruldu (deney, canliya-al, kenar-haritasi, BEKLEYEN.md, uzlastir 2, evren arşivi, motor-esitle, tatil bekçisi, atif testi).
+1. **deney'e kayan pencere:** WH ve S1'in ikisi de yalnız "ters yol test %40" ölçütünde düştü. Tek bir 100 günlük dilim kararı belirliyor. 3 aylık kayan pencerelerde "B'yi kaç pencerede geçti" satırı tek dilime bağımlılığı kaldırır.
+2. **Taban kimliği:** bir bayrak canlıya alınınca simülatördeki B değişir. Kural defterine her deneyin hangi B'ye (bayraklar.json + commit) karşı ölçüldüğü yazılmalı, yoksa eski kayıtlar yanlış okunur.
+3. **uzlastir 2 hatırlatması:** aday kaydı bugün başladı; ~20 işlem günü sonra (Ocak 2027 başı) ilk karar uzlaştırması koşulmalı. BEKLEYEN.md'ye tarihli satır.

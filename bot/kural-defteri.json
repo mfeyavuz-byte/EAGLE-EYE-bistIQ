@@ -270,6 +270,18 @@
    "ad": "Simülatör E: + BC + MS + RR + WH birlikte",
    "kaynak": "bot/portfolio-sim.mjs",
    "tarih": "2026-11/12"
+  },
+  {
+   "ad": "sim: WH",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "≈ normal · getiri +51.64% (B +45.44) ✓ · test %40 +14.11% (B +13.38) ✓  | ters · getiri +50.80% (B +41.65) ✓ · test %40 +15.82% (B +15.95) ✗ "
+  },
+  {
+   "ad": "sim: B@kok",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-06",
+   "sonuc": "≈ normal · getiri +53.78% (B +45.44) ✓ · test %40 +14.95% (B +13.38) ✓  | ters · getiri +49.47% (B +41.65) ✓ · test %40 +15.66% (B +15.95) ✗ "
   }
  ]
 }

@@ -1429,3 +1429,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: 2026-12-06 (5): kripto çıkarıldı (standalone-crypto/ + uygulamadaki ölü kripto sayfaları, -18 KB); kriptoIQ yalnız abd-bot panel/kripto/
 
 - 2026-12-06: 5. istek: geçmiş evrenle yeni taban B +%45,44 / +%41,65 (sabit listeyle +%52,74 idi). Ölçülen bayraklar canlıda kapalı: BC/MS/RR/NS/KS/E reddedildi; WH (bekle → limit emir) ve pivot diverjans motoru iki yolda toplamda tabanı geçti, ters yol test diliminde hafif altında → kullanıcı onayı bekleniyor. Uzlaştırma: canlı 36 / sim 37 poz, birebir eşleşme yok. Eylül-Kasım boşluğu simde de var (rejim, cron değil).
+
+- 2026-12-06: 6. istek: deney aracı WH ≈ (geçme olasılığı %82/%86, test %71/%50) ve pivot diverjans ≈ (%98/%94, ters test %7) → ikisi de BEKLEYEN.md'de onay bekliyor; canlı trade mantığı değişmedi.

@@ -5,4 +5,9 @@ const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3
 const j = await fetch(`${G}eagle_signals.json?t=${Date.now()}`, { signal: AbortSignal.timeout(4e3) }).then(r => r.json()).catch(() => null);
 const ts = j?.ts || j?.scan?.ts || j?.t, age = ts ? Math.round((Date.now() - (ts < 1e12 ? ts * 1e3 : ts)) / 60e3) + " dk" : "?";
 const head = sh("git rev-parse --short HEAD"), ahead = sh("git rev-list --count @{u}..HEAD"), dirty = sh("git status --porcelain -- bot standalone tools | wc -l").trim();
+import { readFileSync } from "node:fs";
+const bek = (() => { try { return readFileSync(new URL("../../BEKLEYEN.md", import.meta.url), "utf8").split("\n").filter(l => l.startsWith("- [ ]")).map(l => l.slice(6).split(" · ")[0]); } catch { return []; } })();
+const tat = await import(new URL("../../tools/tatil-bekci.mjs", import.meta.url)).then(m => m.tatilUyari()).catch(() => "");
 console.log(`Canlı: sinyal ${age} önce · yerel ${head}${+ahead ? ` · ${ahead} commit push bekliyor (kullanıcı: git push)` : ""}${+dirty ? ` · ${dirty} dosya commit edilmedi` : ""} · Önce oku: FEY-BOT-3-DEVIR.md, IS-LISTESI.md, .claude/skills/proje-hafizasi/HARITA.md, .claude/skills/oneri/ISTEKLER.md`);
+if (bek.length) console.log(`⏳ ${bek.length} karar bekliyor (BEKLEYEN.md): ${bek.join(" · ")}`);
+if (tat) console.log(tat);

@@ -2,7 +2,8 @@
 // Yarım kâr satışı + kalanı TEK pozisyon sayılır (bot/atif.mjs). Yalnız OKUR: gist'e/Telegram'a yazmaz, anahtar gerekmez.
 // Kullanım: node tools/karne.mjs [--dosya=feybot_paper.json] [--json]
 import { readFileSync } from "node:fs";
-import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } from "../bot/atif.mjs";
+import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne } from "../bot/atif.mjs";
+import BAYR from "../bot/bayraklar.json" with { type: "json" };
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
 const F = arg("dosya");
@@ -25,4 +26,5 @@ for (const [k, v] of Object.entries(X).sort((a, b) => a[1].pnl - b[1].pnl)) cons
 const be = M.filter(m => m.reason === "BE" && m.pnl < 0); if (be.length) console.log(`  ⚠ başabaş çıkışı olup ZARARLA kapanan: ${be.map(m => `${m.sym} ${tl(m.pnl)}`).join(", ")} (fiyat stopun altından geçti / bot o sırada çalışmıyordu)`);
 if (Object.keys(FT).length) { console.log("\nÖzellik katkısı (girişteki değer 3 dilim → ort. R; puanlamayı değiştirmez):"); for (const [k, v] of Object.entries(FT)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${f2(x.avgR)}`).join(" · ")); }
 else console.log("\nÖzellik katkısı: en az 9 pozisyon gerekir.");
+const BK = bayrakKarne(M, BAYR.acik || []); console.log("\nCanlı bayraklar (canliya-al): " + (BK.length ? "" : "açık bayrak yok (tüm deneyler kapalı)")); for (const b of BK) console.log(`  ${b.bayrak} · ${b.acilis}'den beri ${b.n} poz · ort. R ${f2(b.avgR)}` + (b.beklenti != null ? ` (beklenti ${f2(b.beklenti)}, geri alma eşiği ${b.esik != null ? f2(b.esik) : "?"})` : "") + ` → ${b.durum}`);
 const op = Object.entries(st.pos || {}); if (op.length) console.log("\nAçık: " + op.map(([s, p]) => `${s} (${p.setup}, ${p.date})`).join(" · "));

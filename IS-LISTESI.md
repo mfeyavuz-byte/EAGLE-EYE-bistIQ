@@ -75,3 +75,16 @@
 - [x] B1. Beceri `karne` (K/Z: faiz · kurulum · çıkış; yarım satışlar birleşik) → tools/karne.mjs + beceri (kısa kod kr)
 - [x] B2. Beceri `uzlastir` (A5) → tools/uzlastir.mjs + beceri (kısa kod uz)
 - [x] B3. `olcum` güncellemesi: plasebo tabanı, kural sayımı, faiz engeli, hayatta kalma notu → olcum SKILL yeniden yazıldı
+
+## 6. istek (2026-12-06) · ONERILER.md'deki 9 beceri + fb + cd + kapanış rutini · trade mantığı değişmez
+- [x] D1. `deney`: tools/deney.mjs (taban + aday, iki yol paralel, karar tablosu, eşli bootstrap, kural defterine yazar)
+- [x] D2. `canliya-al`: onaylı bayrak → canlı; bot/bayraklar.json (beklenti + geri alma ölçütü), işlemlere bayrak etiketi, karne izler
+- [x] D3. `kenar-haritasi`: tools/kenar.mjs (puan → isabet + özellik katkısı + ters dönme işareti + deney adayları)
+- [x] D4. Bekleyen kararlar: BEKLEYEN.md + açılış kancası basar
+- [x] D5. `uzlastir` 2: işlemlere `ver` (commit), günlük ilk 5 aday kaydı, karar uzlaştırması
+- [x] D6. Evren arşivi: haftalık ilk 200 gist'e (eagle_uni_hist.json, READ_FAILED korumalı)
+- [x] D7. `motor-degistir`: tools/motor-esitle.mjs (bot motorunu uygulamadan üretir)
+- [x] D8. Tatil bekçisi: Kasım'dan itibaren gelecek yıl eksik/doğrulanmamışsa live.mjs + açılış kancası uyarır
+- [x] D9. bot/atif.test.mjs (yayinla zaten bot/*.test.mjs koşar)
+- [x] D10. fb (kod inceleme) + cd (canlı durum)
+- [x] D11. Kapanış rutini: her büyük iş sonunda fb + cd + kısa beceri önerisi otomatik (is-plani + route); ONERILER.md commit'e girer

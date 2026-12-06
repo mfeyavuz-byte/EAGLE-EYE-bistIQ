@@ -12,7 +12,7 @@ export function mergeTrades(trades, pos = {}) {
     const k = keyOf(t);
     if (!t.fut && pos[t.sym] && pos[t.sym].date === t.open) continue;   // kalanı hâlâ açık
     let m = g.get(k);
-    if (!m) { m = { id: k, sym: t.sym, fut: !!t.fut, setup: t.setup || "?", open: t.open, close: t.close, pnl: 0, lot: 0, notional: 0, parts: 0, reasons: [], reason: t.reason, risk: t.risk || null, feat: t.feat || null }; g.set(k, m); }
+    if (!m) { m = { id: k, sym: t.sym, fut: !!t.fut, setup: t.setup || "?", open: t.open, close: t.close, pnl: 0, lot: 0, notional: 0, parts: 0, reasons: [], reason: t.reason, risk: t.risk || null, feat: t.feat || null, tag: t.tag || null, ver: t.ver || null }; g.set(k, m); }
     m.pnl += t.pnl || 0; m.lot += t.lot || 0; m.notional += (t.lot || 0) * (t.entry || 0); m.parts++;
     m.reasons.push(t.reason);
     if (String(t.close || "") >= String(m.close || "")) { m.close = t.close; m.reason = t.reason; }   // son parça = kapanış sebebi
@@ -64,6 +64,13 @@ export function featKarne(merged, keys = ["conf", "er", "preMom", "rs", "dip", "
     out[k] = parts.map(p => ({ n: p.length, lo: p[0].feat[k], hi: p.at(-1).feat[k], avgR: p.reduce((a, m) => a + rOf(m), 0) / p.length }));
   }
   return out;
+}
+
+// Canlı bayrak karnesi (canliya-al): açılıştan sonraki, bayrağı taşıyan pozisyonlar → n, ort. R; geri alma ölçütü (p10) ile kıyas.
+// Ölçüt ancak n ≥ min (varsayılan 20) olunca hüküm verir; öncesi "izleniyor".
+export function bayrakKarne(merged, acik = []) {
+  return acik.map(b => { const L = merged.filter(m => !m.fut && m.open >= b.acilis && String(m.tag || "").split(",").includes(b.bayrak)), n = L.length, avgR = n ? L.reduce((a, m) => a + rOf(m), 0) / n : 0, min = b.geriAl?.n || 20, esik = b.geriAl?.avgR;
+    return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
 }
 
 // Birleşik pozisyon istatistiği (isabet, PF, beklenti) — perfStats'ın pozisyon bazlı hali

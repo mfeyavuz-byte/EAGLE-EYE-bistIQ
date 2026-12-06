@@ -14,6 +14,10 @@ const KISA = {
   ip: ["büyük istek: iş planı", "is-plani"],
   kr: ["Eagle Trader kâr/zarar atfı", "karne"],
   uz: ["canlı ↔ simülatör uzlaştırması", "uzlastir"],
+  dn: ["trade değişikliği deneyi (iki yol, taban kıyası)", "deney"],
+  ca: ["onaylı değişikliği canlıya al / izle", "canliya-al"],
+  kh: ["kenar haritası (puan → isabet, özellik katkısı)", "kenar-haritasi"],
+  md: ["motor değişikliği (uygulama = bot)", "motor-degistir", "olcum", "deney"],
 };
 const KUR = [
   [/fix|bug|hata|bozuk|çalışmıyor|düzelt|genel tarama|uyum kontrol|son kontrol/, ["kod-inceleme", "hata-gunlugu"]],
@@ -25,6 +29,10 @@ const KUR = [
   [/eagle trader|paper|kağıt hesap|faiz işlen|portföy performans/, ["paper-denetim"]],
   [/karne|kâr nereden|kar nereden|faiz hariç|kurulum kaybet|nakitten iyi|başabaş/, ["karne"]],
   [/uzlaştır|uzlastir|simülatör canlı|canlıyla tutuyor|backtest.{0,20}güven/, ["uzlastir"]],
+  [/deney|senaryo|tabanı geç|gürültü mü|simülatörde dene|simülatörde ölç/, ["deney"]],
+  [/canlıya al|bayrağı aç|bayrağı kapat|geri al(ma)? ölçüt|onaylıyorum|onay veriyorum/, ["canliya-al"]],
+  [/kenar nerede|kenar harita|puan işe yarıyor|hangi özellik/, ["kenar-haritasi"]],
+  [/motoru değiştir|motor değiş|diverjans|getsignals|enrichdata|puan formül|motor eşitliği/, ["motor-degistir"]],
   [/rejim|\bvix\b|temkin|radar|düşüş rejimi|ma200/, ["rejim"]],
   [/tradingview|indikatör|\brsi\b|macd|\badx\b|bollinger/, ["indikator-esitle"]],
   [/model portföy|tema|sektör endeks|hareketli/, ["portfoy-modelleri"]],

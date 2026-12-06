@@ -173,10 +173,10 @@ for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") 
     for (const t of T) { const k = t.reason || "?"; ex[k] = ex[k] || { n: 0, pnl: 0 }; ex[k].n++; ex[k].pnl += t.pnl || 0; }
     const out = { ts: Date.now(), from: days[0], to: days.at(-1), gun: days.length, yol: HOURLY ? "saatlik" : "günlük", start: START, son: Math.round(r.eq), g: +g.toFixed(2), x: +x.toFixed(2), fark: +(g - x).toFixed(2),
       dd: +p.maxDD.toFixed(1), n: p.n, isabet: +p.winR.toFixed(0), pf: isFinite(p.pf) ? +p.pf.toFixed(2) : null, beklenti: Math.round(p.expc), faiz: Math.round(r.st.intEarned || 0), faizOran: 39,
-      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), kurulum: setupStats(T), cikis: ex, evren: EVREN, ...(() => { const M = mergeTrades(T, r.st.pos), h = hurdle(M); return { poz: posStats(M), kurulumR: setupKarne(M), engel: h && { notional: Math.round(h.notional), gun: +h.hold.toFixed(1), islem: Math.round(h.pnl), faiz: Math.round(h.cost), net: Math.round(h.net) }, plasebo: placebo(M) }; })(), notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
+      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), kurulum: setupStats(T), cikis: ex, evren: EVREN, ...(() => { const M = mergeTrades(T, r.st.pos), h = hurdle(M); return { poz: posStats(M), feat: featKarne(M), kurulumR: setupKarne(M), engel: h && { notional: Math.round(h.notional), gun: +h.hold.toFixed(1), islem: Math.round(h.pnl), faiz: Math.round(h.cost), net: Math.round(h.net) }, plasebo: placebo(M) }; })(), notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
     writeFileSync(J, JSON.stringify(out)); console.log("Backtest JSON yazıldı:", J); } }
 { const F = (ARGS.find(a => a.startsWith("--islemler=")) || "").slice(11);   // uzlaştırma için: ilk senaryonun işlemleri (tools/uzlastir.mjs okur)
-  if (F) { const r = res[0]; writeFileSync(F, JSON.stringify({ id: r.id, from: days[0], to: days.at(-1), evren: EVREN, trades: r.st.trades, pos: r.st.pos, intEarned: r.st.intEarned || 0, eq: r.eq })); console.log("İşlem dökümü yazıldı:", F); } }
+  if (F) { const r = res[0]; writeFileSync(F, JSON.stringify({ id: r.id, from: days[0], to: days.at(-1), evren: EVREN, trades: r.st.trades, pos: r.st.pos, aday: r.st.aday || {}, intEarned: r.st.intEarned || 0, eq: r.eq })); console.log("İşlem dökümü yazıldı:", F); } }
 if (OZET) {   // haftalık Telegram özeti: yalnız BUGÜNKÜ KOD
   const r = res[0], p = perfStats(r.st), g = (r.eq / START - 1) * 100, x = (xu1 - xu0) / xu0 * 100;
   console.log(`${days[0]} → ${days.at(-1)} · ${HOURLY ? "saatlik" : "günlük"} yol${REV ? " (ters)" : ""}`);
@@ -219,10 +219,13 @@ function placebo(M, reps = 1000) {   // aynı günlerde, o haftanın evreninden 
   means.sort((a, b) => a - b); return { real: real * 100, p50: means[reps >> 1] * 100, p95: means[Math.floor(reps * 0.95)] * 100, pct: Math.round(means.filter(x => x < real).length / reps * 100), n: L.length };
 }
 console.log("\nPozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):");
+const DX = [];   // --deney=dosya: tools/deney.mjs için senaryo başına günlük sermaye + özet (karar tablosu ve eşli bootstrap)
 for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStats(M), h = hurdle(M), pl = placebo(M), K = setupKarne(M);
+  DX.push({ id: r.id, label: r.label, eq: r.eq, log: (r.st.equityLog || []).map(e => [e.d, e.eq]), poz: p, engel: h, plasebo: pl });
   console.log(`  ${r.id}: ${p.n} poz · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · ort. R ${p.avgR.toFixed(2)}` + (h ? ` · ort. pozisyon ${fmt(h.notional)}₺ × ${h.hold.toFixed(1)} gün · işlem ${fmt(h.pnl)}₺ − faiz engeli ${fmt(h.cost)}₺ = ${h.net >= 0 ? "+" : ""}${fmt(h.net)}₺/poz` : "")
     + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
   console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }
+{ const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yol: REV ? "ters" : "normal", evren: EVREN, start: START, sen: DX })); }
 if (ARGS.includes("--feat")) { const r = res[0], F = featKarne(mergeTrades(r.st.trades, r.st.pos)); console.log(`\nÖzellik katkısı (${r.id}, pozisyonlar 3 dilim → ort. R; puanlamayı değiştirmez):`);
   for (const [k, v] of Object.entries(F)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${x.avgR >= 0 ? "+" : ""}${x.avgR.toFixed(2)}`).join(" · ")); }
 console.log(`\nAğ sızıntısı (simülasyon sırasında dış istek): ${leaks} ${leaks ? "✗" : "✓"}`);

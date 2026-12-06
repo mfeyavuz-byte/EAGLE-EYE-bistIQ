@@ -22,8 +22,11 @@ import SECTORS from "./sectors.json" with { type: "json" };
 import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
 import { pathToFileURL } from "node:url";
-import { isHoliday, closeMin } from "./gate.mjs";
-import { mergeTrades, riskMultR, posStats } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı   // 🗓 BIST tatil takvimi (bot/tatil.json)
+import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
+import { mergeTrades, riskMultR, posStats } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı
+import BAYR from "./bayraklar.json" with { type: "json" };   // canliya-al: onaylı bayraklar
+const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
+const LIVE_FLAGS = Object.fromEntries((BAYR.acik || []).map(b => [b.bayrak, b.deger ?? true]));   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
 
 const TG_TOKEN = process.env.TG_TOKEN || "";
 const TG_CHAT  = process.env.TG_CHAT  || "";
@@ -687,7 +690,13 @@ async function histSave() {
     for (const [n, f] of Object.entries(files)) { const s = n.slice(2, -5); if (EX.has(s) || EXTRA.includes(s) || /^(XU|ALTIN$|OPT)/.test(s)) continue; const d = JSON.parse(f.content).d, k = d?.c?.length || 0; if (k < 25) continue; let t = 0; for (let i = k - 20; i < k; i++) t += d.c[i] * (d.v[i] || 0); V.push([s, t / 20]); }
     const cur = await gistGet("eagle_uni.json", null);
     if (V.length >= 250 && cur !== READ_FAILED && (!cur?.d || Date.now() - cur.d > 6 * 864e5)) { const list = V.sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0]);
-      await gistPut({ "eagle_uni.json": { content: JSON.stringify({ d: Date.now(), kural: "20g ort. işlem hacmi ilk 200, fon krizi hariç (GESAN/EUPWR istisna)", list }) } }); console.log(`Tarama evreni tazelendi: ${list.length} hisse (hacim esaslı)`); } } catch (e) { console.error("Evren:", e.message); }
+      await gistPut({ "eagle_uni.json": { content: JSON.stringify({ d: Date.now(), kural: "20g ort. işlem hacmi ilk 200, fon krizi hariç (GESAN/EUPWR istisna)", list }) } }); console.log(`Tarama evreni tazelendi: ${list.length} hisse (hacim esaslı)`);
+      // 🗄️ EVREN ARŞİVİ (2026-12-06): haftanın ilk 200'ü tarihli saklanır → ileride ölçümler o günün GERÇEK evreniyle (borsadan çıkanlar dahil) yapılır.
+      // Okunamazsa (READ_FAILED) YAZILMAZ: arşiv asla boş sanılıp ezilmez. Geçen haftanın listesinde olup bu hafta verisi gelmeyen hisse "cikan"a yazılır.
+      const ar = await gistGet("eagle_uni_hist.json", null);
+      if (ar !== READ_FAILED) { const A = ar && ar.w ? ar : { w: {}, cikan: {} }, gun = new Date().toISOString().slice(0, 10), son = Object.keys(A.w).sort().at(-1), var_ = new Set(Object.keys(files).map(n => n.slice(2, -5)));   /* verisi hiç gelmeyen = çıkan (hariç listesine alınan sayılmaz) */ A.cikan = A.cikan || {};
+        for (const x of (son ? A.w[son] : [])) if (!var_.has(x) && !A.cikan[x]) A.cikan[x] = gun;
+        A.w[gun] = list; await gistPut({ "eagle_uni_hist.json": { content: JSON.stringify(A) } }); } } } catch (e) { console.error("Evren:", e.message); }
   const names = Object.keys(files); if (names.length < 100) { console.log(`⚠ Grafik verisi: yalnız ${names.length} hisse — yazılmadı.`); return false; }
   if (!ptr.hist) { const r = await fetch("https://api.github.com/gists", { method: "POST", headers: H, signal: AbortSignal.timeout(60000), body: JSON.stringify({ public: false, description: "EAGLE EYE — hisse başına grafik verisi", files: { "_oku.txt": { content: "EAGLE EYE: h_<SEMBOL>.json = günlük 260 + haftalık 5y + aylık tüm zamanlar + 15 dk son 5 seans" } } }) });
     if (!r.ok) { console.error("Grafik gist'i oluşturulamadı: HTTP " + r.status); return false; } ptr = { ...ptr, hist: (await r.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); }
@@ -760,7 +769,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   // (beR: başabaşı +%2 yerine ilk riskin (2×ATR) katında yap · sigExitDip:false → dip kurulumunu SAT sinyali kapatmaz).
   const cfg = { beR: null, sigExitDip: true, failExit: false, weakExit: true, bearMode: "dip", short: false, shortRevOnly: false, avoidWeak: false,
     beCost: false, mergeStats: false, rmR: false, noRrUp: false, stopCard: false, waitHint: false,   // 2026-12-06 DENEYLER (simülatörde ölçülür; canlıya ancak iki yolda da tabanı geçerse): başabaş = giriş + maliyet · yarım satış birleşik istatistik · risk çarpanı ort. R · skordan rr/upside çıkar · kart stopu/hedefi · motorun "bekle" uyarısına limit emir   // 2026-11-22 SAATLİK simülasyon: dip + zayıflama çıkışı iki yolda da eski kodu geçti; lider karışıktı → geri alındı
-    ...((_test && _test.cfg) || {}) };
+    ...LIVE_FLAGS, ...((_test && _test.cfg) || {}) };
+  const tag = ["beCost", "mergeStats", "rmR", "noRrUp", "stopCard", "waitHint"].filter(k => cfg[k]).join(",") || undefined;   // açık deney bayrakları → pozisyon etiketi (karne bayrak bazlı izler)
   const atClose = !_test || _test.isClose !== false;   // simülatör gün içi noktalarda false verir
   // zayıflama çıkışı simülasyondaki gibi KAPANIŞA YAKIN değerlendirilir (17:30 sonrası; gün içi kısmi hacimle erken tetiklenmesin)
   const nearClose = _test ? atClose : (() => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()); return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value >= 1050; })();
@@ -841,7 +851,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       const half = Math.floor(ps.lot / 2);
       const pnl = +((cur - ps.entry) * half).toFixed(0), pnlPct = +(pct * 100).toFixed(2);
       st.cash += half * cur;
-      st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: half, pnl, pnlPct, open: ps.date, close: today, reason: "TP-yarı", setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0 });
+      st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: half, pnl, pnlPct, open: ps.date, close: today, reason: "TP-yarı", setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0, ver: ps.ver, tag: ps.tag });
       ps.lot -= half; ps.partial = true; ps.tp = +(cur * 1.05).toFixed(2);   // kalan için hedefi yukarı taşı
       closed.push(`💰 ${sym} YARI KÂR @ ${cur}₺ · +%${pnlPct} (${pnl >= 0 ? "+" : ""}${pnl}₺) · kalan ${ps.lot} lot trailing'de`);
       continue;
@@ -864,7 +874,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       const label = { SL: "Zarar Durdur", BE: "Başabaş (kâr korundu)", TS: "Trailing Stop", SIG: "SAT sinyali", TP: "Hedef", ZAMAN: "Ölü para (zaman stopu)", FAIL: "Başarısız kırılım", WEAK: "Zayıflama", KISA: "Kısa vade süresi doldu" }[reason];
       const pnl = +((cur - ps.entry) * ps.lot).toFixed(0), pnlPct = +(pct * 100).toFixed(2);
       st.cash += ps.lot * cur;
-      st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: ps.lot, pnl, pnlPct, open: ps.date, close: today, reason, setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0 });
+      st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: ps.lot, pnl, pnlPct, open: ps.date, close: today, reason, setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0, ver: ps.ver, tag: ps.tag });
       delete st.pos[sym];
       const lab = reason === "BE" && pnl < 0 ? "Başabaş stopu: fiyat stopun altından geçti" : label;   // "kâr korundu" yalnız gerçekten kâr/sıfırsa
       closed.push(`${pct >= 0 ? "📈" : "📉"} ${sym} @ ${cur}₺ · ${lab} · K/Z %${pnlPct} (${pnl >= 0 ? "+" : ""}${pnl}₺)`);
@@ -909,6 +919,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   candidates = candidates
     .map(s => ({ ...s, _score: (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3) + (s.rs || 0) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
     .sort((a, b) => b._score - a._score);
+  st.aday = st.aday || {}; st.aday[today] = candidates.slice(0, 5).map(c => [c.sym, Math.round(c._score)]);   // uzlastir: günün ilk 5 adayı (son tarama), 90 gün
+  for (const d of Object.keys(st.aday).sort().slice(0, -90)) delete st.aday[d];
   if (fills.length) candidates = [...fills.filter(f => !disabled.has(setupOf(f))), ...candidates.filter(c => !fills.some(f => f.sym === c.sym))];
   for (const sig of candidates) {
     if (Object.keys(st.pos).length >= MAX_POS || !ddOK) break;
@@ -936,7 +948,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     if (sig.avgVol && Q > sig.avgVol * 0.05) Q = Math.floor(sig.avgVol * 0.05);  // LİKİDİTE: günlük hacmin en fazla %5'i
     if (Q > 0 && sl < j) {
       st.cash -= Q * j;
-      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null } };
+      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null } };
       const costPct = Math.round(Q * j / equity * 100);
       const why = `setup ${setup}(×${rm})${sig.analyst ? " · analist " + sig.analyst : ""}${sig.rs != null ? " · RS " + sig.rs : ""} · R:R ${sig.rr || "?"}`;
       opened.push(`📈 ${sig.sym} · ${Q} lot @ ${j}₺ (%${costPct} · ${setup}) · puan ${conf} · pot %${up.toFixed(1)} · stop ${sl} · hedef ${tp}\n   ↳ ${why}`);
@@ -958,7 +970,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       if (r.avgVol && Q > r.avgVol * 0.05) Q = Math.floor(r.avgVol * 0.05);
       if (Q <= 0 || sl >= j) continue;
       st.cash -= Q * j; nK++;
-      st.pos[r.sym] = { id: `${r.sym}@${today}`, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, sl, tp, peak: 0, setup: "kisa", atr: r.atr > 0 ? +r.atr.toFixed(4) : null, feat: { kisa: r._k || (K.rev && K.top.some(x => x.sym === r.sym) ? "donus" : "guclu"), dr: +(r.dr || 0).toFixed(2) } };
+      st.pos[r.sym] = { id: `${r.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, sl, tp, peak: 0, setup: "kisa", atr: r.atr > 0 ? +r.atr.toFixed(4) : null, feat: { kisa: r._k || (K.rev && K.top.some(x => x.sym === r.sym) ? "donus" : "guclu"), dr: +(r.dr || 0).toFixed(2) } };
       opened.push(`⚡ ${r.sym} · ${Q} lot @ ${j}₺ (kısa vade · ${{ donus: "endeks dönüşü", w5: "Elliott 5. dalga", "52h": "52 hafta zirvesi", w3: "Elliott 3. dalga" }[st.pos[r.sym].feat.kisa] || "güçlü kapanış"}) · stop ${sl} · hedef ${tp} · en çok 3 iş günü`);
     }
   }

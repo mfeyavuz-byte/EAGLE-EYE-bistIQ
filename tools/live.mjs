@@ -15,5 +15,6 @@ const loc = cv(readFileSync(new URL("../standalone/sw.js", import.meta.url), "ut
 console.log("PAGES canlı " + cv(sw) + " · yerel " + loc + (cv(sw) === loc ? " ✓" : " ✗ (push bekliyor ya da Pages derleniyor)"));
 const ah = (() => { try { return execSync("git rev-list --count @{u}..HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return "?"; } })();
 console.log("GIT   push bekleyen commit: " + ah);
+{ const { tatilUyari } = await import("./tatil-bekci.mjs"), t = tatilUyari(); if (t) console.log("TATİL " + t); }
 const ru = await get(`https://api.github.com/repos/${REPO}/actions/runs?per_page=8`);
 for (const r of ru?.workflow_runs || []) console.log(`ACT   ${r.name.padEnd(22)} ${r.status === "completed" ? (r.conclusion === "success" ? "✓" : "✗ " + r.conclusion) : "… " + r.status} · ${age(Date.parse(r.updated_at))} önce`);

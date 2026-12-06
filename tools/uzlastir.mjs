@@ -1,6 +1,7 @@
 // 🔁 UZLAŞTIRMA (uzlastir becerisi, 2026-12-06): canlı Eagle Trader işlemleri ↔ aynı günlerin simülatör işlemleri.
 // Fark türleri: yalnız canlıda (simülatör üretmedi: kod sürümü / veri farkı) · yalnız simülatörde (canlı kaçırdı: bot çalışmıyordu / cron / veri bayat)
 // · ikisinde de (K/Z ve çıkış farkı: gün içi yol, gecikme). Yalnız OKUR.
+// 2. sürüm: işlem kod sürümü (ver) + günlük ilk 5 aday (aday) → eşleşmeyenin sebebi: sim adayında kaçıncıydı / hiç yoktu / kayıt yok.
 // Kullanım: önce  node bot/portfolio-sim.mjs 2026-06-16 --saatlik --sen=B --islemler=/tmp/sim.json [--evren=sabit]
 //           sonra node tools/uzlastir.mjs --sim=/tmp/sim.json [--dosya=feybot_paper.json] [--tol=2]
 import { readFileSync } from "node:fs";
@@ -24,6 +25,12 @@ console.log("\nAya göre açılan pozisyon (canlı / sim) — canlı 0, sim > 0 
 console.log("  " + months.map(k => `${k}: ${mL[k] || 0}/${mS[k] || 0}${!mL[k] && mS[k] ? " ⚠" : ""}`).join(" · "));
 if (pairs.length) { console.log("\nİkisinde de (canlı K/Z · sim K/Z · çıkış canlı/sim):"); for (const [l, s] of pairs) console.log(`  ${l.sym} ${l.open}: ${tl(l.pnl)} · ${tl(s.pnl)} · ${l.reason}/${s.reason}`);
   console.log(`  eşleşenlerde fark: ${tl(sum(pairs.map(p => p[0])) - sum(pairs.map(p => p[1])))} (gün içi yol, 15 dk gecikme, tarama aralığı)`); }
-console.log(`\nYalnız canlıda (${onlyL.length}, ${tl(sum(onlyL))}): ` + (onlyL.map(m => `${m.sym} ${m.open} ${m.setup} ${tl(m.pnl)}`).join(" · ") || "yok"));
+// 2. sürüm (2026-12-06): KARAR uzlaştırması. Canlı ve simülatör her gün ilk 5 adayı (st.aday) kaydeder → eşleşmeyen işlem neden eşleşmedi?
+const AL = live.aday || {}, AS = SIM.aday || {}, why = m => { const a = AS[m.open]; if (!AL[m.open]) return "aday kaydı yok (2026-12-06 öncesi)"; if (!a) return "sim o gün tarama yapmadı";
+  const k = a.findIndex(x => x[0] === m.sym); return k >= 0 ? `sim adayında ${k + 1}. sıradaydı (seçmedi: dolu/limit/duraklatma)` : "sim adaylarında yok (kod sürümü ya da veri farkı)"; };
+const ortak = Object.keys(AL).filter(d => AS[d] && d >= from && d <= to);
+if (ortak.length) { const ov = ortak.map(d => AL[d].filter(x => AS[d].some(y => y[0] === x[0])).length); console.log(`\nAday uzlaştırması: ${ortak.length} ortak gün · ilk 5'te ortak hisse ort. ${(ov.reduce((a, b) => a + b, 0) / ov.length).toFixed(1)}/5 · hiç ortak olmayan gün ${ov.filter(x => !x).length}`); }
+const vers = [...new Set(onlyL.map(m => m.ver).filter(Boolean))]; if (vers.length) console.log(`Yalnız-canlı işlemlerin kod sürümleri: ${vers.join(", ")} (git show <sürüm> ile o günkü kural)`);
+console.log(`\nYalnız canlıda (${onlyL.length}, ${tl(sum(onlyL))}): ` + (onlyL.map(m => `${m.sym} ${m.open} ${m.setup} ${tl(m.pnl)}${m.ver ? " @" + m.ver : ""}${AL[m.open] ? " · " + why(m) : ""}`).join(" · ") || "yok"));
 console.log(`Yalnız simülatörde (${onlyS.length}, ${tl(sum(onlyS))}): ` + (onlyS.slice(0, 40).map(m => `${m.sym} ${m.open} ${m.setup} ${tl(m.pnl)}`).join(" · ") || "yok") + (onlyS.length > 40 ? ` … +${onlyS.length - 40}` : ""));
 console.log("\nOkuma: yalnız-canlı = o gün canlı kod farklıydı (kural sonradan değişti) ya da veri farkı · yalnız-sim = canlı kaçırdı (cron/bot durdu/kurulum duraklatıldı) · fark büyükse simülatör sonuçlarına güven azalır.");
