@@ -12,3 +12,4 @@
 - Push sonrası kapat-aç → anında son sürüm (sw CACHE = __BUILD = SITEV).
 - Grafik seansı 09:55–18:10; XAU/XAG adları Altın/USD, Gümüş/USD (VİOP hariç).
 - 2026-12-06: Backtest ayrı sekmede (Hisse Tara · MCP · Eagle ayrı ölçüm), ölçüm cümleleri orada toplanır.
+- 2026-12-06: Komisyon/kayma maliyeti kağıt hesaba ve simülatöre EKLENMEZ (kullanıcı: "Hayır, komisyon yok"; ABD önerisi reddedildi).

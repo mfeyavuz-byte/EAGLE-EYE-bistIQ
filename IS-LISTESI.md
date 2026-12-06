@@ -127,5 +127,5 @@
 - [x] ABD #4 zaten doğru: stop çıkışı gerçek fiyattan (boşluk dahil)
 - [x] ABD #5 SAT sinyali çıkışı yalnız kapanışa yakın (simülatörle aynı)
 - [x] ABD #7 SAT kartında stop/hedef ters değil (motor, uygulama = bot)
-- [ ] ABD #3 komisyon: kullanıcı kuralı "komisyon yok" ile çelişiyor → soruldu
+- [x] ABD #3 komisyon: kullanıcı 2026-12-06 "Hayır, komisyon yok" → eklenmez (kalıcı kural)
 - [ ] ABD #6 başabaş +%2 erken: beR/beCost ölçümü
