@@ -9,6 +9,6 @@ node tools/sw.test.mjs >/tmp/t.log 2>&1 && echo "sw ✓" || { tail -5 /tmp/t.log
 if git status --porcelain | grep -q standalone/ && [ -d "$J" ]; then JSDOM_DIR=$J timeout 150 node tools/smoke.mjs >/tmp/s.log 2>&1; grep -q "✗" /tmp/s.log && { grep "✗" /tmp/s.log; exit 1; }; echo "duman ✓ ($(grep -c "✓" /tmp/s.log))"; fi
 for f in .github/workflows/*.yml; do ruby -ryaml -e "YAML.load_file('$f')" || exit 1; done
 [ -n "$2" ] && printf '\n- %s: %s\n' "$(date +%F)" "$2" >> PROJECT.md
-git add -A && git commit -qm "$1
+git checkout -- .claude/launch.json 2>/dev/null; git add -A && git commit -qm "$1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git log --oneline -1 | cut -c1-8 && git status -sb | head -1

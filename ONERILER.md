@@ -95,3 +95,37 @@ Kaynak: Eylül 2026 çöküşü ölçümü (`tools/erken-olc.mjs`, `bot/erken-uy
 1. **deney adayı "ST": Eagle Supertrend aşağı dönen hisseye girmesin / elindekinden çıksın.** Çöküşte en çok düşenleri ayıran tek hisse işareti (%45 ↔ %21), 2 yılda 3 dönem 10 gün kenarı. Bugün yalnız bilgi. Ölçmek için cfg bayrağı + SCEN satırı, sonra `node tools/deney.mjs --sen=ST`.
 2. **Dağıtım alarmında boyut kısma, ölçüm sınırıyla:** alarm 2 yılda yalnız 5 kez çaldı (%75, 20 günde −%13,5). Örnek az, tek başına kural olamaz. Önce simülatörde "alarm varken yeni pozisyon %50" senaryosu, plasebo yüzdeliği ≥95 değilse bilgi olarak kalır.
 3. **erken-olc'a olay parametresi:** tepe/dip tarihleri kodda sabit. `--tepe=... --dip=...` ile bir sonraki çöküş ya da rallide aynı ölçüm tek komutla tekrarlanır ve bulgunun ikinci olayda tutup tutmadığı görülür (tek olaya dayalı bulgu zayıf).
+
+## Geliştirme önerileri (fb + ABD karşılaştırması, 2026-12-06 akşam)
+Hiçbiri uygulanmadı; her biri senin onayını bekliyor. Kanıt bugünkü ölçümden.
+
+### Uygulama / veri
+1. **15 dk mumları bot yazsın (`m15.json`), Hisse Tara ve kart tek dosyadan okusun.**
+   - **Kanıt:** Bugün tarayıcıdan 7 vekilin hepsi veri vermedi: corsproxy.io 429 ve 403, allorigins, cors.lol, cors.eu.org ve yacdn hata, codetabs 8 sn askıda. Hisse Tara 3 dakikada 11 hisse tarayabildi. Yavaşlığın ve az sonucun asıl kökü bu.
+   - **ABD'de:** Aynı iş bot dosyasıyla yapılıyor (`ii_*.json`), sorunsuz.
+   - **Maliyet:** Bot seansta 15 dk'da bir ~200 hisse × 15 dk 5 gün yazar (canlı gist'e ~1 MB).
+   - **Kazanç:** Tarama birkaç saniye; kart ve tarama aynı veriyi görür. Fiyat yine 5 dk'lık canlı dosyadan gelir. Vekiller yedek kalır.
+2. **1G (5 dk) grafik verisini de bot yazsın.**
+   - Bugün her açık grafik dakikada bir vekile gidiyor.
+   - ABD'de endeks/metal 1G dosyası ~2 dk'da bir bottan geliyor (`ixq.it`).
+
+### Motor
+3. **Gölge etiket ile canlı ölçüm (ABD `vkLive`):** Eagle işlemlerine şu etiketler yazılır, alım/satım mantığı değişmez:
+   - Supertrend aşağı dönüşü
+   - dağıtım alarmı
+   - RS kırılımı
+
+   Canlı karnede etiketli ↔ etiketsiz karşılaştırılır. En az 20 + 20 sonuçta 0,5 puandan büyük fark çıkarsa sana bir kez sorulur. Bugün `deney` yalnız simülatörde ölçüyor; bu canlıyı ölçer.
+4. **Endeks ekranında bot sinyali + geriye dönük karne (ABD `ixSigHtml`):** XU100, XU030 ve XTUMY grafiğinin altında botun endeks yönü ve geçmiş isabeti, tek satır.
+
+### Site / denetim
+5. **Sayı denetçisi (ABD `numAudit`):** Bot yazdığı dosyada şunları bulursa yayından önce sitedeki "sistem sağlığı" satırında gösterir:
+   - NaN, sonsuz ya da 0 fiyat
+   - ±%80 üstü değişim
+   - yönüne ters stop/hedef (bugün takip kaydında SAT için ham AL seviyesi bulundu; mesajlar doğru, dosya ters)
+6. **Metin denetimi kilidi (ABD `check.mjs`):** Şu durumlarda commit durur:
+   - tekrar eden başlık
+   - tamamı büyük harf başlık
+   - ana ekranda açıklama/gerekçe metni
+
+   Bugünkü "süzgeç" yazısı gibi şeyler bir daha çıkmaz.

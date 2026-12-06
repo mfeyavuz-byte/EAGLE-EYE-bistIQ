@@ -7,7 +7,7 @@ const get = (u, txt) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.no
 const age = ts => { if (!ts) return "?"; const m = Math.round((Date.now() - (ts < 1e12 ? ts * 1e3 : ts)) / 6e4); return m < 120 ? m + " dk" : Math.round(m / 60) + " sa"; };
 const cv = s => (String(s || "").match(/CACHE\s*=\s*['"]([^'"]+)/) || [])[1] || "?";
 const [sig, pap, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "feybot_paper.json", "eagle_fund.json", "eagle_mcp.json", "eagle_backtest.json"].map(f => get(G + f)).concat(get(PG + "sw.js", 1)));
-const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u);
+const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u || o.lastRunAt);   // kağıt hesap: lastRunAt
 const hp = sig?.health, pl = sig?.pushLast;
 console.log("BOT   son tarama " + age(hp?.scan) + " · son Telegram komutu " + age(hp?.cmd) + (pl ? " · son bildirim " + age(pl.t) + " (" + (pl.title || "") + ", " + (pl.cihaz ?? pl.ok) + " cihaz" + (pl.err ? ", " + pl.err + " hata" : "") + ")" : ""));
 console.log("GIST  sinyal " + age(ts(sig)) + " · kağıt hesap " + age(ts(pap)) + " · F/K " + age(ts(fund)) + " · MCP " + age(ts(mcp)) + " · backtest " + age(ts(bt)));

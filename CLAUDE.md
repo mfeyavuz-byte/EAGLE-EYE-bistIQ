@@ -8,5 +8,6 @@
 - Deney/canlı/kenar/motor: `deney` (`node tools/deney.mjs --sen=AD`) · `canliya-al` (bot/bayraklar.json, yalnız onayla) · `kenar-haritasi` (`node tools/kenar.mjs`) · `motor-degistir` (`node tools/motor-esitle.mjs`) · bekleyen kararlar BEKLEYEN.md (açılışta görünür) · öncü formasyon/piyasa dönüşü: `erken-uyari` (`node tools/erken-olc.mjs`)
 - Büyük işin sonunda sormadan: fb + cd + kısa beceri önerisi, hepsi aynı commit'te (is-plani 7)
 - Kısa kodlar (.claude/hooks/route.mjs): fb · cd · on · yay · tel · pd · bt · zs · ip · kr · uz · dn · ca · kh · md · eu. Kilitler: .claude/hooks/kilit.mjs (yazı tipi, simge, robot emojisi yasak, yedek klasör)
+- Görerek doğrula (ABD'den): `node .claude/hooks/pv.mjs <scratchpad>` → preview_start `bist-preview` (gerçek veri) · "komutlarım yapıldı mı": `python3 tools/istekler.py [bugün|dün|son N]` → ISTEKLER/IS-LISTESI ile eşleştir
 - Yeni oturumda İLK: FEY-BOT-3-DEVIR.md, IS-LISTESI.md, .claude/skills/oneri/ISTEKLER.md, .claude/skills/proje-hafizasi/HARITA.md
 promptu yazan kişinin çok başarılı bir trader olduğunu, tüm grafikleri ve indikatörleri anlayabildiğini, en sade en şık ve en düzgün işleri istediğini, en iyi sonuçları alacak kod ve trade motoruna sahip olmak istediğini bilmeli.

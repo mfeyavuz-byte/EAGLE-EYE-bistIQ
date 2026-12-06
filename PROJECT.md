@@ -1437,3 +1437,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: 2026-12-06 Hisse Tara: süzgeç yazısı kaldırıldı; yavaşlama kökü saveCache tam yeniden yazım + iptal edilmeyen vekil istekleri; _f15 ve paket 12 geri alındı (kullanıcıya sorulmamıştı).
 
 - 2026-12-06: 2026-12-06 seans bandından '10:00'da açılır / 18:10'da kapanır' yazısı kaldırıldı (yanlış bilgi); kilitli.
+
+- 2026-12-06: 2026-12-06 fb: tarayıcıdan 7 CORS vekilinin hepsi veri vermiyor (429/403/askı) → Hisse Tara 3 dk'da 11 hisse; kalıcı çözüm (bot 15 dk dosyası) ONERILER.md'de onay bekliyor.
