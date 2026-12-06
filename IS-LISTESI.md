@@ -108,3 +108,13 @@
 - [x] R1. Eylül 2026 düşüşü: XTUMY hisselerinde hangi formasyonlar önden yakaladı (geriye dönük ölçüm) · ✓ tools/erken-olc.mjs → bot/erken-uyari.json. Tepeden önce güvenilir formasyon yok; hisse: Supertrend aşağı dönüşü (%45 ↔ %21, 3 dönem kenar); piyasa: dağıtım alarmı %75 / 20 gün −%13,5, Supertrend yukarı %65 (dip teyidi)
 - [x] R2. Bulguları kod aklına (motor bilgisi, ölçülmüş) + beceri + öneriler · ✓ bot/erken-uyari.mjs; run.mjs ew + rejim satırına ewLine (yalnız bilgi); beceri erken-uyari, kısa kod eu; deney adayı ONERILER.md
 - [x] Z1. Kapanış: fb + cd + beceri önerisi, aynı commit · ✓ fb (sözdizimi + kilitler + 7 test + 15 hisse kuru tarama 0 hata) · cd · ONERILER kapanış
+
+## 8. istek (2026-12-06) · önerilerin hepsi + 15 dk mumları bot yazsın, saklasın, trade mantığına ölçerek uygulasın
+- [x] 1. 15 dk mumları bot yazar (`bot/m15.mjs`, run.mjs `m15Save`): seansta her taramada evren + Hisse Tara listesi + takip (~400 hisse, 4 sn) → aylık yenilenen gist `m15.json` · ✓ Hisse Tara 3 dk'da 11 hisse → 0,9 sn'de 64 sinyal (önizleme, gerçek veri), iki koşu birebir aynı
+- [x] 1b. Saklama: gün sonu 15 dk mumları haftalık arşive (`m15_<Pazartesi>.json`, 26 hafta; ilk gün 60 gün tohum) · ✓ paket/aç birebir (1.960 mum)
+- [x] 1c. Trade mantığına: tarama her hissede kartla aynı 15 dk kararı (`k15`) hesaplar → gölge etiket (madde 3) ile ölçülür, kanıtlanınca kendiliğinden canlı
+- [x] 2. 1G 5 dk mumları bot yazar (Yahoo toplu istek, 5 dk'da bir, `m5.json`) · ✓ XU100 98 mum
+- [x] 3. Gölge etiket + otomatik canlı kapı + `/kural` (`bot/etiket.mjs`): st, dag, k15, k15s; ≥20+20 sonuç ve ≥0,5 puan → canlı, bir kez bildirim · ✓ 11 test, simülatör B değişmedi (+%45,44)
+- [x] 4. Endeks grafiğinin altında bot sinyali + 2 yıllık 10 gün isabeti (XU100, XU030, XTUMY) · ✓ önizlemede görüldü
+- [x] 5. Sayı denetçisi (15 dk dosyası: NaN/≤0/%80 sıçrama yayından düşer, cd'de görünür) + takip kaydında SAT stop/hedef yönü düzeltildi
+- [x] 6. Metin denetimi kilidi (uygulama + site: gerekçe satırı, yükleniyor, tekrar eden başlık) + Hisse Tara listesi uygulama = bot kilidi

@@ -32,6 +32,13 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(!/Kartla aynı karar|süzgeç: /.test(A), "kilit: Hisse Tara satırında gerekçe/süzgeç yazısı yok (puan yeter)");
   ok(!/function saveCache\(t\)\{try\{const a=JSON\.parse/.test(A) && /_scT=setTimeout\(_scF/.test(A), "kilit: saveCache tek gecikmeli yazım (her hissede ~4 MB yeniden yazılmaz)");
   ok(/finally\{C\.abort\(\)\}/.test(A), "kilit: fetchJSON ilk cevaptan sonra kalan vekil isteklerini iptal eder");
+  // 📝 METİN DENETİMİ (ABD'den, 2026-12-06): uygulama + site metinlerinde gerekçe/açıklama satırı, "yükleniyor", tekrar eden başlık yok
+  for (const [ad, M] of [["uygulama", A], ["site", readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8")]]) { const T = M.replace(/\/\*[\s\S]*?\*\//g, "");
+    const yasak = [/Kartla aynı karar/, /süzgeç: /, /\d\d:\d\d'da (açılır|kapanır)/, /[Yy]ükleniyor/].filter(r => r.test(T)).map(String);
+    const H = [...M.matchAll(/<h[23][^>]*>([^<]{2,60})<\/h[23]>/g)].map(m => m[1].trim()), dup = [...new Set(H.filter((x, i) => H.indexOf(x) !== i))];
+    ok(!yasak.length && !dup.length, `kilit: ${ad} metin denetimi (açıklama/gerekçe satırı, yükleniyor, tekrar eden başlık yok)${yasak.length || dup.length ? " → " + [...yasak, ...dup].join(", ") : ""}`); }
+  { const j = A.indexOf("p=Array.from(new Set([...ie,...o])),h="), i = A.lastIndexOf("o=[", j), L = JSON.parse(A.slice(i + 2, A.indexOf("]", i) + 1)), T = JSON.parse(readFileSync(new URL("../bot/tara-listesi.json", import.meta.url), "utf8")).list;
+    ok(L.length > 100 && L.join() === T.join(), "kilit: Hisse Tara listesi uygulama = bot/tara-listesi.json (bot 15 dk dosyasına yazar)"); }
   ok(!/\d\d:\d\d'da (açılır|kapanır)/.test(A), "kilit: seans bandında açılış/kapanış saati yazısı yok (yanlış bilgi verdi)"); }
 // 🔒 MOTOR EŞİTLİĞİ (2026-12-06): bot/engine.mjs gövdesi = uygulamadaki motor bloğu (calcEMA … getSignals) BİREBİR. Yalnız geliştirmede çalışır, siteye yük getirmez.
 { const A = readFileSync(R + "standalone/index.html", "utf8"), E = readFileSync(R + "bot/engine.mjs", "utf8"), m = "stopPct:+Ce.toFixed(4)}}", s0 = A.indexOf("const calcEMA=(t,a)=>"), s1 = A.indexOf(m, s0);

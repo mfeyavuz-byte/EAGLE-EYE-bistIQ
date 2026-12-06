@@ -7,3 +7,4 @@ description: EAGLE EYE bistIQ kullanıcının ONAYLADIĞI trade değişikliğini
 2. run.mjs runPaper bu dosyayı okur (`LIVE_FLAGS`): kod değişmez, simülatördeki B de bayrağı taşır (taban otomatik güncellenir). Açılan pozisyon `tag` alanında bayrağı taşır.
 3. BEKLEYEN.md satırını `- [x]` yap + PROJECT.md notu + `yayinla`.
 4. İzleme: `node tools/karne.mjs` → "Canlı bayraklar": n < 20 "izleniyor", eşik altı "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ". Tetiklenirse kullanıcıya kapatmayı öner; onayla kaydı `kapali`'ya taşı (tarih + sebep).
+- 2026-12-06 GÖLGE ETİKET (`bot/etiket.mjs`, kullanıcı: "geliştirecekse sormadan yap"): etiket kuralları (st, dag, k15, k15s) ≥20+20 sonuç ve beklenen yönde ≥0,5 puan farkla KENDİLİĞİNDEN canlı olur (olumsuz → giriş yok, olumlu → +10 sıra), bir kez bildirim; kullanıcı `/kural KOD kapat|ac` (st.ruleOff). Yeni etiket: ETIKET'e tek satır + bot/m15.test.mjs. Bayrak (bayraklar.json) işleri hâlâ onayla.

@@ -70,3 +70,4 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 - 2026-12-06: element silerken end_of yanlış konumdan çağrıldı / IIFE `()` artığı kaldı → `tools/cerrah.py sil` kullan.
 - 2026-12-06: CI duman testi ağ beklemesiyle düştü → ağa bağlı kontrol en az 25 sn bekler; CI 1 kez tekrar dener. "Kontrol" kırmızıysa adım sonucu: `curl api.github.com/repos/mfeyavuz-byte/EAGLE-EYE-bistIQ/actions/runs/<id>/jobs`.
 - 2026-12-06: Yavaşlama kökleri: saveCache her hissede tüm önbelleği (~4 MB) okuyup yazıyordu; fetchJSON 8 kopyadan kaybedenleri iptal etmiyordu. Kilitli (check.mjs). Hız için veri tazeleme kuralını sormadan değiştirme; listeye gerekçe yazısı ekleme.
+- 2026-12-06: Hisse Tara yavaşlığının asıl kökü tarayıcı CORS vekilleri (7/7 hata/429/askı); gün içi veri artık bottan (m15/m5). Arayüzü önizlemede (pv.mjs) bölme AÇIKKEN ölç: gizli bölmede zamanlayıcılar yavaşlar, süre yanlış çıkar.

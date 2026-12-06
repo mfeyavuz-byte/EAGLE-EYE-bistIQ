@@ -149,8 +149,9 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
     if (u.endsWith("/gists") && o.method === "POST") { calls.push("POST /gists"); return J({ id: "LIVEID" }); } return f0(u, o); };
   globalThis.__ptr = { ohlc: "OHLCID" }; calls.length = 0; let S = await liveSave();
   ok(S && S.THYAO?.p === 10 && S.THYAO.pc === 9.5 && calls.includes("POST /gists") && calls.some(c => c.startsWith("PATCH /gists/id")), "canlı fiyat: ilk yazışta ayrı gist + işaretçi, spark verisi döner");
-  globalThis.__ptr = { ohlc: "OHLCID", live: "LIVEID" }; calls.length = 0; S = await liveSave();
+  globalThis.__ptr = { ohlc: "OHLCID", live: "LIVEID", rt: { id: "RTID", ay: new Date(Date.now() + 108e5).toISOString().slice(0, 7) } }; calls.length = 0; S = await liveSave();   /* rt: aylık gün içi gist (m5/m15), ayda bir açılır */
   ok(S && calls.some(c => c === "PATCH /gists/LIVEID") && !calls.includes("POST /gists") && !calls.some(c => c.startsWith("PATCH /gists/id")), "canlı fiyat: sonraki yazışlar yalnız canlı gist'i günceller (ana gist'e dokunmaz)");
+  ok(calls.some(c => c === "PATCH /gists/RTID"), "5 dk mum (1G grafiği) aylık gün içi gist'ine yazılır");
   globalThis.fetch = real; delete globalThis.__ptr;
 }
 // ---- 🆚 endeks kıyası + ⚡ anlık uyarılar (alarm / portföy stop) ----

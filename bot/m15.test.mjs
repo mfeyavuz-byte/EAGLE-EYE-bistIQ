@@ -1,0 +1,22 @@
+// 15 dk dosyası (bot/m15.mjs) + gölge etiket kapısı (bot/etiket.mjs): ağsız test
+import * as M from "./m15.mjs";
+import { etiketler, etiketKarne, canliKurallar, VK } from "./etiket.mjs";
+let ok = 0, bad = 0; const t = (c, m) => { c ? ok++ : (bad++, console.log("✗ " + m)); };
+const T0 = Date.UTC(2026, 11, 1, 7, 0), R = Array.from({ length: 200 }, (_, i) => ({ ts: T0 + i * 9e5 + Math.floor(i / 33) * 864e5, open: 10 + i / 100, high: 10.5 + i / 100, low: 9.5 + i / 100, close: 10.2 + i / 100, volume: 1000 + i }));
+const p = M.pack({ A: R }), u = M.unpack(p, "A");
+t(u.length === R.length && u.every((b, i) => b.ts === R[i].ts && b.close === +R[i].close.toFixed(2) && b.volume === R[i].volume), "paketle/aç birebir");
+t(M.mergeRows(R.slice(0, 120), R.slice(100)).length === 200, "birleştirmede çift mum yok");
+t(Object.keys(M.byWeek({ A: R })).every(w => new Date(w + "T12:00:00Z").getUTCDay() === 1), "hafta anahtarı Pazartesi");
+t(new Set(M.lastDays(R, 2).map(b => new Date(b.ts + 108e5).toISOString().slice(0, 10))).size === 2, "son 2 gün");
+t(M.numAudit({ A: R }).length === 0 && M.numAudit({ B: [{ ts: 1, close: NaN, high: 1, low: 1 }] }).length === 1 && M.numAudit({ C: [R[0], { ...R[1], close: R[0].close * 3 }] }).length === 1, "sayı denetçisi");
+t(etiketler({ ew: "stDonus", k15: "SAT" }, { dag: true }).join() === "st,dag,k15s" && etiketler({ k15: "AL" }).join() === "k15", "etiketler");
+const tr = (ek, pnl, i) => ({ sym: "S" + i, entry: 100, exit: 100 + pnl, lot: 10, pnl: pnl * 10, pnlPct: pnl, open: "2026-12-0" + (i % 9 + 1), close: "2026-12-1" + (i % 9), reason: "x", setup: "a", feat: { ek }, id: "S" + i + "@" + i });
+const az = [...Array.from({ length: 10 }, (_, i) => tr(["st"], -3, i)), ...Array.from({ length: 10 }, (_, i) => tr([], 1, 100 + i))];
+t(!etiketKarne(az).st.kanit, "az örnekte canlıya geçmez");
+const cok = [...Array.from({ length: VK.n }, (_, i) => tr(["st"], -3, i)), ...Array.from({ length: VK.n }, (_, i) => tr([], 1, 100 + i))], K = etiketKarne(cok);
+t(K.st.kanit && canliKurallar(K).has("st") && !canliKurallar(K, ["st"]).has("st"), "kanıt → canlı · /kural kapat");
+t(!K.k15.kanit, "etiketsiz kural canlı değil");
+const ters = [...Array.from({ length: VK.n }, (_, i) => tr(["st"], 3, i)), ...Array.from({ length: VK.n }, (_, i) => tr([], 1, 100 + i))];
+t(!etiketKarne(ters).st.kanit, "beklenenin tersi yönde canlıya geçmez");
+t(etiketKarne([{ ...tr([], 1, 1), feat: { er: 1 } }]).st.n0 === 0, "etiketsiz eski işlem sayılmaz");
+console.log(`m15 + etiket: ${ok} ✓ · ${bad} ✗`); if (bad) process.exit(1);

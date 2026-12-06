@@ -97,7 +97,7 @@ Kaynak: Eylül 2026 çöküşü ölçümü (`tools/erken-olc.mjs`, `bot/erken-uy
 3. **erken-olc'a olay parametresi:** tepe/dip tarihleri kodda sabit. `--tepe=... --dip=...` ile bir sonraki çöküş ya da rallide aynı ölçüm tek komutla tekrarlanır ve bulgunun ikinci olayda tutup tutmadığı görülür (tek olaya dayalı bulgu zayıf).
 
 ## Geliştirme önerileri (fb + ABD karşılaştırması, 2026-12-06 akşam)
-Hiçbiri uygulanmadı; her biri senin onayını bekliyor. Kanıt bugünkü ölçümden.
+Durum: 6'sı da kuruldu (8. istek, kullanıcı onayı). Kanıt bugünkü ölçümden.
 
 ### Uygulama / veri
 1. **15 dk mumları bot yazsın (`m15.json`), Hisse Tara ve kart tek dosyadan okusun.**

@@ -10,6 +10,8 @@ const [sig, pap, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "
 const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u || o.lastRunAt);   // kağıt hesap: lastRunAt
 const hp = sig?.health, pl = sig?.pushLast;
 console.log("BOT   son tarama " + age(hp?.scan) + " · son Telegram komutu " + age(hp?.cmd) + (pl ? " · son bildirim " + age(pl.t) + " (" + (pl.title || "") + ", " + (pl.cihaz ?? pl.ok) + " cihaz" + (pl.err ? ", " + pl.err + " hata" : "") + ")" : ""));
+{ const P = await get(G + "eagle_ptr.json"), O = "https://gist.githubusercontent.com/mfeyavuz-byte/", [a, b] = P?.rt?.id ? await Promise.all(["m15.json", "m5.json"].map(f => get(O + P.rt.id + "/raw/" + f))) : [null, null];
+  console.log("GÜNİÇİ 15 dk " + age(a?.ts) + (a?.d ? ` (${Object.keys(a.d).length} hisse${a.bad?.length ? ", 🔢 bozuk: " + a.bad.slice(0, 5).join(" ") : ""})` : "") + " · 5 dk " + age(b?.ts) + " · 15 dk arşivi " + (P?.m15w?.length || 0) + " hafta" + (P?.rt?.id ? "" : " · (bot ilk seans taramasında açar)")); }
 console.log("GIST  sinyal " + age(ts(sig)) + " · kağıt hesap " + age(ts(pap)) + " · F/K " + age(ts(fund)) + " · MCP " + age(ts(mcp)) + " · backtest " + age(ts(bt)));
 const loc = cv(readFileSync(new URL("../standalone/sw.js", import.meta.url), "utf8"));
 console.log("PAGES canlı " + cv(sw) + " · yerel " + loc + (cv(sw) === loc ? " ✓" : " ✗ (push bekliyor ya da Pages derleniyor)"));

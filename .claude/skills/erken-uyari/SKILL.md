@@ -10,3 +10,4 @@ Bulgular (2026-12-06):
 - Piyasa: dağıtım günleri alarmı 5 kez, isabet %75, 20 günde XTUMY −%13,5. Supertrend yukarı alarmı 17 kez, %65, +%3,5 (11-04 dip teyidi). RSI pozitif uyumsuzluk dipten ~9 gün önce hisselerin %72'sinde ama alarm 20 günde −%5: erken = bıçak yakalama.
 Botta (yalnız BİLGİ, run.mjs): `scanOne` → `ew:"stDonus"`; `/hisse` notu; rapordaki Rejim satırına `ewLine()` (isabet ≥65, 20 gün yön ≥2 puan, tarama ≥100 hisse). Yeni mesaj yok (bildirim-politikasi).
 Kural: dedektör trade mantığına girmez. Önce cfg bayrağı + SCEN → `deney` → BEKLEYEN.md → kullanıcı onayı → `canliya-al`. Yeni dedektör: `DUSUS`/`YUKSELIS`'e tek satır, sonra `node tools/erken-olc.mjs` (bot/erken-uyari.json yenilenir). Yeni bir çöküş/ralli olunca olay tarihlerini değiştirip yeniden ölç.
+- 2026-12-06: Bulgular gölge etiket olarak Eagle'a bağlandı (st = Supertrend aşağı dönüşü, dag = dağıtım alarmı; `/kural`). Canlıda kanıtlanırsa kendiliğinden devreye girer.
