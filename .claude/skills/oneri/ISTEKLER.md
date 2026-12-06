@@ -7,6 +7,7 @@
 - Motor/kural değişikliği önce ölçülür (3 dönem, maliyet sonrası); değilse "bilgi".
 - Sade, şık: tekrar eden bilgi yok, statik kalıp uyarı yok, ' — ' yok, yükleniyor yazısı yok, gereksiz emoji yok.
 - Hisse Tara = kartla AYNI hesap (15 dk mum + günlük üst trend).
+- 2026-12-06: Liste satırlarına gerekçe/açıklama yazısı ekleme ("süzgeç: …", "kartla aynı karar" gibi); puan yeter. Veri çekme/tazeleme süresi, paket boyu, önbellek kuralını SORMADAN değiştirme (hız düzeltmesi aynı veriyi daha az istekle almaksa yapılır, söylenir).
 - Push sonrası kapat-aç → anında son sürüm (sw CACHE = __BUILD = SITEV).
 - Grafik seansı 09:55–18:10; XAU/XAG adları Altın/USD, Gümüş/USD (VİOP hariç).
 - 2026-12-06: Backtest ayrı sekmede (Hisse Tara · MCP · Eagle ayrı ölçüm), ölçüm cümleleri orada toplanır.

@@ -69,3 +69,4 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 - 2026-12-06: 15 dk mumla (5 gün ≈ 166 mum) MA200 oluşmaz; `x > null` JS'de `x > 0` olur → boş gösterge karşılaştırması sessizce geçer. Uzun vadeli filtreler günlük veriden hesaplanır (Hisse Tara AYLIK hatası).
 - 2026-12-06: element silerken end_of yanlış konumdan çağrıldı / IIFE `()` artığı kaldı → `tools/cerrah.py sil` kullan.
 - 2026-12-06: CI duman testi ağ beklemesiyle düştü → ağa bağlı kontrol en az 25 sn bekler; CI 1 kez tekrar dener. "Kontrol" kırmızıysa adım sonucu: `curl api.github.com/repos/mfeyavuz-byte/EAGLE-EYE-bistIQ/actions/runs/<id>/jobs`.
+- 2026-12-06: Yavaşlama kökleri: saveCache her hissede tüm önbelleği (~4 MB) okuyup yazıyordu; fetchJSON 8 kopyadan kaybedenleri iptal etmiyordu. Kilitli (check.mjs). Hız için veri tazeleme kuralını sormadan değiştirme; listeye gerekçe yazısı ekleme.

@@ -1433,3 +1433,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: 6. istek: deney aracı WH ≈ (geçme olasılığı %82/%86, test %71/%50) ve pivot diverjans ≈ (%98/%94, ters test %7) → ikisi de BEKLEYEN.md'de onay bekliyor; canlı trade mantığı değişmedi.
 
 - 2026-12-06: 2026-12-06 7. istek: uygulama görünür hataları (XTUMY, tahvil, USD/TRY, altın, grafik çift fiyat, 1G 5 dk, sabit menü, seans bandı), Hisse Tara kart kararı + süzgeç nedeni, Eylül 2026 öncü formasyon ölçümü (tepeden önce güvenilir işaret yok; hisse: Supertrend aşağı dönüşü; piyasa: dağıtım alarmı %75) bota yalnız bilgi olarak.
+
+- 2026-12-06: 2026-12-06 Hisse Tara: süzgeç yazısı kaldırıldı; yavaşlama kökü saveCache tam yeniden yazım + iptal edilmeyen vekil istekleri; _f15 ve paket 12 geri alındı (kullanıcıya sorulmamıştı).
