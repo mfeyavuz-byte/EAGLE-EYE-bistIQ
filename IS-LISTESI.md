@@ -145,8 +145,16 @@
 - [x] WH yeni tabanda yeniden ölçüldü → geçmedi (BEKLEYEN)
 - [x] Kural defterine taban kimliği (canlı bayraklar + commit) eklendi (tools/deney.mjs)
 - [x] BEKLEYEN: etiket kapısı · eski src/ · run.mjs bölme · sabah hacim ölçeği · Ocak uzlaştırma hatırlatması
-- [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · deney 3 aylık kayan pencere · erken-olc --tepe/--dip (bilgi katmanı, sıradaki iş)
+- [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · erken-olc --tepe/--dip (bilgi katmanı)
 - [ ] run.mjs bölme: onay bekliyor
 - [x] Etiket kapısı onaylı akışa çevrildi (kullanıcı: "Onayımla olsun"): kanıt → Telegram önerisi → /kural KOD ac · test 12 ✓
 - [x] SKER canlı · WH kapatıldı · sabah hacim açık · eski kaynak arsiv/ (kullanıcı kararları 2026-12-07)
 - [x] Puan denetimi: AL puanı hiçbir dilimde kenarsız (5 yıl), yüksek puan = uzamış giriş; ayrıntı ONERILER.md
+
+## 12. istek (2026-12-07)
+- [x] 6: haftalık backtest src-backtest süre sınırı 10 → 25 dk
+- [x] 3: deney kapalı dönem (son 3 ay, --kapali-ac bir kez) + pencere/deneme sayısı kural defterinde · hata: "" ?? 3 → 0 düzeltildi
+- [x] Gün içi simülatör (--gunici varsayılan): günde 3 noktada yarım günlük mumla canlı kodla sinyal + giriş; sabah hacim ölçeği simülasyon saatini kullanır
+- [x] 7: uzama bayrağı (maxExt) ölçüldü → UZ5/UZ8 geçmedi
+- [x] 1: KP (yalnız kapanışta giriş) ölçüldü → gün içi girişten +8 puan, DD yarı → KARAR BEKLİYOR
+- [x] RR3/SKER değer ölçümü (XRR/XSK)

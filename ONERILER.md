@@ -177,3 +177,14 @@ Taban B: +%51,61 / +%48,18 · DD %1,6 / %1,4 · net +275 / +32₺/poz.
 - Eagle'da "düşük puan iyi" görünmesi karışıklık: düşük puanlı pozisyonlar dip kurulumu (ort. puan 66). RR3 tabanında 46 pozisyon: trend 90+ +0,67R, counter 90+ +0,83R (örnek küçük).
 - Haftalık backtest'te puan bölümü boş geliyor (kenar "veri yok"): src-backtest CI'da 10 dk sınırında kesiliyor → o.src yazılmıyor.
 - Öneriler (karar bekliyor): (a) UZAMA deneyi: AL girişinde MA20 uzaklığı ≤ %4/%5 şartı · (b) CI src-backtest süre sınırı 10 → 25 dk (araç hatası)
+
+## Gün içi simülatör ölçümü · 2026-12-07 (ana pencere 2025-12-08 → 2026-09-04, son 3 ay kapalı)
+| Kod | Ne | Normal | Ters | DD | Net/poz | Sonuç |
+|---|---|---|---|---|---|---|
+| B (gün içi) | Canlının bugünkü hali | +%29,75 | +%26,50 | %3,7/%3,4 | −300/−494₺ | taban |
+| KP | Yeni giriş yalnız kapanışta | **+%37,67** | **+%34,77** | **%1,5/%1,2** | **+484/+194₺** | ≈ (olasılık %98/%100; normal yolda test %40 −0,7 puan). 12 aylık tam dönemde ✓ dört ölçüt. Kapalı 3 ay (kazara görüldü): KP +%9,4 ↔ B +%8,4 |
+| UZ5 | MA20'den %5+ uzak AL yok | +%28,96 | +%28,74 | %3,3/%3,1 | −417/−395₺ | ✗ |
+| Kapanış tabanında XRR | RR3 kapalı olsa | +%27,58 | +%22,43 | %4,3/%8,0 | −188/−338₺ | RR3 ~11–13 puan katıyor, DD'yi 3–5 kat düşürüyor |
+| Kapanış tabanında XSK | SKER kapalı olsa | +%38,35 | +%35,14 | %1,6/%1,4 | +400/+111₺ | SKER ~0,5 puan katıyor (olasılık %72, gürültü sınırı) |
+| Kapanış tabanında UZ5 | | +%37,78 | +%38,26 | %1,7/%1,7 | +472/+537₺ | karışık → ✗ |
+Sonuç: canlının gün içi girişi yılda ~8 puan ve işlem başı ~700–800₺ kaybettiriyor; canlı karnedeki −0,31R ile tutarlı. Karar kullanıcıda (KP).

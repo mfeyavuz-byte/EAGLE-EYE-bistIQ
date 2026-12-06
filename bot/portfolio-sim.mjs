@@ -9,7 +9,7 @@
 // Dahil DEĞİL (geçmişe dönük üretilemez): haber puanı, MCP katmanı (bilanço kara listesi / PE<0 / analist).
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
-const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats } = await import("./run.mjs");
+const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats, setSimNow } = await import("./run.mjs");
 const { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } = await import("./atif.mjs");
 const { fetchDaily, fetchWeekly, fetchHourly, istDay, weeklyAsOf } = await import("./data.mjs");
 const { default: syms } = await import("./symbols.json", { with: { type: "json" } });
@@ -51,7 +51,12 @@ console.log(`Evren: ${EVREN === "pit" ? `geçmişe göre (her hafta hacim ilk 20
 if (HOURLY) for (const s of EVER) { const m = new Map(); for (const h of HR[s] || []) { const d = istDay(h.ts); (m.get(d) || m.set(d, []).get(d)).push(h); } HB[s] = m; }
 if (HOURLY) console.log(`Saatlik veri: ${Object.values(HB).filter(m => m.size).length}/${EVER.length} hisse`);
 const IDX = IDX0;
-const days = IDX.map(x => istDay(x.ts)).filter(d => d >= FROM);
+const BITIS = (ARGS.find(a => a.startsWith("--bitis=")) || "").slice(8);   /* kapalı dönem (deney): ana ölçüm bu tarihte biter */
+const days = IDX.map(x => istDay(x.ts)).filter(d => d >= FROM && (!BITIS || d <= BITIS));
+/* ⏱ GÜN İÇİ GİRİŞ (2026-12-07, kullanıcı: "gün içinde de alsın"): canlı bot seansta her taramada yarım günlük mumla giriyor; simülatör eskiden
+   yalnız kapanışta sinyal veriyordu (Codex P0). --gunici: günde 3 noktada (2., 4., 6. saatlik mumdan sonra) o anki yarım günlük mum saatlik
+   veriden kurulur, sinyal CANLI kodla yeniden hesaplanır, giriş o anın fiyatından. Adım = 41 adımlı yolda o saatin yeri (9 saatlik gün). */
+const GUNICI = ARGS.includes("--gunici") && ARGS.includes("--saatlik"), CP = [[1, 8], [3, 17], [5, 26]];
 if (days.length < 5) { console.log("Yeterli gün yok."); process.exit(1); }
 const upto = (a, day) => { let j = -1; for (let k = (a || []).length - 1; k >= 0; k--) if (istDay(a[k].ts) <= day) { j = k; break; } return j; };
 const bar = (s, day) => { const a = D[s] || [], j = upto(a, day); return j < 0 ? null : (istDay(a[j].ts) === day ? a[j] : { open: a[j].close, high: a[j].close, low: a[j].close, close: a[j].close }); };   // o gün işlem yoksa düz
@@ -66,11 +71,19 @@ for (const day of days) {
     fetchDaily: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : a.slice(0, j + 1); },
     fetchWeekly: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : weeklyAsOf(W[s] || [], a, j); },
   };
-  const sig = await scanAll(io);
   const ir = IDX.slice(0, upto(IDX, day) + 1), xuNow = ir.at(-1)?.close ?? null;
+  const intra = [];
+  if (GUNICI) for (const [h, k] of CP) {
+    const ref = HB.XU100?.get(day) || Object.values(HB).find(m => m.get(day)?.length > h)?.get(day); if (!ref || ref.length <= h) continue;
+    setSimNow(ref[h].ts + 3600e3);
+    const io2 = { opts: io.opts, fetchWeekly: io.fetchWeekly, fetchDaily: async s => { const a = D[s] || []; let j = upto(a, day); if (j >= 0 && istDay(a[j].ts) === day) j--; const P = j < 0 ? [] : a.slice(0, j + 1), hs = HB[s]?.get(day);
+      if (!hs || hs.length <= h) return P; const q = hs.slice(0, h + 1); return [...P, { ts: q[0].ts, date: "", open: q[0].open, high: Math.max(...q.map(b => b.high)), low: Math.min(...q.map(b => b.low)), close: q.at(-1).close, volume: q.reduce((x, b) => x + (b.volume || 0), 0) }]; } };
+    const s2 = await scanAll(io2); setSimNow(null);
+    const m2 = marketContext(s2, ir.slice(0, -1), ir.at(-2)?.close ?? xuNow, OFF); intra.push({ k, signals: m2.signals, mc: m2 }); }
+  const sig = await scanAll(io);
   const mc = marketContext(sig, ir, xuNow, OFF);
   const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 300 < 0 ? 0 : j - 300, j + 1); }   // 300 gün: 52h zirve/trend (≥261), Elliott (≥130), kısa trend (≥70) — eskiden 41 gündü → bu kurulumlar simülasyonda HİÇ oluşmuyordu
-  DAY[day] = { short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL").length, nSAT: sig.filter(s => s.signal === "SAT").length };
+  DAY[day] = { intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL").length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
 let on = -1; days.forEach((d, i) => { const b = DAY[d].mc.breadth; if (b >= 0.4 && days.slice(Math.max(0, i - 10), i).some(x => DAY[x].mc.breadth <= 0.1)) on = i; DAY[d].thrust = on >= 0 && i - on < 20; });
@@ -94,6 +107,11 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["LH", "Tendler: 3 ardışık zarar → yarım risk", true, { lossHalf: true }],
   ["ST", "Supertrend aşağı dönüşü: yeni AL yok + elde tutulandan kapanışta çık (Gemini)", true, { stAvoid: true }],
   ["SKER", "Aday sırası: güven/upside yerine verimlilik oranı (er) + kırılım + RS (Gemini SKOR_ER)", true, { scoreEr: true }],
+  ["KP", "Yeni giriş yalnız kapanışta (gün içi giriş yok)", true, { entryClose: true }],
+  ["XRR", "RR3 KAPALI (değer ölçümü: R:R süzgeci olmasa)", true, { minRR: 0 }],
+  ["XSK", "SKER KAPALI (değer ölçümü: eski puan sıralaması)", true, { scoreEr: false }],
+  ["UZ5", "Uzama: MA20'den %5'ten uzak AL'e girme (dip muaf)", true, { maxExt: 5 }],
+  ["UZ8", "Uzama: MA20'den %8'den uzak AL'e girme (dip muaf)", true, { maxExt: 8 }],
   ["BP10", "Sosnoff: tek pozisyon ≤ %10 (taban %30)", true, { maxCost: 0.10 }],
   ["F", "düşüş rejiminde HİÇ alım yok", true, { bearMode: "none" }],
   ["G", "düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)", true, { bearMode: "leader" }],
@@ -162,9 +180,10 @@ async function simulate(cfg, intraday, mode) {
       if (bear) bearDays.n++;
       for (let k = 0; k < N; k++) {
         const last = k === N - 1;
-        const sigs = last ? signals.map(s => ({ ...s })) : [];
+        const IN = !last && GUNICI ? DD[day].intra?.find(x => x.k === k) : null;   /* gün içi giriş noktası */
+        const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
         for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
-        st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { breadth: mc.breadth, volScale: mc.volScale, short: last ? DD[day].short : null });
+        st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, short: last ? DD[day].short : null });
       }
       st.hourOpens = []; st.hourCloses = [];
     }

@@ -7,3 +7,10 @@ Karar tablosu (iki yolda): getiri > B · test %40 > B · max DD ≤ B + 1 puan �
 Olasılık %90 altıysa fark gürültüden ayrılmaz → canlıya önerme. Plasebo yüzdeliği bilgi amaçlı.
 Yeni fikir: önce `bot/run.mjs` runPaper `cfg`'sine VARSAYILAN KAPALI bayrak + `bot/portfolio-sim.mjs` SCEN'e satır, sonra deney. Motor değişikliği: kod kopyasında (`--kok=/kopya`, aday adı "B@kok"), bkz. `motor-degistir`.
 Her deney `bot/kural-defteri.json`'a yazılır (`--kaydetme` ile yazılmaz). Canlı ayara ASLA dokunmaz; ✓ ya da ≈ ise sonucu BEKLEYEN.md'ye ekle ve kullanıcıya sor → onayda `canliya-al`.
+
+## 2026-12-07 (Codex/Gemini denetimi sonrası)
+- **Gün içi giriş varsayılan** (`--gunici`): simülatör günde 3 noktada (2., 4., 6. saatlik mumdan sonra) yarım günlük mumu saatlik veriden kurar, sinyali canlı kodla hesaplar ve o anın fiyatından girer (canlı bot gibi). Eski davranış: `--kapanis`. Saatlik günün kapanışı günlük mumdan ort. %0,26 farklı (18:00 kapanış seansı), hacim %22 düşük (canlı yarım mumda da aynı).
+- **Kapalı dönem**: son 3 ay ana ölçümde görülmez (`--bitis`). Kural seçilince `--kapali-ac` ile BİR KEZ sınanır: aday tabandan 1 puandan fazla kötü değilse ✓. `--kapali=0` kapatır.
+- **Deneme sayısı**: kural defterine `pencere` + `deneme` yazılır; aynı pencerede çok deneme = şans eseri iyi çıkma riski.
+- Evren uyarısı: bugünkü 607 hisse havuzu; borsadan çıkanlar yok (hayatta kalma yanlılığı tam giderilmedi).
+- Hata: `arg()` yoksa "" döner; `"" ?? 3` = "" → 0. Varsayılan için `||` kullan.

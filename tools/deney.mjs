@@ -14,8 +14,11 @@ if (!SEN.length) { console.log("Kullanım: node tools/deney.mjs --sen=WH  (senar
 const FROM = arg("from") || "12ay", CACHE = (arg("cache") || join(homedir(), ".cache/eagle-sim.json")).replace(/^~/, homedir()), TMP = mkdtempSync(join(tmpdir(), "deney-"));
 if (has("yenile") && existsSync(CACHE)) unlinkSync(CACHE);
 if (existsSync(CACHE)) { const g = (Date.now() - statSync(CACHE).mtimeMs) / 864e5; if (g > 7) console.log(`⚠ önbellek ${g.toFixed(0)} günlük: son günler eksik. Tazelemek için --yenile (veri yeniden çekilir, ~15 dk)`); }
-const run = (dir, sen, rev, out) => new Promise((ok, no) => {
-  const a = [join(dir, "bot/portfolio-sim.mjs"), FROM, "--saatlik", "--sen=" + sen, "--cache=" + CACHE, "--deney=" + out, ...(rev ? ["--ters-yol"] : [])];
+/* 🔒 KAPALI DÖNEM (2026-12-07, Codex/Gemini denetimi): son 3 ay hiçbir deneyde görülmez; kural seçildikten sonra --kapali-ac ile BİR KEZ sınanır.
+   ⏱ GÜN İÇİ: varsayılan --gunici (canlı gibi gün içinde giriş); eski kapanış davranışı --kapanis. */
+const KAPALI = +(arg("kapali") || 3),   /* arg() yoksa "" döner ("" ?? 3 = "" → 0 idi: kapalı dönem hiç devreye girmiyordu) */ HO = KAPALI > 0 ? new Date(Date.now() - KAPALI * 30.4 * 864e5).toISOString().slice(0, 10) : "", ACIK = has("kapali-ac"), GI = !has("kapanis");
+const run = (dir, sen, rev, out, tam = false) => new Promise((ok, no) => {
+  const a = [join(dir, "bot/portfolio-sim.mjs"), FROM, "--saatlik", "--sen=" + sen, "--cache=" + CACHE, "--deney=" + out, ...(rev ? ["--ters-yol"] : []), ...(GI ? ["--gunici"] : []), ...(HO && !tam ? ["--bitis=" + HO] : [])];
   const p = spawn(process.execPath, a, { cwd: dir, stdio: ["ignore", "ignore", "pipe"] }); let e = ""; p.stderr.on("data", d => e += d);
   p.on("close", c => c ? no(new Error(`${sen}${rev ? " (ters)" : ""}: çıkış ${c}\n${e.slice(-600)}`)) : ok(JSON.parse(readFileSync(out, "utf8"))));
 });
@@ -30,8 +33,12 @@ function boot(a, b, from = 0) {   // eşli blok bootstrap: P(ortalama günlük f
   if (d.length < 20) return null; const L = 10, n = d.length; let w = 0;
   for (let r = 0; r < 2000; r++) { let s = 0, c = 0; while (c < n) { const st = Math.floor(rnd() * (n - L)); for (let j = 0; j < L && c < n; j++, c++) s += d[st + j]; } if (s > 0) w++; }
   return Math.round(w / 20); }
+let KR = null; if (ACIK && HO) { console.log(`🔓 Kapalı dönem açılıyor (${HO} sonrası, yalnız normal yol)…`); const o = [join(TMP, "k0.json"), join(TMP, "k1.json")]; KR = await Promise.all([run(ROOT, "B", 0, o[0], true), run(KOK || ROOT, SEN.join(","), 0, o[1], true)]); }
+const hoRet = log => { const i = log.findIndex(x => x[0] > HO); return i < 1 ? null : (log.at(-1)[1] / log[i - 1][1] - 1) * 100; };
 const f = n => (n >= 0 ? "+" : "") + n.toFixed(2), tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺";
-console.log(`\nDENEY · ${R[0].from} → ${R[0].to} · evren ${R[0].evren} · ${((Date.now() - t0) / 60e3).toFixed(1)} dk\n`);
+const PEN = `${R[0].from}→${R[0].to}${GI ? " gün içi" : " kapanış"}`, DEN = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")).kurallar.filter(x => x.pencere === PEN).length;
+console.log(`\nDENEY · ${R[0].from} → ${R[0].to}${HO ? ` (kapalı dönem ${HO} sonrası görülmedi)` : ""} · ${GI ? "gün içi giriş" : "kapanışta giriş"} · evren ${R[0].evren} (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · ${((Date.now() - t0) / 60e3).toFixed(1)} dk`);
+console.log(`Bu pencerede daha önce ${DEN} deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.\n`);
 const L = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")), sonuc = [];
 /* taban kimliği (Gemini denetimi 2026-12-07): hangi canlı bayraklar + hangi commit üzerinde ölçüldü (RR3 sonrası taban değişti) */
 const { execSync: _ex } = await import("node:child_process");
@@ -46,9 +53,10 @@ for (const id of SEN) {
   }
   const gec = krit.every(c => c.g && c.t && c.dd && c.n), kis = !gec && krit.every(c => c.g && c.dd);
   console.log(`${ad}: ${pick(R[2], id)?.label || ""}`); satir.forEach(s => console.log("  " + s));
+  let ho = null; if (KR) { const hb = hoRet(pick(KR[0], "B").log), hx = hoRet(pick(KR[1], id).log); ho = { b: hb, x: hx, ok: hb != null && hx != null && hx >= hb - 1 }; console.log(`  🔓 KAPALI DÖNEM: ${f(hx ?? 0)}% (B ${f(hb ?? 0)}) ${ho.ok ? "✓ belirgin kötü değil" : "✗ tabandan 1 puandan fazla kötü"}`); }
   console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor" : "✗ tabanı geçmedi → kapalı kalır"}\n`);
   sonuc.push([ad, gec ? "✓" : kis ? "≈" : "✗", satir]);
-  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
+  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);

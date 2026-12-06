@@ -31,7 +31,7 @@ jobs:
           echo "$OUT"
           # Portföy simülatörü: BUGÜNKÜ kural setiyle son 12 ay, gerçek saatlik gün içi yol (strateji bozuluyor mu → erken uyarı)
           SIM=$(timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --json=/tmp/bt.json 2>&1 | tail -4)
-          timeout 10m node bot/src-backtest.mjs --json=/tmp/src.json > /tmp/src.log 2>&1 || true   # Hisse Tara · MCP · Eagle ayrı ölçüm
+          timeout 25m node bot/src-backtest.mjs --json=/tmp/src.json > /tmp/src.log 2>&1 || true   # Hisse Tara · MCP · Eagle ayrı ölçüm
           node bot/btsave.mjs /tmp/bt.json /tmp/src.json || true   # site "Backtest" sekmesi
           echo "$SIM"
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
