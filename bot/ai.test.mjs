@@ -48,7 +48,7 @@ if (MODE === "both") {
   ok(JSON.stringify(xb?.input).includes("ASELS"), "Grok'a sorulan hisse = en güçlü AL (ASELS)");
   const gp = gCalls()[0]?.body?.contents?.[0]?.parts?.[0]?.text || "";
   ok(gp.includes("X (Twitter) duyarlılığı — Grok, ASELS: pozitif (1)"), "Grok sonucu Gemini'nin girdisine eklendi");
-  ok(m?.startsWith("🤖 GÜNLÜK AI YORUM (Gemini+Grok)"), "başlık: (Gemini+Grok)");
+  ok(m?.startsWith("🦾 GÜNLÜK AI YORUM (Gemini+Grok)"), "başlık: (Gemini+Grok)");
   ok(m?.includes("Piyasa temkinli; ASELS öne çıkıyor."), "Gemini yorumu mesajda");
   ok(m?.includes("🐦 Grok/X (ASELS): pozitif (+1) · 23 X gönderisi okundu") && m.includes("Savunma ihracatı haberleriyle"), "Grok sonucu mesajda AYRI SATIR (+ okunan gönderi sayısı = arama gerçekten yapıldı)");
   ok(m?.includes("AI TRADER kararlarına girmez"), "mesaj: yalnız yorum, işlem kararına girmez");
@@ -57,12 +57,12 @@ if (MODE === "both") {
   console.log("Gemini BAŞARISIZ (eskiden Grok sonucu çöpe gidiyordu):");
   gemResp = () => J({ error: { code: 503, message: "overloaded" } }, 503);
   m = await aiDaily(st0(), sigs, false);
-  ok(m?.startsWith("🤖 GÜNLÜK AI YORUM (Grok)") && m.includes("🐦 Grok/X (ASELS): pozitif (+1)") && m.includes("Gemini yorumu alınamadı"), "Grok satırı yine gönderiliyor + Gemini hatası görünür");
+  ok(m?.startsWith("🦾 GÜNLÜK AI YORUM (Grok)") && m.includes("🐦 Grok/X (ASELS): pozitif (+1)") && m.includes("Gemini yorumu alınamadı"), "Grok satırı yine gönderiliyor + Gemini hatası görünür");
 
   console.log("Grok BAŞARISIZ (eskiden sessizdi):");
   grokResp = () => J({ code: "invalid", error: "Incorrect API key provided" }, 400); gemResp = GEM_OK;
   m = await aiDaily(st0(), sigs, false);
-  ok(m?.startsWith("🤖 GÜNLÜK AI YORUM (Gemini)") && m.includes("🐦 Grok/X (ASELS): alınamadı — HTTP 400 · Incorrect API key provided"), "hata sebebi mesajda: HTTP 400 · Incorrect API key");
+  ok(m?.startsWith("🦾 GÜNLÜK AI YORUM (Gemini)") && m.includes("🐦 Grok/X (ASELS): alınamadı — HTTP 400 · Incorrect API key provided"), "hata sebebi mesajda: HTTP 400 · Incorrect API key");
   grokResp = () => J({ error: "Live search is deprecated" }, 410);
   m = await aiDaily(st0(), sigs, false); ok(m?.includes("alınamadı — HTTP 410"), "eski API (410) hatası görünür");
   grokResp = () => J({ output_text: "Bu hisse hakkında yeterli gönderi bulunamadı." });
@@ -81,7 +81,7 @@ if (MODE === "both") {
   console.log("AL adayı yok:");
   grokResp = GROK_OK; calls = [];
   m = await aiDaily(st0(), sigs.filter(s => s.signal !== "AL"), false);
-  ok(xCalls().length === 0 && m?.startsWith("🤖 GÜNLÜK AI YORUM (Gemini)"), "Grok çağrılmaz (para harcanmaz), yalnız Gemini");
+  ok(xCalls().length === 0 && m?.startsWith("🦾 GÜNLÜK AI YORUM (Gemini)"), "Grok çağrılmaz (para harcanmaz), yalnız Gemini");
 
   console.log("/yorum KOMUTU (Telegram):");
   grokResp = GROK_OK; tg = []; calls = [];
@@ -105,14 +105,14 @@ if (MODE === "grokOnly") {
   grokResp = GROK_OK; gemResp = () => { throw new Error("Gemini çağrılmamalı"); }; calls = [];
   const m = await aiDaily(st0(), sigs, false);
   ok(xCalls().length === 1 && gCalls().length === 0, "Grok çağrıldı, Gemini çağrılmadı");
-  ok(m?.startsWith("🤖 GÜNLÜK AI YORUM (Grok)") && m.includes("🐦 Grok/X (ASELS): pozitif (+1)") && !m.includes("Gemini yorumu alınamadı"), "mesaj: yalnız Grok satırı (Gemini hatası yazmaz — anahtarı yok)");
+  ok(m?.startsWith("🦾 GÜNLÜK AI YORUM (Grok)") && m.includes("🐦 Grok/X (ASELS): pozitif (+1)") && !m.includes("Gemini yorumu alınamadı"), "mesaj: yalnız Grok satırı (Gemini hatası yazmaz — anahtarı yok)");
 }
 
 if (MODE === "geminiOnly") {
   console.log("YALNIZ GEMINI anahtarı:");
   grokResp = () => { throw new Error("Grok çağrılmamalı"); }; gemResp = GEM_OK; calls = [];
   const m = await aiDaily(st0(), sigs, false);
-  ok(xCalls().length === 0 && m?.startsWith("🤖 GÜNLÜK AI YORUM (Gemini)") && !m.includes("Grok/X"), "Grok çağrılmadı, mesaj yalnız Gemini");
+  ok(xCalls().length === 0 && m?.startsWith("🦾 GÜNLÜK AI YORUM (Gemini)") && !m.includes("Grok/X"), "Grok çağrılmadı, mesaj yalnız Gemini");
   tg = []; updates = [{ update_id: 20, message: { chat: { id: "c" }, text: "/yorum ASELS" } }]; await handleCommands(st0());
   ok(tg[0] === "🐦 ASELS: Grok/X yorumu için XAI_API_KEY secret'ı gerekli.", "/yorum → anahtar gerekli uyarısı");
 }

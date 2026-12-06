@@ -74,7 +74,7 @@ GitHub'ın cron tetikleri saatlerce gecikebiliyor (2026-11 ölçümü: 8–10 sa
 ## Başlangıç sermayesi
 Varsayılan **500.000₺**. Değiştirmek için workflow env'e `START_CASH: "1000000"` ekle. Sıfırlamak için Gist'teki `feybot_paper.json`'u `{}` yap.
 
-## 🤖 LLM katmanı (opsiyonel — Grok + Gemini)
+## 🦾 LLM katmanı (opsiyonel — Grok + Gemini)
 Anahtar yoksa sessizce atlanır; bot anahtarsız tam çalışır. Eklemek için Secrets:
 
 | Secret | Ne için |

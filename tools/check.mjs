@@ -1,6 +1,6 @@
 // SÖZDİZİMİ + YAPI KONTROLÜ (her push'ta GitHub'da ve elle: node tools/check.mjs). Bağımlılık yok.
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process"; import { createRequire } from "node:module"; const require_ = createRequire(import.meta.url);
 import { join } from "node:path"; import { tmpdir } from "node:os";
 const R = new URL("..", import.meta.url).pathname, T = mkdtempSync(join(tmpdir(), "chk-")); let fail = 0;
 const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
@@ -14,4 +14,12 @@ for (const h of ["index.html", "bot.html"]) {
 for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f => f.endsWith(".json")).map(f => "bot/" + f)]) { try { JSON.parse(readFileSync(R + f, "utf8")); ok(true, f); } catch (e) { ok(false, f + ": " + e.message); } }
 { const sw = (readFileSync(R + "standalone/sw.js", "utf8").match(/CACHE\s*=\s*['"](feysbot-v\d+)['"]/) || [])[1], bi = (readFileSync(R + "standalone/index.html", "utf8").match(/window\.__BUILD='(feysbot-v\d+)'/) || [])[1];
   ok(!!sw && sw === bi, `sw.js önbellek sürümü = uygulamanın __BUILD sürümü (${sw} / ${bi}) — farklıysa telefon eski görünümü açar`); }
+// 🔒 KULLANICI KİLİTLERİ (2026-12-06): kullanıcının açıkça istediği ve "değiştirme" dediği kararlar — bozulursa commit edilemez
+{ const A = readFileSync(R + "standalone/index.html", "utf8"), S = readFileSync(R + "standalone/bot.html", "utf8");
+  ok(/\.has-bottom-nav\{padding-bottom:calc\([^)]*safe-area-inset-bottom\)\)!important\}/.test(A) && /className:"app-top"[\s\S]{0,220}paddingTop:"env\(safe-area-inset-top\)"/.test(A), "kilit: uygulamanın üstü/altı iPhone güvenli alanında görünür (başlık safe-area-top, içerik alt boşluğu menü + safe-area-bottom)");
+  { const md5 = f => require_("crypto").createHash("md5").update(readFileSync(R + f)).digest("hex");
+    ok(md5("standalone/fonts/mona-latin.woff2") === "344f39e54a04fc7d3bc8f7afba9b3b37" && md5("standalone/fonts/mona-latin-ext.woff2") === "42920ef1539a2f13c0c84b0d6e01f0ef"
+      && /font:400 15px\/1\.45 'Mona Sans'/.test(A) && /font:15px\/1\.45 "Mona Sans"/.test(S) && !/fontWeight:(800|900)|font-weight:(800|900)/.test(A + S),
+      "kilit: yazı tipi ABD / The New Money ile birebir (Mona Sans Google değişken dosyası, gövde 15px/1.45 400, en çok 700 kalınlık)"); }
+  ok(!/\u{1F916}|\\u\{1F916\}|\\uD83E\\uDD16/u.test(A + S), "kilit: 🤖 emojisi hiçbir yerde yok (kullanıcı istemiyor)"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

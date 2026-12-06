@@ -2,7 +2,7 @@
 const INBOX = 'feybot-inbox';   // 📬 bildirim kutusu (uygulama + site ortak; sürüm değişiminde SİLİNMEZ)
 async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await c.match('inbox.json'), a = r ? await r.json() : [], id = Date.now().toString(36);
   a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '' }); await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
-const CACHE = 'feysbot-v174';
+const CACHE = 'feysbot-v175';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

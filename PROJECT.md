@@ -1421,3 +1421,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: Stop kancası (.claude/settings.json) — check.mjs
 
 - 2026-12-06: AI?/Anthropic, backtest, pozisyon aç, TG gönder kaldırıldı; TV logosu kapalı; başlık ABD ölçüsü; tools/rmel.py
+
+- 2026-12-06: Kritikler K1–K4 + kilitler
