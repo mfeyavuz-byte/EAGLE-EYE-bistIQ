@@ -16,4 +16,4 @@
 - `run.mjs`: tarama `scanAll`, rejim `marketContext`, kağıt `runPaper` (cfg risk/defMult/posAdd), `xiCore/xiInd` (XU030 5 dk, "Ani dönüş"), `themeCore`, `benchObj`, `siteSave`, `fundRefresh` (poll günde 1), `mcpCacheBuild`
 - `src-backtest.mjs` (Hisse Tara · MCP · Eagle ölçümü) → `btsave.mjs` → eagle_backtest.json `src` · `portfolio-sim.mjs` (senaryolar) · `backtest.mjs`
 ## tools/
-- `check.mjs` (sözdizimi + KULLANICI KİLİTLERİ) · `smoke.mjs` (jsdom 34) · `yayinla.sh` · `rmel.py` (`end_of`) · `indcheck.mjs` · `meta.mjs` (ad+logo; logos/ öncelikli) · `live.mjs` (canlı durum)
+- `check.mjs` (sözdizimi + KULLANICI KİLİTLERİ) · `smoke.mjs` (jsdom 34) · `yayinla.sh` · `rmel.py` (`end_of`) · `indcheck.mjs` · `meta.mjs` (ad+logo; logos/ öncelikli) · `live.mjs` (canlı durum) · `cerrah.py` (güvenli düzenleme) · `olc-sablon.mjs` (yeni kural ölçümü)

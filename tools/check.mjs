@@ -1,5 +1,5 @@
 // SÖZDİZİMİ + YAPI KONTROLÜ (her push'ta GitHub'da ve elle: node tools/check.mjs). Bağımlılık yok.
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process"; import { createRequire } from "node:module"; const require_ = createRequire(import.meta.url);
 import { join } from "node:path"; import { tmpdir } from "node:os";
 const R = new URL("..", import.meta.url).pathname, T = mkdtempSync(join(tmpdir(), "chk-")); let fail = 0;
@@ -25,6 +25,7 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(!/\u{1F916}|\\u\{1F916\}|\\uD83E\\uDD16/u.test(A + S), "kilit: 🤖 emojisi hiçbir yerde yok (kullanıcı istemiyor)");
   // 2026-12-06 kullanıcı kaldırttı / istedi — geri gelmesin
   ok(!/Borsa MCP ·|MCP · BIST\/Kripto|Borsa MCP taraması|React\.createElement\(KarsilastirPanel|React\.createElement\(VarCalc|alfabetik · günlük değişim|vade fark etmez|BIST 200\+ \\xB7|beklenen: gün ±|"ORB: "/.test(A) && !/Bot sürümü "\+|Site\/uygulama v9/.test(S), "kilit: kaldırılan öğeler geri gelmedi (MCP atıfları, karşılaştır, varant, ORB, beklenen hareket, sürüm satırı…)");
+  ok(!/t===\"crypto\"|fetchCryptoKlines|_binanceDirect|crypto_tr|DAY TRADE/.test(A) && !existsSync(R + "standalone-crypto"), "kilit: kripto bu repodan çıktı (2026-12-06) · Hisse Tara GÜN İÇİ");
   ok(/Bu uygulamada yer alan bilgiler, yatırım tavsiyesi değildir\./.test(A) && /<title>EAGLE EYE: bistIQ<\/title>/.test(A) && /label:"BACKTEST"/.test(A) && /label:"FAVORİLER"|"FAVORİLER"\+/.test(A) && /Value\.Traded/.test(A), "kilit: alt bilgi metni · sekme başlığı · BACKTEST sekmesi · ana sayfa FAVORİLER · üst bant hacim ilk 200");
   ok(!/ — /.test(A.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "")), "kilit: uygulama metinlerinde ' — ' yok (':' ya da ',')"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

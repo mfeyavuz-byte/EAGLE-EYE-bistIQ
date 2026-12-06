@@ -8,6 +8,8 @@ const age = ts => { if (!ts) return "?"; const m = Math.round((Date.now() - (ts 
 const cv = s => (String(s || "").match(/CACHE\s*=\s*['"]([^'"]+)/) || [])[1] || "?";
 const [sig, pap, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "feybot_paper.json", "eagle_fund.json", "eagle_mcp.json", "eagle_backtest.json"].map(f => get(G + f)).concat(get(PG + "sw.js", 1)));
 const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u);
+const hp = sig?.health, pl = sig?.pushLast;
+console.log("BOT   son tarama " + age(hp?.scan) + " · son Telegram komutu " + age(hp?.cmd) + (pl ? " · son bildirim " + age(pl.t) + " (" + (pl.title || "") + ", " + (pl.cihaz ?? pl.ok) + " cihaz" + (pl.err ? ", " + pl.err + " hata" : "") + ")" : ""));
 console.log("GIST  sinyal " + age(ts(sig)) + " · kağıt hesap " + age(ts(pap)) + " · F/K " + age(ts(fund)) + " · MCP " + age(ts(mcp)) + " · backtest " + age(ts(bt)));
 const loc = cv(readFileSync(new URL("../standalone/sw.js", import.meta.url), "utf8"));
 console.log("PAGES canlı " + cv(sw) + " · yerel " + loc + (cv(sw) === loc ? " ✓" : " ✗ (push bekliyor ya da Pages derleniyor)"));

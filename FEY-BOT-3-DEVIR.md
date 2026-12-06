@@ -55,7 +55,8 @@ Ayrıntı `ONERILER.md`'de. Hepsi önce `olcum`'dan geçer:
 5. Kısa vadeli dönüşü Telegram'da kuyruk satırı olarak göster.
 - Varant sekmesi ve VİOP pay vadeli grafikleri öneri aşamasında. Kullanıcı isterse yapılır.
 
-## 6. Beceri geliştirme tavsiyeleri
+## 6. Beceri geliştirmeleri: YAPILDI (2026-12-06)
+`tools/cerrah.py` (uygulama-duzenle) · `tools/olc-sablon.mjs` (olcum) · check.mjs geri gelme kilidi (kripto, DAY TRADE) · is-plani kalıcılık kuralı · hata-gunlugu zorunlu adımları + kod-inceleme'ye 3 kök neden · live.mjs BOT satırı (son tarama/komut/bildirim). Aşağıdaki liste tarihçe:
 - **hata-gunlugu'nu gerçekten kullan.** Her düzeltmede kök nedeni tek satırla kod-inceleme listesine yaz. Mümkünse `tools/check.mjs`'e kilit ekle. Bu oturumun kilitleri: " — ", kaldırılan öğeler, sürüm damgası, alt bilgi.
 - **`tools/rep.py` + `rmel.py`'yi tek "cerrah" araca birleştir:** sil, değiştir, ekle; sayım doğrulaması; otomatik yedek; `node --check`. Bu oturumda iki kez yanlış sınırda kesim oldu (element ortası, IIFE `()`). Araç bunu kendisi engellemeli.
 - **`olcum` becerisine hazır şablon betik ekle.** `bot/src-backtest.mjs` kalıbı: 3 dönem, XU100'e göre fazla getiri, `ok` bayrağı. Yeni kural 20 satırda ölçülsün.

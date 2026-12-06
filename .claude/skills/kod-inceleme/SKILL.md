@@ -65,3 +65,7 @@ JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs   # uygulama + site, gerç
 2. Bulunan hatalar: **neden** + ne düzeltildi + nasıl doğrulandı (gerçek veriyle örnek değer).
 3. Doğrulanamayanlar (ör. "telefonda gerçek bildirimle denenmedi") açıkça yazılır.
 4. Commit kimliği + `git push` komutu (bash kod bloğu). Push sonrası kullanıcıdan bir şey gerekiyorsa tek cümle.
+
+- 2026-12-06: 15 dk mumla (5 gün ≈ 166 mum) MA200 oluşmaz; `x > null` JS'de `x > 0` olur → boş gösterge karşılaştırması sessizce geçer. Uzun vadeli filtreler günlük veriden hesaplanır (Hisse Tara AYLIK hatası).
+- 2026-12-06: element silerken end_of yanlış konumdan çağrıldı / IIFE `()` artığı kaldı → `tools/cerrah.py sil` kullan.
+- 2026-12-06: CI duman testi ağ beklemesiyle düştü → ağa bağlı kontrol en az 25 sn bekler; CI 1 kez tekrar dener. "Kontrol" kırmızıysa adım sonucu: `curl api.github.com/repos/mfeyavuz-byte/EAGLE-EYE-bistIQ/actions/runs/<id>/jobs`.

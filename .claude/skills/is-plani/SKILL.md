@@ -11,3 +11,6 @@ description: EAGLE EYE bistIQ'da çok maddeli / büyük her istekte (mega mesaj,
 6. Her grup sonunda: `node tools/check.mjs` + duman testi → `tools/yayinla.sh "mesaj"` (commit). Push'u kullanıcı yapar.
 7. Bitişte **kanıt tablosu**: madde · ne yapıldı · commit · doğrulama (test/ölçüm sayısı). Yapılamayan varsa açıkça yaz.
 Token: dosyayı baştan okuma (grep/`ff.py`), aynı yeri iki kez okuma, ara rapor kısa.
+
+## Kalıcılık (2026-12-06)
+Mega mesajı İLK yanıtta IS-LISTESI.md'ye yaz (sohbet özetlenince kaybolmasın). Her commit'te biten maddeleri [x] yap ve commit'e dahil et. "devam" = listede [ ] kalan her şey. Son rapor: madde → kanıt (commit, test sayısı, ölçüm sayısı) tablosu + `git push` komutu.
