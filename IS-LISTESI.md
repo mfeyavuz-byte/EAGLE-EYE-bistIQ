@@ -118,3 +118,14 @@
 - [x] 4. Endeks grafiğinin altında bot sinyali + 2 yıllık 10 gün isabeti (XU100, XU030, XTUMY) · ✓ önizlemede görüldü
 - [x] 5. Sayı denetçisi (15 dk dosyası: NaN/≤0/%80 sıçrama yayından düşer, cd'de görünür) + takip kaydında SAT stop/hedef yönü düzeltildi
 - [x] 6. Metin denetimi kilidi (uygulama + site: gerekçe satırı, yükleniyor, tekrar eden başlık) + Hisse Tara listesi uygulama = bot kilidi
+
+## 9. istek
+- [x] Telegram menü düğmesi "📊 Panel" → uygulama (Mini App, ABD'den; bir kez kurulur)
+- [x] XTUMY + XU030 günlük bot dosyasında (eagle_ohlc) + 15 dk dosyasında; dosya yoksa seans dışında da ilk kez yazılır
+- [x] ABD #1 sabah kısmi mumda hacim süzgeci seansın geçen payına göre ölçeklenir
+- [x] ABD #2 bölünmeli hisse aday değil + elde tutulan pozisyonda bölünme düzeltmesi (sahte stop yok) · RS ±30 tavanı ölçüldü, tutmadı (kapalı)
+- [x] ABD #4 zaten doğru: stop çıkışı gerçek fiyattan (boşluk dahil)
+- [x] ABD #5 SAT sinyali çıkışı yalnız kapanışa yakın (simülatörle aynı)
+- [x] ABD #7 SAT kartında stop/hedef ters değil (motor, uygulama = bot)
+- [ ] ABD #3 komisyon: kullanıcı kuralı "komisyon yok" ile çelişiyor → soruldu
+- [ ] ABD #6 başabaş +%2 erken: beR/beCost ölçümü

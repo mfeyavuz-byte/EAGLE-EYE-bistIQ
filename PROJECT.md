@@ -1441,3 +1441,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-06: 2026-12-06 fb: tarayıcıdan 7 CORS vekilinin hepsi veri vermiyor (429/403/askı) → Hisse Tara 3 dk'da 11 hisse; kalıcı çözüm (bot 15 dk dosyası) ONERILER.md'de onay bekliyor.
 
 - 2026-12-06: 8. istek: gün içi mumlar bottan (ptr.rt aylık gist m15/m5, arşiv ptr.hist m15_<hafta>, 26 hafta), Hisse Tara 0,9 sn · gölge etiket kapısı (≥20+20, ≥0,5 puan → canlı, /kural) · endeks karnesi (h_<ENDEKS> ix). Simülatör B değişmedi (+%45,44).
+
+- 2026-12-06: 9. istek: menü düğmesi, XTUMY bot dosyası, ABD düzeltmeleri 1/2/5/7 (sigClose+caSkip canlı, simülatörde taban aynı; rsCap kapalı)

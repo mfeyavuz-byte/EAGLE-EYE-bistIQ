@@ -84,6 +84,9 @@ console.log(`Doğrulama (son gün ${days.at(-1)}): ${L.nAL + L.nSAT} sinyal (${L
 // --- 2) Senaryolar ---
 const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıflama çıkışı). Yeni fikir İKİ yolda da B'yi geçmeli.
   ["B", "BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)", true, {}],
+  ["SC", "ABD #5: SAT sinyali çıkışı yalnız kapanışta", true, { sigClose: true }],
+  ["RC", "ABD #2: aday puanında RS ±30 tavan + bölünmeli hisse aday değil", true, { rsCap: true, caSkip: true }],
+  ["CA", "ABD #2: yalnız bölünmeli hisse aday değil", true, { caSkip: true }],
   ["F", "düşüş rejiminde HİÇ alım yok", true, { bearMode: "none" }],
   ["G", "düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)", true, { bearMode: "leader" }],
   ["H", "+ başarısız kırılım çıkışı (3 gün içinde girişin %1 altı)", true, { failExit: true }],
