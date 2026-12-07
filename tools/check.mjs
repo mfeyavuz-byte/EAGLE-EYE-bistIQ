@@ -20,8 +20,8 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(/\.has-bottom-nav\{padding-bottom:calc\([^)]*safe-area-inset-bottom\)\)!important\}/.test(A) && /className:"app-top"[\s\S]{0,220}paddingTop:"env\(safe-area-inset-top\)"/.test(A), "kilit: uygulamanın üstü/altı iPhone güvenli alanında görünür (başlık safe-area-top, içerik alt boşluğu menü + safe-area-bottom)");
   { const md5 = f => require_("crypto").createHash("md5").update(readFileSync(R + f)).digest("hex");
     ok(md5("standalone/fonts/mona-latin.woff2") === "344f39e54a04fc7d3bc8f7afba9b3b37" && md5("standalone/fonts/mona-latin-ext.woff2") === "42920ef1539a2f13c0c84b0d6e01f0ef"
-      && /font:400 15px\/1\.45 'Mona Sans'/.test(A) && /font:15px\/1\.45 "Mona Sans"/.test(S) && !/fontWeight:(800|900)|font-weight:(800|900)/.test(A + S),
-      "kilit: yazı tipi ABD / The New Money ile birebir (Mona Sans Google değişken dosyası, gövde 15px/1.45 400, en çok 700 kalınlık)"); }
+      && /font:400 15px\/1\.45 'Mona Sans'/.test(A) && /font:15px\/1\.45 "Mona Sans"/.test(S) && !/fontWeight:(800|900)|font-weight:(800|900)/.test((A + S).replace("letterSpacing:-.2,marginTop:4,fontWeight:900}},l)", "").replace(/nav button(\.on)?\{[^}]*\}/g, "")),
+      "kilit: yazı tipi ABD / The New Money ile birebir (Mona Sans Google değişken dosyası, gövde 15px/1.45 400, en çok 700 kalınlık; yalnız sekme başlıkları 900, ABD gibi)"); }
   ok(!/\u{1F916}|\\u\{1F916\}|\\uD83E\\uDD16/u.test(A + S), "kilit: 🤖 emojisi hiçbir yerde yok (kullanıcı istemiyor)");
   // 2026-12-06 kullanıcı kaldırttı / istedi — geri gelmesin
   ok(!/Borsa MCP ·|MCP · BIST\/Kripto|Borsa MCP taraması|React\.createElement\(KarsilastirPanel|React\.createElement\(VarCalc|alfabetik · günlük değişim|vade fark etmez|BIST 200\+ \\xB7|beklenen: gün ±|"ORB: "/.test(A) && !/Bot sürümü "\+|Site\/uygulama v9/.test(S), "kilit: kaldırılan öğeler geri gelmedi (MCP atıfları, karşılaştır, varant, ORB, beklenen hareket, sürüm satırı…)");
@@ -47,6 +47,7 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(!!app && body === app, "kilit: motor eşitliği (bot/engine.mjs = uygulama motoru)" + (body === app ? "" : ` · ilk fark ${k}. karakter: bot «${body.slice(k, k + 40)}» / uygulama «${app.slice(k, k + 40)}» → ikisini aynı değiştir`)); }
 // 🔒 TATİL TAKVİMİ (2026-12-06): uygulamadaki _TATIL = bot/tatil.json (seans kapısı + VİOP vade günü aynı takvimden)
 { const A = readFileSync(R + "standalone/index.html", "utf8"), J = JSON.parse(readFileSync(R + "bot/tatil.json", "utf8")), m = A.match(/const _TATIL=\{k:(\[[^\]]*\]),y:(\{[^}]*\})\}/);
+  ok(A.includes("letterSpacing:-.2,marginTop:4,fontWeight:900}},l)") && /nav button\{[^}]*font-weight:900;text-transform:uppercase/.test(readFileSync(R + "standalone/bot.html", "utf8")), "kilit: sekme başlıkları kalın (ABD gibi 900, büyük harf, -0.2px) · uygulama alt menü + site");
   ok(!/new ResizeObserver\(\(\)=>[a-zA-Z_$]+\.applyOptions\(\{width:[a-zA-Z_$]+\.current\./.test(A), "kilit: grafik boyut gözlemcisi silinmiş öğeyi okumaz (2026-12-07: kartlar açılmıyordu)");
   ok(!!m && JSON.stringify(JSON.parse(m[1])) === JSON.stringify(J.kapali) && JSON.stringify(JSON.parse(m[2])) === JSON.stringify(J.yarim), "kilit: tatil takvimi uygulama = bot (bot/tatil.json)"); }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);
