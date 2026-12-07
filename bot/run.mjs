@@ -318,6 +318,11 @@ async function gistPut(files) {
 
 // ---------- Tarama (motor) ----------
 // io: veri çekiciler (varsayılan canlı Yahoo). Portföy simülatörü geçmiş günün verisini AYNI koda verir.
+/* TTM sıkışma (2026-12-07, ölçülüyor, karar etkisiz): BB(20,2) Keltner(20,1.5×ATR) içinde → "on" · son 3 günde sıkışmadan çıkış → kapanış MA20 üstü "fired", altı "down" */
+function ttmOf(d) { const n = d.length; if (n < 45) return undefined;
+  const sq = i => { const c = d.slice(i - 19, i + 1), m = c.reduce((a, b) => a + b.close, 0) / 20, sd = Math.sqrt(c.reduce((a, b) => a + (b.close - m) ** 2, 0) / 20); let tr = 0;
+    for (let k = i - 19; k <= i; k++) tr += Math.max(d[k].high - d[k].low, Math.abs(d[k].high - d[k - 1].close), Math.abs(d[k].low - d[k - 1].close)); return { on: 2 * sd < 1.5 * tr / 20, m }; };
+  const L = sq(n - 1); if (L.on) return "on"; for (let k = 2; k <= 4; k++) if (sq(n - k).on) return d[n - 1].close > L.m ? "fired" : "down"; return undefined; }
 async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // SİNYAL = GÜNLÜK mum (çok-günlük pozisyon için doğru tf; MA50/MA200/ADX geçerli).
   const daily = await io.fetchDaily(sym);
@@ -325,7 +330,10 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   const ed = enrichData(daily);
   const last = ed[ed.length - 1];
   if (!last) return null;
-  let k15; try { const q = M15[sym]; if (q && q.length >= 30) k15 = getSignals(enrichData(q), getHigherTrend(daily), daily)?.final; } catch {}   /* uygulama kartının 15 dk kararı, aynı hesap */
+  let k15; try { const q = M15[sym]; if (q && q.length >= 30) k15 = getSignals(enrichData(q), getHigherTrend(daily), daily)?.final; } catch {}
+  /* ORB (2026-12-07, ölçülüyor, karar etkisiz): fiyat açılış aralığının (ilk saat 10:00–11:00) en yükseğinin üstünde → 1, değil → 0; ilk saat bitmeden yok */
+  let orb, ttm; try { ttm = ttmOf(daily); const q = io.intraToday ? io.intraToday(sym) || [] : (M15[sym] || []).filter(b => istDayOf(b.ts) === istDayOf(Date.now())), o = q.filter(b => new Date(b.ts + 3 * 3600e3).getUTCHours() < 11);
+    if (o.length && q.length > o.length) orb = q.at(-1).close > Math.max(...o.map(b => b.high)) ? 1 : 0; } catch {}   /* uygulama kartının 15 dk kararı, aynı hesap */
   let _ew = null; try { _ew = erkenUyari(ed); EWC.n++; for (const q of [..._ew.dusus, ..._ew.yukselis]) EWC.k[q] = (EWC.k[q] || 0) + 1; } catch {}
   const _ago = daily[Math.max(0, daily.length - 60)]; const ret60 = _ago ? (last.close - _ago.close) / _ago.close * 100 : 0;
   // Likidite: günlük ortalama işlem hacmi (son 20 gün) × fiyat < 5M TL ise ele
@@ -372,7 +380,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // 🧠 Endeks Tara "hisse kartı"ndan bota taşınan bilgi (2026-12-06, kullanıcı): klasik pivot (önceki günün Y/D/K) + olası bölünme/bedelsiz boşluğu (son 5 günde ±%30 kapanış sıçraması: veri düzeltilmemiş olabilir, sinyal yanıltıcı). Yalnız BİLGİ; karar mantığı değişmez.
   const _pd = daily[daily.length - 2], _P = _pd ? (_pd.high + _pd.low + _pd.close) / 3 : 0, pv = _P > 0 ? { p: +_P.toFixed(2), r1: +(2 * _P - _pd.low).toFixed(2), s1: +(2 * _P - _pd.high).toFixed(2) } : null;
   const ca = daily.slice(-6).some((b, i, a) => i && a[i - 1].close > 0 && Math.abs(b.close / a[i - 1].close - 1) > 0.3);
-  return { sym, pv, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
+  return { sym, pv, orb, ttm, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
            stopLoss: k.stopLoss, target1: k.target1, mod: k.mod, hint: k.entryHint, adx: Math.round(k.adx || 0), htf: k.higherTrend, ret60: +ret60.toFixed(1), aboveMa50, ..._tierIn, rr: (k.target1 && k.stopLoss && last.close > k.stopLoss) ? +((k.target1 - last.close) / (last.close - k.stopLoss)).toFixed(2) : 0 };
 }
 async function scanAll(io) {   // io verilmezse canlı Yahoo (scanOne varsayılanı)
@@ -1012,6 +1020,8 @@ Açılırsa: ${ETIKET[k].yon < 0 ? "bu etiketli hisseye yeni giriş yapılmaz." 
 Açmak için: /kural ${k} ac`); }
   if (cfg.caSkip) candidates = candidates.filter(s => !s.ca);
   if (cfg.minRR) candidates = candidates.filter(s => (s.rr || 0) >= cfg.minRR);
+  if (cfg.orbReq && !nearClose) candidates = candidates.filter(s => s.orb === 1);   /* deney ORB: gün içi giriş yalnız açılış aralığı kırılımında */
+  if (cfg.ttmReq && !nearClose) candidates = candidates.filter(s => s.ttm === "on" || s.ttm === "fired");   /* deney TTM: gün içi giriş yalnız sıkışma/çıkışta */
   if (cfg.entryClose && !nearClose) candidates = [];   /* deney: yeni giriş yalnız kapanışa yakın (simülatör eski davranışı) */
   if (cfg.maxExt) candidates = candidates.filter(s => s.dip || !(s.m20 > 0) || (s.price / s.m20 - 1) * 100 <= cfg.maxExt);   /* deney UZAMA: MA20'den maxExt%'den uzak AL'e girme (dip muaf) */
   if (cfg.stAvoid) candidates = candidates.filter(s => s.ew !== "stDonus");   /* deney ST: Supertrend aşağı dönen hisseye AL yok */
@@ -1050,7 +1060,7 @@ Açmak için: /kural ${k} ac`); }
     if (sig.avgVol && Q > sig.avgVol * 0.05) Q = Math.floor(sig.avgVol * 0.05);  // LİKİDİTE: günlük hacmin en fazla %5'i
     if (Q > 0 && sl < j) {
       st.cash -= Q * j;
-      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null } };
+      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null, gi: nearClose ? 0 : 1, orb: sig.orb, ttm: sig.ttm } };
       const costPct = Math.round(Q * j / equity * 100);
       const why = `setup ${setup}(×${rm})${sig.analyst ? " · analist " + sig.analyst : ""}${sig.rs != null ? " · RS " + sig.rs : ""} · R:R ${sig.rr || "?"}`;
       opened.push(`📈 ${sig.sym} · ${Q} lot @ ${j}₺ (%${costPct} · ${setup}) · puan ${conf} · pot %${up.toFixed(1)} · stop ${sl} · hedef ${tp}\n   ↳ ${why}`);
@@ -2290,7 +2300,7 @@ async function main() {
       const minC = st.alertMinConf || 65, _rk = s => { const i = syms.indexOf(s.sym); return i < 0 ? 999 : i; }, al = fresh.filter(s => (s.confidence || 0) >= minC && _rk(s) < 150).sort((a, b) => _rk(a) - _rk(b));   // karneye göre eşik · 2026-12-06: yalnız hacimce ilk 150 (evren hacim sıralı), hacme göre sıralı
       if (!doReport && isTradingHours() && !_staleNote && al.length) { await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}`, `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       /* yeni AL telefon bildirimi 90 dk özetinde (kuyruk) */
-      if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0 }); }
+      if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0, orb: s.orb, ttm: s.ttm }); }   /* orb/ttm: 2026-12-07 etiket ölçümü (karar etkisiz) */
       dirty = true;
     }
   }

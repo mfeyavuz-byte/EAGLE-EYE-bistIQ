@@ -2,7 +2,7 @@
 // Yarım kâr satışı + kalanı TEK pozisyon sayılır (bot/atif.mjs). Yalnız OKUR: gist'e/Telegram'a yazmaz, anahtar gerekmez.
 // Kullanım: node tools/karne.mjs [--dosya=feybot_paper.json] [--json]
 import { readFileSync } from "node:fs";
-import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne, kaymaKarne } from "../bot/atif.mjs";
+import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne, kaymaKarne, rOf } from "../bot/atif.mjs";
 import BAYR from "../bot/bayraklar.json" with { type: "json" };
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
@@ -29,3 +29,11 @@ else console.log("\nÖzellik katkısı: en az 9 pozisyon gerekir.");
 const BK = bayrakKarne(M, BAYR.acik || []); console.log("\nCanlı bayraklar (canliya-al): " + (BK.length ? "" : "açık bayrak yok (tüm deneyler kapalı)")); for (const b of BK) console.log(`  ${b.bayrak} · ${b.acilis}'den beri ${b.n} poz · ort. R ${f2(b.avgR)}` + (b.beklenti != null ? ` (beklenti ${f2(b.beklenti)}, geri alma eşiği ${b.esik != null ? f2(b.esik) : "?"})` : "") + ` → ${b.durum}`);
 { const K = kaymaKarne(M); console.log(`\nGiriş farkı (ilk tarama − giriş): ${K.n ? `${K.n} poz · ort. %${K.ort.toFixed(2)} · medyan %${K.med.toFixed(2)} · eksi kalan %${K.eksi.toFixed(0)}` : "henüz ölçüm yok (2026-12-07 sonrası açılan pozisyonlar)"}`); }
 const op = Object.entries(st.pos || {}); if (op.length) console.log("\nAçık: " + op.map(([s, p]) => `${s} (${p.setup}, ${p.date})`).join(" · "));
+// ORB + TTM (2026-12-07): canlı gün içi AL fikirleri ve Eagle Trader pozisyonları etikete göre (karar etkisiz; 2026-12-14 haftası kullanıcıya sorulacak)
+{ const I = await (await fetch(G + "eagle_ideas.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json().catch(() => null), C = (I?.closed || []).filter(i => i.k === "AL" && ("orb" in i || "ttm" in i)), O = (I?.open || []).filter(i => i.k === "AL" && ("orb" in i || "ttm" in i));
+  const grp = (L, f) => { const G2 = {}; for (const x of L) { const k = f(x); (G2[k] = G2[k] || []).push(x); } return G2; }, sat = (k, L, r) => `  ${k.padEnd(14)} n${String(L.length).padStart(3)} · isabet %${(L.filter(x => r(x) > 0).length / L.length * 100).toFixed(0)} · ort. R ${(L.reduce((a, x) => a + r(x), 0) / L.length).toFixed(2)}`;
+  console.log(`\nORB/TTM · gün içi AL fikirleri: ${C.length} kapandı, ${O.length} açık`);
+  for (const [k, L] of Object.entries(grp(C, i => "ORB " + (i.orb === 1 ? "var" : i.orb === 0 ? "yok" : "?")))) console.log(sat(k, L, x => x.R));
+  for (const [k, L] of Object.entries(grp(C, i => "TTM " + (i.ttm || "-")))) console.log(sat(k, L, x => x.R));
+  const P = M.filter(m => m.feat && m.feat.gi != null); console.log(`ORB/TTM · Eagle Trader pozisyonları: ${P.length}`);
+  for (const [k, L] of Object.entries(grp(P, m => (m.feat.gi ? "gün içi" : "kapanış") + " ORB " + (m.feat.orb === 1 ? "var" : m.feat.orb === 0 ? "yok" : "?")))) console.log(sat(k, L, rOf)); }

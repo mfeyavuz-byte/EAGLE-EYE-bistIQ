@@ -516,6 +516,51 @@
    "pencere": "2025-12-08→2026-09-04 kapanış",
    "deneme": 1,
    "sonuc": "✗ normal · getiri +38.35% (B +38.89) ✗ · test %40 +10.29% (B +10.73) ✗  | ters · getiri +35.14% (B +35.67) ✗ · test %40 +10.28% (B +10.72) ✗ "
+  },
+  {
+   "ad": "sim: ORB",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-07",
+   "taban": {
+    "sha": "455b270",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true"
+    ]
+   },
+   "pencere": "2025-12-08→2026-09-04 gün içi",
+   "deneme": 3,
+   "sonuc": "✓ normal · getiri +36.97% (B +29.75) ✓ · test %40 +11.20% (B +10.81) ✓  | ters · getiri +33.54% (B +26.50) ✓ · test %40 +11.17% (B +10.28) ✓ "
+  },
+  {
+   "ad": "sim: TTM",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-07",
+   "taban": {
+    "sha": "455b270",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true"
+    ]
+   },
+   "pencere": "2025-12-08→2026-09-04 gün içi",
+   "deneme": 3,
+   "sonuc": "✓ normal · getiri +37.10% (B +29.75) ✓ · test %40 +11.14% (B +10.81) ✓  | ters · getiri +34.66% (B +26.50) ✓ · test %40 +11.37% (B +10.28) ✓ "
+  },
+  {
+   "ad": "sim: OT",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-07",
+   "taban": {
+    "sha": "455b270",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true"
+    ]
+   },
+   "pencere": "2025-12-08→2026-09-04 gün içi",
+   "deneme": 3,
+   "sonuc": "✓ normal · getiri +36.88% (B +29.75) ✓ · test %40 +11.06% (B +10.81) ✓  | ters · getiri +33.77% (B +26.50) ✓ · test %40 +11.30% (B +10.28) ✓ "
   }
  ]
 }

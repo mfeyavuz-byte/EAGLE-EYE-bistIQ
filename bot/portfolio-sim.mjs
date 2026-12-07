@@ -70,13 +70,14 @@ for (const day of days) {
   const io = { opts: { ...opts, off: OFF },
     fetchDaily: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : a.slice(0, j + 1); },
     fetchWeekly: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : weeklyAsOf(W[s] || [], a, j); },
+    intraToday: s => HB?.[s]?.get(day) || [],   /* ORB etiketi (kapanış: tüm gün saatlik) */
   };
   const ir = IDX.slice(0, upto(IDX, day) + 1), xuNow = ir.at(-1)?.close ?? null;
   const intra = [];
   if (GUNICI) for (const [h, k] of CP) {
     const ref = HB.XU100?.get(day) || Object.values(HB).find(m => m.get(day)?.length > h)?.get(day); if (!ref || ref.length <= h) continue;
     setSimNow(ref[h].ts + 3600e3);
-    const io2 = { opts: io.opts, fetchWeekly: io.fetchWeekly, fetchDaily: async s => { const a = D[s] || []; let j = upto(a, day); if (j >= 0 && istDay(a[j].ts) === day) j--; const P = j < 0 ? [] : a.slice(0, j + 1), hs = HB[s]?.get(day);
+    const io2 = { opts: io.opts, fetchWeekly: io.fetchWeekly, intraToday: s => HB[s]?.get(day)?.slice(0, h + 1), fetchDaily: async s => { const a = D[s] || []; let j = upto(a, day); if (j >= 0 && istDay(a[j].ts) === day) j--; const P = j < 0 ? [] : a.slice(0, j + 1), hs = HB[s]?.get(day);
       if (!hs || hs.length <= h) return P; const q = hs.slice(0, h + 1); return [...P, { ts: q[0].ts, date: "", open: q[0].open, high: Math.max(...q.map(b => b.high)), low: Math.min(...q.map(b => b.low)), close: q.at(-1).close, volume: q.reduce((x, b) => x + (b.volume || 0), 0) }]; } };
     const s2 = await scanAll(io2); setSimNow(null);
     const m2 = marketContext(s2, ir.slice(0, -1), ir.at(-2)?.close ?? xuNow, OFF); intra.push({ k, signals: m2.signals, mc: m2 }); }
@@ -108,6 +109,9 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["ST", "Supertrend aşağı dönüşü: yeni AL yok + elde tutulandan kapanışta çık (Gemini)", true, { stAvoid: true }],
   ["SKER", "Aday sırası: güven/upside yerine verimlilik oranı (er) + kırılım + RS (Gemini SKOR_ER)", true, { scoreEr: true }],
   ["KP", "Yeni giriş yalnız kapanışta (gün içi giriş yok)", true, { entryClose: true }],
+  ["ORB", "Gün içi giriş yalnız açılış aralığı (ilk saat) kırılımında", true, { orbReq: true }],
+  ["TTM", "Gün içi giriş yalnız TTM sıkışma/çıkışta", true, { ttmReq: true }],
+  ["OT", "Gün içi giriş ORB VE TTM", true, { orbReq: true, ttmReq: true }],
   ["XRR", "RR3 KAPALI (değer ölçümü: R:R süzgeci olmasa)", true, { minRR: 0 }],
   ["XSK", "SKER KAPALI (değer ölçümü: eski puan sıralaması)", true, { scoreEr: false }],
   ["UZ5", "Uzama: MA20'den %5'ten uzak AL'e girme (dip muaf)", true, { maxExt: 5 }],
@@ -256,6 +260,11 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
     + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
   console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }
 { const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yol: REV ? "ters" : "normal", evren: EVREN, start: START, sen: DX })); }
+// ORB + TTM etiket karnesi (2026-12-07): giriş anı (gün içi / kapanış) × etiket → poz, isabet, ort. R, K/Z (karar etkisiz, yalnız ölçüm)
+if (ARGS.includes("--orb")) { const { rOf } = await import("./atif.mjs"); for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos).filter(m => !m.fut && m.feat && m.feat.gi != null), G = {};
+  const add = (k, m) => { const g = G[k] = G[k] || { n: 0, w: 0, R: 0, p: 0 }; g.n++; g.w += m.pnl > 0; g.R += rOf(m); g.p += m.pnl; };
+  for (const m of M) { const gi = m.feat.gi ? "gün içi" : "kapanış"; add(`${gi} · hepsi`, m); add(`${gi} · ORB ${m.feat.orb === 1 ? "var" : m.feat.orb === 0 ? "yok" : "?"}`, m); add(`${gi} · TTM ${m.feat.ttm || "-"}`, m); if (m.feat.orb === 1 && (m.feat.ttm === "on" || m.feat.ttm === "fired")) add(`${gi} · ORB+TTM`, m); }
+  console.log(`\nORB/TTM karnesi (${r.id}, ${M.length} poz):`); for (const [k, g] of Object.entries(G).sort()) console.log(`  ${k.padEnd(22)} n${String(g.n).padStart(4)} · isabet %${(g.w / g.n * 100).toFixed(0).padStart(3)} · ort. R ${(g.R / g.n >= 0 ? "+" : "") + (g.R / g.n).toFixed(2)} · ${fmt(g.p)}₺`); } }
 if (ARGS.includes("--feat")) { const r = res[0], F = featKarne(mergeTrades(r.st.trades, r.st.pos)); console.log(`\nÖzellik katkısı (${r.id}, pozisyonlar 3 dilim → ort. R; puanlamayı değiştirmez):`);
   for (const [k, v] of Object.entries(F)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${x.avgR >= 0 ? "+" : ""}${x.avgR.toFixed(2)}`).join(" · ")); }
 console.log(`\nAğ sızıntısı (simülasyon sırasında dış istek): ${leaks} ${leaks ? "✗" : "✓"}`);

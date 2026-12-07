@@ -1459,3 +1459,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-07: 2026-12-07: sekme başlıkları ABD gibi 900 kalın; yazı tipi kilidi sekme istisnasıyla
 
 - 2026-12-07: 2026-12-07: ABD 1-2-3-6: backtest.yml SRC kodu; pos.t0/kay → atif kaymaKarne; kuralSatir haftalık karne; /endeks
+
+- 2026-12-07: 2026-12-07: ORB/TTM etiketi scanOne (orb, ttm) → pos.feat gi/orb/ttm + ideas; cfg.orbReq/ttmReq deney; ölçüm: üçü de ≈ KP, plasebo 16–54

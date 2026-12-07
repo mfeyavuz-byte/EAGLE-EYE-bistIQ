@@ -165,3 +165,9 @@
 - [x] 2 Giriş farkı: pozisyona t0, ilk taramada fiyat − giriş (kay) → işleme taşınır · karne.mjs + haftalık karne
 - [x] 3 Haftalık karnede 🚦 CANLI KURALLAR (RR3, SKER: poz, ort. R, geri alma eşiği, durum)
 - [x] 6 /endeks: XU100 + XU030 gün/hafta/ay, MA50/MA200 mesafesi, rejim
+
+## 14. istek (2026-12-07): ORB + TTM sıkışma etiketi
+- [x] scanOne: orb (ilk saat aralığı kırılımı) + ttm (on/fired/down) · Eagle Trader pos.feat (gi, orb, ttm) + gün içi AL fikirleri (eagle_ideas) kaydı · karar etkisiz
+- [x] Simülatör: ORB/TTM/OT senaryoları (orbReq, ttmReq) + `--orb` etiket karnesi · tools/karne.mjs canlı ORB/TTM bölümü
+- [ ] 2026-12-14 haftası: backtest + canlı karne ile kullanıcıya sor (BEKLEYEN)
+
