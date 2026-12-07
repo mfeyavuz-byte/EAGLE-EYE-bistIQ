@@ -158,3 +158,10 @@
 - [x] 7: uzama bayrağı (maxExt) ölçüldü → UZ5/UZ8 geçmedi
 - [x] 1: KP (yalnız kapanışta giriş) ölçüldü → gün içi girişten +8 puan, DD yarı → KARAR BEKLİYOR
 - [x] RR3/SKER değer ölçümü (XRR/XSK)
+
+## 13. istek (2026-12-07): ABD'den 1-2-3-6
+- [x] Sekme başlıkları kalın (ABD gibi 900) · uygulama + site (52886a0)
+- [x] 1 Ölçüm sessiz geçmez: Hisse Tara backtest zaman aşımı/hatası → Kontrol notu + Telegram satırı + kırmızı rozet
+- [x] 2 Giriş farkı: pozisyona t0, ilk taramada fiyat − giriş (kay) → işleme taşınır · karne.mjs + haftalık karne
+- [x] 3 Haftalık karnede 🚦 CANLI KURALLAR (RR3, SKER: poz, ort. R, geri alma eşiği, durum)
+- [x] 6 /endeks: XU100 + XU030 gün/hafta/ay, MA50/MA200 mesafesi, rejim

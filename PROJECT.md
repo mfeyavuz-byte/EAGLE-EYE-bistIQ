@@ -1457,3 +1457,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-07: Simülatör artık canlının gün içi girişini ölçüyor: gün içi taban +29,75/+26,50 (9 ay), kapanış girişi +37,67/+34,77. Yeni bayraklar entryClose, maxExt varsayılan kapalı.
 
 - 2026-12-07: 2026-12-07: sekme başlıkları ABD gibi 900 kalın; yazı tipi kilidi sekme istisnasıyla
+
+- 2026-12-07: 2026-12-07: ABD 1-2-3-6: backtest.yml SRC kodu; pos.t0/kay → atif kaymaKarne; kuralSatir haftalık karne; /endeks

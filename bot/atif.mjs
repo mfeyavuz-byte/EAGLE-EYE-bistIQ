@@ -17,6 +17,7 @@ export function mergeTrades(trades, pos = {}) {
     m.reasons.push(t.reason);
     if (String(t.close || "") >= String(m.close || "")) { m.close = t.close; m.reason = t.reason; }   // son parça = kapanış sebebi
     if (!m.risk && t.risk) m.risk = t.risk;
+    if (m.kay == null && t.kay != null) m.kay = t.kay;   // giriş farkı (ilk tarama − giriş, %)
   }
   return [...g.values()].sort((a, b) => String(b.close || "").localeCompare(String(a.close || "")));
 }
@@ -71,6 +72,12 @@ export function featKarne(merged, keys = ["conf", "er", "preMom", "rs", "dip", "
 export function bayrakKarne(merged, acik = []) {
   return acik.map(b => { const L = merged.filter(m => !m.fut && m.open >= b.acilis && String(m.tag || "").split(",").includes(b.bayrak)), n = L.length, avgR = n ? L.reduce((a, m) => a + rOf(m), 0) / n : 0, min = b.geriAl?.n || 20, esik = b.geriAl?.avgR;
     return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
+}
+
+// Giriş farkı (ABD, 2026-12-07): girişten sonraki ilk taramada fiyat − giriş (%). Ortalama eksi → girişler fiyatın tepesinde (kayma maliyeti); kayma kararı bu veriyle.
+export function kaymaKarne(merged) {
+  const v = merged.filter(m => !m.fut && m.kay != null).map(m => m.kay).sort((a, b) => a - b), n = v.length;
+  return { n, ort: n ? v.reduce((a, b) => a + b, 0) / n : null, med: n ? v[n >> 1] : null, eksi: n ? v.filter(x => x < 0).length / n * 100 : null };
 }
 
 // Birleşik pozisyon istatistiği (isabet, PF, beklenti) — perfStats'ın pozisyon bazlı hali
