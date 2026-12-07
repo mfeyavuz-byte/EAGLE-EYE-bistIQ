@@ -331,8 +331,8 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   const last = ed[ed.length - 1];
   if (!last) return null;
   let k15; try { const q = M15[sym]; if (q && q.length >= 30) k15 = getSignals(enrichData(q), getHigherTrend(daily), daily)?.final; } catch {}
-  /* ORB (2026-12-07, ölçülüyor, karar etkisiz): fiyat açılış aralığının (ilk saat 10:00–11:00) en yükseğinin üstünde → 1, değil → 0; ilk saat bitmeden yok */
-  let orb, ttm; try { ttm = ttmOf(daily); const q = io.intraToday ? io.intraToday(sym) || [] : (M15[sym] || []).filter(b => istDayOf(b.ts) === istDayOf(Date.now())), o = q.filter(b => new Date(b.ts + 3 * 3600e3).getUTCHours() < 11);
+  /* ORB (2026-12-07, ölçülüyor, karar etkisiz): fiyat açılış aralığının (ilk yarım saat, 10:30 öncesi başlayan mumlar) en yükseğinin üstünde → 1, değil → 0; aralık bitmeden yok · Yahoo saatlik mumu 09:30/10:30 etiketli: 11:00 süzgeci ilk iki saati alıyordu (2026-12-07 fb) */
+  let orb, ttm; try { ttm = ttmOf(daily); const q = io.intraToday ? io.intraToday(sym) || [] : (M15[sym] || []).filter(b => istDayOf(b.ts) === istDayOf(Date.now())), o = q.filter(b => { const t = new Date(b.ts + 3 * 3600e3); return t.getUTCHours() * 60 + t.getUTCMinutes() < 630; });
     if (o.length && q.length > o.length) orb = q.at(-1).close > Math.max(...o.map(b => b.high)) ? 1 : 0; } catch {}   /* uygulama kartının 15 dk kararı, aynı hesap */
   let _ew = null; try { _ew = erkenUyari(ed); EWC.n++; for (const q of [..._ew.dusus, ..._ew.yukselis]) EWC.k[q] = (EWC.k[q] || 0) + 1; } catch {}
   const _ago = daily[Math.max(0, daily.length - 60)]; const ret60 = _ago ? (last.close - _ago.close) / _ago.close * 100 : 0;
@@ -2300,7 +2300,7 @@ async function main() {
       const minC = st.alertMinConf || 65, _rk = s => { const i = syms.indexOf(s.sym); return i < 0 ? 999 : i; }, al = fresh.filter(s => (s.confidence || 0) >= minC && _rk(s) < 150).sort((a, b) => _rk(a) - _rk(b));   // karneye göre eşik · 2026-12-06: yalnız hacimce ilk 150 (evren hacim sıralı), hacme göre sıralı
       if (!doReport && isTradingHours() && !_staleNote && al.length) { await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}`, `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       /* yeni AL telefon bildirimi 90 dk özetinde (kuyruk) */
-      if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0, orb: s.orb, ttm: s.ttm }); }   /* orb/ttm: 2026-12-07 etiket ölçümü (karar etkisiz) */
+      if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0, et: 1, orb: s.orb, ttm: s.ttm }); }   /* orb/ttm: 2026-12-07 etiket ölçümü (karar etkisiz) */
       dirty = true;
     }
   }
