@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, statSync, unlinkSync, mkdtempSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
+import { pDeger, bh, Q, ikiOlcum, kararlilik, kapiKarar } from "../bot/kapi.mjs";   /* 🚪 ortak ölçüm kapısı (2026-12-08, #171) */
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("="), has = k => process.argv.includes("--" + k);
 const ROOT = new URL("..", import.meta.url).pathname, KOK = arg("kok"), SEN = (arg("sen") || (KOK ? "B" : "")).split(",").filter(Boolean);
 if (!SEN.length) { console.log("Kullanım: node tools/deney.mjs --sen=WH  (senaryo adları bot/portfolio-sim.mjs SCEN listesinde)"); process.exit(1); }
@@ -44,19 +45,23 @@ const L = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8"))
 const { execSync: _ex } = await import("node:child_process");
 const TABAN = (() => { let sha = "?"; try { sha = _ex("git rev-parse --short HEAD", { cwd: ROOT }).toString().trim(); } catch {} return { sha, bayrak: (JSON.parse(readFileSync(join(ROOT, "bot/bayraklar.json"), "utf8")).acik || []).map(b => b.bayrak + "=" + (b.deger ?? true)) }; })();
 for (const id of SEN) {
-  const ad = KOK ? id + "@kok" : id, satir = [], krit = [];
+  const ad = KOK ? id + "@kok" : id, satir = [], krit = []; let P0 = null;
   for (const yol of [0, 1]) {
     const b = pick(R[yol], "B"), x = pick(R[yol + 2], id); if (!x) { console.log(`✗ ${id} senaryosu bulunamadı (portfolio-sim SCEN)`); process.exit(1); }
-    const mb = M(b.log), mx = M(x.log), nb = b.engel?.net ?? 0, nx = x.engel?.net ?? 0, pAll = boot(x.log, b.log), pT = boot(x.log, b.log, mx.k);
+    const mb = M(b.log), mx = M(x.log), nb = b.engel?.net ?? 0, nx = x.engel?.net ?? 0, pAll = boot(x.log, b.log), pT = boot(x.log, b.log, mx.k); if (!yol) P0 = pAll;
     const c = { g: mx.g > mb.g, t: mx.t > mb.t, dd: mx.dd <= mb.dd + 1, n: nx > nb }; krit.push(c);
     satir.push(`${yol ? "ters  " : "normal"} │ getiri ${f(mx.g)}% (B ${f(mb.g)}) ${c.g ? "✓" : "✗"} │ test %40 ${f(mx.t)}% (B ${f(mb.t)}) ${c.t ? "✓" : "✗"} │ DD %${mx.dd.toFixed(1)} (B %${mb.dd.toFixed(1)}) ${c.dd ? "✓" : "✗"} │ net ${tl(nx)}/poz (B ${tl(nb)}) ${c.n ? "✓" : "✗"} │ B'yi geçme olasılığı: tüm %${pAll ?? "?"} · test %${pT ?? "?"} │ plasebo ${x.plasebo?.pct ?? "?"}. yüzdelik`);
   }
-  const gec = krit.every(c => c.g && c.t && c.dd && c.n), kis = !gec && krit.every(c => c.g && c.dd);
+  const gec0 = krit.every(c => c.g && c.t && c.dd && c.n), kis0 = !gec0 && krit.every(c => c.g && c.dd);
+  /* 🚪 KAPI: p (normal yol bootstrap) · BH: bu penceredeki TÜM denemeler (p'si olmayan eski kayıt p=1) · iki ölçüm: aynı kuralın önceki kaydıyla yön · kararlılık: son 5 */
+  const p = pDeger(P0), once = L.kurallar.filter(k => k.ad === "sim: " + ad), Pp = [...L.kurallar.filter(k => k.pencere === PEN).map(k => k.p ?? null), p], bhOk = bh(Pp).at(-1), yon = gec0 || kis0 ? 1 : -1, iki = ikiOlcum(once.at(-1), yon);
+  const kk = kapiKarar(gec0 ? "✓" : kis0 ? "≈" : "✗", { bhOk, iki }), gec = kk.karar === "✓", kis = kk.karar === "≈";
   console.log(`${ad}: ${pick(R[2], id)?.label || ""}`); satir.forEach(s => console.log("  " + s));
   let ho = null; if (KR) { const hb = hoRet(pick(KR[0], "B").log), hx = hoRet(pick(KR[1], id).log); ho = { b: hb, x: hx, ok: hb != null && hx != null && hx >= hb - 1 }; console.log(`  🔓 KAPALI DÖNEM: ${f(hx ?? 0)}% (B ${f(hb ?? 0)}) ${ho.ok ? "✓ belirgin kötü değil" : "✗ tabandan 1 puandan fazla kötü"}`); }
-  console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor" : "✗ tabanı geçmedi → kapalı kalır"}\n`);
+  console.log(`  KAPI: p=${p ?? "?"} · çoklu deneme BH (m=${Pp.length}, q=${Q}) ${bhOk ? "✓" : "✗"} · iki ölçüm ${iki == null ? "ilk ölçüm" : iki ? "✓ aynı yön" : "✗ önceki ölçümle ters"} · kararlılık ${kararlilik([...once, { sonuc: kk.karar }])}${kk.neden ? " · ⏸ " + kk.neden : ""}`);
+  console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? (kk.neden ? `≈ dört ölçütü geçti ama kapıdan geçmedi (${kk.neden}) → kapalı kalır; kullanıcıya sor` : "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor") : "✗ tabanı geçmedi → kapalı kalır"}\n`);
   sonuc.push([ad, gec ? "✓" : kis ? "≈" : "✗", satir]);
-  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
+  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, p, yon, bh: bhOk, iki, ...(kk.neden ? { kapi: kk.neden } : {}), ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);

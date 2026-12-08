@@ -1494,3 +1494,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-08: Açılış öncesi rapor: bot/run.mjs runPreopenMode + trade.yml 09:45 çağrısı; ölçüm bot/acilis-olc.mjs (acilis-olc.json)
 
 - 2026-12-08: Eşlik testi bot/parity.test.mjs · site pre bölümü · istekOzet (/durum + sağlık) · AGENTS.md
+
+- 2026-12-08: MCP ısınma · bot/kapi.mjs + deney kapı satırı · site d.msg (5 mesaj)

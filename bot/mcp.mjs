@@ -58,9 +58,9 @@ export async function mcpCall(name, args, timeout = 9000) {
     const txt = await r.text();
     // SSE: "data: {...}" satırını ayıkla
     const line = txt.split("\n").map(s => s.replace(/^data:\s*/, "").trim()).find(s => s.startsWith("{"));
-    if (!line) return null;
+    if (!line) { mcpHealth.fails++; mcpHealth.last = "boş yanıt"; return null; }
     const j = JSON.parse(line);
-    if (j?.result?.isError) return null;
+    if (j?.result?.isError) { mcpHealth.fails++; mcpHealth.last = "araç hatası: " + String(j.result.content?.[0]?.text || "").slice(0, 80); return null; }   /* 2026-12-08: neden günlüğe */
     const t = j?.result?.content?.[0]?.text;
     if (!t) return null;
     try { return JSON.parse(t); } catch { return parseMcpText(t); }

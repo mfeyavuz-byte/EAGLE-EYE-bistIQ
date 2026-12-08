@@ -29,8 +29,8 @@ export const ESLIK = {
   "📅 HAFTALIK": "kişisel: portföy vadesi", "📅 2 HAFTA": "kişisel: portföy vadesi", "🗓 AYLIK": "kişisel: portföy vadesi", "📆 3 AYLIK": "kişisel: portföy vadesi", "🧾 KARNEM (": "kişisel: /karnem",
   "📊 PERFORMANS": "komut: /performans", "🔧 AI TEST": "komut: /aitest", "📑 VADELİ POZİSYONLAR": "komut: /vadeli", "🎟 VARANTLAR": "komut: /varant", "✅ EAGLE EYE": "komut: /bildirim",
   "📊 PİYASA": "komut: /piyasa", "📈 ENDEKSLER": "komut: /endeks", "🏷 ETİKET KURALLARI": "komut: /kural", "🔎 HİSSE ÖNERİSİ": "komut: /hisse", "⚪ BEKLE": "komut: /hisse", "🦾 KOMUTLAR": "komut: /start",
-  "🟡 KURAL KANITLANDI": "eksik: deney kuralı kanıt bildirimi sitede yok", "🚦 CANLI KURAL AÇILDI": "eksik: canlı kural açılışı sitede yok",
-  "🦾 GÜNLÜK AI YORUM": "eksik: AI yorumu (yalnız anahtar varsa) sitede yok", "📆 HAFTALIK ÖZET (": "eksik: Cuma haftalık özet sitede yok", "📅 TUTUŞ LİSTESİ": "eksik: tutuş listesi sitede yok",
+  "🟡 KURAL KANITLANDI": '["kural","🟡 KURAL ONAY BEKLİYOR"', "🚦 CANLI KURAL AÇILDI": '["canli","🚦 CANLI KURAL"',
+  "🦾 GÜNLÜK AI YORUM": '["ai","🦾 GÜNLÜK AI YORUM"', "📆 HAFTALIK ÖZET (": '["hafta","📆 HAFTALIK ÖZET"', "📅 TUTUŞ LİSTESİ": '["tutus","📅 TUTUŞ LİSTESİ"',
 };
 export function basliklar(src) {   // "EMOJİ BÜYÜK HARF…" mesaj başlıkları
   const re = /[`"]((?:\p{Extended_Pictographic}️?)+) ?([A-ZÇĞİÖŞÜ0-9][A-ZÇĞİÖŞÜ0-9 \-\/()]{3,40})/gu, m = new Set(); let x;
@@ -47,6 +47,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { istekOzet, istekSatir } = await import("./run.mjs"), io = istekOzet('{"id":1,"durum":"onay"}\n{"id":2,"durum":"tamam"}\n{"id":3,"durum":"teslim"}\n{"id":4,"durum":"acik"}\n{"id":5,"durum":"iptal"}');
   ok(io.onay === 1 && io.teslim === 2 && io.acik === 1 && /✅ 1 onaylı · 🟡 2 onayını bekliyor · ⏳ 1 yapılıyor/.test(istekSatir(io)), "📋 istek özeti: eski 'tamam' teslim sayılır (onay yalnız kullanıcıdan)");
   ok(/const io = istekOzet\(\); if \(io\) m \+= /.test(R) && /istek: istekOzet\(\) \|\| undefined/.test(R) && /d\.istek\?'<div class="row"><span class="lv">📋 İstekler: ✅ '/.test(B), "📋 istek uyumu /durum + site sağlık kartında aynı satır");
+  const { siteMsgTut } = await import("./run.mjs"), sm = siteMsgTut("📅 TUTUŞ LİSTESİ — a\nTHYAO"); siteMsgTut("💼 PORTFÖYÜM\nx"); siteMsgTut("⚠ PORTFÖY UYARISI x");
+  ok(sm.tutus?.m.startsWith("📅 TUTUŞ") && Object.keys(sm).length === 1, "📨 5 mesajın son metni siteye; kişisel mesaj (portföy) GİRMEZ");
+  ok(/if \(Object\.keys\(_siteMsg\)\.length\) cur\.msg = \{ \.\.\.\(cur\.msg \|\| \{\}\), \.\.\._siteMsg \}/.test(R) && /function qMsg\(st, title, text\) \{ if \(!st\) return sendTG\(text\); siteMsgTut\(text\);/.test(R), "📨 kuyruk + doğrudan gönderim yakalanır, site birleştirir (eski metin silinmez)");
   const eks = Object.entries(ESLIK).filter(([, v]) => v.startsWith("eksik:"));
   if (eks.length) console.log("  ⚠ sitede olmayan otomatik mesaj: " + eks.map(([k]) => k).join(" · "));
   console.log(fail ? `✗ ${fail} hata` : "✓ eşlik testi geçti"); process.exit(fail ? 1 : 0);

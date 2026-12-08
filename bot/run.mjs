@@ -81,7 +81,11 @@ function isTradingHours() {
 // rapor mesajları "429 Too Many Requests" alabilir → eskiden o parça TEKRAR DENENMEDEN kayboluyordu. Artık: mesajlar arası
 // ≥1 sn (TG_GAP_MS), 429'da Telegram'ın verdiği retry_after kadar bekleyip yeniden dener, 5xx/ağ hatasında da dener (3 deneme).
 let _tgLast = 0;
+/* 📨 SİTE = TELEGRAM (2026-12-08, #172): sitede bölümü olmayan 5 otomatik mesajın SON metni siteye de yazılır (siteSave birleştirir). Kişisel mesajlar (portföy, alarm) GİRMEZ. */
+const _SM = { kural: /^🟡 KURAL KANITLANDI/, canli: /^🚦 CANLI KURAL AÇILDI/, ai: /^🦾 GÜNLÜK AI YORUM/, hafta: /^📆 HAFTALIK ÖZET/, tutus: /^📅 TUTUŞ LİSTESİ/ }, _siteMsg = {};
+export function siteMsgTut(text) { const t = String(text || ""); for (const [k, re] of Object.entries(_SM)) if (re.test(t)) _siteMsg[k] = { t: Date.now(), m: t.slice(0, 3500) }; return _siteMsg; }
 async function sendTG(text) {
+  siteMsgTut(text);
   if (!TG_TOKEN || !TG_CHAT) { console.log("[TG] yapılandırılmamış"); return false; }
   const LIM = 3900, parts = []; let cur = "";
   const lines = String(text).split("\n").flatMap(l => l.length > LIM ? l.match(new RegExp(`[\\s\\S]{1,${LIM}}`, "g")) : [l]);
@@ -537,8 +541,13 @@ async function mcpCacheBuild(st) {
   for (const sy of syms_) { jobs.push([`get_quote|${sy}`, "get_quote", { symbol: sy, market: "bist" }]); jobs.push([`get_technical_analysis|${sy}`, "get_technical_analysis", { symbol: sy, market: "bist", include_pivots: true }]);
     jobs.push([`get_corporate_actions|${sy}`, "get_corporate_actions", { symbol: sy }]); jobs.push([`get_news|${sy}`, "get_news", { symbol: sy, limit: 10 }, r => Object.keys(r).some(k => !["metadata", "market", "symbols", "timestamp", "source", "successful_count", "failed_count", "symbol"].includes(k)) ? r : { durum: "Güncel KAP haberi bulunamadı", metadata: r.metadata }]); }
   jobs.push(["get_macro_data|inflation", "get_macro_data", { data_type: "inflation", inflation_type: "tufe", limit: 6 }]);
-  let ok = 0; for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(async ([k, t, a, f]) => { const r = await mcpCall(t, a, 25000); if (r && !r.error) { c[k] = f ? f(r) : r; ok++; } }));
-  if (ok < jobs.length * 0.3) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu, eski önbellek korunuyor.`); return 0; }
+  /* 🔥 ISINMA + TEK TEKRAR (2026-12-08, kullanıcı onayı #170): önbellek 4 Aralık'tan beri 0/163 düşüyordu, eski veri sessizce kalıyordu. Soğuk sunucu ilk istekte 15 sn+ →
+     önce tek ısınma isteği (45 sn); dalga sonrası %30 altındaysa 60 sn bekleyip düşenler BİR kez (2'şerli) · gün sonu mesajı bundan ÖNCE gider, gecikmez · neden günlüğe yazılır */
+  await mcpCall("get_quote", { symbol: "THYAO", market: "bist" }, 45000);
+  let ok = 0; const fail = [], run = async (L, n) => { for (let i = 0; i < L.length; i += n) await Promise.all(L.slice(i, i + n).map(async J => { const [k, t, a, f] = J, r = await mcpCall(t, a, 25000); if (r && !r.error) { c[k] = f ? f(r) : r; ok++; } else fail.push(J); })); };
+  await run(jobs, 4);
+  if (ok < jobs.length * 0.3 && fail.length) { console.log(`MCP önbelleği: ${ok}/${jobs.length} (${mcpHealth.last || "?"}) — 60 sn sonra düşenler bir kez daha`); await sleep(60000); await run(fail.splice(0), 2); }
+  if (ok < jobs.length * 0.3) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu (${mcpHealth.last || "?"}), eski önbellek korunuyor.`); return 0; }
   await gistPut({ "eagle_mcp.json": { content: JSON.stringify({ ts: Date.now(), syms: syms_, c }) } }); console.log(`MCP önbelleği yazıldı: ${ok}/${jobs.length}`); return ok;
 }
 
@@ -707,7 +716,7 @@ async function xu100List(st) { if (st?.xu100?.src === "tv" && Date.now() - st.xu
 // 🗂 BİLDİRİM KUYRUĞU (2026-12-03, kullanıcı: "otomatik bildirimler 90 dk'da bir gelsin"): acil olmayan anlık mesajlar (yeni AL, takip tetiği,
 // endeks dönüşü, VİOP endeks önerisi, MA20 limit, AI TRADER işlemleri) kuyruğa girer; 90 dk'lık raporla TEK Telegram mesajı + TEK telefon bildirimi.
 // ANINDA kalanlar (para doğrudan risk altında): /alarm fiyat alarmları, portföy stop/sert düşüş, VİOP/varant pozisyon uyarıları; gün sonu özeti.
-function qMsg(st, title, text) { if (!st) return sendTG(text); st.pendQ = [...(st.pendQ || []), { t: Date.now(), title, text }].slice(-30); return Promise.resolve(true); }
+function qMsg(st, title, text) { if (!st) return sendTG(text); siteMsgTut(text); st.pendQ = [...(st.pendQ || []), { t: Date.now(), title, text }].slice(-30); return Promise.resolve(true); }
 async function flushQ(st) { const q = st?.pendQ || []; if (!q.length) return 0; st.pendQ = [];
   await sendTG(`🗂 SON 90 DK — ${q.length} bildirim · ${fmtTime()}\n\n` + q.map(x => x.text).join("\n\n— — —\n\n"));
   await pushAll(st, "🗂 90 dk özeti", q.map(x => x.title).join(" · "), "ozet90"); return q.length; }
@@ -2000,7 +2009,7 @@ function kuralSatir(st) {
         + kuralSatir(st) + "\n\n⚠ Yatırım tavsiyesi değildir.");
     } catch (e) { console.error("Haftalık karne:", e.message); }
   }
-  try { if (ok && new Date(Date.now() + 3 * 3600e3).getUTCDay() === 5 && st.lastWeekRep !== weekKey(Date.now())) { const b = await ideasLoad(); if (b && await sendTG(weekReport(st, b))) st.lastWeekRep = weekKey(Date.now()); } } catch (e) { console.error("Haftalık özet:", e.message); }
+  try { if (ok && new Date(Date.now() + 3 * 3600e3).getUTCDay() === 5 && st.lastWeekRep !== weekKey(Date.now())) { const b = await ideasLoad(); if (b && await sendTG(weekReport(st, b))) { st.lastWeekRep = weekKey(Date.now()); await siteSave({}); } } } catch (e) { console.error("Haftalık özet:", e.message); }   /* siteSave: haftalık özet siteye hemen (#172) */
   // YALNIZ seans kapandıktan sonra (≥18:00) "bugün gönderildi" işaretlenir: gün içinde elle test özeti gerçek gün sonunu ATLATMASIN (30 Kasım hatası)
   const _im = (new Date().getUTCHours() * 60 + new Date().getUTCMinutes() + 180) % 1440;
   if (ok) { hMark(st, "eod"); st.lastSummaryDay = istD; if (_im >= closeMin(istD)) st.eodDone = istD; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
@@ -2158,7 +2167,7 @@ async function vixLoad() { try { const v = await fetchVix(); _vix = v.at(-1)?.cl
 const SITE = "eagle_signals.json", _site = {};
 async function siteSave(part) {
   const cur = await gistGet(SITE, {}); if (cur === READ_FAILED || !cur || typeof cur !== "object") return;
-  Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
+  Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); if (Object.keys(_siteMsg).length) cur.msg = { ...(cur.msg || {}), ..._siteMsg }; await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
 const HELP = "🦾 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/endeks — XU100 + XU030 yön ve rejim\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL [FİYAT] — portföyünden çıkar (sonuç /karnem'e işlenir)\n/viop — XU030 endeks vadeli önerisi + pay vadeli kontratlar\n/vadeli ekle F_THYAO1226 uzun 315 2 — VİOP pozisyonu izle (/vadeli · /vadeli sil KOD)\n/varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT — varant izle (/varant · /varant sil KOD)\n/faiz 38 — TL faizi (varant/hesaplayıcı)\n/favoriler … — uygulama favorilerini takip uyarılarına ekle (uygulamadan tek dokunuş)\n/metaller — altın · gümüş · paladyum (motor + haberler)\n/karnem — senin kararların vs bot fikirleri\n/lig — strateji ligi (90 gün gerçek sonuç)\n/haftaozet — haftalık özet + kaynakların kal/kapat kararı\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada 📬 → Bildirim ayarları) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/kural — etiket kuralları (canlı / onay bekliyor / ölçülüyor) · /kural KOD ac|kapat (kanıtlanan kural yalnız onayınla açılır)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
