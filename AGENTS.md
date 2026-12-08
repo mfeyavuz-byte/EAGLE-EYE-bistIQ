@@ -1,0 +1,50 @@
+# AGENTS.md — EAGLE EYE bistIQ (Codex, Gemini, Claude: hepsi için tek kural dosyası)
+
+Kullanıcı deneyimli bir trader. Sade, şık, hatasız iş ister. Kullanıcıyla her zaman **Türkçe** konuş.
+
+## Değişmezler (ihlal = hata)
+- **Önce açıkla, sonra sor.** Karar gerektiren işte önce düz metinle açıkla, sonra sor. Cevap gelmeden kod yazma. "devam" onay değildir.
+- **İstenmeyeni yapma.** Kullanıcının dediğinin dışına çıkma, özellik ekleme ya da kaldırma. Şüphen varsa uyar ve sor.
+- **Yavaşlatma yok.** Veri tazeleme kuralı, toplu yeniden çekim ve önbellek sormadan değişmez. Düzeltme yalnız etkilenen hisseye yapılır.
+- **Trade değişikliği önce ölçülür.** Simülatör + 3 dönem + plasebo %95 üstü (`olcum`, `deney`). Canlıya yalnız kullanıcı onayıyla girer (`bot/bayraklar.json`).
+- **Komisyon yok.** Kayma yalnız bilgidir.
+- **Gist'e yalnız bot yazar.** Uygulama (`standalone/index.html`) ve site (`standalone/bot.html`) yazmaz. `READ_FAILED` korumasına dokunma.
+- **Repo herkese açık.** Anahtar, token ya da e-posta koda yazılmaz. API anahtarı harcayan yeni kaynak eklenmez.
+- **Yedek klasöre dokunma:** `standalone-yedek-v7.3` klasörüne asla dokunma.
+- **Arayüz:**
+  - Robot emojisi yerine 🦾 kullan.
+  - Yazı tipi Mona Sans 15px/1.45, sekmeler 900.
+  - Uygulama metinlerinde " — " kullanma.
+  - Listelere açıklama satırı ekleme.
+- **Motor eşitliği:** uygulama ve bot aynı motoru kullanır (`tools/motor-esitle.mjs`). Sinyal Telegram'da varsa sitede de olur (`bot/parity.test.mjs`).
+- **Bildirimler:** Acil olmayan mesajlar 90 dk kuyruğuna girer. Doğrudan gönderilenler yalnız acil olanlardır (`bildirim-politikasi`).
+- **VİOP vade kodu:** her yerde tarihten hesaplanır, dosyadan okunmaz.
+
+## İstek zinciri (zorunlu)
+Her iş deftere girer:
+
+```
+node tools/istek.mjs ekle --ozet … --kabul … --test … --kapsam … --soz <mesaj zamanı>
+ISTEK=<no> tools/yayinla.sh "mesaj" "not"     # testler + sürüm + commit
+node tools/istek.mjs teslim <no>
+```
+
+- ✅ **Onay** yalnız kullanıcının "#N tamam" mesajıyla verilir. Model kendi işini onaylayamaz.
+- **Hassas bölgeler:** trade bayrakları, veri tazeleme, ölçüm kapısı ve Eagle Trader kuralları. Bunlar yalnız kullanıcının bu bölgeyi anan sözüyle değişir (`--hassas`).
+- **Kapsam dışı dosya:** `DISI="gerekçe"` ile beyan edilir.
+
+## Komutlar
+- Tüm testler + commit: `ISTEK=<no> JSDOM_DIR=$HOME/.cache/eagle-jsdom bash tools/yayinla.sh "mesaj" "not"`
+- Yalnız kontrol: `node tools/check.mjs` · `for t in bot/*.test.mjs; do node "$t" || echo "FAIL $t"; done` · `node tools/sw.test.mjs`
+- Canlı durum: `node tools/live.mjs`
+- Deney: `node tools/deney.mjs --sen=AD`
+- Kâr/zarar atfı: `node tools/karne.mjs`
+- Proje haritası: `.claude/skills/proje-hafizasi/HARITA.md`
+- Devir: `FEY-BOT-3-DEVIR.md` · `IS-LISTESI.md` · `.claude/skills/oneri/ISTEKLER.md`
+
+## Uygulama dosyası
+`standalone/index.html` sıkıştırılmış tek dosyadır, baştan okunmaz.
+
+- Yeri `grep` ile bul, tam metin değiştir ve tek eşleşmeyi doğrula.
+- `//` yorumu aynı satırdaki kodu yutar; `/* */` kullan.
+- Her uygulama ya da site değişikliğinde `sw.js` içindeki `CACHE` ile `__BUILD` birlikte artar (`yayinla.sh` yapar).

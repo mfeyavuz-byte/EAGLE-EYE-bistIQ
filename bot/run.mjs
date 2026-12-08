@@ -34,6 +34,7 @@ import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (
 import { mergeTrades, riskMultR, posStats, bayrakKarne, kaymaKarne, rOf as rOfT } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı
 import BAYR from "./bayraklar.json" with { type: "json" };
 import ACO from "./acilis-olc.json" with { type: "json" };   // 🌅 açılış yönü ölçümü (acilis-olc.mjs)   // canliya-al: onaylı bayraklar
+import { readFileSync as _rfs } from "node:fs";   // 📋 istek defteri (istekOzet)
 const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
 const LIVE_FLAGS = Object.fromEntries((BAYR.acik || []).map(b => [b.bayrak, b.deger ?? true]));   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
 
@@ -1180,8 +1181,13 @@ function buildStatus(st) {
   m += `\n💼 Değer: ${Math.round(eq).toLocaleString("tr-TR")}₺ · Nakit: ${Math.round(st.cash).toLocaleString("tr-TR")}₺`;
   m += `\n📈 Toplam getiri: ${portRet >= 0 ? "+" : ""}${portRet.toFixed(2)}%`;
   m += `\n\n📌 Açık pozisyonlar (${lines.length}/5):\n` + (lines.join("\n") || "yok");
+  const io = istekOzet(); if (io) m += `\n\n${istekSatir(io)}`;
   return m;
 }
+// 📋 İSTEK UYUMU CANLIDA (2026-12-08, ABD'den): istek defteri (repo .claude/istek/defter.jsonl) → /durum + site sağlık kartı. ✅ yalnız kullanıcının "#N tamam" mesajıyla.
+export function istekOzet(txt) { try { const L = (txt ?? _rfs(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8")).trim().split("\n").filter(Boolean).map(l => JSON.parse(l)), c = k => L.filter(x => (x.durum === "tamam" ? "teslim" : x.durum) === k).length;
+  return { onay: c("onay"), teslim: c("teslim"), acik: c("acik") }; } catch { return null; } }
+export const istekSatir = io => `📋 İstekler: ✅ ${io.onay} onaylı · 🟡 ${io.teslim} onayını bekliyor · ⏳ ${io.acik} yapılıyor`;
 async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } (o anki tarama)
   if (!TG_TOKEN || !TG_CHAT || !st) return;
   let updates = [];
@@ -2186,7 +2192,7 @@ async function runPreopenMode() {
   try { const C = (await calendarBuild(st)).filter(e => e.d === d); if (C.length) L.push(`\n📅 Bugün: ` + C.slice(0, 8).map(e => `${e.c === "US" ? "🇺🇸 " : "🇹🇷 "}${e.t}`).join(" · ")); } catch (e) { console.error("Takvim:", e.message); }
   try { const R = await riskRadar(await shortTermC()); if (R.n) L.push(`🛰 Risk radarı: ${R.n}/${R.of} eşik · ` + R.items.filter(x => x.a).map(x => `${x.n} ${x.v}`).join(" · ")); } catch (e) { console.error("Risk radarı:", e.message); }
   const ok = await sendTG(L.join("\n"));
-  if (ok !== false) { st.preDay = d; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
+  if (ok !== false) { st.preDay = d; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); try { await siteSave({ pre: { d, m: L.slice(1).join("\n") } }); } catch (e) { console.error("Site (açılış öncesi):", e.message); } }   /* site = Telegram (eşlik testi) */
   console.log(`Açılış öncesi raporu ${ok !== false ? "gönderildi" : "GÖNDERİLEMEDİ"}`);
 }
 async function runPortfolioMode() {
@@ -2407,7 +2413,7 @@ async function main() {
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
-      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
+      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow) },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
