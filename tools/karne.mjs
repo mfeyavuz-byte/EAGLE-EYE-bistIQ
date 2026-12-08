@@ -37,3 +37,11 @@ const op = Object.entries(st.pos || {}); if (op.length) console.log("\nAçık: "
   for (const [k, L] of Object.entries(grp(C, i => "TTM " + (i.ttm || "-")))) console.log(sat(k, L, x => x.R));
   const P = M.filter(m => m.feat && m.feat.gi != null); console.log(`ORB/TTM · Eagle Trader pozisyonları: ${P.length}`);
   for (const [k, L] of Object.entries(grp(P, m => (m.feat.gi ? "gün içi" : "kapanış") + " ORB " + (m.feat.orb === 1 ? "var" : m.feat.orb === 0 ? "yok" : "?")))) console.log(sat(k, L, rOf)); }
+// 📒 ATLANAN SİNYAL KARNESİ (4a, 2026-12-08): süzgecin elediği AL adayları (st.atla) → 10 gün içinde 2 ATR stop / 2R hedef / süre sonu (fikir karnesiyle aynı kural)
+{ const A = st.atla || []; console.log(`\nAtlanan sinyaller (süzgeç → fırsat kaçtı mı): ${A.length} kayıt`);
+  if (A.length) { const { fetchDaily } = await import("../bot/data.mjs"), day = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10), C = new Map(), G2 = {};
+    for (const x of A) { if (!C.has(x.sym)) C.set(x.sym, await fetchDaily(x.sym).catch(() => [])); const after = C.get(x.sym).filter(b => day(b.ts) > x.d).slice(0, 10); if (after.length < 3) continue;
+      let r = null; for (const b of after) { if (b.low <= x.s) { r = -1; break; } if (b.high >= x.t) { r = 2; break; } } if (r == null) r = (after.at(-1).close - x.e) / (x.e - x.s);
+      (G2[x.why] = G2[x.why] || []).push(r); }
+    for (const [k, L] of Object.entries(G2)) console.log(`  ${k.padEnd(8)} n${String(L.length).padStart(3)} · isabet %${(L.filter(r => r > 0).length / L.length * 100).toFixed(0)} · ort. R ${f2(L.reduce((a, b) => a + b, 0) / L.length)}${L.reduce((a, b) => a + b, 0) / L.length > 0.15 ? "  ← süzgeç fırsat kaçırıyor olabilir" : ""}`);
+    if (!Object.keys(G2).length) console.log("  henüz sonuçlanan yok (en az 3 işlem günü gerekir)"); } }

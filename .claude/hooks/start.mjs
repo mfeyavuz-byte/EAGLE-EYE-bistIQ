@@ -11,3 +11,5 @@ const tat = await import(new URL("../../tools/tatil-bekci.mjs", import.meta.url)
 console.log(`Canlı: sinyal ${age} önce · yerel ${head}${+ahead ? ` · ${ahead} commit push bekliyor (kullanıcı: git push)` : ""}${+dirty ? ` · ${dirty} dosya commit edilmedi` : ""} · Önce oku: FEY-BOT-3-DEVIR.md, IS-LISTESI.md, .claude/skills/proje-hafizasi/HARITA.md, .claude/skills/oneri/ISTEKLER.md`);
 if (bek.length) console.log(`⏳ ${bek.length} karar bekliyor (BEKLEYEN.md): ${bek.join(" · ")}`);
 if (tat) console.log(tat);
+/* 2026-12-08: tarihli hatırlatma — BEKLEYEN satırı "12 ARALIK HATIRLAT" 2026-12-12 ve sonrasında öne çıkar (kullanıcı: "12 aralıkta hatırlat") */
+if (new Date().toISOString().slice(0, 10) >= "2026-12-12" && bek.some(l => l.includes("12 ARALIK HATIRLAT"))) console.log("🔔 BUGÜN SOR: 12 Aralık hatırlatması → ORB + TTM yeniden ölçüm (4c) · run.mjs bölme (4d)");

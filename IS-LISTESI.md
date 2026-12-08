@@ -171,3 +171,13 @@
 - [x] Simülatör: ORB/TTM/OT senaryoları (orbReq, ttmReq) + `--orb` etiket karnesi · tools/karne.mjs canlı ORB/TTM bölümü
 - [ ] 2026-12-14 haftası: backtest + canlı karne ile kullanıcıya sor (BEKLEYEN)
 
+
+## 15. istek (2026-12-08)
+- [x] KP canlı (bayraklar entryClose: yeni pozisyon yalnız 17:30+) · geri alma 20 işlemde ort. R < −0,08 (sim +0,17 − 0,25)
+- [x] Yeni AL yalnız önceki gün AL değilse · "XU030 düşüş rejiminde" uyarısı (yalnız XU030 < MA200 iken)
+- [x] CCOLA 2006 yarılanması (bot/bolunme.json) · bölünme kanıtı artık GÜNLÜK veriden (INFO/KLRHO/LYDHO yanlış pozitifi düzeltildi, 148 gerçek seride bot = uygulama)
+- [x] 4a: güven kalibrasyonu · /performans faiz üstü + Sharpe/Sortino · atlanan sinyal karnesi · erken-olc --tepe/--dip
+- [ ] 4b: S1 RR3+SKER+KP tabanında ölç → sor
+- [x] Geliştirme 1: bildirim türlerini rejime göre ölçme (bildirim-olc) · 2: live.mjs "çıktı yazıldı mı" · 4: veri-kaynaklari bölünme notu
+- [x] 12 Aralık hatırlat (BEKLEYEN + açılış kancası): ORB+TTM yeniden ölçüm (4c) · run.mjs bölme (4d)
+- [ ] Soru 3 (CI önbelleği) cevaplandı, onay bekliyor

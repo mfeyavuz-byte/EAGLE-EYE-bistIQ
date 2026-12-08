@@ -18,5 +18,9 @@ console.log("PAGES canlı " + cv(sw) + " · yerel " + loc + (cv(sw) === loc ? " 
 const ah = (() => { try { return execSync("git rev-list --count @{u}..HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch { return "?"; } })();
 console.log("GIT   push bekleyen commit: " + ah);
 { const { tatilUyari } = await import("./tatil-bekci.mjs"), t = tatilUyari(); if (t) console.log("TATİL " + t); }
+/* 2026-12-08 (geliştirme 2): iş yeşil ama çıktı yazılmadı mı? Son başarılı Haftalık Backtest'ten sonra eagle_backtest.json yazılmamışsa ya da Hisse Tara ölçümü (src) yoksa uyar (6 Aralık'tan beri 5 koşu sessizce yazamamıştı) */
+{ const b = await get(`https://api.github.com/repos/${REPO}/actions/workflows/backtest.yml/runs?per_page=5&status=success`), son = b?.workflow_runs?.[0], bitis = son ? Date.parse(son.updated_at) : 0, yaz = ts(bt) || 0;
+  if (son && yaz < bitis - 60 * 60e3) console.log(`⚠ ÇIKTI  Haftalık Backtest ${age(bitis)} önce yeşil bitti ama eagle_backtest.json ${age(yaz)} önce yazılmış → simülasyon/kayıt sessiz düşmüş (github.com/${REPO}/actions/runs/${son.id})`);
+  if (bt && !bt.src) console.log("⚠ ÇIKTI  eagle_backtest.json'da Hisse Tara ölçümü (src) yok → site Backtest sekmesi eksik"); }
 const ru = await get(`https://api.github.com/repos/${REPO}/actions/runs?per_page=8`);
 for (const r of ru?.workflow_runs || []) console.log(`ACT   ${r.name.padEnd(22)} ${r.status === "completed" ? (r.conclusion === "success" ? "✓" : "✗ " + r.conclusion) : "… " + r.status} · ${age(Date.parse(r.updated_at))} önce`);

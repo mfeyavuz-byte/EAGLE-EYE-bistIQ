@@ -2,7 +2,8 @@
 // Olay: XTUMY'nin Ağu–Eyl zirvesi (tepe) ve sonraki dip. Hisse "düştü" = kendi zirvesinden 60 günde ≥%15 düşüş.
 // Her dedektör (bot/erken-uyari.mjs) için: isabet (düşenlerin kaçında tepeden önceki 15 günde çıktı) · yanlış alarm (düşmeyenlerde) · taban (2 yılda rastgele 16 günlük pencerede çıkma oranı) · kaldıraç = isabet/taban
 // · öncülük (hissenin kendi zirvesinden kaç gün önce) · genel kenar: 2 yıl boyunca her tetikten sonra 10 gün XTUMY'ye göre getiri (maliyet 0,2), 3 dönem.
-// Sonuç bot/erken-uyari.json'a yazılır (bot bilgi olarak okur). Kullanım: node tools/erken-olc.mjs [--tepe=2026-08-01..2026-09-30]
+// Sonuç bot/erken-uyari.json'a yazılır (bot bilgi olarak okur). Kullanım: node tools/erken-olc.mjs [--tepe=2026-08-01..2026-09-30] [--dip=2026-10-01..2026-12-05] [--kaydet]
+// 2026-12-08 (4a): --tepe/--dip ile başka bir çöküş/rallide aynı ölçüm; parametre verilince bot dosyası yalnız --kaydet ile değişir (canlı eşikler yanlışlıkla bozulmasın).
 import { writeFileSync, readFileSync } from "node:fs";
 import { fetchRange, istDay } from "../bot/data.mjs";
 import { enrichData } from "../bot/engine.mjs";
@@ -16,7 +17,9 @@ const U = ALL.filter(s => !TOP.has(s) && !/^(XU|ALTIN|GMSTR|GLDTR|OPT)/.test(s))
 const X = await fetchRange("XTUMY", "1d", "2y"), XD = X.map(r => istDay(r.ts)), XM = new Map(X.map((r, i) => [XD[i], r.close]));
 console.log(`Evren: XTUMY yaklaşığı ${U.length} hisse (piyasa değeri ilk 100 hariç) · XTUMY ${X.length} gün (${XD[0]} → ${XD.at(-1)})`);
 const D = new Map(); for (let b = 0; b < U.length; b += 8) await Promise.all(U.slice(b, b + 8).map(async s => { try { const d = await fetchRange(s, "1d", "2y"); if (d && d.length > 120) D.set(s, enrichData(d)); } catch {} }));
-const pIdx = XD.reduce((m, d, i) => d >= T0 && d <= T1 && (m < 0 || X[i].close > X[m].close) ? i : m, -1), tIdx = XD.reduce((m, d, i) => i > pIdx && i <= pIdx + 80 && (m < 0 || X[i].close < X[m].close) ? i : m, -1);
+const [B0, B1] = (arg("dip") || "..").split("..");
+const pIdx = XD.reduce((m, d, i) => d >= T0 && d <= T1 && (m < 0 || X[i].close > X[m].close) ? i : m, -1), tIdx = XD.reduce((m, d, i) => (B0 ? d >= B0 && d <= B1 : i > pIdx && i <= pIdx + 80) && (m < 0 || X[i].close < X[m].close) ? i : m, -1);
+if (pIdx < 0 || tIdx < 0) { console.log(`Tepe/dip bulunamadı (tepe ${T0}..${T1}${B0 ? `, dip ${B0}..${B1}` : ""})`); process.exit(1); }
 const tepe = XD[pIdx], dip = XD[tIdx], dus = (X[tIdx].close / X[pIdx].close - 1) * 100;
 console.log(`XTUMY tepe ${tepe} (${Math.round(X[pIdx].close)}) → dip ${dip} (${Math.round(X[tIdx].close)}) · ${dus.toFixed(1)}%  · ${D.size} hisse verisi\n`);
 const SD = [...new Set([...D.values()].flatMap(e => e.map(r => istDay(r.ts))))].sort(), t1 = SD[Math.floor(SD.length / 3)], t2 = SD[Math.floor(SD.length * 2 / 3)], per = d => d < t1 ? 0 : d < t2 ? 1 : 2;   // 3 dönem hisse verisinin tarihleriyle
@@ -69,4 +72,4 @@ yaz(`\nYÜKSELİŞ ÖNCESİ (dip ${dip} · en çok yükselen üçte bir: ${Objec
 console.log(`\nPiyasa geneli · ${R.genislik.ad}: 2 yılda ${R.genislik.tetik} gün · tepeden önceki 20 günde: ${R.genislik.onceTepe.join(", ") || "yok"} · tetik sonrası 20 gün XTUMY ort. ${R.genislik.ileri20}%`);
 console.log("\nPİYASA GENELİ ALARM (günlük tetik oranı ≥ 2 × 2 yıllık ortalama · 20 gün sonra XTUMY · isabet = beklenen yönde):");
 for (const [k, v] of Object.entries(R.piyasa).sort((a, b) => b[1].isabet - a[1].isabet)) console.log(`  ${v.yon < 0 ? "▼" : "▲"} ${v.ad.slice(0, 54).padEnd(54)} ort. %${v.ort} · ${v.alarm} alarm · isabet %${v.isabet} · 20g XTUMY ${v.ileri20 >= 0 ? "+" : ""}${v.ileri20}% · olay yakını: ${v.olayYakini.join(", ") || "yok"}`);
-writeFileSync(new URL("../bot/erken-uyari.json", import.meta.url), JSON.stringify(R, null, 1)); console.log("\nbot/erken-uyari.json yazıldı.");
+if ((!arg("tepe") && !arg("dip")) || process.argv.includes("--kaydet")) { writeFileSync(new URL("../bot/erken-uyari.json", import.meta.url), JSON.stringify(R, null, 1)); console.log("\nbot/erken-uyari.json yazıldı."); } else console.log("\nÖzel tepe/dip: bot dosyası değişmedi (yazmak için --kaydet).");

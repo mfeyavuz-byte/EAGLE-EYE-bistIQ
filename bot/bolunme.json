@@ -1,0 +1,10 @@
+{
+ "_not": "✂️ Yahoo'da KAYDI OLMAYAN bölünmeler (2026-12-08). Biçim Yahoo events.splits ile aynı (date: saniye, oran = numerator/denominator). bot/data.mjs applySplits + uygulama _SPLITX aynı listeyi kullanır (check.mjs eşitliği kilitler). CCOLA 2006-05-12: bedelsiz %100, günlük 16,90 → 8,30.",
+ "CCOLA": [
+  {
+   "date": 1147417200,
+   "numerator": 2,
+   "denominator": 1
+  }
+ ]
+}

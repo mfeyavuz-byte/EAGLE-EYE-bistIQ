@@ -15,4 +15,11 @@ r = [B("2004-12-20", 1e6, 1e6, 1e6, 1.6e6), B("2005-01-03", 1.6, 1.7, 1.5, 1.65)
 ok(applySplits(r, [ev("2005-01-03", 1, 1000)]).length === 0 || r[0].close < 100, "ters oran (YTL 1:1000) yalnız gerçek kırılım varsa");
 r = [B("2024-03-01", 100, 101, 90, 91), B("2024-03-04", 91, 92, 88, 89)];
 ok(applySplits(r, [ev("2024-03-04", 110, 100)]).length === 0 && r[0].close === 91, "küçük bedelsiz (%10) normal hareketle karışır → dokunulmaz");
+// Codex denetimi sonrası (2026-12-08): INFO/KLRHO gerçek veri — haftalık zaten düzeltilmiş, bölünme sonrası GERÇEK %56 düşüş → dokunulmamalı
+const W = [B("2026-08-31", 2.6, 2.7, 2.4, 2.415), B("2026-09-07", 2.4, 2.6, 2.3, 2.44), B("2026-09-14", 2.4, 2.45, 1.7, 1.78), B("2026-09-21", 1.75, 1.8, 1.05, 1.07)];
+const Dg = []; { let c = 2.6; for (let k = 0; k < 30; k++) { c *= k > 12 ? 0.92 : 0.995; Dg.push({ ts: D("2026-08-25") + k * 864e5, close: +c.toFixed(3) }); } }   // günlükte en sert gün −%8
+ok(applySplits(W, [ev("2026-09-15", 200, 100)], Dg).length === 0 && W[0].close === 2.415, "INFO: günlükte tek günlük kırılım yok (veri düzeltilmiş) → haftalık gerçek düşüş bölünme sanılmadı");
+const W2 = [B("2024-07-15", 860, 880, 850, 874), B("2024-07-22", 875, 895, 76, 77.64), B("2024-07-29", 77.6, 78, 70, 70.4)];
+const Dg2 = [{ ts: D("2024-07-23"), close: 890.5 }, { ts: D("2024-07-24"), close: 80.2 }, { ts: D("2024-07-25"), close: 77.64 }];
+ok(applySplits(W2, [ev("2024-08-13", 1100, 100)], Dg2).length === 1 && Math.abs(W2[0].close - 874 / 11) < 0.01 && W2[1].open < 80 && W2[1].close === 77.64, "haftalık: günlük kırılım (23→24 Temmuz) kanıt → öncesi bölündü, kırılım haftasında yalnız eski fiyat alanları");
 console.log(f ? `\n✗ ${f} hata` : "\n✓ bölünme testleri geçti"); process.exit(f ? 1 : 0);

@@ -32,6 +32,23 @@
     "avgR": -0.31
    },
    "deney": "2026-12-07 tools/deney.mjs SKER (RR3 tabanı): ≈ iki yolda getiri ve net ↑, test %40 eşit, olasılık %69/%72. Kullanıcı 2026-12-07: '1 evet'"
+  },
+  {
+   "bayrak": "entryClose",
+   "deger": true,
+   "sen": "KP",
+   "acilis": "2026-12-08",
+   "beklenti": {
+    "getiri": "+37,67% / +34,77% (taban gün içi +29,75 / +26,50)",
+    "dd": "%1,5 (taban %3,7)",
+    "netPoz": "+484₺ / +194₺ (taban −300 / −494)",
+    "avgR": 0.17
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.08
+   },
+   "deney": "2026-12-07 tools/deney.mjs KP (gün içi simülatör, kapalı dönem): iki yolda dört ölçüt ✓, olasılık %98/%100; ORB/TTM/OT de aynı sonuca (gün içi girişi azaltmak). Kullanıcı 2026-12-08: '1-2-3 yap'"
   }
  ],
  "kapali": []

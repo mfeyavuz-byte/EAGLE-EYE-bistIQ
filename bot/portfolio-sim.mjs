@@ -9,7 +9,7 @@
 // Dahil DEĞİL (geçmişe dönük üretilemez): haber puanı, MCP katmanı (bilanço kara listesi / PE<0 / analist).
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
-const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats, setSimNow } = await import("./run.mjs");
+const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats, setSimNow, kvList } = await import("./run.mjs");
 const { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } = await import("./atif.mjs");
 const { fetchDaily, fetchWeekly, fetchHourly, istDay, weeklyAsOf } = await import("./data.mjs");
 const { default: syms } = await import("./symbols.json", { with: { type: "json" } });
@@ -112,6 +112,12 @@ if (ARGS.includes("--alolc")) {
   rep("düşüş rejimi", rows.filter(x => x.bear)); rep("yükseliş rejimi", rows.filter(x => !x.bear));
   rep("ilk gün · düşüş", rows.filter(x => !x.rep && x.bear)); rep("ilk gün · yükseliş", rows.filter(x => !x.rep && !x.bear));
   rep("tekrar · düşüş", rows.filter(x => x.rep && x.bear)); rep("tekrar · yükseliş", rows.filter(x => x.rep && !x.bear));
+  /* ⚡ KISA VADE AL (bildirim-olc, 2026-12-08): canlıdaki kvList seviyeleri (stop min(1 ATR, %5), hedef min(1,5 ATR, %7,5)), 3 gün */
+  const outK = (sym, day, e, s0, t0, h) => { const a = D[sym] || []; let j = upto(a, day); if (j < 0) return null; const A = a.slice(j + 1, j + 1 + h); if (!A.length) return null;
+    for (const b of A) { if (b.low <= s0) return -1; if (b.high >= t0) return (t0 - e) / (e - s0); } return (A.at(-1).close - e) / (e - s0); };
+  const kv = []; for (const day of days) { const X = DAY[day]; if (!X?.short) continue; let L = []; try { L = kvList(X.short, true); } catch {} const pr = X.signals.filter(q => q.price > 0).map(q => outK(q.sym, day, q.price, q.price * 0.95, q.price * 1.075, 3)).filter(r => r != null);
+    for (const r of L) { const v = outK(r.sym, day, r.c, r.stop, r.tgt, 3); if (v != null) kv.push({ day, bear: !!X.mc.bearRegime, r: v, pool: pr }); } }
+  console.log(`\nKISA VADE AL · stop min(1 ATR, %5) · hedef min(1,5 ATR, %7,5) · 3 gün`); rep("hepsi", kv); rep("düşüş rejimi", kv.filter(x => x.bear)); rep("yükseliş rejimi", kv.filter(x => !x.bear));
   process.exit(0);
 }
 function SCEN_NEED_TOBO() { const o = (process.argv.find(a => a.startsWith("--sen=")) || "").slice(6); return !process.argv.includes("--ozet") && (!o || o.split(",").includes("J")); }

@@ -19,23 +19,35 @@ async function yfetch(sym, interval, range, timeout=8000){
   const h = await yfetch0(sym, '1h', '730d', 15000); if (h.length < 50) return r;
   const a = aggBars(h, interval); a.t = h.t; return a.length > r.length ? a : r;
 }
-// ✂️ BÖLÜNME DÜZELTMESİ (2026-12-08, kullanıcı: CCOLA 2024 bölünmesi grafikte çöküş gibi): Yahoo bölünmeyi biliyor (events.splits, CCOLA 2024-08-13 11:1)
-// ama fiyatları düzeltmiyor ve kayıt tarihi gerçek kırılımdan geç olabiliyor (CCOLA: Temmuz sonu 890,5 → 77,6). Kayıt tarihinin −60/+15 gün çevresinde
-// fiyatın 1/oran kadar kırıldığı mum aranır; bulunursa öncesi orana bölünür (karışık mumda yalnız eski fiyattaki alanlar). Kırılım yoksa (veri zaten düzeltilmiş,
-// ör. 2005 YTL 1:1000) dokunulmaz. Yalnız oran ≥ 1,5 (ya da ≤ 0,67): küçük bedelsiz normal hareketle karışabilir (BIST günlük sınır %10).
-export function applySplits(rows, splits) {
+// ✂️ BÖLÜNME DÜZELTMESİ (2026-12-08, kullanıcı: CCOLA 2024 bölünmesi grafikte çöküş gibi): Yahoo bölünmeyi biliyor (events.splits) ama bazı serilerde fiyatı
+// düzeltmiyor; kayıt tarihi gerçek kırılımdan geç olabiliyor (CCOLA: kayıt 13 Ağustos, kırılım Temmuz sonu 890,5 → 77,6).
+// KANIT GÜNLÜKTEN: kayıt tarihinin −60/+15 gününde GÜNLÜK veride tek günlük kırılım aranır: oran ≈ 1/R (±%35 log) ve |hareket| > %20 (BIST günlük sınırı
+// %10 → tek günde olamaz). Bulunursa o günden önceki mumlar R'ye bölünür (haftalık/aylıkta kırılım gününü içeren mumda yalnız eski fiyattaki alanlar).
+// Günlükte kırılım yoksa veri zaten düzeltilmiştir → DOKUNULMAZ. (İlk sürüm haftalık/aylık mumun kendisinde arıyordu: INFO, KLRHO, LYDHO'da bölünme
+// sonrası GERÇEK %55–60 düşüşü bölünme sandı — Codex denetimi 2026-12-08 sonrası gerçek veriyle yakalandı.) Yalnız oran ≥ 1,5 (≤ 0,67).
+import BOLX from "./bolunme.json" with { type: "json" };   // Yahoo'da kaydı olmayan bölünmeler (CCOLA 2006)
+const _dIst = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10);
+export function applySplits(rows, splits, daily = rows) {
   const done = [];
   for (const e of (splits || []).filter(x => x && x.numerator > 0 && x.denominator > 0).sort((a, b) => a.date - b.date)) {
     const R = e.numerator / e.denominator, L = Math.log(R); if (Math.abs(L) < Math.log(1.5)) continue;
-    const t = e.date * 1000; let best = -1, err = Infinity;
-    for (let i = 1; i < rows.length; i++) { if (rows[i].ts < t - 60 * 864e5 || rows[i].ts > t + 15 * 864e5) continue; const q = Math.log(rows[i].close / rows[i - 1].close) + L; if (Math.abs(q) < err) { err = Math.abs(q); best = i; } }
-    if (best < 1 || err > Math.abs(L) * 0.35) continue;
+    const t = e.date * 1000; let g = -1, err = Infinity;
+    for (let i = 1; i < daily.length; i++) { if (daily[i].ts < t - 60 * 864e5 || daily[i].ts > t + 15 * 864e5 || !(daily[i - 1].close > 0)) continue; const lr = Math.log(daily[i].close / daily[i - 1].close), q = Math.abs(lr + L);
+      if (Math.abs(lr) > Math.log(1.25) && q < err) { err = q; g = i; } }
+    if (g < 1 || err > Math.abs(L) * 0.35) continue;
+    const D = _dIst(daily[g].ts); let k = -1; for (let i = 0; i < rows.length; i++) if (_dIst(rows[i].ts) <= D) k = i; if (k < 1) continue;
     const f = v => +(v / R).toFixed(4);
-    for (let i = 0; i < best; i++) { const r = rows[i]; r.open = f(r.open); r.high = f(r.high); r.low = f(r.low); r.close = f(r.close); r.volume = Math.round((r.volume || 0) * R); }
-    const b = rows[best]; for (const k of ["open", "high", "low"]) if (b[k] > 0 && Math.sign(Math.log(b[k] / b.close)) === Math.sign(L) && Math.abs(Math.log(b[k] / b.close)) > Math.abs(L) / 2) b[k] = f(b[k]);
-    b.high = Math.max(b.high, b.open, b.close); b.low = Math.min(b.low, b.open, b.close); done.push({ ts: rows[best].ts, r: R });
+    for (let i = 0; i < k; i++) { const r = rows[i]; r.open = f(r.open); r.high = f(r.high); r.low = f(r.low); r.close = f(r.close); r.volume = Math.round((r.volume || 0) * R); }
+    const b = rows[k]; for (const x of ["open", "high", "low", "close"]) if (b[x] > 0 && Math.sign(Math.log(b[x] / (x === "close" ? daily[g].close : b.close))) === Math.sign(L) && Math.abs(Math.log(b[x] / (x === "close" ? daily[g].close : b.close))) > Math.abs(L) / 2) b[x] = f(b[x]);
+    b.high = Math.max(b.high, b.open, b.close); b.low = Math.min(b.low, b.open, b.close); done.push({ ts: rows[k].ts, r: R });
   }
   return done;
+}
+async function _ySplitDaily(ys, ev, timeout) {   // haftalık/aylık seride bölünme kanıtı: kayıt başına −60/+15 günlük ham günlük pencere (yalnız kaydı olan hisse)
+  const out = []; for (const e of ev) { if (!(e.numerator > 0 && e.denominator > 0) || Math.abs(Math.log(e.numerator / e.denominator)) < Math.log(1.5)) continue;
+    try { const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ys}?interval=1d&period1=${e.date - 60 * 86400}&period2=${e.date + 16 * 86400}`, { headers: UA, signal: AbortSignal.timeout(timeout) }); const n = (await r.json())?.chart?.result?.[0];
+      if (n?.timestamp) n.timestamp.forEach((S, i) => { const c = n.indicators.quote[0].close[i]; if (c != null) out.push({ ts: S * 1e3, close: c }); }); } catch {} }
+  return out.sort((a, b) => a.ts - b.ts);
 }
 async function yfetch0(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)
@@ -59,7 +71,8 @@ async function yfetch0(sym, interval, range, timeout=8000){
         rows.push({ts:S*1e3,date:'',close:+(+cl).toFixed(2),open:+(+o).toFixed(2),high:+(+h).toFixed(2),low:+(+l).toFixed(2),volume:q.volume[D]??0});
       });
       rows.t = mt ? mt * 1000 : null;   // son fiyatın zamanı (canlı veri denetimi için)
-      const sp = applySplits(rows, Object.values(n.events?.splits || {})); if (sp.length) rows.sp = sp;   // ✂️ bölünme düzeltmesi (yukarıda)
+      const ev = [...Object.values(n.events?.splits || {}), ...(BOLX[sym] || [])];   // ✂️ bölünme (yukarıda) + Yahoo'da kaydı olmayanlar (bot/bolunme.json)
+      if (ev.length) { const sp = applySplits(rows, ev, interval === '1d' ? rows : await _ySplitDaily(ys, ev, timeout)); if (sp.length) rows.sp = sp; }
       return rows;
     }catch(e){ continue; }
     finally{ clearTimeout(tid); }               // sayaç gövde okunana kadar açık: gövdede takılma = sonsuz bekleme olmasın
