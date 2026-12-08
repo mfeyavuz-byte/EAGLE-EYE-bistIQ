@@ -26,6 +26,7 @@ const I = (sym, h = 10, k = "AL") => ({ k, sym, d: "2026-11-02", e: 10, s: 9, t:
 await ideasAdd([I("HDF"), I("STP"), I("IKI"), I("SUR", 3, "DONUS"), I("ACK")]);
 await ideasAdd([I("HDF")]);   // aynı fikir ikinci kez
 let b = await ideasLoad(); ok(b.open.length === 5, "5 fikir kaydedildi, aynı fikir tekrar eklenmedi");
+await ideasAdd([{ ...I("ACK"), d: "2026-11-03" }]); b = await ideasLoad(); ok(b.open.length === 5, "açık fikir ertesi gün yeniden yazılmadı (aynı düşüş iki stop sayılmaz)");
 await ideasAdd([{ k: "AL", sym: "BOZ", d: "2026-11-02", e: 10, s: 11, t: 12, h: 10 }]); b = await ideasLoad(); ok(b.open.length === 5, "bozuk seviyeli fikir (stop girişin üstünde) reddedildi");
 b = await ideasEval();
 const r = s => b.closed.find(x => x.sym === s);

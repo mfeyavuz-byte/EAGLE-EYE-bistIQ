@@ -1463,3 +1463,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-07: 2026-12-07: ORB/TTM etiketi scanOne (orb, ttm) → pos.feat gi/orb/ttm + ideas; cfg.orbReq/ttmReq deney; ölçüm: üçü de ≈ KP, plasebo 16–54
 
 - 2026-12-07: 2026-12-07 fb: ORB dakika<630; ideas et:1; check kilidi
+
+- 2026-12-08: 2026-12-08 fb: ideasAdd açık fikir tekrarı yok; backtest.yml SIMRC + bt.json kontrolü; BEKLEYEN: Yeni AL günlük tekrar, düşüş rejiminde Yeni AL

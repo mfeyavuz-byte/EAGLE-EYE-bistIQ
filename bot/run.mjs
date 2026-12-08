@@ -1992,8 +1992,8 @@ const IDEAS = "eagle_ideas.json", _newIdeas = [];
 async function ideasLoad() { const x = await gistGet(IDEAS, { open: [], closed: [] }); return x === READ_FAILED || !x ? null : { open: x.open || [], closed: x.closed || [] }; }
 async function ideasAdd(items) {
   if (!items.length) return; const b = await ideasLoad(); if (!b) return;
-  const key = i => i.k + ":" + i.sym + ":" + i.d, have = new Set([...b.open, ...b.closed].map(key));
-  let n = 0; for (const i of items) if (!have.has(key(i)) && i.e > i.s && i.t > i.e) { b.open.push(i); have.add(key(i)); n++; }
+  const key = i => i.k + ":" + i.sym + ":" + i.d, have = new Set([...b.open, ...b.closed].map(key)), acik = new Set(b.open.map(i => i.k + ":" + i.sym));   /* 2026-12-07 fb: aynı tür + hisse fikri açıkken yeniden yazılmaz (AL her gün "yeni" sayılıyordu → tek düşüş 2–3 stop sayılıyordu: MEGMT, HUNER) */
+  let n = 0; for (const i of items) if (!have.has(key(i)) && !acik.has(i.k + ":" + i.sym) && i.e > i.s && i.t > i.e) { b.open.push(i); have.add(key(i)); acik.add(i.k + ":" + i.sym); n++; }
   if (n) await gistPut({ [IDEAS]: { content: JSON.stringify(b) } });
 }
 async function ideasEval() {

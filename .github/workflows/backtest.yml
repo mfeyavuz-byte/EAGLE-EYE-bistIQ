@@ -30,7 +30,9 @@ jobs:
           OUT=$(node bot/backtest.mjs 2>&1)
           echo "$OUT"
           # Portföy simülatörü: BUGÜNKÜ kural setiyle son 12 ay, gerçek saatlik gün içi yol (strateji bozuluyor mu → erken uyarı)
-          SIM=$(timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --json=/tmp/bt.json 2>&1 | tail -4)
+          timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --json=/tmp/bt.json > /tmp/sim.log 2>&1; SIMRC=$?; SIM=$(tail -4 /tmp/sim.log)
+          # 2026-12-08 fb: simülasyon da sessiz geçmez (6 Aralık 18:45 UTC'den beri 5 koşu eagle_backtest.json'a yazamadı, iş yeşil göründü)
+          if [ "$SIMRC" != 0 ] || [ ! -s /tmp/bt.json ]; then E="⚠ Portföy simülasyonu $( [ "$SIMRC" = 124 ] && echo "30 dk zaman aşımı" || echo "hata ($SIMRC)" ) → sitedeki Backtest sekmesi eski"; echo "::error::$E"; tail -15 /tmp/sim.log; SIM=$(printf '%s\n%s' "$SIM" "$E"); SIMRC=${SIMRC/#0/1}; fi
           timeout 25m node bot/src-backtest.mjs --json=/tmp/src.json > /tmp/src.log 2>&1; SRC=$?   # Hisse Tara · MCP · Eagle ayrı ölçüm
           # ABD (2026-12-07): ölçüm sessiz geçmez → zaman aşımı/hata Kontrol notu + Telegram satırı (site eski sonucu gösterir)
           if [ "$SRC" != 0 ]; then E="⚠ Hisse Tara ölçümü $( [ "$SRC" = 124 ] && echo "25 dk zaman aşımı" || echo "hata ($SRC)" ) → sitedeki Backtest sekmesi eski"; echo "::error::$E"; tail -5 /tmp/src.log; SIM=$(printf '%s\n%s' "$SIM" "$E"); fi
@@ -42,4 +44,4 @@ jobs:
               --data-urlencode "chat_id=${TG_CHAT}" \
               --data-urlencode "text=${MSG}" > /dev/null
           fi
-          [ "$SRC" = 0 ]   # kırmızı rozet: ölçüm hatası sessiz kalmaz
+          [ "$SRC" = 0 ] && [ "$SIMRC" = 0 ]   # kırmızı rozet: ölçüm hatası sessiz kalmaz
