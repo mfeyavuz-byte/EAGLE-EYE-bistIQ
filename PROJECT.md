@@ -1488,3 +1488,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-08: 2026-12-08 15. istek: entryClose canlı; alPrev; x30Ayi; applySplits(rows,ev,daily); perfStats sharpeX/sortino/faizUstu/kal; st.atla; bildirim-olc; live ÇIKTI
 
 - 2026-12-08: İstek zinciri kuruldu (tools/istek.mjs, ortak kod); 16-17. istek
+
+- 2026-12-08: S1 pivot diverjans canlı (kullanıcı 2026-12-08)

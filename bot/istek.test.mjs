@@ -24,4 +24,5 @@ ok(norm({ durum: "tamam" }).durum === "teslim", "eski 'tamam' (modelin beyanı) 
 const P = puan([{ durum: "onay", isaret: "✅" }, { durum: "teslim", isaret: "🟡" }, { durum: "teslim", isaret: "⚠" }, { durum: "acik", isaret: "⏳" }, { durum: "dogrulanmamis", isaret: "◻" }]);
 ok(P.n === 4 && P.on === 1 && P.ma === 1 && P.p === 0.5, "uyum puanı yalnız onaylı + makine doğrulanmış işleri sayar (eski beyanlar paydada değil)");
 ok(kapsamDenetim(["bot/kural-defteri.json"], { "bot/kural-defteri.json": ["+ \"minRR=3\","] }, [], AY).hassas.length === 0, "ölçüm kayıt defteri (bayrak adları geçse de) hassas değil");
+ok(kapsamDenetim(["bot/bayraklar.json"], { "bot/bayraklar.json": ["+ \"deney\": \"plasebo 63/46\""] }, ["bot/bayraklar.json"], AY).hassas.map(h => h.kat).join() === "trade bayrakları", "bölge dosyası yalnız kendi bölgesinde sayılır (bayrak açıklamasındaki plasebo ≠ ölçüm kapısı)");
 console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);

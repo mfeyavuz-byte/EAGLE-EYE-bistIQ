@@ -1,16 +1,16 @@
 // 📋 İSTEK ZİNCİRİ — saf fonksiyonlar. ORTAK KOD: BIST ve ABD reposunda BİREBİR aynı (tools/istek.mjs + tools/istek-lib.mjs); repoya özgü her şey .claude/istek/ayar.json.
 // Zincir: kullanıcının SÖZÜ (zaman damgası + yerel tam metin) → kabul ölçütü → kapsam → commit (İstek: #N) → kanıt (test / canlı alan) → ONAY (yalnız kullanıcı mesajı).
-export const SURUM = "2026-12-08.2";
+export const SURUM = "2026-12-08.3";
 export const DURUM = { acik: "⏳ yapılıyor", teslim: "🟡 teslim (onay bekliyor)", onay: "✅ onaylandı", bilincli: "⚠️ bilinçli farklı", kullanicida: "👤 kullanıcıda", iptal: "iptal", dogrulanmamis: "◻ doğrulanmamış (zincir öncesi)" };
 // eski ABD kaydı: "tamam" modelin kendi beyanıydı → teslim (onay sayılmaz)
 export const norm = x => ({ ...x, durum: x.durum === "tamam" ? "teslim" : x.durum, kapsam: x.kapsam || [], test: x.test || [], canli: x.canli || [], kabul: x.kabul || [] });
 export const inKapsam = (f, K = [], serbest = []) => [...serbest, ...K].some(k => k.endsWith("/") || k.endsWith("*") ? f.startsWith(k.replace(/\*$/, "")) : f === k);
 // değişen dosyalar + dosya başına değişen satırlar → { disi: kapsam dışı, hassas: [{ kat, yer }] }
 export function kapsamDenetim(dosyalar, satirlar, K, ayar = {}) {
-  const H = ayar.hassas || {}, disi = dosyalar.filter(f => !inKapsam(f, K, ayar.serbest || [])), hassas = [];
+  const H = ayar.hassas || {}, disi = dosyalar.filter(f => !inKapsam(f, K, ayar.serbest || [])), hassas = [], sahipli = new Set(Object.values(H).flatMap(h => h.dosya || []));   /* bir bölgenin dosyası başka bölgenin satır taramasına girmez (bayraklar.json açıklamasındaki "plasebo" ölçüm kapısı değildir) */
   for (const [kat, h] of Object.entries(H)) { const re = h.satir ? new RegExp(h.satir) : null;
     for (const f of dosyalar) if ((h.dosya || []).includes(f)) hassas.push({ kat, yer: f, dosya: f });
-    if (re) for (const [f, L] of Object.entries(satirlar || {})) if (!(h.dosya || []).includes(f) && !(ayar.hassasHaric || []).includes(f) && L.some(l => re.test(l))) hassas.push({ kat, yer: f + " (satır)", dosya: f }); }
+    if (re) for (const [f, L] of Object.entries(satirlar || {})) if (!sahipli.has(f) && !(ayar.hassasHaric || []).includes(f) && L.some(l => re.test(l))) hassas.push({ kat, yer: f + " (satır)", dosya: f }); }
   return { disi, hassas };
 }
 // Hassas onay: dosyayı KAPSAMINDA tutan isteğin SÖZÜ (kullanıcının gerçek mesajı) o bölgenin anahtar sözünü içermeli — model "--hassas" yazarak geçemez
