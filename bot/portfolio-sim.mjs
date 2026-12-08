@@ -97,27 +97,32 @@ if (ARGS.includes("--alolc")) {
   const lvl = s => { const p = s.price, d = Math.min(s.atr > 0 ? 2 * s.atr : p * 0.03, p * 0.08); return { st: p - d, tg: p + 2 * d, d }; };
   const out = (sym, day, p, l) => { const a = D[sym] || []; let j = upto(a, day); if (j < 0) return null; const A = a.slice(j + 1, j + 11); if (A.length < 3) return null;
     for (const b of A) { if (b.low <= l.st) return -1; if (b.high >= l.tg) return 2; } return (A.at(-1).close - p) / l.d; };
+  /* Codex 2026-12-08: (1) plasebo TOHUMLU (aynı koşu aynı sonuç) · (2) düşüş rejimi ayrı DÖNEMLERE bölünür (tek dönem = tek olay) · (3) kayma yalnız BİLGİ sütunu (%0,2 gidiş-dönüş varsayımı, karar etkisiz; komisyon yok) */
+  let _sd = 20261208; const rnd = () => { _sd = (_sd + 0x6D2B79F5) | 0; let t = Math.imul(_sd ^ (_sd >>> 15), 1 | _sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const KAY = 0.002, EP = {}; { let e = 0, was = false; for (const day of days) { const b = !!DAY[day]?.mc?.bearRegime; if (b && !was) e++; if (b) EP[day] = e; was = b; } }
   const rows = []; let prev = new Set();
   for (const day of days) { const X = DAY[day]; if (!X) continue; const al = X.signals.filter(s => s.signal === "AL" && (s.confidence || 0) >= 65 && s.price > 0), pool = X.signals.filter(s => s.price > 0);
     const pr = pool.map(q => out(q.sym, day, q.price, lvl(q))).filter(r => r != null);   /* plasebo havuzu: o günün tüm hisselerinin sonucu bir kez */
-    for (const s of al) { const r = out(s.sym, day, s.price, lvl(s)); if (r != null) rows.push({ day, rep: prev.has(s.sym), bear: !!X.mc.bearRegime, r, pool: pr }); }
+    for (const s of al) { const r = out(s.sym, day, s.price, lvl(s)); if (r != null) { const l = lvl(s); rows.push({ day, rep: prev.has(s.sym), bear: !!X.mc.bearRegime, ep: EP[day], r, k: KAY * s.price / l.d, pool: pr }); } }
     prev = new Set(al.map(s => s.sym)); }
   const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), T = [...new Set(rows.map(r => r.day))].sort(), cut = [T[Math.floor(T.length / 3)], T[Math.floor(2 * T.length / 3)]];
   const plac = L => { const m = mean(L.map(x => x.r)); let below = 0; const N = 1000;
-    for (let k = 0; k < N; k++) { let t = 0, n = 0; for (const x of L) { if (!x.pool.length) continue; t += x.pool[Math.floor(Math.random() * x.pool.length)]; n++; } if (n && t / n < m) below++; } return below / N * 100; };
+    for (let k = 0; k < N; k++) { let t = 0, n = 0; for (const x of L) { if (!x.pool.length) continue; t += x.pool[Math.floor(rnd() * x.pool.length)]; n++; } if (n && t / n < m) below++; } return below / N * 100; };
   const rep = (ad, L) => { if (!L.length) return console.log(`  ${ad.padEnd(26)} n0`); const d = [0, 1, 2].map(k => L.filter(x => (k === 0 ? x.day < cut[0] : k === 1 ? x.day >= cut[0] && x.day < cut[1] : x.day >= cut[1])).map(x => x.r));
-    console.log(`  ${ad.padEnd(26)} n${String(L.length).padStart(5)} · isabet %${(L.filter(x => x.r > 0).length / L.length * 100).toFixed(0).padStart(3)} · stop %${(L.filter(x => x.r === -1).length / L.length * 100).toFixed(0).padStart(3)} · ort. R ${mean(L.map(x => x.r)).toFixed(2).padStart(6)} · dönemler ${d.map(a => a.length ? mean(a).toFixed(2) : "–").join(" / ")} · plasebo ${plac(L).toFixed(0)}. yüzdelik`); };
+    console.log(`  ${ad.padEnd(26)} n${String(L.length).padStart(5)} · isabet %${(L.filter(x => x.r > 0).length / L.length * 100).toFixed(0).padStart(3)} · stop %${(L.filter(x => x.r === -1).length / L.length * 100).toFixed(0).padStart(3)} · ort. R ${mean(L.map(x => x.r)).toFixed(2).padStart(6)} (kayma ile ${mean(L.map(x => x.r - (x.k || 0))).toFixed(2)}) · dönemler ${d.map(a => a.length ? mean(a).toFixed(2) : "–").join(" / ")} · plasebo ${plac(L).toFixed(0)}. yüzdelik`); };
   console.log(`\nYENİ AL ÖLÇÜMÜ · ${days[0]} → ${days.at(-1)} · AL güven ≥ 65, kapanış · stop min(2 ATR, %8) · hedef 2× · 10 gün · dönem sınırları ${cut.join(", ")}`);
   rep("hepsi", rows); rep("ilk gün (yeni)", rows.filter(x => !x.rep)); rep("tekrar (dün de AL)", rows.filter(x => x.rep));
   rep("düşüş rejimi", rows.filter(x => x.bear)); rep("yükseliş rejimi", rows.filter(x => !x.bear));
   rep("ilk gün · düşüş", rows.filter(x => !x.rep && x.bear)); rep("ilk gün · yükseliş", rows.filter(x => !x.rep && !x.bear));
   rep("tekrar · düşüş", rows.filter(x => x.rep && x.bear)); rep("tekrar · yükseliş", rows.filter(x => x.rep && !x.bear));
+  const epRep = L => { const E = [...new Set(L.filter(x => x.ep).map(x => x.ep))]; console.log(`  düşüş rejimi ${E.length} ayrı dönem:`); for (const e of E) { const M = L.filter(x => x.ep === e), ds = Object.keys(EP).filter(d => EP[d] === e); rep(`  ${ds[0]} → ${ds.at(-1)}`, M); } };
+  epRep(rows);
   /* ⚡ KISA VADE AL (bildirim-olc, 2026-12-08): canlıdaki kvList seviyeleri (stop min(1 ATR, %5), hedef min(1,5 ATR, %7,5)), 3 gün */
   const outK = (sym, day, e, s0, t0, h) => { const a = D[sym] || []; let j = upto(a, day); if (j < 0) return null; const A = a.slice(j + 1, j + 1 + h); if (!A.length) return null;
     for (const b of A) { if (b.low <= s0) return -1; if (b.high >= t0) return (t0 - e) / (e - s0); } return (A.at(-1).close - e) / (e - s0); };
   const kv = []; for (const day of days) { const X = DAY[day]; if (!X?.short) continue; let L = []; try { L = kvList(X.short, true); } catch {} const pr = X.signals.filter(q => q.price > 0).map(q => outK(q.sym, day, q.price, q.price * 0.95, q.price * 1.075, 3)).filter(r => r != null);
-    for (const r of L) { const v = outK(r.sym, day, r.c, r.stop, r.tgt, 3); if (v != null) kv.push({ day, bear: !!X.mc.bearRegime, r: v, pool: pr }); } }
-  console.log(`\nKISA VADE AL · stop min(1 ATR, %5) · hedef min(1,5 ATR, %7,5) · 3 gün`); rep("hepsi", kv); rep("düşüş rejimi", kv.filter(x => x.bear)); rep("yükseliş rejimi", kv.filter(x => !x.bear));
+    for (const r of L) { const v = outK(r.sym, day, r.c, r.stop, r.tgt, 3); if (v != null) kv.push({ day, bear: !!X.mc.bearRegime, ep: EP[day], r: v, k: KAY * r.c / Math.max(1e-9, r.c - r.stop), pool: pr }); } }
+  console.log(`\nKISA VADE AL · stop min(1 ATR, %5) · hedef min(1,5 ATR, %7,5) · 3 gün`); rep("hepsi", kv); rep("düşüş rejimi", kv.filter(x => x.bear)); rep("yükseliş rejimi", kv.filter(x => !x.bear)); epRep(kv);
   process.exit(0);
 }
 function SCEN_NEED_TOBO() { const o = (process.argv.find(a => a.startsWith("--sen=")) || "").slice(6); return !process.argv.includes("--ozet") && (!o || o.split(",").includes("J")); }

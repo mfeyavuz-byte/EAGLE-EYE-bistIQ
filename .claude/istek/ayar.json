@@ -1,0 +1,56 @@
+{
+  "_not": "İstek zinciri repoya özgü ayar (tools/istek*.mjs iki repoda birebir aynı). Hassas: dosya ya da değişen satır eşleşirse commit yalnız SÖZÜ 'soz' anahtarını içeren --hassas istekle geçer.",
+  "gist": "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/",
+  "isListesi": "IS-LISTESI.md",
+  "testKaynak": [
+    "bot/*.test.mjs",
+    "tools/sw.test.mjs",
+    "tools/check.mjs"
+  ],
+  "testKomut": "for t in bot/*.test.mjs; do node \"$t\" >/dev/null 2>&1 || exit 1; done",
+  "serbest": [
+    "IS-LISTESI.md",
+    "PROJECT.md",
+    "BEKLEYEN.md",
+    ".claude/istek/",
+    ".claude/skills/proje-hafizasi/HARITA.md",
+    "standalone/sw.js"
+  ],
+  "hassas": {
+    "trade bayrakları": {
+      "dosya": [
+        "bot/bayraklar.json"
+      ],
+      "satir": "bayrak|BAYRAK|minRR|entryClose|scoreEr|sigClose|caSkip",
+      "soz": "bayrak|canlı|canlıya|aç|kapat|RR3|KP|SKER"
+    },
+    "veri tazeleme": {
+      "dosya": [
+        "bot/data.mjs"
+      ],
+      "satir": "histSave|\\bfresh\\b|fetch(Daily|Range|Weekly|MonthlyMax|Intra)\\b|EAGLE_CACHE|AbortSignal\\.timeout|\\bCONC\\b|cron:",
+      "soz": "veri|çek|tazele|bölünme|önbellek|CCOLA|grafik"
+    },
+    "ölçüm kapısı": {
+      "dosya": [
+        "bot/src-backtest.mjs",
+        "bot/portfolio-sim.mjs",
+        "tools/deney.mjs",
+        "tools/kenar.mjs"
+      ],
+      "satir": "plasebo|placebo|\\bpl\\b\\s*[<>=!]",
+      "soz": "plasebo|ölç|backtest|deney|tohum|kapı|simülat"
+    },
+    "Eagle Trader kuralları": {
+      "dosya": [
+        "bot/gate.mjs",
+        ".github/workflows/trade.yml"
+      ],
+      "satir": "runPaper\\(|\\bcfg\\.[a-zA-Z]+|posEval|paperCfg",
+      "soz": "Eagle|trader|pozisyon|stop|hedef|giriş|çıkış|risk|işlem"
+    }
+  },
+  "hassasHaric": [
+    "bot/kural-defteri.json"
+  ]
+}

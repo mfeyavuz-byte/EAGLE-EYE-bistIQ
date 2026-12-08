@@ -3,3 +3,6 @@
 node_modules/
 *.log
 .claude/settings.local.json
+.simcache/
+.claude/istek/paket.local.md
+.claude/istek/soz.local.jsonl

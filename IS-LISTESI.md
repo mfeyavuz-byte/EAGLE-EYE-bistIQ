@@ -181,3 +181,27 @@
 - [x] Geliştirme 1: bildirim türlerini rejime göre ölçme (bildirim-olc) · 2: live.mjs "çıktı yazıldı mı" · 4: veri-kaynaklari bölünme notu
 - [x] 12 Aralık hatırlat (BEKLEYEN + açılış kancası): ORB+TTM yeniden ölçüm (4c) · run.mjs bölme (4d)
 - [ ] Soru 3 (CI önbelleği) cevaplandı, onay bekliyor
+
+## 16. istek (2026-12-08)
+- [x] 🐻 kalksın (Yeni AL mesajı yalnız "XU030 düşüş rejiminde")
+- [x] Bölünme yeniden çekmesi yalnız bolunme.json'daki hisselere (tüm geçmiş dosyaları baştan çekilmez)
+- [x] CI önbelleği (yalnız haftalık backtest)
+- [x] KV mesajına "XU030 düşüş rejiminde" satırı (yalnız rejim sürerken)
+- [ ] Pivot diverjans motoru (S1) yazıldı (bot/pivot-div.mjs + test) ve ayrı kopyada ölçüldü: ≈ (getiri +41,80 / B +38,16, net +881 / +484₺; test %40 ✗, plasebo 63/46) → KARAR SENDE, canlı değil
+- [x] Öneri 1: plasebo yoksa RED (src-backtest)
+- [x] Öneri 2: --alolc tohumlu + düşüş rejimi dönemlere bölünmüş + kayma bilgi sütunu
+- [x] Öneri 3: PROJECT.md başlığı bugüne
+- [x] Öneri 4: istek zinciri (defter + söz + kabul + commit + kanıt · commit kuralı · istek dışı beyan · denetim aracı · tur sonu kontrolü)
+- [x] Öneri 6: bölünme bot = uygulama eşitliği kalıcı test
+- [x] fb cd
+
+## 17. istek (2026-12-08) · defter #12–#22 (node tools/istek.mjs rapor)
+- [x] Hassas bölge kilidi: 4 bölge yalnız sözü o bölgeyi anan istekle (#12)
+- [x] Tur sonu kontrolü: bağlanmamış son mesaj / kapsam dışı değişiklik uyarısı (#13)
+- [x] Dış denetim paketi: node tools/istek.mjs paket (#14)
+- [x] Geçmiş: 140 eski ✓ → doğrulanmamış; yalnız 1'inde commit bağı (#15)
+- [x] İki repoda aynı araç: ayar.json ayrı, kod ortak; ABD kopyası ABD oturumunda (#16)
+- [x] Söz tam metni yerel dosyada (#17) · bağlanmamış mesaj commit engeli + açılışta 🔴 (#18) · teslim/onay + puan (#19)
+- [x] ABD'den alınabilecekler denetimi → ONERILER.md (#20)
+- [x] Eşlenik: KV "XU030 düşüş rejiminde" site = Telegram (#21)
+- [x] fb cd (#22)

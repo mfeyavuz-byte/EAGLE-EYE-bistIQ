@@ -28,7 +28,7 @@ const POOLF = { 3: [], 5: [], 10: [] }; let seed = 11; const rnd = () => (seed =
 const placebo = (A, h, dir) => { const P = POOLF[h]; if (!P || P.length < 100 || A.length < 10) return null; const real = av(A), N = Math.min(A.length, 400), M = [];
   for (let r = 0; r < 500; r++) { let t = 0; for (let k = 0; k < N; k++) t += dir * P[Math.floor(rnd() * P.length)]; M.push(t / N); }
   return Math.round(M.filter(x => x < real).length / M.length * 100); };
-const sum = (name, a, h) => { const dir = /SAT/.test(name) ? -1 : 1, pl = placebo(a.A, h, dir); return { n: name, h, adet: a.A.length, ort: +av(a.A).toFixed(2), isabet: a.A.length ? Math.round(a.A.filter(x => x > 0).length / a.A.length * 100) : 0, donem: a.P.map(p => +av(p).toFixed(2)), ok: a.P.every(p => p.length >= 5 && av(p) > 0) && (pl == null || pl >= 95), pl }; };
+const sum = (name, a, h) => { const dir = /SAT/.test(name) ? -1 : 1, pl = placebo(a.A, h, dir); return { n: name, h, adet: a.A.length, ort: +av(a.A).toFixed(2), isabet: a.A.length ? Math.round(a.A.filter(x => x > 0).length / a.A.length * 100) : 0, donem: a.P.map(p => +av(p).toFixed(2)), ok: a.P.every(p => p.length >= 5 && av(p) > 0) && pl != null && pl >= 95, pl }; };   /* Codex 2026-12-08: plasebo ölçülemezse RED (eskiden null = geçti) */
 
 const daily = new Map((await pool(SYMS, async s => [s, await fetchRange(s, "1d", "2y")])).filter(x => x && x[1]?.length > 250));
 const wkOf = day => new Date(Date.parse(day) - ((new Date(day).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10), UNI = new Map();

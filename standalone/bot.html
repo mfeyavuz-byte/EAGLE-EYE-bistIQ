@@ -130,7 +130,7 @@ function render(d){MEAS=[];if(SOLO)document.body.classList.add("solo");
   add("tara","AL / SAT",'<div class="cols"><div>'+sec("al","🟢 AL"+(sc.al?" · "+sc.al.length:""),"GÜÇLÜ AL ölçümü: 10 günde piyasaya göre +%1.6",list(sc.al,row,8,"xal"))+"</div><div>"+sec("sat","🔴 SAT"+(sc.sat?" · "+sc.sat.length:""),"GÜÇLÜ SAT = SAT + gün ≤−%4 (ölçüm −%0.9)",list(sc.sat,row,8,"xsat"))+"</div></div>");
   if(k){
     var kr=function(r){return '<div class="row"><span class="sym">'+esc(r.sym)+'</span><span><span class="tag t-al">'+esc(r.why||"AL")+"</span>"+pc(r.dr)+" "+lvl(r.c,r.tgt,r.stop)+"</span></div>"};
-    var sub=(k.rev?"↗ Endeks dönüş günü · ":"")+"XU100 "+pc(k.xDay)+" · 1–3 gün, ölçülmüş kaynaklar";
+    var sub=(k.ayi&&(k.al||[]).length?"XU030 düşüş rejiminde · ":"")+(k.rev?"↗ Endeks dönüş günü · ":"")+"XU100 "+pc(k.xDay)+" · 1–3 gün, ölçülmüş kaynaklar";
     add("kisa","Kısa vade",sec("kisa","⚡ KISA VADE AL (1–3 gün)",sub,list(k.al,kr,10,"xk")));
     var mr=function(r){return '<div class="row"><span class="sym">'+esc(r.sym)+'</span><span class="lv">limit alım <b>'+n(r.lim)+"₺</b> (şimdi "+n(r.c)+"₺, %"+(r.dist!=null?r.dist.toFixed(1).replace(".",","):"–")+" yukarıda) · hedef <b>"+n(r.tgt)+"₺</b> · stop <b>"+n(r.stop)+"₺</b></span></div>"};
     add("ma20","MA20 limit",sec("ma20","📌 MA20 LİMİT ALIM (yarın)","Yükselen kısa trendde MA20'ye limit emir · ölçüm: aynı gün +%0.61, 3 gün +%0.57",list(k.ma20,mr,10,"xm")));
@@ -281,7 +281,7 @@ document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb"
   var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
 document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
 /* 🔄 2026-12-06: push sonrası site açılınca / öne gelince en son sürüm: yayındaki sw.js sürümü bu sayfanınkinden farklıysa ?v=yeni ile (CDN önbelleğini aşarak) bir kez yenilenir */
-var SITEV='feysbot-v190';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
+var SITEV='feysbot-v191';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
 })();
 </script>
 </body>

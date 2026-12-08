@@ -13,12 +13,24 @@ on:
 jobs:
   backtest:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60   # simülasyon 30 + Hisse Tara 25 dk sınırı 50'yi aşıyordu (fb 2026-12-08)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      # 💾 CI ÖNBELLEĞİ (kullanıcı onayı 2026-12-08): simülasyon verisi son KAPANMIŞ seans gününe göre anahtarlanır → aynı veriyle ikinci koşu Yahoo'dan çekmez.
+      # Yalnız bu iş akışı; canlı tarama / uygulama etkilenmez. Veri bayatlamaz: yeni seans kapanınca (19:00 İstanbul) anahtar değişir.
+      - name: Önbellek anahtarı (son kapanmış seans günü)
+        run: |
+          d=$(TZ=Europe/Istanbul date -d "-19 hours" +%F)
+          while [ "$(date -d "$d" +%u)" -gt 5 ]; do d=$(date -d "$d -1 day" +%F); done
+          echo "SIMK=sim-$d" >> "$GITHUB_ENV"; mkdir -p .simcache
+      - uses: actions/cache/restore@v4
+        id: simc
+        with:
+          path: .simcache/sim.json
+          key: ${{ env.SIMK }}
       - name: Backtest çalıştır + Telegram'a gönder
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
@@ -30,7 +42,7 @@ jobs:
           OUT=$(node bot/backtest.mjs 2>&1)
           echo "$OUT"
           # Portföy simülatörü: BUGÜNKÜ kural setiyle son 12 ay, gerçek saatlik gün içi yol (strateji bozuluyor mu → erken uyarı)
-          timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --json=/tmp/bt.json > /tmp/sim.log 2>&1; SIMRC=$?; SIM=$(tail -4 /tmp/sim.log)
+          timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --cache=.simcache/sim.json --json=/tmp/bt.json > /tmp/sim.log 2>&1; SIMRC=$?; SIM=$(tail -4 /tmp/sim.log)
           # 2026-12-08 fb: simülasyon da sessiz geçmez (6 Aralık 18:45 UTC'den beri 5 koşu eagle_backtest.json'a yazamadı, iş yeşil göründü)
           if [ "$SIMRC" != 0 ] || [ ! -s /tmp/bt.json ]; then E="⚠ Portföy simülasyonu $( [ "$SIMRC" = 124 ] && echo "30 dk zaman aşımı" || echo "hata ($SIMRC)" ) → sitedeki Backtest sekmesi eski"; echo "::error::$E"; tail -15 /tmp/sim.log; SIM=$(printf '%s\n%s' "$SIM" "$E"); SIMRC=${SIMRC/#0/1}; fi
           timeout 25m node bot/src-backtest.mjs --json=/tmp/src.json > /tmp/src.log 2>&1; SRC=$?   # Hisse Tara · MCP · Eagle ayrı ölçüm
@@ -45,3 +57,9 @@ jobs:
               --data-urlencode "text=${MSG}" > /dev/null
           fi
           [ "$SRC" = 0 ] && [ "$SIMRC" = 0 ]   # kırmızı rozet: ölçüm hatası sessiz kalmaz
+      - uses: actions/cache/save@v4   # simülasyon zaman aşımına düşse de veri çekildiyse kaydedilir (sonraki koşu hızlı)
+        if: always() && steps.simc.outputs.cache-hit != 'true' && hashFiles('.simcache/sim.json') != ''
+        continue-on-error: true
+        with:
+          path: .simcache/sim.json
+          key: ${{ env.SIMK }}

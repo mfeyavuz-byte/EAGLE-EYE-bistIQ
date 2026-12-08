@@ -1,0 +1,27 @@
+// 📋 İstek zinciri (tools/istek-lib.mjs) · 2026-12-08: kapsam dışı + hassas bölge yakalanır, onay yalnız kullanıcı mesajından, ✅ yalnız onay + kanıt
+import { readFileSync } from "node:fs";
+import { kapsamDenetim, inKapsam, onayMesaji, gecis, degerle, hassasSozOk, puan, norm } from "../tools/istek-lib.mjs";
+const AY = JSON.parse(readFileSync(new URL("../.claude/istek/ayar.json", import.meta.url), "utf8")), S = AY.serbest;
+let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
+console.log("İstek zinciri:");
+ok(inKapsam("bot/run.mjs", ["bot/run.mjs"], S) && inKapsam("tools/x.mjs", ["tools/"], S) && !inKapsam("bot/data.mjs", ["bot/run.mjs"], S) && inKapsam("IS-LISTESI.md", [], S), "kapsam: tam yol · klasör/ · serbest iş kaydı dosyaları");
+let k = kapsamDenetim(["bot/run.mjs", "standalone/index.html"], { "bot/run.mjs": ["+ const a = 1;"] }, ["bot/run.mjs"], AY);
+ok(k.disi.join() === "standalone/index.html" && !k.hassas.length, "istenmeyen dosya → kapsam dışı (sormadan uygulama değişikliği yakalanır)");
+k = kapsamDenetim(["bot/run.mjs"], { "bot/run.mjs": ["+ let fresh = o.ts > 0 && o.sv === 1;"] }, ["bot/run.mjs"], AY);
+ok(k.hassas.length === 1 && k.hassas[0].kat === "veri tazeleme", "veri tazeleme satırı (fresh) → HASSAS (2026-12-08: tüm geçmiş dosyalarını baştan çekme hatası)");
+ok(kapsamDenetim(["bot/bayraklar.json"], {}, ["bot/bayraklar.json"], AY).hassas[0]?.kat === "trade bayrakları", "trade bayrakları → HASSAS (kapsamda olsa bile açık istek şart)");
+ok(kapsamDenetim(["bot/run.mjs"], { "bot/run.mjs": ['+ m += "XU030 düşüş rejiminde";'] }, ["bot/run.mjs"], AY).hassas.length === 0, "mesaj metni değişikliği hassas değil");
+ok(onayMesaji("#3 tamam", 3) && onayMesaji("3 onay", 3) && !onayMesaji("#13 tamam", 3) && !onayMesaji("#3 olmamış", 3) && !onayMesaji("tamam", 3), "onay: numara + onay sözü birlikte (13 ≠ 3)");
+ok(gecis("devam") && gecis("fb cd") && !gecis("devam et ama CCOLA'yı düzelt"), "kısa geçiş mesajı eşleme istemez, içerikli mesaj ister");
+const x = { kabul: ["a"], test: ["t"], durum: "teslim" };
+ok(degerle(x, { commits: ["abc"] }).isaret === "🟡", "teslim + tam kanıt = 🟡 (onay bekliyor), ✅ değil");
+ok(degerle({ ...x, durum: "onay" }, { commits: ["abc"] }).isaret === "✅", "✅ yalnız kullanıcı onayı + kanıt");
+ok(degerle({ ...x, durum: "onay" }, { commits: [] }).eksik.includes("commit") && degerle({ ...x, durum: "onay" }, { commits: ["a"], originde: false }).eksik.includes("push bekliyor"), "onaylı ama commit yok / push yok → ⚠ eksik adıyla");
+ok(degerle({ kabul: [], durum: "teslim" }, { commits: ["a"] }).eksik.includes("kabul ölçütü"), "kabul ölçütsüz teslim → eksik");
+ok(kapsamDenetim(["bot/run.mjs"], { "bot/run.mjs": ["+ if (cfg.minStop) x = 1;"] }, ["bot/run.mjs"], AY).hassas.some(h => h.kat === "Eagle Trader kuralları") && kapsamDenetim(["bot/portfolio-sim.mjs"], {}, ["bot/portfolio-sim.mjs"], AY).hassas[0]?.kat === "ölçüm kapısı", "Eagle Trader kuralı (cfg.) ve ölçüm kapısı dosyası → HASSAS");
+ok(hassasSozOk("yeniden çekme yalnız CCOLA'ya daralsın", "veri tazeleme", AY) && !hassasSozOk("🐻 kalksın", "veri tazeleme", AY) && !hassasSozOk("KP'yi aç", "ölçüm kapısı", AY), "hassas onay: kullanıcının sözü o bölgeyi anmalı (--hassas yazmak yetmez)");
+ok(norm({ durum: "tamam" }).durum === "teslim", "eski 'tamam' (modelin beyanı) → teslim, onay sayılmaz");
+const P = puan([{ durum: "onay", isaret: "✅" }, { durum: "teslim", isaret: "🟡" }, { durum: "teslim", isaret: "⚠" }, { durum: "acik", isaret: "⏳" }, { durum: "dogrulanmamis", isaret: "◻" }]);
+ok(P.n === 4 && P.on === 1 && P.ma === 1 && P.p === 0.5, "uyum puanı yalnız onaylı + makine doğrulanmış işleri sayar (eski beyanlar paydada değil)");
+ok(kapsamDenetim(["bot/kural-defteri.json"], { "bot/kural-defteri.json": ["+ \"minRR=3\","] }, [], AY).hassas.length === 0, "ölçüm kayıt defteri (bayrak adları geçse de) hassas değil");
+console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);

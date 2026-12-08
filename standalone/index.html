@@ -606,7 +606,7 @@ ${b.reasons.join(" \xB7 ")||"Risk d\xFC\u015F\xFCk"}`,style:{background:`${b.col
 if ('serviceWorker' in navigator) {
   /* 🔄 GÜNCEL SÜRÜM GARANTİSİ (2026-12-03): telefonda ara ara eski görünüm (VİOP'suz) açılıyordu: iOS bellekteki eski sayfayı geri getiriyor + GitHub Pages 10 dk önbellek.
    Uygulama öne gelince / 5 dk'da bir yayındaki sw.js sürümünü önbelleksiz okur; farklıysa bir kez yenilenir. Yeni servis çalışanı devralınca da bir kez yenilenir. */
-window.__BUILD='feysbot-v190';
+window.__BUILD='feysbot-v191';
 window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(()=>{});
   let _rl = false; /* 2026-12-06: işaret HEDEF sürümle tutulur (eskiden mevcut sürümle → CDN ilk denemede eskiyi verince oturum boyunca bir daha yenilenmiyordu); ?v=hedef ile CDN önbelleği aşılır */ const reloadOnce = (tg) => { if (_rl) return; tg = tg || 'x' + Date.now(); try { if (sessionStorage.getItem('__rl') === tg) return; sessionStorage.setItem('__rl', tg); } catch (e) {} _rl = true; location.replace(location.pathname + '?v=' + encodeURIComponent(tg) + location.hash); };
   try { navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller) reloadOnce(); }); } catch (e) {}

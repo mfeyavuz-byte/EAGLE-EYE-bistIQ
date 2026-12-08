@@ -12,6 +12,7 @@ import { ETIKET, etiketler, etiketKarne, canliKurallar, onerilecek, karneSatir }
 import { pack as m15Pack, unpack as m15Unpack, mergeRows as m15Merge, byWeek as m15Weeks, lastDays as m15Last, numAudit, SLOT5 } from "./m15.mjs";
 let M15 = {};   // ⚡ bu taramanın 15 dk mumları (sembol → satırlar): scanOne k15 (kartla aynı 15 dk karar) + uygulama m15.json
 const EWC = { n: 0, k: {} };   // tarama başına: kaç hissede hangi dedektör tetiklendi (piyasa geneli alarm)
+import BOLX from "./bolunme.json" with { type: "json" };   // bölünme tablosu: yalnız bu hisselerin geçmiş dosyası bir kez tam çekilir
 import { fetchTV, yahooHeadlines, fetchRange, dedupWeeks, fetchSpark, fetchMonthlyMax, fetchIntra, fetchGlobal, fetchVix, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpHealth, mcpRows, anSummary } from "./mcp.mjs";
@@ -766,7 +767,7 @@ async function histSave() {
   if (ptr.hist) for (let i = 0; i < list.length; i += 16) await Promise.all(list.slice(i, i + 16).map(async s => { try { const r = await fetch(`https://gist.githubusercontent.com/${OWN}/${ptr.hist}/raw/h_${s}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); if (r.ok) old[s] = await r.json(); } catch {} }));
   let inc = 0; const IXK = {}; for (const s of ["XU100", "XU030", "XTUMY"]) { try { IXK[s] = ixKarne(await fetchDaily(s)); } catch {} }
   for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => {
-    const o = old[s]; let fresh = o?.d?.t?.length > 30 && o?.m?.t?.length > 0 && Date.now() - (o.ts || 0) < 10 * 864e5 && o.sv === 1; if (fresh) inc++;   /* sv: bölünme düzeltmeli kayıt (2026-12-08); eski kayıt bir kez tam çekilir */
+    const o = old[s]; let fresh = o?.d?.t?.length > 30 && o?.m?.t?.length > 0 && Date.now() - (o.ts || 0) < 10 * 864e5 && (o.sv === 1 || !BOLX[s]); if (fresh) inc++;   /* sv: yalnız bolunme.json hisseleri (CCOLA) bir kez tam çekilir; diğerleri tazelemeye devam (2026-12-08 kullanıcı: tüm dosyaları baştan çekme) */
     const dw = a => { const x = dedupWeeks(a); if (a.sp) x.sp = a.sp; return x; };
     let [d, w, m, q] = await Promise.all(fresh ? [fetchRange(s, "1d", "1mo").catch(() => []), fetchRange(s, "1wk", "3mo").then(dw).catch(() => []), fetchRange(s, "1mo", "6mo").catch(() => []), fetchIntra(s).catch(() => [])]
       : [fetchDaily(s).catch(() => []), fetchWeekly(s).catch(() => []), fetchMonthlyMax(s).catch(() => []), fetchIntra(s).catch(() => [])]);
@@ -1733,9 +1734,9 @@ function paMsg(k) {
   if (dt.length) m += `\n📐 Düşen trend kırılımı (ölçüm zayıf, 5 yıl 10g +%0.2 → tek başına alım değil): ${dt.slice(0, 12).join(", ")}`;
   return m;
 }
-function shortTermMsg(k, final) {
+function shortTermMsg(k, final, ayi = false) {
   const kv = kvList(k);
-  let m = `⚡ KISA VADE AL (1–3 gün)${final ? " — gün sonu" : ""}${k.rev ? `\n🔄 Endeks dönüş günü: XU100 gün içi ${pct(k.xLow)} → ${pct(k.xDay)} (ertesi gün ölçümü ort +%0.45)` : ""}`;
+  let m = `⚡ KISA VADE AL (1–3 gün)${final ? " — gün sonu" : ""}${ayi && kv.length ? "\nXU030 düşüş rejiminde" : ""}${k.rev ? `\n🔄 Endeks dönüş günü: XU100 gün içi ${pct(k.xLow)} → ${pct(k.xDay)} (ertesi gün ölçümü ort +%0.45)` : ""}`;
   m += kv.length ? "\n" + kv.map(r => `🟢 ${r.sym} · giriş ${r.c}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · ${r.why}${costNote(r.c)}`).join("\n") : "\nBugün ölçülmüş kısa vade AL koşulu oluşmadı.";
   if (final && k.ma20?.length && !isMuted("MA20")) m += `\n📌 Yarın MA20 LİMİT ALIM (gün içi MA20'ye değerse; ölçüm aynı gün +%0.58, 3g +%0.45, en çok 5 gün):\n` + k.ma20.map(r => `🟢 ${r.sym} · limit ${r.lim}₺ (şu an %${r.dist.toFixed(1)} yukarıda) · hedef ${r.tgt}₺ · stop ${r.stop}₺`).join("\n");
   if (final) m += "\n\n" + paMsg(k);
@@ -1902,7 +1903,7 @@ async function daySummary(st) {
   const ls = st.lastScan, alNew = st.alSeen?.d === istD ? st.alSeen.s : [];
   if (ls) m += `\n\n🦅 Son tarama: ${ls.al.length} AL · ${ls.sat.length} SAT${ls.al.length ? `\n   AL: ${ls.al.join(", ")}` : ""}`;
   m += `\n   Bugün ilk kez AL olan: ${alNew.join(", ") || "yok"}`;
-  try { const k = await shortTermC(); if (k) m += "\n\n" + shortTermMsg(k, true); } catch (e) { console.error("Kısa vade:", e.message); }
+  try { const k = await shortTermC(); if (k) m += "\n\n" + shortTermMsg(k, true, await x30Ayi()); } catch (e) { console.error("Kısa vade:", e.message); }
   try { const wl = await wmaScan(); _site.wma = wl; const G = { AL: [], SAT: [], KIRILIM: [], IZLE: [] }; for (const r of wl) G[r.k].push(r);
     const held = new Set([...Object.keys(st.pos || {}), ...(st.mp?.monthly || []).map(x => x.sym), ...(st.mp?.quarterly || []).map(x => x.sym), ...WATCH]);
     const hit = wl.filter(r => r.k === "SAT" && held.has(r.sym));
@@ -1973,7 +1974,7 @@ async function runSummaryMode() {
   try { await m15Save(true); } catch (e) { console.error("15 dk mum:", e.message); }   // gün sonu: kapanış mumları + haftalık arşiv
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
-  try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
+  try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, ayi: (await x30Ayi()) || undefined, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
       wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, health: st.health || null, pushLast: st.pushLast || null, bot: await tgUser(st), xu100: await xu100List(st), lig: await (async () => { try { const b = await ideasLoad(); return b ? srcVerdict(b).slice(0, 20) : null; } catch { return null; } })(), vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], tem: Object.fromEntries([...VIOPSET, "XU030D", ...METALK].filter(k => TEM[k]).map(k => [k, { s: TEM[k].s, p: TEM[k].p, src: TEM[k].src }])), earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // 🚦 Canlı kurallar + giriş farkı (ABD, 2026-12-07): haftalık karnede onaylı bayrakların canlı ort. R'si ve geri alma eşiği
 function kuralSatir(st) {
@@ -2174,7 +2175,7 @@ async function main() {
     await liveSave().catch(e => console.error("Canlı fiyat:", e.message));
     const ptr = await gistGet("eagle_ptr.json", {}); let age = Infinity;
     try { const r = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/h_XU100.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); if (r.ok) age = Date.now() - ((await r.json()).ts || 0); } catch {}
-    let miss = false; for (const f of ["h_XPD", "h_XTUMY", "h_CCOLA"]) try { const r = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/${f}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); miss = miss || !r.ok || (f === "h_CCOLA" && (await r.json().catch(() => ({}))).sv !== 1); } catch {}   /* XTUMY grafik dosyası yoksa da yeniden yaz · h_CCOLA bölünme düzeltmesiz (sv yok) → bir kez yeniden yaz (2026-12-08) */
+    let miss = false; for (const f of ["h_XPD", "h_XTUMY"]) try { const r = await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.hist}/raw/${f}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); miss = miss || !r.ok; } catch {}   /* XTUMY grafik dosyası yoksa da yeniden yaz · CCOLA ayrı tetik yok: günlük olağan tazelemede kendisi tam çekilir */
     if (TG_TOKEN && await setMenuApp(PANEL_URL)) console.log("📊 Telegram menü düğmesi kuruldu");   /* seans dışı push sonrası da (yalnız runPaper'da kalınca hafta sonu hiç kurulmadı) */
     try { const R = ptr?.rt?.id ? await fetch(`https://gist.githubusercontent.com/${process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"}/${ptr.rt.id}/raw/m15.json?t=${Date.now()}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null) : null;
       if (!R || !Object.keys(R.d || {}).length) await m15Save(false); } catch (e) { console.error("15 dk mum:", e.message); }   /* 15 dk dosyası boşsa seans dışında da yaz (Hisse Tara) */
@@ -2317,7 +2318,7 @@ async function main() {
     if (fresh.length) {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
       const minC = st.alertMinConf || 65, _rk = s => { const i = syms.indexOf(s.sym); return i < 0 ? 999 : i; }, al = fresh.filter(s => (s.confidence || 0) >= minC && _rk(s) < 150).sort((a, b) => _rk(a) - _rk(b));   // karneye göre eşik · 2026-12-06: yalnız hacimce ilk 150 (evren hacim sıralı), hacme göre sıralı
-      if (!doReport && isTradingHours() && !_staleNote && al.length) { const ayi = await x30Ayi(); await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}` + (ayi ? " · XU030 düşüş rejiminde" : ""), `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + (ayi ? "🐻 XU030 düşüş rejiminde\n" : "") + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      if (!doReport && isTradingHours() && !_staleNote && al.length) { const ayi = await x30Ayi(); await qMsg(st, `🔔 Yeni AL: ${al.map(x => x.sym).join(", ")}` + (ayi ? " · XU030 düşüş rejiminde" : ""), `🔔 YENİ AL SİNYALİ · ${fmtTime()}\n` + (ayi ? "XU030 düşüş rejiminde\n" : "") + al.map(sigLine).join("\n") + (_vixNote ? "\n" + _vixNote : "") + (_macroNote ? "\n" + _macroNote : "") + "\n\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       /* yeni AL telefon bildirimi 90 dk özetinde (kuyruk) */
       if (isTradingHours() && !_staleNote) for (const s of al) { const l = lv(s); _newIdeas.push({ k: "AL", sym: s.sym, d: istDay, e: s.price, s: l.stop, t: l.tgt, h: 10, conf: s.confidence || 0, et: 1, orb: s.orb, ttm: s.ttm }); }   /* orb/ttm: 2026-12-07 etiket ölçümü (karar etkisiz) */
       dirty = true;
@@ -2343,7 +2344,7 @@ async function main() {
       const xt = idxRows.at(-1), xp = idxRows.at(-2)?.close;
       if (xt && xp && istDayOf(xt.ts) === istDay && st.revDay !== istDay && xt.low <= xp * 0.99 && xt.close > xp) {
         const k = await shortTermC();
-        if (k?.rev) { await qMsg(st, "🔄 Endeks dönüşü", `🔄 ENDEKS DÖNÜŞÜ (gün içi) · ${fmtTime()}\n` + shortTermMsg(k, false) + "\n\nGün içi fiyat (~15 dk gecikmeli); kesin liste gün sonu özetinde.\n⚠ Yatırım tavsiyesi değildir."); st.revDay = istDay; sent++; dirty = true; }
+        if (k?.rev) { await qMsg(st, "🔄 Endeks dönüşü", `🔄 ENDEKS DÖNÜŞÜ (gün içi) · ${fmtTime()}\n` + shortTermMsg(k, false, await x30Ayi()) + "\n\nGün içi fiyat (~15 dk gecikmeli); kesin liste gün sonu özetinde.\n⚠ Yatırım tavsiyesi değildir."); st.revDay = istDay; sent++; dirty = true; }
       }
     } catch (e) { console.error("Endeks dönüşü:", e.message); }
     // 📌 MA20 LİMİT DOLDU: dünkü listedeki hisse bugün gün içi MA20 limitine değdi → anında bildirim + karne (giriş = limit, 5 gün)

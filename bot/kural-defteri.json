@@ -561,6 +561,38 @@
    "pencere": "2025-12-08→2026-09-04 gün içi",
    "deneme": 3,
    "sonuc": "✓ normal · getiri +36.88% (B +29.75) ✓ · test %40 +11.06% (B +10.81) ✓  | ters · getiri +33.77% (B +26.50) ✓ · test %40 +11.30% (B +10.28) ✓ "
+  },
+  {
+   "ad": "sim: S1",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-08",
+   "taban": {
+    "sha": "8486c86",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true"
+    ]
+   },
+   "pencere": "2025-12-08→2026-09-07 gün içi",
+   "deneme": 1,
+   "sonuc": "✗ normal · getiri +39.38% (B +38.16) ✓ · test %40 +11.54% (B +10.54) ✓  | ters · getiri +35.10% (B +35.25) ✗ · test %40 +11.42% (B +10.80) ✓ "
+  },
+  {
+   "ad": "sim: B@kok",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-08",
+   "taban": {
+    "sha": "8486c86",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true"
+    ]
+   },
+   "pencere": "2025-12-08→2026-09-07 gün içi",
+   "deneme": 2,
+   "sonuc": "≈ normal · getiri +41.80% (B +38.16) ✓ · test %40 +10.42% (B +10.54) ✗  | ters · getiri +38.82% (B +35.25) ✓ · test %40 +10.58% (B +10.80) ✗ "
   }
  ]
 }

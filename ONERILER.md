@@ -188,3 +188,17 @@ Taban B: +%51,61 / +%48,18 · DD %1,6 / %1,4 · net +275 / +32₺/poz.
 | Kapanış tabanında XSK | SKER kapalı olsa | +%38,35 | +%35,14 | %1,6/%1,4 | +400/+111₺ | SKER ~0,5 puan katıyor (olasılık %72, gürültü sınırı) |
 | Kapanış tabanında UZ5 | | +%37,78 | +%38,26 | %1,7/%1,7 | +472/+537₺ | karışık → ✗ |
 Sonuç: canlının gün içi girişi yılda ~8 puan ve işlem başı ~700–800₺ kaybettiriyor; canlı karnedeki −0,31R ile tutarlı. Karar kullanıcıda (KP).
+
+## ABD'den alınabilecekler (2026-12-08 denetimi)
+Önce en değerli 5:
+1. **Ortak ölçüm kapısı** (`abd-bot/bot/gate.mjs`): tohumlu plasebo + tarih bloğu (dairesel) plasebo + p-değeri + Benjamini-Hochberg çoklu deneme düzeltmesi + 3 dönem + son test yalnız veto. BIST'te her araç kendi plasebosunu hesaplıyor; çoklu deneme düzeltmesi yok. Neden: canlıya giren kuralın şans olmadığını tek yerde ispat. Nasıl ölçülür: canlı RR3/SKER/KP yeni kapıdan yeniden geçirilir, geçmeyen kullanıcıya sorulur.
+2. **İki ölçüm tutarlılığı** (`vkStable`): art arda iki ölçümde yön değiştiren kural canlıya girmez / sorulmaz. Neden: tek koşuluk şans. Nasıl: deney sonucunu önceki koşuyla kıyas, ters yönse ⏸.
+3. **Site = Telegram eşlik testi** (`abd-bot/test/parity.test.mjs`): Telegram'a giden her tür sitede de görünür, test kırmızı yakar. BIST'te elle kilit var (bugün KV rejim satırı eksik çıktı). Nasıl: run.mjs mesaj türleri ↔ bot.html bölümleri listesi testte.
+4. **AGENTS.md** (her model için tek kural dosyası): Codex/Gemini de aynı değişmezleri okur. BIST'te kurallar yalnız CLAUDE.md + devir dosyalarında.
+5. **Uyum puanı canlıda** (`/durum` + site sağlık kartı): istek zinciri puanı Telegram ve sitede görünür.
+Diğerleri:
+6. Son kapanış kuralıyla geçmiş dosya bekçisi (`histDue` + STALE bayrakları): zamanlı iş çalışmazsa kendini onarır (BIST'te live.mjs yalnız gösteriyor).
+7. Yayın şifresi (`seal.mjs`, PANEL_KEY): açık gist'teki kağıt hesap/sinyal dosyaları şifreli; site anahtarı bir kez sorar + noindex. Gizlilik isteğine bağlı (kullanıcı kararı).
+8. `node --test` ile test çatısı (`npm test`, 36 dosya): BIST'te 12 elle yazılmış test dosyası.
+9. Metin denetimi (check.mjs 📝 sayı/metin tutarlılığı): mesajdaki rakam ile ölçüm dosyası aynı mı.
+10. Kararlılık etiketi: gölge/aday kuralın son N koşudaki yön tutarlılığı listede ✓✗✓ olarak.

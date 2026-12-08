@@ -1,4 +1,19 @@
-# FEY'S BOT — BIST + Kripto Sinyal Botu (v6.3)
+# EAGLE EYE bistIQ — güncel durum (2026-12-08)
+
+Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek dosya, Claude API analizi) kaydıdır, uygulanmaz.
+
+- **Ne:** BIST botu (Telegram + Eagle Trader kağıt hesap) · uygulama (PWA) · bot sinyalleri sitesi. Uygulama sürümü **v9.03**.
+- **Bot:** `bot/run.mjs` (GitHub Actions `trade.yml`, seans içi ~15 dk tarama, gün sonu 18:40) · veri `bot/data.mjs` (Yahoo ana kaynak) · motor `bot/engine.mjs` (uygulamadaki motorla aynı, `tools/motor-esitle.mjs`).
+- **Depolama:** durum ve dosyalar gist'te; yalnız bot yazar. Uygulama ve site gist'e YAZMAZ. `READ_FAILED` koruması değişmez.
+- **Uygulama:** `standalone/index.html` (sıkıştırılmış tek dosya; `tools/rep.py` / `uygulama-duzenle` ile) · site `standalone/bot.html` · önbellek `standalone/sw.js` (CACHE = `__BUILD`).
+- **Ölçüm:** `bot/portfolio-sim.mjs` (Eagle Trader simülatörü) · `tools/deney.mjs` (senaryo ↔ taban) · `bot/src-backtest.mjs` (Hisse Tara; plasebo ölçülemezse RED). Canlıya alma yalnız ölçüm + kullanıcı onayı (`bot/bayraklar.json`).
+- **Anahtarlar:** depo herkese açık; secret'lar yalnız GitHub Secrets. Anahtarlı yeni yapay zekâ özelliği eklenmez ("API key yakmayacağım"). Mevcut Grok/Gemini yorumu yalnız kullanıcının kendi secret'ı varsa çalışır, yoksa sessiz geçer.
+- **İstek zinciri:** her iş `node tools/istek.mjs ekle` ile deftere (söz + kabul ölçütü), commit `ISTEK=<no> tools/yayinla.sh`, "yapıldı" yalnız `node tools/istek.mjs rapor` ✅ ise.
+- **Önce oku:** `FEY-BOT-3-DEVIR.md` · `IS-LISTESI.md` · `BEKLEYEN.md` · `.claude/skills/proje-hafizasi/HARITA.md`.
+
+---
+
+# 📜 TARİHÇE (eski — güncel değil) · FEY'S BOT — BIST + Kripto Sinyal Botu (v6.3)
 
 ## 📌 PROJE ÖZETİ
 Türk borsası (BIST 616 hisse) + kripto (Binance Top 50 USDT) için **canlı fiyat + 18 teknik indikatör + 14+ price action pattern + FEY-AI yerel motor (API key'siz) + AI Claude analizi + AI Tarayıcı + pozisyon defteri + trade günlüğü (net K/Z komisyon+BSMV dahil) + çoklu watchlist + sektörel rotasyon + risk skorlama + haber akışı + etki algoritması + eşik alarmları (RSI/Fiyat/MA200/MACD)** sunan, PWA olarak telefonda app gibi çalışan tek-dosyalık trade asistanı. Hiçbir backend yok — tüm hesap tarayıcıda. Netlify Drop ile statik HTML olarak yayınlanır.
@@ -1471,3 +1486,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-08: 2026-12-08: --alolc ölçümü BEKLEYEN
 
 - 2026-12-08: 2026-12-08 15. istek: entryClose canlı; alPrev; x30Ayi; applySplits(rows,ev,daily); perfStats sharpeX/sortino/faizUstu/kal; st.atla; bildirim-olc; live ÇIKTI
+
+- 2026-12-08: İstek zinciri kuruldu (tools/istek.mjs, ortak kod); 16-17. istek

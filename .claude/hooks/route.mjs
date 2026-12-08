@@ -56,3 +56,4 @@ const L = [...out]; if (big) L.unshift(L.splice(L.indexOf("is-plani"), 1)[0]);
 const kod = L.some(s => !["canli-durum", "oneri", "telefon-onizleme"].includes(s));
 if (/yazı tipi|font|simge|ikon|icon|logo|\u{1F916}/u.test(t)) console.log("🔒 Kilit: yazı tipi (The New Money · Mona Sans 15px/1.45), uygulama simgesi/logo ve yasak 🤖 (yerine 🦾) hooks/kilit.mjs ile korunur; kullanıcı AÇIKÇA istemedikçe değiştirme.");
 console.log(`↪ Otomatik yönlendirme${not ? " (" + not + ")" : ""}: beceri → ${L.slice(0, 8).join(", ")}${kod ? " · kod değişirse bitişte yayinla (push'u kullanıcı yapar)" : ""}. Yalnız ilgili olanı yükle.`);
+if (kod) console.log("📋 İstek zinciri: işe başlamadan her madde `node tools/istek.mjs ekle --ozet … --kabul … --test … --kapsam … [--hassas yalnız kullanıcı açıkça istediyse]` (söz = bu mesaj) · commit `ISTEK=<no> tools/yayinla.sh` · bitince `teslim N`; ✅ yalnız kullanıcının \"#N tamam\" mesajıyla (`onay N`). Soru ise: `esle <ts> soru`.");

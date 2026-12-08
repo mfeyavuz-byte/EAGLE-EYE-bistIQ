@@ -9,6 +9,9 @@ import { readFileSync } from "node:fs";
 const bek = (() => { try { return readFileSync(new URL("../../BEKLEYEN.md", import.meta.url), "utf8").split("\n").filter(l => l.startsWith("- [ ]")).map(l => l.slice(6).split(" · ")[0]); } catch { return []; } })();
 const tat = await import(new URL("../../tools/tatil-bekci.mjs", import.meta.url)).then(m => m.tatilUyari()).catch(() => "");
 console.log(`Canlı: sinyal ${age} önce · yerel ${head}${+ahead ? ` · ${ahead} commit push bekliyor (kullanıcı: git push)` : ""}${+dirty ? ` · ${dirty} dosya commit edilmedi` : ""} · Önce oku: FEY-BOT-3-DEVIR.md, IS-LISTESI.md, .claude/skills/proje-hafizasi/HARITA.md, .claude/skills/oneri/ISTEKLER.md`);
+/* 📋 İstek zinciri (2026-12-08): bağlanmamış mesaj + onay bekleyen teslim */
+try { const { execSync } = await import("node:child_process"), R = new URL("../../", import.meta.url).pathname, o = execSync("node tools/istek.mjs denetim zincir 2>/dev/null | head -1; true", { cwd: R, timeout: 4000 }).toString().trim(), D = readFileSync(R + ".claude/istek/defter.jsonl", "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)), t = D.filter(x => x.durum === "teslim"), a = D.filter(x => x.durum === "acik");
+  console.log(`${/[1-9]\d* BAĞLANMAMIŞ/.test(o) ? "🔴 COMMIT ATILAMAZ: bağlanmamış mesaj var → node tools/istek.mjs denetim zincir\n" : ""}📋 İstek zinciri: ${o.replace(/^📋 /, "")} · ${a.length} yapılıyor · ${t.length} teslim (onayın bekleniyor${t.length ? ": " + t.slice(0, 6).map(x => "#" + x.id).join(" ") : ""}) → node tools/istek.mjs rapor`); } catch {}
 if (bek.length) console.log(`⏳ ${bek.length} karar bekliyor (BEKLEYEN.md): ${bek.join(" · ")}`);
 if (tat) console.log(tat);
 /* 2026-12-08: tarihli hatırlatma — BEKLEYEN satırı "12 ARALIK HATIRLAT" 2026-12-12 ve sonrasında öne çıkar (kullanıcı: "12 aralıkta hatırlat") */
