@@ -91,6 +91,29 @@ let on = -1; days.forEach((d, i) => { const b = DAY[d].mc.breadth; if (b >= 0.4 
 return DAY;
 }
 const DAY = await buildDays({}), DAYT = SCEN_NEED_TOBO() ? await buildDays({ tobo: true }) : null;
+// 🔔 YENİ AL ÖLÇÜMÜ (2026-12-08, kullanıcı "önce ölç"): bot "Yeni AL" kuralı (AL, güven ≥ 65) kapanışta · seviye lv (stop min(2 ATR, %8), hedef 2×) · 10 gün
+// gruplar: tekrar (önceki gün de AL) / ilk gün × düşüş rejimi (XU100 < MA200) / değil · 3 dönem · plasebo: aynı günlerde rastgele hisse, aynı seviye kuralı (1000 tekrar)
+if (ARGS.includes("--alolc")) {
+  const lvl = s => { const p = s.price, d = Math.min(s.atr > 0 ? 2 * s.atr : p * 0.03, p * 0.08); return { st: p - d, tg: p + 2 * d, d }; };
+  const out = (sym, day, p, l) => { const a = D[sym] || []; let j = upto(a, day); if (j < 0) return null; const A = a.slice(j + 1, j + 11); if (A.length < 3) return null;
+    for (const b of A) { if (b.low <= l.st) return -1; if (b.high >= l.tg) return 2; } return (A.at(-1).close - p) / l.d; };
+  const rows = []; let prev = new Set();
+  for (const day of days) { const X = DAY[day]; if (!X) continue; const al = X.signals.filter(s => s.signal === "AL" && (s.confidence || 0) >= 65 && s.price > 0), pool = X.signals.filter(s => s.price > 0);
+    const pr = pool.map(q => out(q.sym, day, q.price, lvl(q))).filter(r => r != null);   /* plasebo havuzu: o günün tüm hisselerinin sonucu bir kez */
+    for (const s of al) { const r = out(s.sym, day, s.price, lvl(s)); if (r != null) rows.push({ day, rep: prev.has(s.sym), bear: !!X.mc.bearRegime, r, pool: pr }); }
+    prev = new Set(al.map(s => s.sym)); }
+  const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1), T = [...new Set(rows.map(r => r.day))].sort(), cut = [T[Math.floor(T.length / 3)], T[Math.floor(2 * T.length / 3)]];
+  const plac = L => { const m = mean(L.map(x => x.r)); let below = 0; const N = 1000;
+    for (let k = 0; k < N; k++) { let t = 0, n = 0; for (const x of L) { if (!x.pool.length) continue; t += x.pool[Math.floor(Math.random() * x.pool.length)]; n++; } if (n && t / n < m) below++; } return below / N * 100; };
+  const rep = (ad, L) => { if (!L.length) return console.log(`  ${ad.padEnd(26)} n0`); const d = [0, 1, 2].map(k => L.filter(x => (k === 0 ? x.day < cut[0] : k === 1 ? x.day >= cut[0] && x.day < cut[1] : x.day >= cut[1])).map(x => x.r));
+    console.log(`  ${ad.padEnd(26)} n${String(L.length).padStart(5)} · isabet %${(L.filter(x => x.r > 0).length / L.length * 100).toFixed(0).padStart(3)} · stop %${(L.filter(x => x.r === -1).length / L.length * 100).toFixed(0).padStart(3)} · ort. R ${mean(L.map(x => x.r)).toFixed(2).padStart(6)} · dönemler ${d.map(a => a.length ? mean(a).toFixed(2) : "–").join(" / ")} · plasebo ${plac(L).toFixed(0)}. yüzdelik`); };
+  console.log(`\nYENİ AL ÖLÇÜMÜ · ${days[0]} → ${days.at(-1)} · AL güven ≥ 65, kapanış · stop min(2 ATR, %8) · hedef 2× · 10 gün · dönem sınırları ${cut.join(", ")}`);
+  rep("hepsi", rows); rep("ilk gün (yeni)", rows.filter(x => !x.rep)); rep("tekrar (dün de AL)", rows.filter(x => x.rep));
+  rep("düşüş rejimi", rows.filter(x => x.bear)); rep("yükseliş rejimi", rows.filter(x => !x.bear));
+  rep("ilk gün · düşüş", rows.filter(x => !x.rep && x.bear)); rep("ilk gün · yükseliş", rows.filter(x => !x.rep && !x.bear));
+  rep("tekrar · düşüş", rows.filter(x => x.rep && x.bear)); rep("tekrar · yükseliş", rows.filter(x => x.rep && !x.bear));
+  process.exit(0);
+}
 function SCEN_NEED_TOBO() { const o = (process.argv.find(a => a.startsWith("--sen=")) || "").slice(6); return !process.argv.includes("--ozet") && (!o || o.split(",").includes("J")); }
 const L = DAY[days.at(-1)];
 console.log(`Doğrulama (son gün ${days.at(-1)}): ${L.nAL + L.nSAT} sinyal (${L.nAL} AL, ${L.nSAT} SAT) · XU100 ${L.xuNow} vs MA200 ${L.mc.xuMA200?.toFixed(0)} · genişlik %${Math.round(L.mc.breadth * 100)} · risk ölçeği ${L.mc.volScale} — canlı taramayla aynı olmalı`);

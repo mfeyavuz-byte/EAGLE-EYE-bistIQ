@@ -19,10 +19,28 @@ async function yfetch(sym, interval, range, timeout=8000){
   const h = await yfetch0(sym, '1h', '730d', 15000); if (h.length < 50) return r;
   const a = aggBars(h, interval); a.t = h.t; return a.length > r.length ? a : r;
 }
+// ✂️ BÖLÜNME DÜZELTMESİ (2026-12-08, kullanıcı: CCOLA 2024 bölünmesi grafikte çöküş gibi): Yahoo bölünmeyi biliyor (events.splits, CCOLA 2024-08-13 11:1)
+// ama fiyatları düzeltmiyor ve kayıt tarihi gerçek kırılımdan geç olabiliyor (CCOLA: Temmuz sonu 890,5 → 77,6). Kayıt tarihinin −60/+15 gün çevresinde
+// fiyatın 1/oran kadar kırıldığı mum aranır; bulunursa öncesi orana bölünür (karışık mumda yalnız eski fiyattaki alanlar). Kırılım yoksa (veri zaten düzeltilmiş,
+// ör. 2005 YTL 1:1000) dokunulmaz. Yalnız oran ≥ 1,5 (ya da ≤ 0,67): küçük bedelsiz normal hareketle karışabilir (BIST günlük sınır %10).
+export function applySplits(rows, splits) {
+  const done = [];
+  for (const e of (splits || []).filter(x => x && x.numerator > 0 && x.denominator > 0).sort((a, b) => a.date - b.date)) {
+    const R = e.numerator / e.denominator, L = Math.log(R); if (Math.abs(L) < Math.log(1.5)) continue;
+    const t = e.date * 1000; let best = -1, err = Infinity;
+    for (let i = 1; i < rows.length; i++) { if (rows[i].ts < t - 60 * 864e5 || rows[i].ts > t + 15 * 864e5) continue; const q = Math.log(rows[i].close / rows[i - 1].close) + L; if (Math.abs(q) < err) { err = Math.abs(q); best = i; } }
+    if (best < 1 || err > Math.abs(L) * 0.35) continue;
+    const f = v => +(v / R).toFixed(4);
+    for (let i = 0; i < best; i++) { const r = rows[i]; r.open = f(r.open); r.high = f(r.high); r.low = f(r.low); r.close = f(r.close); r.volume = Math.round((r.volume || 0) * R); }
+    const b = rows[best]; for (const k of ["open", "high", "low"]) if (b[k] > 0 && Math.sign(Math.log(b[k] / b.close)) === Math.sign(L) && Math.abs(Math.log(b[k] / b.close)) > Math.abs(L) / 2) b[k] = f(b[k]);
+    b.high = Math.max(b.high, b.open, b.close); b.low = Math.min(b.low, b.open, b.close); done.push({ ts: rows[best].ts, r: R });
+  }
+  return done;
+}
 async function yfetch0(sym, interval, range, timeout=8000){
   for(const host of ['query1','query2']){                 // query1 başarısızsa query2'ye düş (güvenilirlik)
     const ys=YMAP[sym]?encodeURIComponent(YMAP[sym]):/^\^|=/.test(sym)?encodeURIComponent(sym):sym+'.IS';   // ^VIX, ^MOVE, TRY=X gibi küresel semboller .IS almaz
-    const u=`https://${host}.finance.yahoo.com/v8/finance/chart/${ys}?interval=${interval}&range=${range}&includePrePost=false`;
+    const u=`https://${host}.finance.yahoo.com/v8/finance/chart/${ys}?interval=${interval}&range=${range}&includePrePost=false&events=split`;
     const ctrl=new AbortController(), tid=setTimeout(()=>ctrl.abort(), timeout);
     try{
       const r=await fetch(u,{headers:UA,signal:ctrl.signal});
@@ -41,6 +59,7 @@ async function yfetch0(sym, interval, range, timeout=8000){
         rows.push({ts:S*1e3,date:'',close:+(+cl).toFixed(2),open:+(+o).toFixed(2),high:+(+h).toFixed(2),low:+(+l).toFixed(2),volume:q.volume[D]??0});
       });
       rows.t = mt ? mt * 1000 : null;   // son fiyatın zamanı (canlı veri denetimi için)
+      const sp = applySplits(rows, Object.values(n.events?.splits || {})); if (sp.length) rows.sp = sp;   // ✂️ bölünme düzeltmesi (yukarıda)
       return rows;
     }catch(e){ continue; }
     finally{ clearTimeout(tid); }               // sayaç gövde okunana kadar açık: gövdede takılma = sonsuz bekleme olmasın
@@ -76,7 +95,7 @@ async function fetchDailyFast(sym) {
   try { c = JSON.parse(_rf(f, 'utf8')); } catch {}
   if (c && c.day === today && Array.isArray(c.rows) && c.rows.length > 30) {
     const nw = await yfetch(sym, '1d', '5d');
-    if (nw.length) { const M = new Map(c.rows.map(r => [_dayIst(r.ts), r])); for (const r of nw) M.set(_dayIst(r.ts), r); const rows = [...M.values()].sort((a, b) => a.ts - b.ts); rows.t = nw.t; return rows; }
+    if (nw.length && !nw.sp?.length) { const M = new Map(c.rows.map(r => [_dayIst(r.ts), r])); for (const r of nw) M.set(_dayIst(r.ts), r); const rows = [...M.values()].sort((a, b) => a.ts - b.ts); rows.t = nw.t; return rows; }
   }
   const full = await yfetch(sym, '1d', '2y'); if (full.length > 30) { try { _mk(dir, { recursive: true }); _wf(f, JSON.stringify({ day: today, rows: full })); } catch {} }
   return full;

@@ -1465,3 +1465,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-07: 2026-12-07 fb: ORB dakika<630; ideas et:1; check kilidi
 
 - 2026-12-08: 2026-12-08 fb: ideasAdd açık fikir tekrarı yok; backtest.yml SIMRC + bt.json kontrolü; BEKLEYEN: Yeni AL günlük tekrar, düşüş rejiminde Yeni AL
+
+- 2026-12-08: 2026-12-08: applySplits (data.mjs) + _splitFix (uygulama); h_ sv:1; veri turunda h_CCOLA sv yoksa histSave; bot/split.test.mjs
