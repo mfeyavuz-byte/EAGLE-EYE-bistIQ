@@ -25,4 +25,8 @@ const P = puan([{ durum: "onay", isaret: "✅" }, { durum: "teslim", isaret: "�
 ok(P.n === 4 && P.on === 1 && P.ma === 1 && P.p === 0.5, "uyum puanı yalnız onaylı + makine doğrulanmış işleri sayar (eski beyanlar paydada değil)");
 ok(kapsamDenetim(["bot/kural-defteri.json"], { "bot/kural-defteri.json": ["+ \"minRR=3\","] }, [], AY).hassas.length === 0, "ölçüm kayıt defteri (bayrak adları geçse de) hassas değil");
 ok(kapsamDenetim(["bot/bayraklar.json"], { "bot/bayraklar.json": ["+ \"deney\": \"plasebo 63/46\""] }, ["bot/bayraklar.json"], AY).hassas.map(h => h.kat).join() === "trade bayrakları", "bölge dosyası yalnız kendi bölgesinde sayılır (bayrak açıklamasındaki plasebo ≠ ölçüm kapısı)");
+{ const { istekTgOnay } = await import("./run.mjs"), st = {}, R = await import("node:fs").then(m => m.readFileSync(new URL("./run.mjs", import.meta.url), "utf8")), T = await import("node:fs").then(m => m.readFileSync(new URL("../tools/istek.mjs", import.meta.url), "utf8"));
+  ok(istekTgOnay(st, "#165 tamam #166 tamam", 1765190000).join() === "165,166" && st.istekOnay.length === 2 && istekTgOnay(st, "#12 neden olmadı", 1).length === 0 && istekTgOnay(st, "165 tamam", 1).length === 0, "Telegram onayı: yalnız '#N' + onay sözü");
+  ok(/String\(u\.message\?\.chat\?\.id\) !== String\(TG_CHAT\)\) continue;\s*\{ const on = istekTgOnay/.test(R), "Telegram onayı yalnız kullanıcının kendi sohbetinden (sohbet kimliği süzgecinden sonra)");
+  }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);

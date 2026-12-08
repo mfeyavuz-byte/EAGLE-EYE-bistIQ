@@ -45,7 +45,7 @@ const L = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8"))
 const { execSync: _ex } = await import("node:child_process");
 const TABAN = (() => { let sha = "?"; try { sha = _ex("git rev-parse --short HEAD", { cwd: ROOT }).toString().trim(); } catch {} return { sha, bayrak: (JSON.parse(readFileSync(join(ROOT, "bot/bayraklar.json"), "utf8")).acik || []).map(b => b.bayrak + "=" + (b.deger ?? true)) }; })();
 for (const id of SEN) {
-  const ad = KOK ? id + "@kok" : id, satir = [], krit = []; let P0 = null;
+  const ad = KOK ? id + "@" + (KOK.replace(/\/+$/, "").split("/").pop() || "kok") : id,   /* kök klasör adı: farklı kök deneyleri aynı adla karışmasın (iki ölçüm / kararlılık) */ satir = [], krit = []; let P0 = null;
   for (const yol of [0, 1]) {
     const b = pick(R[yol], "B"), x = pick(R[yol + 2], id); if (!x) { console.log(`✗ ${id} senaryosu bulunamadı (portfolio-sim SCEN)`); process.exit(1); }
     const mb = M(b.log), mx = M(x.log), nb = b.engel?.net ?? 0, nx = x.engel?.net ?? 0, pAll = boot(x.log, b.log), pT = boot(x.log, b.log, mx.k); if (!yol) P0 = pAll;

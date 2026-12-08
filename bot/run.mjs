@@ -1196,6 +1196,10 @@ function buildStatus(st) {
 // 📋 İSTEK UYUMU CANLIDA (2026-12-08, ABD'den): istek defteri (repo .claude/istek/defter.jsonl) → /durum + site sağlık kartı. ✅ yalnız kullanıcının "#N tamam" mesajıyla.
 export function istekOzet(txt) { try { const L = (txt ?? _rfs(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8")).trim().split("\n").filter(Boolean).map(l => JSON.parse(l)), c = k => L.filter(x => (x.durum === "tamam" ? "teslim" : x.durum) === k).length;
   return { onay: c("onay"), teslim: c("teslim"), acik: c("acik") }; } catch { return null; } }
+// 📲 TELEGRAM'DAN ONAY (2026-12-08, ABD önerisi 6): kullanıcının kendi sohbetinden "#N tamam" → st.istekOnay; yerelde istek.mjs onay-tg deftere işler (teslimden sonra olan)
+import { onayMesaji } from "../tools/istek-lib.mjs";
+export function istekTgOnay(st, raw, unix) { const ids = [...new Set([...String(raw || "").matchAll(/#(\d{1,4})\b/g)].map(m => +m[1]))].filter(n => onayMesaji(raw, n)); if (!ids.length || !st) return [];
+  const t = new Date((unix || Date.now() / 1e3) * 1e3).toISOString(); st.istekOnay = [...(st.istekOnay || []), ...ids.map(id => ({ id, t, m: String(raw).slice(0, 120) }))].slice(-200); return ids; }
 export const istekSatir = io => `📋 İstekler: ✅ ${io.onay} onaylı · 🟡 ${io.teslim} onayını bekliyor · ⏳ ${io.acik} yapılıyor`;
 async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } (o anki tarama)
   if (!TG_TOKEN || !TG_CHAT || !st) return;
@@ -1212,6 +1216,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     const raw = (u.message?.text || "").trim();
     const txt = (raw.toLowerCase().split(/\s+/)[0] || "").split("@")[0];   // yalnız komut kelimesi: "/karne 7", "/tara@EagleBot" de tanınır
     if (String(u.message?.chat?.id) !== String(TG_CHAT)) continue;
+    { const on = istekTgOnay(st, raw, u.message?.date); if (on.length) { await sendTG(`✅ Onay kaydedildi: ${on.map(n => "#" + n).join(" ")}\nİstek defterine bilgisayarda işlenir (node tools/istek.mjs onay-tg).`); replied++; await sleep(300); continue; } }
     if (txt === "/durum" || txt === "/pozisyonlar") {
       await sendTG(buildStatus(st)); replied++; await sleep(300);
     } else if (txt === "/start") {
@@ -1957,6 +1962,18 @@ async function daySummary(st) {
     const pm = (await myMsg(st, sg)).replace(/\n\nYalnız ölçülmüş çıkış uyarıları kullanılır\. ⚠ Yatırım tavsiyesi değildir\.$/, ""), head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + pm + m.slice(head); } } catch (e) { console.error("Portföyüm:", e.message); }
   return m + "\n\n⚠ Yatırım tavsiyesi değildir.";
 }
+// 🩺 SESSİZ BAYATLAMA BEKÇİSİ (2026-12-08, ABD önerisi 7): MCP önbelleği/endeks taraması 4 Aralık'tan beri yazılmıyordu ve kimse fark etmedi.
+// Gün sonunda gist dosyalarının ts'i sınırla kıyaslanır → bayatsa günde 1 🩺 uyarı + site sağlık kartı (st.bayat). Backtest 8 günü geçtiyse iş akışı BİR kez tetiklenir.
+export const BEKCI = { "eagle_mcp.json": [2, "MCP önbelleği (Hisse Kartı)"], "eagle_index.json": [2, "Endeks taraması"], "eagle_fund.json": [3, "F/K verisi"], "eagle_backtest.json": [8, "Haftalık backtest"] };
+export function bayatlar(yas, now = Date.now()) { return Object.entries(BEKCI).filter(([f, [g]]) => yas[f] && now - yas[f] > g * 864e5).map(([f, [g, ad]]) => ({ f, ad, gun: Math.floor((now - yas[f]) / 864e5), sinir: g })); }
+async function bekci(st) {
+  const yas = {}; for (const f of Object.keys(BEKCI)) { const o = await gistGet(f, null); if (o && o !== READ_FAILED && o.ts) yas[f] = o.ts; }
+  const B = bayatlar(yas), d = istDayOf(Date.now()); st.bayat = B.length ? { d, l: B } : undefined; if (!B.length || st.bayatDay === d) return B.length;
+  st.bayatDay = d; let bt = "";
+  if (B.some(x => x.f === "eagle_backtest.json") && process.env.GH_TOKEN && process.env.GITHUB_REPOSITORY) { try { const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/backtest.yml/dispatches`, { method: "POST", headers: { Authorization: "Bearer " + process.env.GH_TOKEN, Accept: "application/vnd.github+json" }, body: JSON.stringify({ ref: "main" }) }); bt = r.ok ? "\nBacktest yeniden başlatıldı." : `\nBacktest başlatılamadı (HTTP ${r.status}).`; } catch { bt = "\nBacktest başlatılamadı."; } }
+  await sendTG(`🩺 SİSTEM UYARISI · bayat veri\n` + B.map(x => `• ${x.ad}: ${x.gun} gündür yazılmadı (sınır ${x.sinir} gün)`).join("\n") + (B.some(x => /mcp|index/.test(x.f)) ? `\nMCP: ${mcpHealth.last || "neden bilinmiyor"} · node tools/live.mjs` : "") + bt);
+  return B.length;
+}
 async function runSummaryMode() {
   const st = await gistGet(PAPER_FILE, null), istD = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
   if (!st || st === READ_FAILED || typeof st.cash !== "number") { console.error("Gün sonu: gist okunamadı"); return; }
@@ -1986,12 +2003,13 @@ async function runSummaryMode() {
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
+  try { await bekci(st); } catch (e) { console.error("Bekçi:", e.message); }   /* 🩺 sessiz bayatlama bekçisi (#175) */
   try { await liveSave(); } catch (e) { console.error("Canlı fiyat:", e.message); }   // kapanış fiyatları (uygulama listesi/1G grafiği)
   try { await m15Save(true); } catch (e) { console.error("15 dk mum:", e.message); }   // gün sonu: kapanış mumları + haftalık arşiv
   try { await histSave(); } catch (e) { console.error("Uzun dönem grafik:", e.message); }
   // site verisi: kısa vade, MA20 limit, 200 HMA, karne, model portföy (gün sonu)
   try { const k = await shortTermC(); await siteSave({ kisa: k ? { day: k.day, ayi: (await x30Ayi()) || undefined, rev: k.rev, xDay: k.xDay, upMkt: k.upMkt, al: kvList(k), ma20: isMuted("MA20") ? [] : k.ma20 || [], weak: k.weak.map(r => ({ sym: r.sym, dr: r.dr })), ew: (k.ew || []).filter(r => !isMuted("EW:" + r.k)).slice(0, 12).map(r => ({ sym: r.sym, c: r.c, why: r.why, m: r.m, stop: r.stop, tgt: r.tgt })), paw: (k.paw || []).map(r => ({ sym: r.sym, k: r.k, t: r.t })), ews: (k.ews || []).map(r => ({ sym: r.sym, why: r.why, m: r.m, lv: r.lv })) } : null,
-      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, health: st.health || null, pushLast: st.pushLast || null, bot: await tgUser(st), xu100: await xu100List(st), lig: await (async () => { try { const b = await ideasLoad(); return b ? srcVerdict(b).slice(0, 20) : null; } catch { return null; } })(), vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], tem: Object.fromEntries([...VIOPSET, "XU030D", ...METALK].filter(k => TEM[k]).map(k => [k, { s: TEM[k].s, p: TEM[k].p, src: TEM[k].src }])), earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
+      wma: _site.wma || [], vade: _site.vade || null, radar: _site.radar || null, bench: _site.bench || null, health: st.health || null, bayat: st.bayat || null, pushLast: st.pushLast || null, bot: await tgUser(st), xu100: await xu100List(st), lig: await (async () => { try { const b = await ideasLoad(); return b ? srcVerdict(b).slice(0, 20) : null; } catch { return null; } })(), vade: { pay: viopCodes("THYAO").map(x => x.slice(-4)), endeks: viopCodes("XU030").map(x => x.slice(-4)) }, xu30: _site.xu30 || null, metals: _site.metals || null, viop: [...VIOPSET], tem: Object.fromEntries([...VIOPSET, "XU030D", ...METALK].filter(k => TEM[k]).map(k => [k, { s: TEM[k].s, p: TEM[k].p, src: TEM[k].src }])), earnRisk: _site.earnRisk || null, rf: st.rf || null, themes: _site.themes || null, movers: _site.movers || null, takvim: _site.takvim || null, karneP: _site.karneP || null, muted: st.muted || {}, mcp: _site.mcp || null, karne: karne || "", model: st.mp || null, mpHist: st.mpHist || [], mpPerf: await mpPerf(st).then(p => p && { m: { since: p.m.since, day: p.m.day }, q: { since: p.q.since, day: p.q.day }, xSince: p.xSince }).catch(() => null) }); } catch (e) { console.error("Site verisi:", e.message); }
   // 🚦 Canlı kurallar + giriş farkı (ABD, 2026-12-07): haftalık karnede onaylı bayrakların canlı ort. R'si ve geri alma eşiği
 function kuralSatir(st) {
   const M = mergeTrades(st.trades || [], st.pos || {}), K = bayrakKarne(M, BAYR.acik || []), G = kaymaKarne(M), r = x => (x >= 0 ? "+" : "") + x.toFixed(2);

@@ -1496,3 +1496,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-08: Eşlik testi bot/parity.test.mjs · site pre bölümü · istekOzet (/durum + sağlık) · AGENTS.md
 
 - 2026-12-08: MCP ısınma · bot/kapi.mjs + deney kapı satırı · site d.msg (5 mesaj)
+
+- 2026-12-08: Telegram onayının bilgisayar tarafı (tools/istek.mjs onay-tg) veri tazeleme hassas sözü bekliyor
