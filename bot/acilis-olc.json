@@ -1,0 +1,388 @@
+{
+ "tarih": "2026-12-08T06:29:45.232Z",
+ "veri": {
+  "xu100Gun": 1251,
+  "acilisKapanisAyni": 0.002,
+  "esSaatlik": 13732
+ },
+ "P1_SP500_onceki_seans": {
+  "n": 1248,
+  "asagi": {
+   "n": 304,
+   "asagiAcilis": 0.391,
+   "ortBosluk": 0.055
+  },
+  "notr": {
+   "n": 565,
+   "asagiAcilis": 0.25,
+   "ortBosluk": 0.212
+  },
+  "yukari": {
+   "n": 379,
+   "asagiAcilis": 0.182,
+   "ortBosluk": 0.371
+  },
+  "taban": {
+   "asagiAcilis": 0.264
+  },
+  "farkYuzde": 0.316,
+  "donem": [
+   {
+    "bas": "2021-12-10",
+    "son": "2023-08-09",
+    "asagi": {
+     "n": 135,
+     "asagiAcilis": 0.333,
+     "ortBosluk": 0.14
+    },
+    "notr": {
+     "n": 144,
+     "asagiAcilis": 0.215,
+     "ortBosluk": 0.346
+    },
+    "yukari": {
+     "n": 137,
+     "asagiAcilis": 0.146,
+     "ortBosluk": 0.45
+    },
+    "taban": {
+     "asagiAcilis": 0.231
+    },
+    "farkYuzde": 0.31
+   },
+   {
+    "bas": "2023-08-10",
+    "son": "2025-04-08",
+    "asagi": {
+     "n": 84,
+     "asagiAcilis": 0.381,
+     "ortBosluk": 0.032
+    },
+    "notr": {
+     "n": 211,
+     "asagiAcilis": 0.209,
+     "ortBosluk": 0.233
+    },
+    "yukari": {
+     "n": 121,
+     "asagiAcilis": 0.124,
+     "ortBosluk": 0.387
+    },
+    "taban": {
+     "asagiAcilis": 0.219
+    },
+    "farkYuzde": 0.355
+   },
+   {
+    "bas": "2025-04-09",
+    "son": "2026-12-07",
+    "asagi": {
+     "n": 85,
+     "asagiAcilis": 0.494,
+     "ortBosluk": -0.056
+    },
+    "notr": {
+     "n": 210,
+     "asagiAcilis": 0.314,
+     "ortBosluk": 0.098
+    },
+    "yukari": {
+     "n": 121,
+     "asagiAcilis": 0.281,
+     "ortBosluk": 0.266
+    },
+    "taban": {
+     "asagiAcilis": 0.341
+    },
+    "farkYuzde": 0.322
+   }
+  ],
+  "plasebo": 100,
+  "gecti": true
+ },
+ "P2_ES_gece_02": {
+  "n": 592,
+  "asagi": {
+   "n": 190,
+   "asagiAcilis": 0.537,
+   "ortBosluk": -0.164
+  },
+  "notr": {
+   "n": 188,
+   "asagiAcilis": 0.266,
+   "ortBosluk": 0.103
+  },
+  "yukari": {
+   "n": 214,
+   "asagiAcilis": 0.196,
+   "ortBosluk": 0.392
+  },
+  "taban": {
+   "asagiAcilis": 0.328
+  },
+  "farkYuzde": 0.557,
+  "donem": [
+   {
+    "bas": "2024-07-19",
+    "son": "2025-05-06",
+    "asagi": {
+     "n": 62,
+     "asagiAcilis": 0.548,
+     "ortBosluk": -0.152
+    },
+    "notr": {
+     "n": 62,
+     "asagiAcilis": 0.226,
+     "ortBosluk": 0.085
+    },
+    "yukari": {
+     "n": 74,
+     "asagiAcilis": 0.135,
+     "ortBosluk": 0.479
+    },
+    "taban": {
+     "asagiAcilis": 0.293
+    },
+    "farkYuzde": 0.631
+   },
+   {
+    "bas": "2025-05-07",
+    "son": "2026-02-19",
+    "asagi": {
+     "n": 53,
+     "asagiAcilis": 0.434,
+     "ortBosluk": -0.057
+    },
+    "notr": {
+     "n": 64,
+     "asagiAcilis": 0.25,
+     "ortBosluk": 0.143
+    },
+    "yukari": {
+     "n": 81,
+     "asagiAcilis": 0.16,
+     "ortBosluk": 0.365
+    },
+    "taban": {
+     "asagiAcilis": 0.263
+    },
+    "farkYuzde": 0.423
+   },
+   {
+    "bas": "2026-02-20",
+    "son": "2026-12-07",
+    "asagi": {
+     "n": 75,
+     "asagiAcilis": 0.6,
+     "ortBosluk": -0.25
+    },
+    "notr": {
+     "n": 62,
+     "asagiAcilis": 0.323,
+     "ortBosluk": 0.08
+    },
+    "yukari": {
+     "n": 59,
+     "asagiAcilis": 0.322,
+     "ortBosluk": 0.321
+    },
+    "taban": {
+     "asagiAcilis": 0.429
+    },
+    "farkYuzde": 0.57
+   }
+  ],
+  "plasebo": 100,
+  "gecti": true
+ },
+ "P2_ES_gece_03": {
+  "n": 592,
+  "asagi": {
+   "n": 151,
+   "asagiAcilis": 0.596,
+   "ortBosluk": -0.261
+  },
+  "notr": {
+   "n": 271,
+   "asagiAcilis": 0.277,
+   "ortBosluk": 0.141
+  },
+  "yukari": {
+   "n": 170,
+   "asagiAcilis": 0.171,
+   "ortBosluk": 0.431
+  },
+  "taban": {
+   "asagiAcilis": 0.328
+  },
+  "farkYuzde": 0.693,
+  "donem": [
+   {
+    "bas": "2024-07-19",
+    "son": "2025-05-06",
+    "asagi": {
+     "n": 50,
+     "asagiAcilis": 0.56,
+     "ortBosluk": -0.232
+    },
+    "notr": {
+     "n": 91,
+     "asagiAcilis": 0.264,
+     "ortBosluk": 0.12
+    },
+    "yukari": {
+     "n": 57,
+     "asagiAcilis": 0.105,
+     "ortBosluk": 0.56
+    },
+    "taban": {
+     "asagiAcilis": 0.293
+    },
+    "farkYuzde": 0.793
+   },
+   {
+    "bas": "2025-05-07",
+    "son": "2026-02-19",
+    "asagi": {
+     "n": 39,
+     "asagiAcilis": 0.513,
+     "ortBosluk": -0.169
+    },
+    "notr": {
+     "n": 93,
+     "asagiAcilis": 0.247,
+     "ortBosluk": 0.193
+    },
+    "yukari": {
+     "n": 66,
+     "asagiAcilis": 0.136,
+     "ortBosluk": 0.369
+    },
+    "taban": {
+     "asagiAcilis": 0.263
+    },
+    "farkYuzde": 0.538
+   },
+   {
+    "bas": "2026-02-20",
+    "son": "2026-12-07",
+    "asagi": {
+     "n": 62,
+     "asagiAcilis": 0.677,
+     "ortBosluk": -0.343
+    },
+    "notr": {
+     "n": 87,
+     "asagiAcilis": 0.322,
+     "ortBosluk": 0.107
+    },
+    "yukari": {
+     "n": 47,
+     "asagiAcilis": 0.298,
+     "ortBosluk": 0.363
+    },
+    "taban": {
+     "asagiAcilis": 0.429
+    },
+    "farkYuzde": 0.706
+   }
+  ],
+  "plasebo": 100,
+  "gecti": true
+ },
+ "P2_ES_gece_05": {
+  "n": 592,
+  "asagi": {
+   "n": 96,
+   "asagiAcilis": 0.677,
+   "ortBosluk": -0.408
+  },
+  "notr": {
+   "n": 389,
+   "asagiAcilis": 0.29,
+   "ortBosluk": 0.141
+  },
+  "yukari": {
+   "n": 107,
+   "asagiAcilis": 0.15,
+   "ortBosluk": 0.526
+  },
+  "taban": {
+   "asagiAcilis": 0.328
+  },
+  "farkYuzde": 0.934,
+  "donem": [
+   {
+    "bas": "2024-07-19",
+    "son": "2025-05-06",
+    "asagi": {
+     "n": 36,
+     "asagiAcilis": 0.611,
+     "ortBosluk": -0.351
+    },
+    "notr": {
+     "n": 122,
+     "asagiAcilis": 0.27,
+     "ortBosluk": 0.142
+    },
+    "yukari": {
+     "n": 40,
+     "asagiAcilis": 0.075,
+     "ortBosluk": 0.665
+    },
+    "taban": {
+     "asagiAcilis": 0.293
+    },
+    "farkYuzde": 1.016
+   },
+   {
+    "bas": "2025-05-07",
+    "son": "2026-02-19",
+    "asagi": {
+     "n": 23,
+     "asagiAcilis": 0.565,
+     "ortBosluk": -0.302
+    },
+    "notr": {
+     "n": 140,
+     "asagiAcilis": 0.25,
+     "ortBosluk": 0.196
+    },
+    "yukari": {
+     "n": 35,
+     "asagiAcilis": 0.114,
+     "ortBosluk": 0.434
+    },
+    "taban": {
+     "asagiAcilis": 0.263
+    },
+    "farkYuzde": 0.735
+   },
+   {
+    "bas": "2026-02-20",
+    "son": "2026-12-07",
+    "asagi": {
+     "n": 37,
+     "asagiAcilis": 0.811,
+     "ortBosluk": -0.529
+    },
+    "notr": {
+     "n": 127,
+     "asagiAcilis": 0.354,
+     "ortBosluk": 0.08
+    },
+    "yukari": {
+     "n": 32,
+     "asagiAcilis": 0.281,
+     "ortBosluk": 0.454
+    },
+    "taban": {
+     "asagiAcilis": 0.429
+    },
+    "farkYuzde": 0.983
+   }
+  ],
+  "plasebo": 100,
+  "gecti": true
+ }
+}

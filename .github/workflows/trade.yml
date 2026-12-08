@@ -101,7 +101,7 @@ jobs:
             MP=$(node bot/gate.mjs "$(date +%s)" mp)   # Pazartesi 08:00 → MODEL PORTFÖY mesajı
             case "$MP" in ''|*[!0-9]*) ;; *) echo "Model portföy: $((MP / 60)) dk sonra"; if [ "$MP" -gt 0 ]; then sleep "$MP"; fi; EAGLE_MODE=portfolio node bot/run.mjs;; esac
             W=$(node bot/gate.mjs "$(date +%s)"); case "$W" in ''|*[!0-9]*) W=0;; esac
-            if [ "$W" -gt 0 ]; then echo "Açılışa $((W / 60)) dk — bekleniyor (komutlar 30 sn'de bir)."; TGT=$(( $(date +%s) + W )); while [ "$(date +%s)" -lt "$TGT" ]; do sleep 30; EAGLE_MODE=poll node bot/run.mjs || true; done; fi
+            if [ "$W" -gt 0 ]; then echo "Açılışa $((W / 60)) dk — bekleniyor (komutlar 30 sn'de bir)."; TGT=$(( $(date +%s) + W )); while [ "$(date +%s)" -lt "$TGT" ]; do sleep 30; EAGLE_MODE=poll node bot/run.mjs || true; if [ -z "$PO" ] && [ "$(TZ=Europe/Istanbul date +%H%M)" -ge 0945 ]; then PO=1; EAGLE_MODE=preopen node bot/run.mjs || true; fi; done; fi   # 🌅 09:45 açılış öncesi rapor (günde 1, bot st.preDay ile)
           fi
           END=$((T0 + 330 * 60))   # iş zaman aşımı 350 dk; son tarama en geç 330. dk'da başlar
           while :; do

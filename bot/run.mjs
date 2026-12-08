@@ -32,7 +32,8 @@ import { analyzeNewsImpact } from "./news-impact.mjs";
 import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
 import { mergeTrades, riskMultR, posStats, bayrakKarne, kaymaKarne, rOf as rOfT } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı
-import BAYR from "./bayraklar.json" with { type: "json" };   // canliya-al: onaylı bayraklar
+import BAYR from "./bayraklar.json" with { type: "json" };
+import ACO from "./acilis-olc.json" with { type: "json" };   // 🌅 açılış yönü ölçümü (acilis-olc.mjs)   // canliya-al: onaylı bayraklar
 const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
 const LIVE_FLAGS = Object.fromEntries((BAYR.acik || []).map(b => [b.bayrak, b.deger ?? true]));   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
 
@@ -2155,6 +2156,39 @@ async function siteSave(part) {
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
 const HELP = "🦾 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/endeks — XU100 + XU030 yön ve rejim\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL [FİYAT] — portföyünden çıkar (sonuç /karnem'e işlenir)\n/viop — XU030 endeks vadeli önerisi + pay vadeli kontratlar\n/vadeli ekle F_THYAO1226 uzun 315 2 — VİOP pozisyonu izle (/vadeli · /vadeli sil KOD)\n/varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT — varant izle (/varant · /varant sil KOD)\n/faiz 38 — TL faizi (varant/hesaplayıcı)\n/favoriler … — uygulama favorilerini takip uyarılarına ekle (uygulamadan tek dokunuş)\n/metaller — altın · gümüş · paladyum (motor + haberler)\n/karnem — senin kararların vs bot fikirleri\n/lig — strateji ligi (90 gün gerçek sonuç)\n/haftaozet — haftalık özet + kaynakların kal/kapat kararı\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada 📬 → Bildirim ayarları) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/kural — etiket kuralları (canlı / onay bekliyor / ölçülüyor) · /kural KOD ac|kapat (kanıtlanan kural yalnız onayınla açılır)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
+// 🌅 AÇILIŞ ÖNCESİ RAPOR (2026-12-08, kullanıcı: "yeni bot açılıştan önce rapor iletsin" + "Açılış yönü tahmini ve yeni al'lar gelsin"): işlem günü 09:45 TEK mesaj; tarama/işlem yok.
+// Açılış yönü ÖLÇÜLDÜ (bot/acilis-olc.mjs, 2 yıl saatlik ES=F): S&P vadeli BIST kapanışından (15:00 UTC) beri ≤ −%0,3 → açılış %60 aşağı (taban %33), 3 dönemin üçünde de, plasebo %100.
+export function acilisTahmin(es, prevDay, nowMs, O = ACO.P2_ES_gece_03) {   // es: saatlik [{ts, close}] · yalnız KAPANMIŞ mumlar (ölçümle aynı)
+  const lim = Date.parse(prevDay + "T15:00:00Z"), a = es.filter(x => x.ts + 3600e3 <= lim).at(-1), b = es.filter(x => x.ts + 3600e3 <= nowMs).at(-1);
+  if (!a || !b || b.ts <= a.ts || !(a.close > 0) || !(b.close > 0)) return null;
+  const ch = b.close / a.close - 1, k = ch <= -0.003 ? "asagi" : ch >= 0.003 ? "yukari" : "notr", r = O?.[k]; if (!r) return null;
+  const yuz = v => `%${Math.round(v * 100)}`, ok = { asagi: "↓ AŞAĞI", yukari: "↑ YUKARI", notr: "→ belirgin değil" }[k];
+  const kanit = k === "asagi" ? `açılış ${yuz(r.asagiAcilis)} aşağı (normalde ${yuz(O.taban.asagiAcilis)})` : `açılış ${yuz(1 - r.asagiAcilis)} yukarı`;
+  return { k, ch, line: `Açılış yönü: ${ok} · S&P vadeli BIST kapanışından beri ${pct(ch * 100)}\n   2 yıl ölçüm, bu durumda: ${kanit} · ort. boşluk ${pct(r.ortBosluk)}` };
+}
+const prevTradingDay = day => { let t = Date.parse(day + "T12:00:00Z"); for (let i = 0; i < 10; i++) { t -= 864e5; const d = new Date(t).toISOString().slice(0, 10), w = new Date(t).getUTCDay(); if (w && w !== 6 && !isHoliday(d)) return d; } return null; };
+async function runPreopenMode() {
+  const st = await gistGet(PAPER_FILE, null), d = istDayOf(Date.now());
+  if (!st || st === READ_FAILED || typeof st.cash !== "number") { console.error("Açılış öncesi: gist okunamadı — gönderilmedi"); return; }
+  if (st.preDay === d) { console.log("Açılış öncesi raporu bugün zaten gönderildi."); return; }
+  const pd = prevTradingDay(d), L = [`🌅 AÇILIŞ ÖNCESİ · ${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`];
+  try { const t = acilisTahmin(await fetchRange("ES=F", "60m", "5d"), pd, Date.now()); if (t) L.push(t.line); } catch (e) { console.error("Açılış yönü:", e.message); }
+  const chg = r => r.length >= 2 ? (r.at(-1).close / r.at(-2).close - 1) * 100 : null, g = async s => { try { return await fetchGlobal(s); } catch { return []; } };
+  const [sp, nq, vx, tr, au, br] = await Promise.all([g("^GSPC"), g("^IXIC"), fetchVix().catch(() => []), g("TRY=X"), g("GC=F"), g("BZ=F")]), px = (r, n = 2) => r.length ? (+r.at(-1).close).toFixed(n) : "?";
+  L.push(`ABD dün: S&P 500 ${pct(chg(sp))} · Nasdaq ${pct(chg(nq))} · VIX ${px(vx, 1)}`);
+  L.push(`Kur/emtia: USD/TRY ${px(tr)} (${pct(chg(tr))}) · Altın ${px(au, 0)}$ (${pct(chg(au))}) · Brent ${px(br, 1)}$ (${pct(chg(br))})`);
+  if (await x30Ayi()) L.push("XU030 düşüş rejiminde");
+  try {   /* YENİ AL: dün ilk kez AL olan (önceki gün AL değil) ve son taramada hâlâ AL olan hisselerin HEPSİ · bugünkü motorla yeniden hesap · kullanıcı 2026-12-08: "hacimce ilk 150 önemsiz, AL varsa belirt" → hacim/puan süzgeci YOK */
+    const son = new Set(st.lastScan?.al || []), aday = st.alSeen?.d === pd ? (st.alSeen.s || []).filter(x => son.has(x)) : [], rk = x => { const i = syms.indexOf(x); return i < 0 ? 999 : i; };
+    const S = (await Promise.all(aday.map(x => scanOne(x).catch(() => null)))).filter(s => s && s.signal === "AL").sort((a, b) => rk(a.sym) - rk(b.sym));
+    L.push(S.length ? `\n🔔 YENİ AL (dün, kapanışta hâlâ AL)\n` + S.map(sigLine).join("\n") : "\n🔔 Yeni AL: yok");
+  } catch (e) { console.error("Yeni AL:", e.message); }
+  try { const C = (await calendarBuild(st)).filter(e => e.d === d); if (C.length) L.push(`\n📅 Bugün: ` + C.slice(0, 8).map(e => `${e.c === "US" ? "🇺🇸 " : "🇹🇷 "}${e.t}`).join(" · ")); } catch (e) { console.error("Takvim:", e.message); }
+  try { const R = await riskRadar(await shortTermC()); if (R.n) L.push(`🛰 Risk radarı: ${R.n}/${R.of} eşik · ` + R.items.filter(x => x.a).map(x => `${x.n} ${x.v}`).join(" · ")); } catch (e) { console.error("Risk radarı:", e.message); }
+  const ok = await sendTG(L.join("\n"));
+  if (ok !== false) { st.preDay = d; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); }
+  console.log(`Açılış öncesi raporu ${ok !== false ? "gönderildi" : "GÖNDERİLEMEDİ"}`);
+}
 async function runPortfolioMode() {
   const st0 = await gistGet(PAPER_FILE, null), st = (st0 && st0 !== READ_FAILED && typeof st0.cash === "number" && st0.pos) ? st0 : null;
   const ok = await mpSend(st);
@@ -2170,6 +2204,7 @@ async function uniLoad() {   // haftalık hacim evreni (eagle_uni.json) → syms
 async function main() {
   if (!["poll", "live"].includes(process.env.EAGLE_MODE)) await uniLoad().catch(() => {});
   if (process.env.EAGLE_MODE === "portfolio") return runPortfolioMode();
+  if (process.env.EAGLE_MODE === "preopen") return runPreopenMode();
   if (process.env.EAGLE_MODE === "summary") return runSummaryMode();
   if (process.env.EAGLE_MODE === "data") {   // push sonrası seans dışı: veri akışı (canlı fiyat + gerekirse grafik hafızası)
     await liveSave().catch(e => console.error("Canlı fiyat:", e.message));
