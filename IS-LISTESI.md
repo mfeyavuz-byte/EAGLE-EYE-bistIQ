@@ -213,4 +213,4 @@
 - [x] T4. Güven kalibrasyonu: puan dilimi → gerçek isabet (90 gün, ≥20 sonuç) site + /performans
 - [x] T5. Metin denetimi: mesaj/site rakamları ölçüm dosyasından, elle rakam commit'i durdurur (check.mjs)
 - [ ] T6. Yayın şifresi (#173): PANEL_KEY ile gist dosyaları şifreli, site/uygulama anahtarı bir kez sorar
-- [ ] T7. Masaüstü bildirim: ABD klasörü açılınca ABD'deki yöntemin aynısı
+- [x] T7. Masaüstü bildirim: ABD klasörü açılınca ABD'deki yöntemin aynısı

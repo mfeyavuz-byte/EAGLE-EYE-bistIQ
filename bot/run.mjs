@@ -90,8 +90,15 @@ export function siteMsgTut(text) { const t = String(text || ""); for (const [k, 
 export const TG_ACIL = /^(⚡ ANLIK UYARI|⚠ PORTFÖY UYARISI|🛑 MODEL PORTFÖY STOP|🩺 SİSTEM UYARISI|⚠ EAGLE EYE bot HATASI|⚠ Bot \d)/u;
 let _tgKomut = false;
 export const tgGider = (text, o = {}) => process.env.TG_HEPSI === "1" || !!o.aksam || _tgKomut || TG_ACIL.test(String(text || ""));
+/* 📬 BİLDİRİM AKIŞI (2026-12-10, kullanıcı "masaüstünde bildirimleri görmek için telegram ayarı gerekmesin. abd tarafında da olduğu gibi yap"):
+   ABD panelindeki gibi bot her otomatik bildirimi site verisine (eagle_signals.json → feed, son 80) yazar; uygulama ve site açılınca 📬 kutusu buradan dolar.
+   Gist herkese açık → KİŞİSEL olanlar (fiyat alarmı, portföy, karnem, komut yanıtları) GİRMEZ. 90 dk özeti tek tek (qMsg) girer, toplu başlık girmez. */
+const _feed = [], FEED_KISISEL = /^(⚡ ANLIK UYARI|⚠ PORTFÖY UYARISI|🧾 KARNEM|💼|🗂 SON 90 DK)/u;
+export function feedTut(text, tag = "bot") { const t = String(text || "").trim(); if (!t || _tgKomut || FEED_KISISEL.test(t)) return _feed;
+  const [title, ...r] = t.split("\n"), body = r.join("\n").trim().slice(0, 1500), ts = Date.now(); let h = 0; for (const ch of title + body.slice(0, 200)) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  _feed.push({ id: ts.toString(36) + (h >>> 0).toString(36), t: ts, title: title.slice(0, 140), body, tag }); return _feed; }
 async function sendTG(text, o = {}) {
-  siteMsgTut(text);
+  siteMsgTut(text); feedTut(text);
   if (!tgGider(text, o)) { console.log("[TG] sessiz (yalnız site/📬):", String(text).split("\n")[0].slice(0, 60)); return true; }
   if (!TG_TOKEN || !TG_CHAT) { console.log("[TG] yapılandırılmamış"); return false; }
   const LIM = 3900, parts = []; let cur = "";
@@ -728,7 +735,7 @@ async function xu100List(st) { if (st?.xu100?.src === "tv" && Date.now() - st.xu
 // 🗂 BİLDİRİM KUYRUĞU (2026-12-03, kullanıcı: "otomatik bildirimler 90 dk'da bir gelsin"): acil olmayan anlık mesajlar (yeni AL, takip tetiği,
 // endeks dönüşü, VİOP endeks önerisi, MA20 limit, AI TRADER işlemleri) kuyruğa girer; 90 dk'lık raporla TEK Telegram mesajı + TEK telefon bildirimi.
 // ANINDA kalanlar (para doğrudan risk altında): /alarm fiyat alarmları, portföy stop/sert düşüş, VİOP/varant pozisyon uyarıları; gün sonu özeti.
-function qMsg(st, title, text) { if (!st) return sendTG(text); siteMsgTut(text); st.pendQ = [...(st.pendQ || []), { t: Date.now(), title, text }].slice(-30); return Promise.resolve(true); }
+function qMsg(st, title, text) { if (!st) return sendTG(text); siteMsgTut(text); feedTut(text, "kuyruk"); st.pendQ = [...(st.pendQ || []), { t: Date.now(), title, text }].slice(-30); return Promise.resolve(true); }
 async function flushQ(st) { const q = st?.pendQ || []; if (!q.length) return 0; st.pendQ = [];
   await sendTG(`🗂 SON 90 DK — ${q.length} bildirim · ${fmtTime()}\n\n` + q.map(x => x.text).join("\n\n— — —\n\n"));
   await pushAll(st, "🗂 90 dk özeti", q.map(x => x.title).join(" · "), "ozet90"); return q.length; }
@@ -2223,7 +2230,7 @@ async function vixLoad() { try { const v = await fetchVix(); _vix = v.at(-1)?.cl
 const SITE = "eagle_signals.json", _site = {};
 async function siteSave(part) {
   const cur = await gistGet(SITE, {}); if (cur === READ_FAILED || !cur || typeof cur !== "object") return;
-  Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); if (Object.keys(_siteMsg).length) cur.msg = { ...(cur.msg || {}), ..._siteMsg }; await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
+  Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); if (Object.keys(_siteMsg).length) cur.msg = { ...(cur.msg || {}), ..._siteMsg }; if (_feed.length) { const ids = new Set((cur.feed || []).map(x => x.id)); cur.feed = [...(cur.feed || []), ..._feed.filter(x => !ids.has(x.id))].slice(-80); } await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
 const HELP = "🦾 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/endeks — XU100 + XU030 yön ve rejim\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL [FİYAT] — portföyünden çıkar (sonuç /karnem'e işlenir)\n/viop — XU030 endeks vadeli önerisi + pay vadeli kontratlar\n/vadeli ekle F_THYAO1226 uzun 315 2 — VİOP pozisyonu izle (/vadeli · /vadeli sil KOD)\n/varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT — varant izle (/varant · /varant sil KOD)\n/faiz 38 — TL faizi (varant/hesaplayıcı)\n/favoriler … — uygulama favorilerini takip uyarılarına ekle (uygulamadan tek dokunuş)\n/metaller — altın · gümüş · paladyum (motor + haberler)\n/karnem — senin kararların vs bot fikirleri\n/lig — strateji ligi (90 gün gerçek sonuç)\n/haftaozet — haftalık özet + kaynakların kal/kapat kararı\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada 📬 → Bildirim ayarları) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/kural — etiket kuralları (canlı / onay bekliyor / ölçülüyor) · /kural KOD ac|kapat (kanıtlanan kural yalnız onayınla açılır)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
