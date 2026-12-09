@@ -742,6 +742,48 @@
    "bh": false,
    "iki": null,
    "sonuc": "✗ normal · getiri +43.81% (B +43.81) ✗ · test %40 +10.76% (B +10.76) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.72% (B +10.72) ✗ "
+  },
+  {
+   "ad": "sim: B@buz",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-09",
+   "taban": {
+    "sha": "7e10953",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "deneme": 3,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +43.81% (B +43.81) ✗ · test %40 +10.76% (B +10.76) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.72% (B +10.72) ✗ "
+  },
+  {
+   "ad": "sim: B@buzlid",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-09",
+   "taban": {
+    "sha": "7e10953",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "deneme": 4,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +43.81% (B +43.81) ✗ · test %40 +10.76% (B +10.76) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.72% (B +10.72) ✗ "
   }
  ]
 }
