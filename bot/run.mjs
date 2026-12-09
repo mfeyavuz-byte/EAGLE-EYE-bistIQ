@@ -778,6 +778,12 @@ async function quickAlerts(st, S, alarmsOnly = false) {
 function ixKarne(d) { if (!d || d.length < 300) return null; const A = [], S = [], f = (a, k) => a.length ? { n: a.length, h: Math.round(a.filter(r => k * r > 0).length / a.length * 100), o: +(a.reduce((p, q) => p + q, 0) / a.length).toFixed(2) } : { n: 0, h: null, o: null };
   for (let i = 250; i < d.length - 10; i++) { const w = d.slice(i - 250, i + 1), k = getSignals(enrichData(w), getHigherTrend(w), w); if (!k) continue; const r = (d[i + 10].close / d[i].close - 1) * 100; if (k.final === "AL") A.push(r); else if (k.final === "SAT") S.push(r); }
   const w = d.slice(-251), k = getSignals(enrichData(w), getHigherTrend(w), w); return { sig: k?.final || "NÖTR", conf: k?.confidence || 0, al: f(A, 1), sat: f(S, -1), gun: d.length - 260 }; }
+/* 🕐 15 dk mumları İstanbul saatine göre saatlik muma toplar (TradingView BIST gibi saat başı: 10:00, 11:00 … 17:00 → günde 8 mum).
+   Açılış seansı (09:4x) 10:00 mumuna, kapanış seansı (18:00–18:10) 17:00 mumuna katılır. Açılış = saatin ilk mumu, kapanış = son mumu. */
+export function saatlik(R) { const M = new Map();
+  for (const b of [...(R || [])].filter(b => b && b.close > 0).sort((x, y) => x.ts - y.ts)) { const ist = b.ts + 3 * 3600e3, g0 = Math.floor(ist / 864e5) * 864e5, sa = Math.min(17, Math.max(10, Math.floor((ist - g0) / 3600e3))), k = g0 + sa * 3600e3 - 3 * 3600e3, x = M.get(k), hi = b.high > 0 ? b.high : b.close, lo = b.low > 0 ? b.low : b.close;
+    if (!x) M.set(k, { ts: k, open: b.open > 0 ? b.open : b.close, high: hi, low: lo, close: b.close }); else { x.high = Math.max(x.high, hi); x.low = Math.min(x.low, lo); x.close = b.close; } }
+  return [...M.values()]; }
 async function histSave() {
   if (!GIST_TOKEN || !GIST_ID) return false; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return false;
   const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])];
@@ -788,6 +794,12 @@ async function histSave() {
   const mrg = (a, b, key) => { const M = new Map(a.map(r => [key(r.ts), r])); for (const r of b) if (r.close > 0) M.set(key(r.ts), r); return [...M.values()].sort((x, y) => x.ts - y.ts); };
   const dK = ts => istDayOf(ts), mK = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 7);
   if (ptr.hist) for (let i = 0; i < list.length; i += 16) await Promise.all(list.slice(i, i + 16).map(async s => { try { const r = await fetch(`https://gist.githubusercontent.com/${OWN}/${ptr.hist}/raw/h_${s}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) }); if (r.ok) old[s] = await r.json(); } catch {} }));
+  /* 🕐 SAATLİK GRAFİK (2026-12-10, kullanıcı "1 haftalık grafikler … 1 saatlik mumlarla detaylandır" + "hassas onay: … saatlik veri, ek çekim yok"):
+     h = son 92 gün saatlik mum. Yahoo'ya EK istek yok: her gün zaten çekilen 15 dk mumlardan (fetchIntra) toplanır; ilk kez (dosyada hb yoksa)
+     15 dk haftalık arşivinden (m15_<hafta>.json, bot kendi yazdı) BİR KEZ doldurulur. Arşiv okunamazsa hb yazılmaz → ertesi gün yeniden dener. */
+  const A15 = {}; let hbOk = false;
+  if (ptr.hist && (ptr.m15w || []).length && list.some(s => old[s] && !old[s].hb)) for (const w of ptr.m15w.slice(-14)) { try { const r = await fetch(`https://gist.githubusercontent.com/${OWN}/${ptr.hist}/raw/m15_${w}.json?t=${Date.now()}`, { signal: AbortSignal.timeout(60000) }); if (!r.ok) continue; const o = await r.json(); hbOk = true; for (const s of Object.keys(o.d || {})) if (!old[s]?.hb) (A15[s] = A15[s] || []).push(...m15Unpack(o, s)); } catch {} }
+  const pkO = a => { const r2 = x => Math.round(x * 100) / 100; return { t: a.map(r => Math.round(r.ts / 1000)), o: a.map(r => r2(r.open)), h: a.map(r => r2(r.high)), l: a.map(r => r2(r.low)), c: a.map(r => r2(r.close)) }; };
   let inc = 0; const IXK = {}; for (const s of ["XU100", "XU030", "XTUMY"]) { try { IXK[s] = ixKarne(await fetchDaily(s)); } catch {} }
   for (let i = 0; i < list.length; i += CONC) await Promise.all(list.slice(i, i + CONC).map(async s => {
     const o = old[s]; let fresh = o?.d?.t?.length > 30 && o?.m?.t?.length > 0 && Date.now() - (o.ts || 0) < 10 * 864e5 && (o.sv === 1 || !BOLX[s]); if (fresh) inc++;   /* sv: yalnız bolunme.json hisseleri (CCOLA) bir kez tam çekilir; diğerleri tazelemeye devam (2026-12-08 kullanıcı: tüm dosyaları baştan çekme) */
@@ -798,7 +810,8 @@ async function histSave() {
     if (fresh) { d = mrg(mk(o, "d"), d, dK); w = dedupWeeks(mrg(mk(o, "w"), w, weekKey)).slice(-261); m = mrg(mk(o, "m"), m, mK); if (!q.length) q = mk(o, "i"); }
     if (d.length < 5 && m.length < 5) return;
     let pa = null; try { const P = paCore(d), sl = x => ({ k: x.k, why: x.why, m: x.m }); pa = { al: P.al.map(sl), sat: P.sat.map(sl), warn: P.warn.map(x => ({ k: x.k, t: x.t })) }; } catch {}   // 🌊 motorun Elliott/formasyon sonucu → uygulama ELLIOTT kartı
-    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), sv: 1, pa, ix: IXK[s] || undefined, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, dv: (() => { try { const f = divFlags(d); return { r: f.pdiv ? 1 : f.ndiv ? -1 : 0, m: f.pdivM ? 1 : f.ndivM ? -1 : 0 }; } catch { return null; } })(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q) }) }; }));
+    const hh = mrg(mk(o, "h"), saatlik([...(A15[s] || []), ...q.filter(r => r.open > 0)]), t => t).filter(r => r.ts >= Date.now() - 92 * 864e5);
+    const b = d.slice(-260); files["h_" + s + ".json"] = { content: JSON.stringify({ ts: Date.now(), sv: 1, pa, ix: IXK[s] || undefined, vf: VIOPSET.has(s) || s === "XU030" ? viopCode(s) : undefined, dv: (() => { try { const f = divFlags(d); return { r: f.pdiv ? 1 : f.ndiv ? -1 : 0, m: f.pdivM ? 1 : f.ndivM ? -1 : 0 }; } catch { return null; } })(), d: { t: b.map(r => Math.round(r.ts / 1000)), o: b.map(r => r.open), h: b.map(r => r.high), l: b.map(r => r.low), c: b.map(r => r.close), v: b.map(r => r.volume || 0) }, w: pk(w), m: pk(m), i: pk(q), h: hh.length ? pkO(hh) : undefined, hb: o?.hb || hbOk ? 1 : undefined }) }; }));
   // 📊 TARAMA EVRENİ (2026-12-01, kullanıcı kuralı): son 20 gün ortalama işlem hacmine (TL) göre ilk 200 · fon krizi hisseleri hariç (excluded.json; GESAN/EUPWR istisna) · haftada bir
   try { const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]), V = [];
     for (const [n, f] of Object.entries(files)) { const s = n.slice(2, -5); if (EX.has(s) || EXTRA.includes(s) || /^(XU|ALTIN$|OPT)/.test(s)) continue; const d = JSON.parse(f.content).d, k = d?.c?.length || 0; if (k < 25) continue; let t = 0; for (let i = k - 20; i < k; i++) t += d.c[i] * (d.v[i] || 0); V.push([s, t / 20]); }

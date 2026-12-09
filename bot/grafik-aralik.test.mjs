@@ -1,0 +1,21 @@
+// 🕐 GRAFİK ARALIK TESTİ (2026-12-10, kullanıcı "1 haftalık grafikler … 1 saatlik mumlarla detaylandır") — ağsız. Çalıştır: node bot/grafik-aralik.test.mjs
+import { readFileSync } from "node:fs";
+const { saatlik } = await import("./run.mjs");
+let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
+const T = (g, s) => Date.parse(`2026-12-03T${s}:00+03:00`) + g * 864e5, bar = (g, s, o, h, l, c) => ({ ts: T(g, s), open: o, high: h, low: l, close: c });
+const R = [bar(0, "09:45", 100, 100, 100, 100), bar(0, "10:00", 100, 102, 99, 101), bar(0, "10:15", 101, 103, 100, 102), bar(0, "10:45", 102, 102, 98, 99),
+  bar(0, "11:00", 99, 100, 97, 98), bar(0, "17:45", 98, 99, 97, 99), bar(0, "18:00", 99, 104, 99, 103), bar(1, "10:00", 103, 105, 102, 104)];
+const H = saatlik([...R].reverse()), f = h => new Date(h.ts + 3 * 3600e3).toISOString().slice(11, 16);
+ok(H.length === 4 && H.map(f).join(",") === "10:00,11:00,17:00,10:00", "saat başı mumlar: açılış seansı 10:00'a, kapanış seansı 17:00'a katılır (" + H.map(f).join(",") + ")");
+ok(H[0].open === 100 && H[0].high === 103 && H[0].low === 98 && H[0].close === 99, "10:00 mumu: açılış ilk 15 dk, kapanış son 15 dk, en yüksek/en düşük doğru");
+ok(H[2].close === 103 && H[2].high === 104, "17:00 mumu kapanış seansını (18:00–18:10) içerir");
+ok(saatlik([{ ts: T(0, "10:00"), close: 50 }])[0].open === 50 && saatlik(null).length === 0, "yalnız kapanışlı mum ve boş girdi hata vermez");
+const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+ok(/const hh = mrg\(mk\(o, "h"\), saatlik\(\[\.\.\.\(A15\[s\] \|\| \[\]\), \.\.\.q\.filter\(r => r\.open > 0\)\]\), t => t\)\.filter\(r => r\.ts >= Date\.now\(\) - 92 \* 864e5\);/.test(B), "bot: saatlik seri eski kayıt + 15 dk mumlardan, son 92 gün");
+ok(/list\.some\(s => old\[s\] && !old\[s\]\.hb\)\) for \(const w of ptr\.m15w\.slice\(-14\)\)/.test(B) && /h: hh\.length \? pkO\(hh\) : undefined, hb: o\?\.hb \|\| hbOk \? 1 : undefined/.test(B), "bot: 15 dk arşivi yalnız hb olmayan dosya varken bir kez okunur");
+ok((B.match(/fetchIntra\(s\)/g) || []).length === 2 && !/fetchRange\(s, "(60m|1h)"/.test(B), "bot: Yahoo'ya ek istek yok (saatlik veri zaten çekilen 15 dk mumlardan)");
+const A = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");
+ok(/const _HR=\{"1H":\[7,1\],"1A":\[31,1\],"3A":\[92,2\]\}/.test(A), "uygulama: 1H = 1 sa (7 gün) · 1A = 1 sa (31 gün) · 3A = 2 sa (92 gün)");
+ok(/if\(H1P&&H1P\.length>5\)\{_hr=!0;return toP\(H1P\)\}\n    if\(rg==="1H"\)/.test(A), "uygulama: saatlik veri varsa 1H'nin eski 15 dk yolundan ÖNCE kullanılır");
+ok(/\[h1,setH1\]=useState\(null\)/.test(A) && /,xd,h1\]\);/.test(A) && /timeVisible:!!intra\|\|_hr/.test(A), "uygulama: veri gelince grafik yeniden çizilir, eksende saat görünür");
+console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti"); process.exit(fail ? 1 : 0);
