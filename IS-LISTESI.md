@@ -211,6 +211,6 @@
 - [x] T2. Buz tutmasın canlı (#178, söz verildi)
 - [x] T3. Saatlik grafik: bot hisse dosyasına 92 gün saatlik kapanış (ek çekim yok) + uygulama 1H/1A saatlik, 3A 2 saatlik
 - [x] T4. Güven kalibrasyonu: puan dilimi → gerçek isabet (90 gün, ≥20 sonuç) site + /performans
-- [ ] T5. Metin denetimi: mesaj/site rakamları ölçüm dosyasından, elle rakam commit'i durdurur (check.mjs)
+- [x] T5. Metin denetimi: mesaj/site rakamları ölçüm dosyasından, elle rakam commit'i durdurur (check.mjs)
 - [ ] T6. Yayın şifresi (#173): PANEL_KEY ile gist dosyaları şifreli, site/uygulama anahtarı bir kez sorar
 - [ ] T7. Masaüstü bildirim: ABD klasörü açılınca ABD'deki yöntemin aynısı

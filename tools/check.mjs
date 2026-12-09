@@ -72,4 +72,5 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   ok(A.includes("letterSpacing:-.2,marginTop:4,fontWeight:900}},l)") && /nav button\{[^}]*font-weight:900;text-transform:uppercase/.test(readFileSync(R + "standalone/bot.html", "utf8")), "kilit: sekme başlıkları kalın (ABD gibi 900, büyük harf, -0.2px) · uygulama alt menü + site");
   ok(!/new ResizeObserver\(\(\)=>[a-zA-Z_$]+\.applyOptions\(\{width:[a-zA-Z_$]+\.current\./.test(A), "kilit: grafik boyut gözlemcisi silinmiş öğeyi okumaz (2026-12-07: kartlar açılmıyordu)");
   ok(!!m && JSON.stringify(JSON.parse(m[1])) === JSON.stringify(J.kapali) && JSON.stringify(JSON.parse(m[2])) === JSON.stringify(J.yarim), "kilit: tatil takvimi uygulama = bot (bot/tatil.json)"); }
+{ const { denetle } = await import(new URL("./metin-denetim.mjs", import.meta.url)); const H = denetle(); ok(!H.length, "📝 metin denetimi: Telegram/site/uygulama ölçüm rakamları bot/olcum-metin.json ile aynı" + (H.length ? "\n     " + H.slice(0, 6).join("\n     ") : "")); }   /* 2026-12-10 ABD check.mjs 📝 */
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ SÖZDİZİMİ KONTROLÜ GEÇTİ"); process.exit(fail ? 1 : 0);

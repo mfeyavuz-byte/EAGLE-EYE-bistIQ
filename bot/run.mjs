@@ -1797,7 +1797,7 @@ function shortTermMsg(k, final, ayi = false) {
   const kv = kvList(k);
   let m = `⚡ KISA VADE AL (1–3 gün)${final ? " — gün sonu" : ""}${ayi && kv.length ? "\nXU030 düşüş rejiminde" : ""}${k.rev ? `\n🔄 Endeks dönüş günü: XU100 gün içi ${pct(k.xLow)} → ${pct(k.xDay)} (ertesi gün ölçümü ort +%0.45)` : ""}`;
   m += kv.length ? "\n" + kv.map(r => `🟢 ${r.sym} · giriş ${r.c}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · ${r.why}${costNote(r.c)}`).join("\n") : "\nBugün ölçülmüş kısa vade AL koşulu oluşmadı.";
-  if (final && k.ma20?.length && !isMuted("MA20")) m += `\n📌 Yarın MA20 LİMİT ALIM (gün içi MA20'ye değerse; ölçüm aynı gün +%0.58, 3g +%0.45, en çok 5 gün):\n` + k.ma20.map(r => `🟢 ${r.sym} · limit ${r.lim}₺ (şu an %${r.dist.toFixed(1)} yukarıda) · hedef ${r.tgt}₺ · stop ${r.stop}₺`).join("\n");
+  if (final && k.ma20?.length && !isMuted("MA20")) m += `\n📌 Yarın MA20 LİMİT ALIM (gün içi MA20'ye değerse; ölçüm aynı gün +%0.61, 3g +%0.57, en çok 5 gün):\n` + k.ma20.map(r => `🟢 ${r.sym} · limit ${r.lim}₺ (şu an %${r.dist.toFixed(1)} yukarıda) · hedef ${r.tgt}₺ · stop ${r.stop}₺`).join("\n");
   if (final) m += "\n\n" + paMsg(k);
   if (k.ndiv?.length) m += `\n🔻 KISA VADE SAT — RSI negatif uyumsuzluk + boyun kırıldı (1g −%0.4 · 3g −%0.6, 5 yılda ✓): ` + k.ndiv.map(r => `${r.sym} ${r.c}₺`).join(", ");
   m += `\n🧊 Uzak dur (gün ≤−%4; 3g piyasaya −%1.3): ` + (k.weak.length ? k.weak.map(r => `${r.sym} ${pct(r.dr)}`).join(", ") : "yok");
@@ -2458,7 +2458,7 @@ async function main() {
       const hits = [];
       for (const r of st.ma20.items) { if (st.ma20.hit.includes(r.sym)) continue; const b = (await fetchDaily(r.sym).catch(() => [])).at(-1);
         if (b && istDayOf(b.ts) === istDay && b.low <= r.lim) { st.ma20.hit.push(r.sym); hits.push(r); _newIdeas.push({ k: "MA20", sym: r.sym, d: istDay, e: Math.min(r.lim, b.open), s: r.stop, t: r.tgt, h: 5 }); } }
-      if (hits.length) { await qMsg(st, `✅ MA20 limit: ${hits.map(r => r.sym).join(", ")}`, `✅ MA20 LİMİT DOLDU · ${fmtTime()}\n` + hits.map(r => `🟢 ${r.sym} · alım ${r.lim}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · en çok 5 gün`).join("\n") + "\n\nÖlçüm: aynı gün piyasaya +%0.58, 3g +%0.45 (limit fiyattan alımda).\n⚠ Yatırım tavsiyesi değildir."); sent++; }
+      if (hits.length) { await qMsg(st, `✅ MA20 limit: ${hits.map(r => r.sym).join(", ")}`, `✅ MA20 LİMİT DOLDU · ${fmtTime()}\n` + hits.map(r => `🟢 ${r.sym} · alım ${r.lim}₺ · hedef ${r.tgt}₺ · stop ${r.stop}₺ · en çok 5 gün`).join("\n") + "\n\nÖlçüm: aynı gün piyasaya +%0.61, 3g +%0.57 (limit fiyattan alımda).\n⚠ Yatırım tavsiyesi değildir."); sent++; }
       dirty = true;
     }
     // 17:30 sonrası HER taramada (kapanışa en yakın fiyat); uyarılan hisse st.mp.stopped'da → tekrar yok
