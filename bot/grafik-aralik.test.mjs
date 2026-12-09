@@ -18,4 +18,6 @@ const A = readFileSync(new URL("../standalone/index.html", import.meta.url), "ut
 ok(/const _HR=\{"1H":\[7,1\],"1A":\[31,1\],"3A":\[92,2\]\}/.test(A), "uygulama: 1H = 1 sa (7 gün) · 1A = 1 sa (31 gün) · 3A = 2 sa (92 gün)");
 ok(/if\(H1P&&H1P\.length>5\)\{_hr=!0;return toP\(H1P\)\}\n    if\(rg==="1H"\)/.test(A), "uygulama: saatlik veri varsa 1H'nin eski 15 dk yolundan ÖNCE kullanılır");
 ok(/\[h1,setH1\]=useState\(null\)/.test(A) && /,xd,h1\]\);/.test(A) && /timeVisible:!!intra\|\|_hr/.test(A), "uygulama: veri gelince grafik yeniden çizilir, eksende saat görünür");
-console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti"); process.exit(fail ? 1 : 0);
+ok(/if \(\(!o\?\.d5b \|\| !fresh\) && B5\.n < 150\) \{ B5\.n\+\+; const f = await fetchRange\(s, "1d", "5y"\)/.test(B) && /d5: d5\.length > 300 \? pk\(d5\) : undefined/.test(B), "bot: 5 yıllık günlük kapanış bir kez çekilir (turda en çok 150 hisse), sonra günlük birleşir");
+ok(/_histGet\(sy,"d5"\)\.then\(h=>h&&h\.length>400\?h:_histGet\(sy,"w"\)\)/.test(A) && /\(rg==="5Y"&&!_D5\?\[10,40\]:\[50,200\]\)/.test(A), "uygulama: 5Y günlük (yoksa haftalık), günlükte Ort. 50/200");
+console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti"); process.exit(fail ? 1 : 0);

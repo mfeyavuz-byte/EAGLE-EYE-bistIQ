@@ -1518,3 +1518,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-10: ABD panel nSync(feed) ile aynı yöntem
 
 - 2026-12-10: AES-256-GCM + gzip, PBKDF2 310.000 tur; çözülemeyen şifre READ_FAILED (kağıt hesap asla sıfırlanmaz); yerel araçlar PANEL_KEY ortam değişkeniyle
+
+- 2026-12-10: kullanıcı 2026-12-10
