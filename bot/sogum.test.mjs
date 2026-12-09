@@ -14,5 +14,6 @@ const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
 ok(/let candidates = signals\.filter\(s => s\.signal === "AL" && !st\.pos\[s\.sym\] && !s\.blackout && !s\.weakFund\);/.test(R) && /candidates = candidates\.filter\(f\); \};\n  _atla\("soğuma", s => !disabled\.has\(setupOf\(s\)\)\);/.test(R), "soğuma elemesi rejimden ÖNCE, atlanan kaydına 'soğuma' ile (aday listesi eskisiyle aynı)");
 ok(/kilit: kilitOzet\(st\)/.test(R), "siteye kilit özeti gidiyor");
 const B = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
-ok(/Yeni giriş kapalı: piyasa savunmada \(yalnız dip\), dip soğumada/.test(B) && /"aaaaaaaaeeaa"\[m\]/.test(B), "site: kilit satırı, doğru ek (Aralık'a, Eylül'e)");
-console.log(fail ? `✗ ${fail} hata` : "✓ soğuma görünürlük testleri geçti"); process.exit(fail ? 1 : 0);
+ok(/Savunma: dip soğumada \(.*öteki kurulumlar açık \(en fazla 2 pozisyon, yarım risk\)/.test(B) && /"aaaaaaaaeeaa"\[m\]/.test(B), "site: kilit satırı, doğru ek (Aralık'a, Eylül'e)");
+ok(/buzYok: true,/.test(R) && /const _buz = defensive && cfg\.buzYok && disabled\.has\("dip"\);/.test(R) && /if \(defensive && !_buz\) _atla\("rejim"/.test(R) && /_atla\("soğuma", s => !disabled\.has\(setupOf\(s\)\)\);/.test(R), "buz tutmasın: savunmada dip soğumadaysa öteki kurulumlar girer, dip soğuması kalır (kullanıcı 2026-12-10)");
+console.log(fail ? `✗ ${fail} hata` : "✓ soğuma görünürlük testleri geçti · buz tutmasın testleri geçti"); process.exit(fail ? 1 : 0);
