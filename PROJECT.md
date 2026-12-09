@@ -1506,3 +1506,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-10: DOCO adı düzeltildi
 
 - 2026-12-10: buzYok canlı (kullanıcı hassas onayı 2026-12-10); ölçüm 12 ay = taban, kapalı dönem +8,37 / B +8,72
+
+- 2026-12-10: kullanıcı 2026-12-10 'evet yalnız acil + akşam özeti yap'

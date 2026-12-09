@@ -207,8 +207,8 @@
 - [x] fb cd (#22)
 
 ## 2026-12-10 isteği: Telegram sessiz yedek + onaylı hassas işler + ABD 3-4-5
-- [ ] T1. Telegram'a yalnız acil (stop, SAT, alarm, sistem uyarısı) + akşam özeti + komut yanıtları; gerisi uygulama/📬/push
-- [ ] T2. Buz tutmasın canlı (#178, söz verildi)
+- [x] T1. Telegram'a yalnız acil (stop, SAT, alarm, sistem uyarısı) + akşam özeti + komut yanıtları; gerisi uygulama/📬/push
+- [x] T2. Buz tutmasın canlı (#178, söz verildi)
 - [ ] T3. Saatlik grafik: bot hisse dosyasına 92 gün saatlik kapanış (ek çekim yok) + uygulama 1H/1A saatlik, 3A 2 saatlik
 - [ ] T4. Güven kalibrasyonu: puan dilimi → gerçek isabet (90 gün, ≥20 sonuç) site + /performans
 - [ ] T5. Metin denetimi: mesaj/site rakamları ölçüm dosyasından, elle rakam commit'i durdurur (check.mjs)

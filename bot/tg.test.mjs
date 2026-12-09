@@ -1,7 +1,8 @@
 // TELEGRAM TESLİM TESTİ — ağsız (fetch taklit edilir, hiçbir mesaj gitmez). Çalıştır: node bot/tg.test.mjs
 // Soru: "AL/SAT hisseleri mesajda eksik geliyor mu?" → (1) HİSSE TARA mesajı her sinyali içeriyor mu, (2) uzun mesaj
 // parçalanırken satır kayboluyor mu, (3) Telegram 429/5xx/ağ hatasında parça kayboluyor mu.
-process.env.TG_TOKEN = "t"; process.env.TG_CHAT = "c"; process.env.TG_GAP_MS = "0";
+process.env.TG_TOKEN = "t"; process.env.TG_CHAT = "c"; process.env.TG_GAP_MS = "0"; process.env.TG_HEPSI = "1";   /* teslim testleri susturmasız; sessiz yedek aşağıda ayrıca */
+import { readFileSync } from "node:fs";
 const { buildScanMsg, sendTG } = await import("./run.mjs");
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
@@ -85,5 +86,18 @@ console.log("Güç kademesi (GÜÇLÜ AL / AL / GÜÇLÜ SAT / SAT):");
   const m = buildScanMsg([{ sym: "QAAA", signal: "AL", confidence: 70, price: 10, atr: 0.5 }, { sym: "QBBB", signal: "AL", confidence: 90, trendUp: true, price: 10, atr: 0.5 }]);
   ok(m.indexOf("QBBB") < m.indexOf("QAAA") && m.includes("🟢🟢 QBBB GÜÇLÜ AL · giriş") && m.includes("🟢 AL — 1 GÜÇLÜ"), "GÜÇLÜ olan önce, başlıkta GÜÇLÜ sayısı");
 }
-console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM TELEGRAM TESTLERİ GEÇTİ");
+console.log("🔕 Telegram sessiz yedek (yalnız acil + akşam özeti + komut yanıtı):");
+{
+  delete process.env.TG_HEPSI; const { tgGider } = await import("./run.mjs"); const sent = []; globalThis.fetch = async (u, o) => { sent.push(JSON.parse(o.body).text); return J({ ok: true }); };
+  const acil = ["⚡ ANLIK UYARI · 10:15\n🔔 THYAO ≥ 300", "⚠ PORTFÖY UYARISI · 11:00", "🛑 MODEL PORTFÖY STOP · 12:00", "🩺 SİSTEM UYARISI · bayat veri", "⚠ EAGLE EYE bot HATASI: x", "⚠ Bot 75 dk"];
+  const sessiz = ["📊 HİSSE TARA · 10:30", "🗂 SON 90 DK — 3 bildirim", "📊 AI TRADER — DURUM", "🌅 GÜNÜN TEMALARI", "🦾 GÜNLÜK AI YORUM", "📅 HAFTALIK KARNE"];
+  ok(acil.every(t => tgGider(t)) && sessiz.every(t => !tgGider(t)), "acil başlıklar geçer, rapor/tema/kuyruk/AI/karne susar");
+  ok(tgGider("🌇 GÜN SONU", { aksam: true }) && !tgGider("🌇 GÜN SONU"), "akşam özeti yalnız işaretle geçer");
+  const r = await sendTG("📊 HİSSE TARA · 10:30"); ok(r === true && sent.length === 0, "susturulan mesaj Telegram'a gitmez ama 'gönderildi' sayılır (günlük işaretler bozulmaz)");
+  await sendTG("⚡ ANLIK UYARI · test"); ok(sent.length === 1, "acil mesaj gider");
+  const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+  ok(/_tgKomut = true; try \{/.test(R) && /\} finally \{ _tgKomut = false; \}/.test(R) && /await sendTG\(_ds \+ \(karne \? "\\n\\n" \+ karne : ""\), \{ aksam: true \}\)/.test(R), "komut yanıtları ve gün sonu özeti işaretli");
+  process.env.TG_HEPSI = "1";
+}
+console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM TELEGRAM TESTLERİ GEÇTİ · sessiz yedek testleri geçti");
 process.exit(fail ? 1 : 0);

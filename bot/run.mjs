@@ -84,8 +84,15 @@ let _tgLast = 0;
 /* 📨 SİTE = TELEGRAM (2026-12-08, #172): sitede bölümü olmayan 5 otomatik mesajın SON metni siteye de yazılır (siteSave birleştirir). Kişisel mesajlar (portföy, alarm) GİRMEZ. */
 const _SM = { kural: /^🟡 KURAL KANITLANDI/, canli: /^🚦 CANLI KURAL AÇILDI/, ai: /^🦾 GÜNLÜK AI YORUM/, hafta: /^📆 HAFTALIK ÖZET/, tutus: /^📅 TUTUŞ LİSTESİ/ }, _siteMsg = {};
 export function siteMsgTut(text) { const t = String(text || ""); for (const [k, re] of Object.entries(_SM)) if (re.test(t)) _siteMsg[k] = { t: Date.now(), m: t.slice(0, 3500) }; return _siteMsg; }
-async function sendTG(text) {
+/* 🔕 TELEGRAM SESSİZ YEDEK (2026-12-10, kullanıcı "evet yalnız acil + akşam özeti yap"): Telegram'a yalnız komut yanıtları, acil uyarılar
+   (fiyat alarmı / portföy · model stop / anlık uyarı / sistem uyarısı / bot hatası) ve akşam gün sonu özeti gider. Gerisi site + uygulama 📬 + telefon bildiriminde.
+   Susturulan mesaj "gönderildi" sayılır (true): günlük işaretler bozulmaz, tekrar denenmez. TG_HEPSI=1 eski davranış (test). */
+export const TG_ACIL = /^(⚡ ANLIK UYARI|⚠ PORTFÖY UYARISI|🛑 MODEL PORTFÖY STOP|🩺 SİSTEM UYARISI|⚠ EAGLE EYE bot HATASI|⚠ Bot \d)/u;
+let _tgKomut = false;
+export const tgGider = (text, o = {}) => process.env.TG_HEPSI === "1" || !!o.aksam || _tgKomut || TG_ACIL.test(String(text || ""));
+async function sendTG(text, o = {}) {
   siteMsgTut(text);
+  if (!tgGider(text, o)) { console.log("[TG] sessiz (yalnız site/📬):", String(text).split("\n")[0].slice(0, 60)); return true; }
   if (!TG_TOKEN || !TG_CHAT) { console.log("[TG] yapılandırılmamış"); return false; }
   const LIM = 3900, parts = []; let cur = "";
   const lines = String(text).split("\n").flatMap(l => l.length > LIM ? l.match(new RegExp(`[\\s\\S]{1,${LIM}}`, "g")) : [l]);
@@ -1220,6 +1227,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
   } catch { return; }
   if (!updates.length) return;
   let off = st.tgOffset || 0, replied = 0;
+  _tgKomut = true; try {   /* 🔕 komut yanıtları her zaman Telegram'a */
   for (const u of updates) {
     off = u.update_id + 1;
     const raw = (u.message?.text || "").trim();
@@ -1362,6 +1370,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       await sendTG(`❓ "${raw.split(/\s+/)[0]}" komutunu tanımıyorum.\n\n` + HELP); replied++; await sleep(300);
     }
   }
+  } finally { _tgKomut = false; }
   st.tgOffset = off; if (replied) hMark(st, "cmd");
   await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } });
   if (replied) console.log(`${replied} Telegram komutu yanıtlandı.`);
@@ -2008,7 +2017,7 @@ async function runSummaryMode() {
   try { const dm = new Map(), L = [...new Set(syms)]; for (let i = 0; i < L.length; i += CONC) await Promise.all(L.slice(i, i + CONC).map(async s => { const d = await fetchDaily(s).catch(() => []); if (d.length > 30) dm.set(s, d); }));
     if (dm.size >= 50) console.log(`Kapanış fiyatlarıyla günlük dosya: ${dm.size} hisse ${await ohlcSave(dm) ? "yazıldı" : "YAZILAMADI"}`); } catch (e) { console.error("Kapanış ohlc:", e.message); }
   try { await flushQ(st); } catch (e) { console.error("Bildirim kuyruğu:", e.message); }   // seansın son 90 dk birikimi
-  const _ds = await daySummary(st), ok = await sendTG(_ds + (karne ? "\n\n" + karne : ""));
+  const _ds = await daySummary(st), ok = await sendTG(_ds + (karne ? "\n\n" + karne : ""), { aksam: true });   /* 🔕 akşam özeti Telegram'a gider */
   try { const v = _site.vade?.["3g"]?.al || []; await pushAll(st, "🌇 Gün sonu özeti", (v.length ? "2–3 gün: " + v.slice(0, 3).map(x => x.sym).join(", ") : "Gün sonu özeti Telegram'da") + (st.my && Object.keys(st.my).length ? " · portföy kontrol edildi" : ""), "gunsonu"); } catch (e) { console.error("Push:", e.message); }
   try { const R = await mcpReco(st); _site.mcp = { ok: R.ok, err: R.err, sc: R.sc, an: Object.fromEntries(Object.entries(R.an).map(([s, a]) => [s, { c: anTr(a.consensus), b: (a.strong_buy || 0) + (a.buy || 0), h: a.hold || 0, s: (a.sell || 0) + (a.strong_sell || 0), mt: a.mean_target, px: R.px[s] }])) }; await sendTG(mcpRecoMsg(R)); } catch (e) { console.error("MCP önerileri:", e.message); }
   try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }   // uygulamanın Hisse Kartı / ENDEKS TARA verisi (gün sonu kapanışıyla)
