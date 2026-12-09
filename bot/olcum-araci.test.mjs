@@ -15,4 +15,5 @@ ok(/const _ou=_olcBind\(el,host\.current,ch,se,setMs\)/.test(M) && /return\(\)=>
 ok(/_olcBind\(e\.current,e\.current,m,n,setMs\)/.test(fn("LWChartC")) && /pressedMouseMove:!1/.test(fn("LWChartC")) && /pinch:!1/.test(fn("LWChartC")), "mum grafiği: sürükleme ve iki parmak ölçüme ayrıldı");
 ok(!/_olcBind/.test(fn("EqChart")), "Eagle Trader sermaye grafiğine dokunulmadı");
 ok(/cx<\.35\?\{left:0\}:cx>\.65\?\{right:0\}/.test(S), "dar ekranda etiket kenardan taşmaz");
+ok(S.includes('["DOCO","Do&Co Aktiengesellschaft"]') && !S.includes("\\u0026"), "Do&Co Aktiengesellschaft adı düz yazılır (ekranda kaçış kodu görünmez, kullanıcı 2026-12-10)");
 console.log(fail ? `✗ ${fail} hata` : "✓ ölçüm aracı testleri geçti"); process.exit(fail ? 1 : 0);
