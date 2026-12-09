@@ -425,6 +425,11 @@ function setupPauses(trades, today = new Date().toISOString().slice(0, 10), pos 
   }
   return out;
 }
+// 🧊 EAGLE TRADER KİLİDİ (2026-12-10, kullanıcı "görünür yap"): savunmada yalnız dip açılır; dip soğumadaysa hiç giriş olmaz → sitede neden + bitiş tarihi. Yalnız bilgi, karar değişmez.
+export function kilitOzet(st, today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)) {
+  const dur = Object.entries(setupPauses(st?.trades || [], today)).map(([k, v]) => ({ k, bitis: new Date(Date.parse(today) + v.daysLeft * 864e5).toISOString().slice(0, 10) }));
+  return { def: !!st?.savunma, dur, tam: !!st?.savunma && dur.some(x => x.k === "dip") };
+}
 function disabledSetups(trades, today, pos = null) {
   return new Set(Object.keys(setupPauses(trades, today, pos)));
 }
@@ -1027,11 +1032,13 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     const cur = scanMap[s]?.price ?? (_test ? null : await currentPrice(s, scanMap).catch(() => null));
     if (cur != null && cur <= p.lim) { fills.push({ ...p.sig, price: p.lim, _fill: 1 }); delete st.pend[s]; }
   }  // ampirik: son 10'u net-zararlı kurulumu 30 gün durdur (soğuma)
-  let candidates = signals.filter(s => s.signal === "AL" && !st.pos[s.sym] && !disabled.has(setupOf(s)) && !s.blackout && !s.weakFund);
+  let candidates = signals.filter(s => s.signal === "AL" && !st.pos[s.sym] && !s.blackout && !s.weakFund);
   /* 📒 ATLANAN SİNYAL KARNESİ (4a, 2026-12-08, Tendler/ABD S4): süzgecin elediği AL adayı günde bir kez kaydedilir (giriş, 2 ATR stop, 2R hedef) → tools/karne.mjs 10 gün sonrasını ölçer: hangi süzgeç fırsat kaçırıyor. Karar etkisiz. */
   const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
       for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2) }); }
       st.atla = st.atla.slice(-400); } candidates = candidates.filter(f); };
+  _atla("soğuma", s => !disabled.has(setupOf(s)));   /* 🧊 2026-12-10 kullanıcı "görünür yap": soğumadaki kurulumun adayı eskisi gibi elenir, artık atlanan kaydına da girer */
+  st.savunma = defensive;   /* site: kilit satırı (kilitOzet) */
   if (cfg.avoidWeak && mkt.short?.weakSet) candidates = candidates.filter(s => !mkt.short.weakSet.has(s.sym));   // gün ≤−%4: kısa vadede zayıflık sürüyor
   if (defensive) _atla("rejim", cfg.bearMode === "none" ? () => false : cfg.bearMode === "leader" ? s => s.leader : s => s.dip);   // düşüş/zayıf-genişlik → SADECE dip
   // 🏷 GÖLGE ETİKET + CANLI KAPI (bot/etiket.mjs): etiket her adaya yazılır; yalnız karnede KANITLANAN kural davranışı değiştirir (olumsuz → girilmez, olumlu → +10 sıra puanı)
@@ -2444,7 +2451,7 @@ async function main() {
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow) },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
-        trader: st ? { closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
+        trader: st ? { closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
     } catch (e) { console.error("Site verisi:", e.message); }
 
     // 2) AI TRADER durumu (saatlik): yeni pozisyon?, açık pozisyonlar + açılıştan beri K/Z

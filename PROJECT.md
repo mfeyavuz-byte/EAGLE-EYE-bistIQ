@@ -1498,3 +1498,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-08: MCP ısınma · bot/kapi.mjs + deney kapı satırı · site d.msg (5 mesaj)
 
 - 2026-12-08: Telegram onayının bilgisayar tarafı (tools/istek.mjs onay-tg) veri tazeleme hassas sözü bekliyor
+
+- 2026-12-10: Eagle Trader 23 Kasım'dan beri kilitli: savunma yalnız dip + dip soğumada (23 Aralık'a kadar); ölçüm kuralı değiştirmeyi desteklemedi
