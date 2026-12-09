@@ -1510,3 +1510,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-10: kullanıcı 2026-12-10 'evet yalnız acil + akşam özeti yap'
 
 - 2026-12-10: kullanıcı hassas onayı 2026-12-10; bugünün saatleri canlı 5 dk mumlarından eklenir
+
+- 2026-12-10: ABD S3; bilgi, kararı değiştirmez

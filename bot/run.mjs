@@ -833,6 +833,12 @@ async function histSave() {
 }
 
 // ---------- Performans analitiği (beklenti / drawdown / Sharpe) ----------
+/* 🎯 GÜVEN KALİBRASYONU (2026-12-10, ABD S3; kullanıcı "bunları da yap"): puan dilimi → gerçekleşen isabet (R > 0 oranı) ve ortalama R.
+   Bilgi satırı, kararı değiştirmez. 20 sonuç birikmeden gösterilmez (null). Dilimler: <70 · 70–85 · ≥85. */
+export function kalibre(L, puan, R) { const A = (L || []).filter(x => puan(x) > 0 && Number.isFinite(R(x))); if (A.length < 20) return null;
+  return { n: A.length, d: [[0, 70, "<70"], [70, 85, "70–85"], [85, 999, "≥85"]].map(([a, b, ad]) => { const X = A.filter(x => puan(x) >= a && puan(x) < b);
+    return { ad, n: X.length, w: X.length ? Math.round(X.filter(x => R(x) > 0).length / X.length * 100) : 0, r: X.length ? +(X.reduce((p, x) => p + R(x), 0) / X.length).toFixed(2) : 0 }; }).filter(x => x.n) }; }
+export const kalSatir = (ad, k) => k ? `🎯 Puan → gerçek isabet · ${ad} (${k.n} sonuç): ` + k.d.map(x => `${x.ad} %${x.w} · ${x.r >= 0 ? "+" : ""}${x.r.toFixed(2)}R (${x.n})`).join(" · ") : "";
 function perfStats(st) {
   const cl = mergeTrades(st.trades || [], st.pos || {}), n = cl.length;   // 2026-12-06: pozisyon bazlı (yarım kâr satışı + kalanı TEK işlem)
   const wins = cl.filter(t => (t.pnl || 0) > 0), losses = cl.filter(t => (t.pnl || 0) <= 0);
@@ -853,7 +859,7 @@ function perfStats(st) {
   const rf = CASH_RATE / 252, dn = rets.filter(r => r < rf), dsd = dn.length ? Math.sqrt(dn.reduce((a, r) => a + (r - rf) ** 2, 0) / rets.length) : 0;
   const sharpeX = sd > 0 ? (mean - rf) / sd * Math.sqrt(252) : 0, sortino = dsd > 0 ? (mean - rf) / dsd * Math.sqrt(252) : 0;
   const gun = st.startDate ? (Date.now() - Date.parse(st.startDate)) / 864e5 : null, faizUstu = gun && st.start > 0 && eq.length ? ((eq.at(-1) / st.start - 1) - (Math.pow(1 + CASH_RATE, gun / 365) - 1)) * 100 : null;
-  const kal = [[0, 70, "<70"], [70, 85, "70–85"], [85, 999, "≥85"]].map(([a, b, ad]) => { const L = cl.filter(t => !t.fut && t.feat?.conf != null && t.feat.conf >= a && t.feat.conf < b); return { ad, n: L.length, w: L.filter(t => t.pnl > 0).length, r: L.length ? L.reduce((x, t) => x + rOfT(t), 0) / L.length : 0 }; });
+  const kal = kalibre(cl.filter(t => !t.fut), t => t.feat?.conf, rOfT);
   return { n, winR, avgW, avgL, expc, pf, maxDD, sharpe, sharpeX, sortino, faizUstu, kal };
 }
 // 🆚 ENDEKS KIYASI (2026-11-29): sanal trader başlangıçtan beri getirisi vs XU100 aynı dönem → fark (puan). Bot endeksi geçiyor mu?
@@ -867,7 +873,7 @@ function benchLine(st) {
   const b = benchObj(st); if (!b) return "";
   return `🆚 ENDEKS KIYASI (${b.s}'ten beri): sanal trader ${pct(b.p)} · XU100 ${pct(b.x)} → fark ${b.a >= 0 ? "+" : ""}${b.a.toFixed(1)} puan ${b.a >= 0 ? "(endeksi geçiyor ✅)" : "(endeksin gerisinde ⚠)"}`;
 }
-function perfReport(st) {
+function perfReport(st, b = null) {
   const p = perfStats(st);
   let m = `📊 PERFORMANS\n${fmtTime()}\n`;
   m += `\n📈 İşlem: ${p.n} · İsabet: %${p.winR.toFixed(0)}`;
@@ -875,7 +881,8 @@ function perfReport(st) {
   m += `\n📊 Ort. kazanç: +${Math.round(p.avgW)}₺ · ort. kayıp: ${Math.round(p.avgL)}₺`;
   m += `\n📉 Max drawdown: %${p.maxDD.toFixed(1)} · Sharpe (faiz üstü): ${p.sharpeX.toFixed(2)} · Sortino: ${p.sortino.toFixed(2)}`;
   if (p.faizUstu != null) m += `\n🏦 Faiz üstü getiri: ${p.faizUstu >= 0 ? "+" : ""}${p.faizUstu.toFixed(1)} puan (nakit %${CASH_RATE * 100}/yıl bileşik)`;
-  if (p.kal.some(k => k.n)) m += "\n🎯 Güven → gerçek: " + p.kal.filter(k => k.n).map(k => `${k.ad} ${k.w}/${k.n} · ${k.r >= 0 ? "+" : ""}${k.r.toFixed(2)}R`).join(" · ");
+  if (p.kal) m += "\n" + kalSatir("Eagle Trader", p.kal);
+  { const k = b ? karneStats(b).kal : null; if (k) m += "\n" + kalSatir("Yeni AL fikirleri, 90 gün", k); }
   const ss = setupStats(st.trades);
   if (Object.keys(ss).length) m += "\n🧪 Kurulum: " + Object.entries(ss).map(([k, v]) => `${k} ${v.w}/${v.n} (${v.pnl >= 0 ? "+" : ""}${Math.round(v.pnl)}₺)`).join(" · ");
   if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (%${CASH_RATE * 100}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
@@ -1252,7 +1259,7 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/start") {
       await sendTG(buildStatus(st) + "\n\n" + HELP); replied++; await sleep(300);
     } else if (txt === "/performans" || txt === "/perf") {
-      await sendTG(perfReport(st)); replied++; await sleep(300);
+      await sendTG(perfReport(st, await ideasLoad().catch(() => null))); replied++; await sleep(300);
     } else if (txt === "/aitest") {
       await sendTG("🔧 AI anahtarları test ediliyor…");
       const d = await llmDiag();
@@ -2014,7 +2021,7 @@ async function runSummaryMode() {
   try {
     const b = await ideasEval();
     if (b) {
-      karne = karneText(b, 30); _site.karneP = karneStats(b);
+      karne = karneText(b, 30); _site.karneP = { ...karneStats(b), kalT: (() => { try { return perfStats(st).kal; } catch { return null; } })() };
       st.muted = muteCalc(b); setMuted(st); const mt = mutedText(st.muted); if (mt) karne += "\n" + mt;
       const old = st.alertMinConf || 65, nw = tuneMinConf(b, old);
       if (nw !== old) { st.alertMinConf = nw; karne += `\n🎚 Yeni AL bildirimi eşiği: puan ≥${nw} (karne: puan ${old} eşiğinde ortalama R ≤ 0; yalnız sıkılaşır)`; }
@@ -2105,7 +2112,7 @@ function karneStats(b, days = 90) {
     w: Math.round(a.filter(x => x.R > 0).length / a.length * 100), r: +(a.reduce((p, x) => p + x.R, 0) / a.length).toFixed(2), sum: +a.reduce((p, x) => p + x.R, 0).toFixed(1) })).sort((p, q) => q.c - p.c);
   let cum = 0; const curve = []; for (const x of c) { cum += x.R; const last = curve.at(-1); if (last && last.d === x.cd) last.v = +cum.toFixed(2); else curve.push({ d: x.cd, v: +cum.toFixed(2) }); }
   return { days, n: c.length, open: (b?.open || []).length, r: c.length ? +(c.reduce((p, x) => p + x.R, 0) / c.length).toFixed(2) : null, w: c.length ? Math.round(c.filter(x => x.R > 0).length / c.length * 100) : null,
-    src, curve, last: c.slice(-15).reverse().map(x => ({ sym: x.sym, k: SRC_TR(srcKey(x)), d: x.d, cd: x.cd, e: x.e, r: x.r, R: x.R })) };
+    src, curve, kal: kalibre(c.filter(x => x.k === "AL"), x => x.conf, x => x.R), last: c.slice(-15).reverse().map(x => ({ sym: x.sym, k: SRC_TR(srcKey(x)), d: x.d, cd: x.cd, e: x.e, r: x.r, R: x.R })) };
 }
 // 🔇 KARNEYE GÖRE OTOMATİK SUSTURMA (2026-11-28): son 90 günde ≥20 sonuçlanmış fikri olan kaynağın ortalama R'si ≤ 0 ise kaynak
 // mesajlardan / listelerden / "en iyi" sıralamadan çıkar. Fikirleri GÖLGEDE kaydedilmeye devam eder → ort. R > 0'a dönerse kendiliğinden açılır.
