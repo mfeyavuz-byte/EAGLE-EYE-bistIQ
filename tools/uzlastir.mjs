@@ -6,10 +6,12 @@
 //           sonra node tools/uzlastir.mjs --sim=/tmp/sim.json [--dosya=feybot_paper.json] [--tol=2]
 import { readFileSync } from "node:fs";
 import { mergeTrades, posStats } from "../bot/atif.mjs";
+import { unseal, isSealed } from "../bot/seal.mjs";   // 🔒 yayın şifresi (yerel PANEL_KEY)
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
 const SIM = JSON.parse(readFileSync(arg("sim"), "utf8")), TOL = +(arg("tol") || 2);
-const live = arg("dosya") ? JSON.parse(readFileSync(arg("dosya"), "utf8")) : await (await fetch(G + "feybot_paper.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json();
+const live0 = arg("dosya") ? JSON.parse(readFileSync(arg("dosya"), "utf8")) : await (await fetch(G + "feybot_paper.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json(), live = unseal(live0);
+if (!live) { console.log(isSealed(live0) ? "🔒 Kağıt hesap şifreli: yerelde PANEL_KEY ortam değişkeni gerekli" : "❌ kağıt hesap okunamadı"); process.exit(1); }
 const from = SIM.from, to = SIM.to, inR = m => m.open >= from && m.open <= to;
 const L = mergeTrades(live.trades, live.pos).filter(m => !m.fut && inR(m)), S = mergeTrades(SIM.trades, SIM.pos).filter(m => !m.fut && inR(m));
 const dd = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5, used = new Set(), pairs = [], onlyL = [];

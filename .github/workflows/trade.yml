@@ -50,6 +50,7 @@ jobs:
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}            # 🔒 yayın şifresi (secret yoksa boş → düz yayın, bugünkü gibi)
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
           EAGLE_CACHE_DIR: /tmp/eagle_cache   # hızlı tarama: 2 yıllık günlük geçmiş günde 1 kez, sonra yalnız son günler

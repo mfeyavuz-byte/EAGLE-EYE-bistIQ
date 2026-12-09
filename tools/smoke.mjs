@@ -1,6 +1,9 @@
 // UYGULAMA DUMAN TESTİ: standalone/index.html'i jsdom'da (gerçek CDN kütüphaneleri + gerçek gist verisi) açar;
 // kök arayüz çizildi mi, yakalanmamış hata var mı, veri yardımcıları çalışıyor mu bakar. Kullanım: JSDOM_DIR=<jsdom kurulu klasör> node tools/smoke.mjs
 import { readFileSync } from "node:fs";
+import { pbkdf2Sync } from "node:crypto";
+/* 🔒 yayın şifresi açıksa (CI: secrets.PANEL_KEY) uygulama/site anahtarı jsdom'a verilir; WebCrypto + gzip açıcı Node'dan */
+const _pk = w => { if (!process.env.PANEL_KEY) return; w.localStorage.setItem("pk", pbkdf2Sync(process.env.PANEL_KEY, "eagle-eye-bistiq/panel/v1", 310000, 32, "sha256").toString("base64")); try { Object.defineProperty(w, "crypto", { value: globalThis.crypto, configurable: true }); } catch {} w.DecompressionStream = DecompressionStream; w.Response = Response; w.Blob = Blob; w.TextEncoder = TextEncoder; };
 const _ann = m => console.log("::error::" + String(m).replace(/\n/g, " | ").slice(0, 900));   // GitHub hata notu (kayıtlar girişsiz görünmüyor)
 process.on("uncaughtException", e => { _ann("yakalanmamış: " + (e?.stack || e)); process.exit(1); }); process.on("unhandledRejection", e => { _ann("yakalanmamış söz: " + (e?.stack || e)); process.exit(1); });
 import { createRequire } from "node:module";
@@ -15,7 +18,7 @@ const _cm = () => { const st = new Map([["inbox.json", JSON.stringify([{ id: "k1
 const dom = new JSDOM(html, { runScripts: "dangerously", resources, pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", virtualConsole: vc,
   beforeParse(w) {
     w.fetch = (u, o) => fetch(u, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined });   // jsdom AbortSignal ≠ Node AbortSignal   // Node 20 fetch "cache" seçeneğini desteklemiyor (GitHub'da sürüm testi bu yüzden düşüyordu) w.AbortSignal = AbortSignal; w.AbortController = AbortController;
-    w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+    _pk(w); w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: (t, k) => k === "measureText" ? () => ({ width: 10 }) : k === "canvas" ? {} : () => {} });
     Object.defineProperty(w.navigator, "serviceWorker", { value: { register: async () => ({}), ready: Promise.resolve({ pushManager: { getSubscription: async () => null }, showNotification: async () => {} }), addEventListener() {} } });
@@ -101,7 +104,7 @@ if (_probe !== 200) console.log(`⚠ site testleri atlandı: veri ucu HTTP ${_pr
 else { const bh = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   const sErr = [], svc = new VirtualConsole(); svc.on("jsdomError", e => { const m = String(e?.message || e).slice(0, 160); sErr.push(m); if (!/Could not load|Not implemented|navigation|Could not parse CSS/i.test(m)) errs.push("site: " + m); }); svc.on("error", (...a) => sErr.push(a.map(String).join(" ").slice(0, 160)));
   const bd = new JSDOM(bh, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html", virtualConsole: svc,
-    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; } });
+    beforeParse(b) { b.fetch = (u, o) => fetch(new URL(u, "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/bot.html").href, o && { ...o, cache: undefined, signal: o.signal instanceof AbortSignal ? o.signal : undefined }); b.localStorage.setItem("feybot_favs", '["THYAO","ASELS"]'); b.caches = _cm(); b.Response = Response; _pk(b); } });
   const bw = bd.window; let rows = []; for (let i = 0; i < 20 && rows.length < 3; i++) { await sleep(700); rows = [...bw.document.querySelectorAll("#out .row")]; }
   chk.push([rows.length >= 3, `site: fikir satırları çizildi (${rows.length})` + (rows.length >= 3 ? "" : ` — meta: [${bw.document.getElementById("meta")?.textContent.slice(0, 80)}] · hatalar: ${sErr.slice(0, 3).join(" | ") || "yok"} · Node ${process.version}`)]);
   const fv = [...bw.document.querySelectorAll("#out .sym")].filter(e => ["THYAO", "ASELS"].includes(e.textContent.trim().replace(/^\d+\.\s*/, "")));

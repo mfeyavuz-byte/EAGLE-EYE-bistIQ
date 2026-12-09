@@ -37,6 +37,7 @@ jobs:
           TG_CHAT: ${{ secrets.TG_CHAT }}
           GH_GIST_TOKEN: ${{ secrets.GH_GIST_TOKEN }}
           GIST_ID: ${{ secrets.GIST_ID }}
+          PANEL_KEY: ${{ secrets.PANEL_KEY }}            # 🔒 yayın şifresi (secret yoksa düz)
         run: |
           set +e
           OUT=$(node bot/backtest.mjs 2>&1)

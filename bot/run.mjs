@@ -31,6 +31,7 @@ import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
 import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
+import { sealFiles, unseal, isSealed } from "./seal.mjs";   // 🔒 yayın şifresi (PANEL_KEY yoksa düz)
 import { mergeTrades, riskMultR, posStats, bayrakKarne, kaymaKarne, rOf as rOfT } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı
 import BAYR from "./bayraklar.json" with { type: "json" };
 import ACO from "./acilis-olc.json" with { type: "json" };   // 🌅 açılış yönü ölçümü (acilis-olc.mjs)   // canliya-al: onaylı bayraklar
@@ -321,7 +322,10 @@ async function gistGet(file, fallback) {
     // 2026-11-29 KRİTİK: GitHub gist yanıtında toplam ~1 MB'tan sonraki dosyaların içeriği BOŞ gelir (truncated:true) → eskiden "dosya yok" sayılıyordu
     // (site verisi sıfırlanıyordu; durum dosyası boş okunsa AI TRADER sıfırlanabilirdi). Artık tam içerik raw_url'den; alınamazsa READ_FAILED.
     if (fo.truncated || !c) { try { const rr = await fetch(fo.raw_url, { headers: { Authorization: "Bearer " + GIST_TOKEN }, signal: AbortSignal.timeout(20000) }); if (!rr.ok) throw new Error("raw " + rr.status); c = await rr.text(); } catch (e) { console.error(`[Gist] ${file} tam içerik alınamadı: ${e.message}`); return READ_FAILED; } }
-    return c ? JSON.parse(c) : fallback;
+    if (!c) return fallback; const o = JSON.parse(c);
+    /* 🔒 2026-12-10 yayın şifresi: şifreli dosya PANEL_KEY ile çözülür; çözülemezse (anahtar yok/yanlış) okunamadı sayılır → durum ASLA boş sanılmaz */
+    if (isSealed(o)) { const u = unseal(o); if (u == null) { gistErr = gistErr || -2; console.error("[Gist] " + file + " şifreli ve çözülemedi (PANEL_KEY yok ya da yanlış): okunamadı sayılır"); return READ_FAILED; } return u; }
+    return o;
   } catch (e) { gistErr = gistErr || -1; console.error("[Gist] okuma hatası:", e.message); return READ_FAILED; }   // durum bilinmiyor
 }
 async function gistPut(files) {
@@ -330,7 +334,7 @@ async function gistPut(files) {
     const r = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
       method: "PATCH",
       headers: { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json" },
-      body: JSON.stringify({ files }),
+      body: JSON.stringify({ files: sealFiles(files) }),   /* 🔒 PANEL_KEY varsa kağıt hesap + site dosyası şifreli (bot/seal.mjs) */
       signal: AbortSignal.timeout(20000),
     });
     if (!r.ok) { gistErr = r.status; console.error(`[Gist] yazılamadı: HTTP ${r.status}`); }

@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>EAGLE SİNYALLERİ</title>
@@ -240,16 +241,30 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   if(b.dataset.x){var el=$(b.dataset.x);el.hidden=!el.hidden;b.textContent=el.hidden?"Tümünü göster":"Daha az göster"}
   if(b.dataset.tab){showTab(b.dataset.tab);try{localStorage.setItem("bot_tab",b.dataset.tab)}catch(_){}}
 });
+/* 🔒 YAYIN ŞİFRESİ (2026-12-10, ABD paneliyle aynı biçim; bot/seal.mjs): bot PANEL_KEY ile şifrelediyse ({"enc":1,…}) anahtar BİR KEZ sorulur; yalnız türetilmiş anahtar bu cihazda (localStorage "pk").
+   Biçim: JSON → gzip → AES-256-GCM; anahtar PBKDF2-SHA256(anahtar, "eagle-eye-bistiq/panel/v1", 310000 tur). Şifre yoksa veri olduğu gibi geçer. */
+var _SK={SALT:"eagle-eye-bistiq/panel/v1",ITER:310000},_DK=null,_LK=!1;
+function _b64d(x){return Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})}
+async function _dkey(){if(_DK)return _DK;var r=null;try{r=localStorage.getItem("pk")}catch(e){}if(!r)return null;try{_DK=await crypto.subtle.importKey("raw",_b64d(r),"AES-GCM",!1,["decrypt"])}catch(e){_DK=null}return _DK}
+function _lockShow(bad){var L=document.getElementById("pklock");if(!L){L=document.createElement("form");L.id="pklock";L.setAttribute("style","position:fixed;inset:0;z-index:99999;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;font-family:'Mona Sans',system-ui,sans-serif;color:#231F20");
+  L.innerHTML='<b style="font-size:18px">🔒 Veri şifreli</b><div style="font-size:13px;color:#6B6768;text-align:center;max-width:320px">Yayın anahtarını bir kez gir (GitHub secret PANEL_KEY). Bu cihazda saklanır.</div><input id="pkin" type="password" autocomplete="current-password" style="font-size:16px;padding:10px 12px;border:1px solid #E2E2E2;border-radius:8px;width:min(320px,90vw)"><button style="background:#9BCD9D;border:none;border-radius:8px;padding:9px 18px;font-size:14px;font-weight:700;color:#231F20;cursor:pointer">Aç</button><div id="pker" style="font-size:12px;color:#D54D4D"></div>';
+  (document.body||document.documentElement).appendChild(L);
+  L.onsubmit=async function(e){e.preventDefault();var p=L.querySelector("#pkin").value,er=L.querySelector("#pker"),bt=L.querySelector("button");if(p.length<8){er.textContent="En az 8 karakter.";return}bt.textContent="Açılıyor…";
+    try{var te=new TextEncoder(),bk=await crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",!1,["deriveBits"]),bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:te.encode(_SK.SALT),iterations:_SK.ITER,hash:"SHA-256"},bk,256)),s="";for(var i=0;i<bits.length;i++)s+=String.fromCharCode(bits[i]);localStorage.setItem("pk",btoa(s));location.reload()}catch(x){bt.textContent="Aç";er.textContent="Açılamadı: "+(x&&x.message||x)}}}
+  L.querySelector("#pker").textContent=bad?"Anahtar bu veriyi açmıyor (değişmiş olabilir), yeniden gir.":""}
+async function _openSeal(t){if(!t||typeof t!=="string"||t.slice(0,9)!=='{"enc":1,')return t;var o;try{o=JSON.parse(t)}catch(e){return t}if(!o||o.enc!==1||!o.ct)return t;
+  var k=await _dkey();if(!k){_lockShow(!1);return null}
+  try{var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:_b64d(o.iv)},k,_b64d(o.ct));return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}catch(e){try{localStorage.removeItem("pk")}catch(_){}_DK=null;_lockShow(!0);return null}}
 var LASTTX="";
 async function load(){
   
   try{
-    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){if(tx===LASTTX){liveMark();return}LASTTX=tx;var d0=JSON.parse(tx);try{var bt=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_backtest.json?t="+Math.floor(Date.now()/6e4));if(bt.ok){var bx=await bt.text();if(bx&&bx[0]==="{")d0.bt=JSON.parse(bx)}}catch(e){}render(d0);liveMark();try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
+    try{var rr=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_signals.json?t="+Math.floor(Date.now()/6e4));if(rr.ok){var tx=await rr.text();if(tx&&tx[0]==="{"){if(tx===LASTTX){liveMark();return}LASTTX=tx;tx=await _openSeal(tx);if(!tx)return;var d0=JSON.parse(tx);try{var bt=await fetch("https://gist.githubusercontent.com/mfeyavuz-byte/"+GIST+"/raw/eagle_backtest.json?t="+Math.floor(Date.now()/6e4));if(bt.ok){var bx=await bt.text();if(bx&&bx[0]==="{")d0.bt=JSON.parse(bx)}}catch(e){}render(d0);liveMark();try{localStorage.setItem("bot_page_cache",tx)}catch(e){}return}}}catch(e){}   /* sınırsız doğrudan adres (API saatte 60 okuma sınırı) */
     var r=await fetch("https://api.github.com/gists/"+GIST,{cache:"no-store"});
     if(!r.ok)throw new Error("GitHub HTTP "+r.status+(r.status===403?" (saatlik okuma sınırı; biraz sonra dene)":""));
     var g=await r.json(),f=g.files&&g.files["eagle_signals.json"];
     if(!f)throw new Error("Bot henüz site verisi yazmadı (ilk taramadan sonra görünür).");
-    var c=f.truncated?await (await fetch(f.raw_url,{cache:"no-store"})).text():f.content;
+    var c=f.truncated?await (await fetch(f.raw_url,{cache:"no-store"})).text():f.content;c=await _openSeal(c);if(!c)return;
     var d=JSON.parse(c);render(d);liveMark();try{localStorage.setItem("bot_page_cache",c)}catch(e){}
   }catch(e){
     var cc=null;try{cc=localStorage.getItem("bot_page_cache")}catch(_){}
@@ -289,7 +304,7 @@ document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb"
   var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
 document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
 /* 🔄 2026-12-06: push sonrası site açılınca / öne gelince en son sürüm: yayındaki sw.js sürümü bu sayfanınkinden farklıysa ?v=yeni ile (CDN önbelleğini aşarak) bir kez yenilenir */
-var SITEV='feysbot-v202';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
+var SITEV='feysbot-v203';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
 })();
 </script>
 </body>

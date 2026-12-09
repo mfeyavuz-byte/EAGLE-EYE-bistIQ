@@ -3,11 +3,13 @@
 // Kullanım: node tools/karne.mjs [--dosya=feybot_paper.json] [--json]
 import { readFileSync } from "node:fs";
 import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne, kaymaKarne, rOf } from "../bot/atif.mjs";
+import { unseal, isSealed } from "../bot/seal.mjs";   // 🔒 yayın şifresi (yerel PANEL_KEY)
 import BAYR from "../bot/bayraklar.json" with { type: "json" };
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("=");
 const F = arg("dosya");
-const st = F ? JSON.parse(readFileSync(F, "utf8")) : await (await fetch(G + "feybot_paper.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json();
+const st0 = F ? JSON.parse(readFileSync(F, "utf8")) : await (await fetch(G + "feybot_paper.json?t=" + Date.now(), { signal: AbortSignal.timeout(20000) })).json(), st = unseal(st0);
+if (!st) { console.log(isSealed(st0) ? "🔒 Kağıt hesap şifreli: yerelde PANEL_KEY ortam değişkeni gerekli (export PANEL_KEY=…)" : "❌ kağıt hesap okunamadı"); process.exit(1); }
 const tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺", f2 = n => (n >= 0 ? "+" : "") + n.toFixed(2);
 const M = mergeTrades(st.trades || [], st.pos || {}), P = posStats(M), K = setupKarne(M), X = exitKarne(M), Hd = hurdle(M), FT = featKarne(M);
 const posVal = Object.values(st.pos || {}).reduce((a, p) => a + p.lot * (p.last || p.entry), 0), eq = st.cash + posVal;

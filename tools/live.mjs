@@ -2,11 +2,14 @@
 // Kullanım: node tools/live.mjs
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { unseal, isSealed } from "../bot/seal.mjs";   // 🔒 yayın şifresi: yerelde PANEL_KEY varsa çözülür, yoksa düz durum dosyası
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/", PG = "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/", REPO = "mfeyavuz-byte/EAGLE-EYE-bistIQ";
 const get = (u, txt) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { signal: AbortSignal.timeout(8e3) }).then(r => r.ok ? (txt ? r.text() : r.json()) : null).catch(() => null);
 const age = ts => { if (!ts) return "?"; const m = Math.round((Date.now() - (ts < 1e12 ? ts * 1e3 : ts)) / 6e4); return m < 120 ? m + " dk" : Math.round(m / 60) + " sa"; };
 const cv = s => (String(s || "").match(/CACHE\s*=\s*['"]([^'"]+)/) || [])[1] || "?";
-const [sig, pap, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "feybot_paper.json", "eagle_fund.json", "eagle_mcp.json", "eagle_backtest.json"].map(f => get(G + f)).concat(get(PG + "sw.js", 1)));
+const [sig0, pap0, fund, mcp, bt, sw] = await Promise.all(["eagle_signals.json", "feybot_paper.json", "eagle_fund.json", "eagle_mcp.json", "eagle_backtest.json"].map(f => get(G + f)).concat(get(PG + "sw.js", 1)));
+const _enc = isSealed(sig0) || isSealed(pap0), sig = unseal(sig0) || (isSealed(sig0) ? await get(G + "eagle_status.json") : null), pap = unseal(pap0);
+if (_enc) console.log("🔒 Yayın şifreli" + (unseal(sig0) ? " (yerel PANEL_KEY ile çözüldü)" : ": ayrıntı için yerelde PANEL_KEY ortam değişkeni (yalnız sağlık/sürüm gösteriliyor)"));
 const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u || o.lastRunAt);   // kağıt hesap: lastRunAt
 const hp = sig?.health, pl = sig?.pushLast;
 console.log("BOT   son tarama " + age(hp?.scan) + " · son Telegram komutu " + age(hp?.cmd) + (pl ? " · son bildirim " + age(pl.t) + " (" + (pl.title || "") + ", " + (pl.cihaz ?? pl.ok) + " cihaz" + (pl.err ? ", " + pl.err + " hata" : "") + ")" : ""));
