@@ -1335,6 +1335,27 @@
    "bh": false,
    "iki": null,
    "sonuc": "≈ normal · getiri +38.14% (B +37.78) ✓ · test %40 +10.71% (B +10.42) ✓  | ters · getiri +39.37% (B +39.00) ✓ · test %40 +10.73% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: BMN",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "7d2124e",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 22,
+   "p": 0.85,
+   "yon": -1,
+   "bh": false,
+   "iki": false,
+   "sonuc": "✗ normal · getiri +35.68% (B +37.78) ✗ · test %40 +10.27% (B +10.42) ✗  | ters · getiri +35.06% (B +39.00) ✗ · test %40 +9.38% (B +10.44) ✗ "
   }
  ]
 }

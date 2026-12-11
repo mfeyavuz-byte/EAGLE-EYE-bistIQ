@@ -34,4 +34,5 @@ ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",
   const tabs = (S.match(/TABS=\[(.*?)\],TMAP/) || [])[1] || "", oi = S.indexOf('$("out").innerHTML=out.join'), ki = S.indexOf('add("kaynak"'), ni = S.indexOf('$("nav").innerHTML');
   ok((tabs.match(/\["/g) || []).length === 5 && !/"all"/.test(tabs) && oi > ki && oi < ni && /GRP=\{uzak:\["kacin"/.test(S) && /if\(mc\.ok\|\|an\.length\)add\("mcp"/.test(S) && /var KB=\{z52:"✓"/.test(S),
     "site sadeleştirme: 5 sekme, birleşik bölümler (kaçın, sektörler, takvim, ölçüm), kenar rozeti, MCP kapalıyken gizli, kaynak/ölçümler bölümü çizilir"); }
+ok((A.match(/crosshairMarkerRadius:3,crosshairMarkerBorderWidth:0,/g) || []).length === 2 && !/crosshairMarkerRadius:5/.test(A), "grafik işaretçisi düz nokta (3 px, halkasız)");
 console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);
