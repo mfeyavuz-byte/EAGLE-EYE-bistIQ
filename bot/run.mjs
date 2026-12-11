@@ -284,7 +284,7 @@ async function xu30Watch(st) {
 }
 const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}${hvNote(s)}`; };
 const SHOW = 5;   // mesajda taraf başına en güçlü 5 (tam liste: /tara)
-function buildScanMsg(signals, gErr = 0, newSet = null, full = false) {   // newSet: bugün İLK KEZ AL olanlar → 🆕
+function buildScanMsg(signals, gErr = 0, newSet = null, full = false, gec = []) {   // newSet: bugün İLK KEZ AL olanlar → 🆕
   const _as = s => (s.confidence || 0) + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.ret60 || 0) * 0.3;
   const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1;   // GÜÇLÜ olanlar önce
   const AL = signals.filter(s => s.signal === "AL").sort((a, b) => (gz(a) - gz(b)) || (!!a.secWeak - !!b.secWeak) || _as(b) - _as(a)), SA = signals.filter(s => s.signal === "SAT").sort((a, b) => (gz(a) - gz(b)) || (b.confidence || 0) - (a.confidence || 0));
@@ -293,7 +293,7 @@ function buildScanMsg(signals, gErr = 0, newSet = null, full = false) {   // new
     return `\n\n${title}${arr.length > n ? ` — en güçlü ${n} (toplam ${arr.length})` : ""}:\n` + arr.slice(0, n).map(f).join("\n"); };
   let m = "🦅 EAGLE EYE — HİSSE TARA (motor)\n" + fmtTime();
   if (!signals.length) m += "\n\n⚠ Tarama 0 sinyal döndü — Yahoo/veri kaynağı geçici sorun olabilir.";
-  m += sec(`🟢 AL — ${AL.filter(s => !gz(s)).length} GÜÇLÜ`, AL) + sec(`🔴 SAT — ${SA.filter(s => !gz(s)).length} GÜÇLÜ`, SA);
+  m += sec(`🟢 AL — ${AL.filter(s => !gz(s)).length} GÜÇLÜ`, AL) + (gec.length ? `\n\n⏫ Bugün AL verildi, şimdi listede değil (${gec.length}):\n` + gec.slice(0, full ? 99 : SHOW).map(gecLine).join("\n") : "") + sec(`🔴 SAT — ${SA.filter(s => !gz(s)).length} GÜÇLÜ`, SA);
   if (!full && (AL.length > SHOW || SA.length > SHOW)) m += "\n\nTam liste: /tara";
   if (_staleNote) m += "\n\n" + _staleNote;
   if (_macroNote) m += "\n\n" + _macroNote;
@@ -357,6 +357,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   const ed = enrichData(daily);
   const last = ed[ed.length - 1];
   if (!last) return null;
+  _PX[sym] = last.close;   /* yapışkan AL: süzgece takılan hissenin de son fiyatı */
   let k15; try { const q = M15[sym]; if (q && q.length >= 30) k15 = getSignals(enrichData(q), getHigherTrend(daily), daily)?.final; } catch {}
   /* ORB (2026-12-07, ölçülüyor, karar etkisiz): fiyat açılış aralığının (ilk yarım saat, 10:30 öncesi başlayan mumlar) en yükseğinin üstünde → 1, değil → 0; aralık bitmeden yok · Yahoo saatlik mumu 09:30/10:30 etiketli: 11:00 süzgeci ilk iki saati alıyordu (2026-12-07 fb) */
   let orb, ttm; try { ttm = ttmOf(daily); const q = io.intraToday ? io.intraToday(sym) || [] : (M15[sym] || []).filter(b => istDayOf(b.ts) === istDayOf(Date.now())), o = q.filter(b => { const t = new Date(b.ts + 3 * 3600e3); return t.getUTCHours() * 60 + t.getUTCMinutes() < 630; });
@@ -2254,6 +2255,12 @@ async function siteSave(part) {
   const cur = await gistGet(SITE, {}); if (cur === READ_FAILED || !cur || typeof cur !== "object") return;
   Object.assign(cur, part, { ts: Date.now(), ver: (process.env.GITHUB_SHA || "").slice(0, 7) || cur.ver || null }); if (Object.keys(_siteMsg).length) cur.msg = { ...(cur.msg || {}), ..._siteMsg }; if (_feed.length) { const ids = new Set((cur.feed || []).map(x => x.id)); cur.feed = [...(cur.feed || []), ..._feed.filter(x => !ids.has(x.id))].slice(-80); } await gistPut({ [SITE]: { content: JSON.stringify(cur) } });
 }
+/* ⏫ YAPIŞKAN AL (2026-12-11 kullanıcı "bugün verilen AL kapanışa kadar listede kalır, yalnız etiketi değişir"): sabah AL olup sonra geç giriş (RSI ≥ 63) ya da teyit süzgecine takılan hisse sessizce kaybolmasın · YALNIZ GÖSTERİM: Eagle Trader, Yeni AL bildirimi ve karne değişmez */
+const _PX = {};
+function gecAL(st, signals) { const m = st?.alIlk?.m; if (!m) return []; const A = new Set(signals.filter(s => s.signal === "AL").map(s => s.sym)), S = new Set(signals.filter(s => s.signal === "SAT").map(s => s.sym));
+  return Object.entries(m).filter(([k]) => !A.has(k)).map(([sym, r]) => { const px = _PX[sym] ?? null, ch = px && r.e ? +((px / r.e - 1) * 100).toFixed(1) : null;
+    return { sym, ilk: r.h, e: r.e, px, ch, t: r.t, s: r.s, neden: S.has(sym) ? "şimdi SAT" : ch != null && ch > 0 ? "geç kaldı, kovalama" : "teyit zayıfladı, bekle" }; }).sort((a, b) => (b.ch ?? -99) - (a.ch ?? -99)); }
+const gecLine = g => `⏫ ${g.sym} · AL ${g.ilk} · ${g.e}₺${g.px != null ? ` → ${+g.px.toFixed(2)}₺ (${g.ch >= 0 ? "+" : ""}%${g.ch})` : ""} · ${g.neden}`;
 const siteRow = s => { const l = lv(s); return { sym: s.sym, tier: tierOf(s), e: s.price, t: l.tgt, s: l.stop, conf: s.confidence }; };
 const HELP = "🦾 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem istatistiği\n/endeks — XU100 + XU030 yön ve rejim\n/model — model portföy ve getirisi\n/takip — takip listesi (12 hisse/endeks)\n/ekle SEMBOL FİYAT [LOT] — kendi portföyüne ekle (çıkış uyarıları gelir)\n/cikar SEMBOL [FİYAT] — portföyünden çıkar (sonuç /karnem'e işlenir)\n/viop — XU030 endeks vadeli önerisi + pay vadeli kontratlar\n/vadeli ekle F_THYAO1226 uzun 315 2 — VİOP pozisyonu izle (/vadeli · /vadeli sil KOD)\n/varant ekle KOD DAYANAK alim KULLANIM GG.AA.YYYY ORAN FİYAT — varant izle (/varant · /varant sil KOD)\n/faiz 38 — TL faizi (varant/hesaplayıcı)\n/favoriler … — uygulama favorilerini takip uyarılarına ekle (uygulamadan tek dokunuş)\n/metaller — altın · gümüş · paladyum (motor + haberler)\n/karnem — senin kararların vs bot fikirleri\n/lig — strateji ligi (90 gün gerçek sonuç)\n/haftaozet — haftalık özet + kaynakların kal/kapat kararı\n/portfoyum — portföyünün durumu ve çıkış uyarıları\n/alarm SEMBOL FİYAT — fiyat alarmı (seansta 5 dk; /alarm liste · /alarm sil SEMBOL)\n/bildirim … — telefon bildirimini aç (uygulamada 📬 → Bildirim ayarları) · /bildirim sil — kapat\n/temalar — 18 temanın 1G/1H/1A/3A performansı\n/piyasa — günün hareketlileri + temalar\n/takvim — 30 günlük ekonomi ve bilanço takvimi\n/hisse SEMBOL — herhangi bir hisse için trade önerisi + Borsa MCP kartı (analist, teknik, F/K, bilanço) (örn. /hisse THYAO)\n/tara — tüm AL/SAT listesi (giriş · hedef · stop)\n/karne — gönderilen fikirlerin sonucu (HEDEF/STOP/SÜRE, 7 ve 30 gün)\n/kural — etiket kuralları (canlı / onay bekliyor / ölçülüyor) · /kural KOD ac|kapat (kanıtlanan kural yalnız onayınla açılır)\n/yorum SEMBOL — Grok ile X (Twitter) duyarlılığı\n/aitest — AI anahtar testi\n\nNot: bot seansta 15 dk'da bir çalışır → cevap en geç ~15 dk içinde; seans dışında bir sonraki çalışmada.";
 // 🌅 AÇILIŞ ÖNCESİ RAPOR (2026-12-08, kullanıcı: "yeni bot açılıştan önce rapor iletsin" + "Açılış yönü tahmini ve yeni al'lar gelsin"): işlem günü 09:45 TEK mesaj; tarama/işlem yok.
@@ -2449,6 +2456,8 @@ async function main() {
     /* 2026-12-08 kullanıcı: "Yeni AL" yalnız önceki işlem günü AL OLMAYAN hisse (AL kalan hisse her gün yeniden "yeni" bildiriliyordu: HUNER 1-3-7 Aralık) · ölçüm: tekrar AL kalitesi düşük değil, karar gürültü */
     if (!st.alDay || st.alDay.d !== istDay) { if (st.alDay?.d) st.alPrev = st.alDay.s; st.alDay = { d: istDay, s: [] }; }
     st.alDay.s = [...new Set([...st.alDay.s, ...signals.filter(s => s.signal === "AL").map(s => s.sym)])];
+    if (!st.alIlk || st.alIlk.d !== istDay) st.alIlk = { d: istDay, m: {} };
+    if (isTradingHours()) for (const s of signals.filter(s => s.signal === "AL")) if (!st.alIlk.m[s.sym]) { const l = lv(s); st.alIlk.m[s.sym] = { h: fmtTime().match(/\d{1,2}:\d{2}/)?.[0] || "", e: s.price, t: l.tgt, s: l.stop }; }
     const prevAL = new Set(st.alPrev || []), seen = new Set(st.alSeen.s), fresh = signals.filter(s => s.signal === "AL" && !seen.has(s.sym) && !prevAL.has(s.sym));
     if (fresh.length) {
       newSet = new Set(fresh.map(s => s.sym)); st.alSeen.s.push(...newSet);
@@ -2499,7 +2508,7 @@ async function main() {
   if (doReport) {
     try { if (st && await flushQ(st)) dirty = true; } catch (e) { console.error("Bildirim kuyruğu:", e.message); }   // son 90 dk'nın birikmiş bildirimleri
     // 1) HİSSE TARA — TÜM AL/SAT (en güçlü 15 ayrıntılı + kalanı kısa liste)
-    await sendTG(buildScanMsg(signals, gistErr, newSet)); sent++;
+    await sendTG(buildScanMsg(signals, gistErr, newSet, false, gecAL(st, signals))); sent++;
     // 1b) TAKİP LİSTESİ — kullanıcının hisseleri için ayrı trade önerisi mesajı (her raporda)
     try { await sendTG(await watchMsg(signals, bearRegime, st)); sent++; } catch (e) { console.error("Takip listesi:", e.message); }
     try { if (st && !_staleNote && await myAlerts(st, signals)) dirty = true; } catch (e) { console.error("Portföy uyarısı:", e.message); }
@@ -2509,7 +2518,7 @@ async function main() {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
       await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
-          sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow) },
+          sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), gec: gecAL(st, signals) },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
         trader: st ? { closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
     } catch (e) { console.error("Site verisi:", e.message); }

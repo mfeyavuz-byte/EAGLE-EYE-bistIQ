@@ -1530,3 +1530,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: kapanış noktalarına oturur; başlık tek satır, telefonda grafik kaymaz; mum grafiği ve Eagle Trader grafiği aynı
 
 - 2026-12-11: 5 dk dosyası 35 dk gecikse de 15 dk'ya düşmez; site zaten dakikada bir yeniler
+
+- 2026-12-11: Yalnız gösterim; Eagle Trader, Yeni AL bildirimi ve karne değişmez
