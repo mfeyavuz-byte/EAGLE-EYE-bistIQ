@@ -143,6 +143,10 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["ST", "Supertrend aşağı dönüşü: yeni AL yok + elde tutulandan kapanışta çık (Gemini)", true, { stAvoid: true }],
   ["SKER", "Aday sırası: güven/upside yerine verimlilik oranı (er) + kırılım + RS (Gemini SKOR_ER)", true, { scoreEr: true }],
   ["KP", "Yeni giriş yalnız kapanışta (gün içi giriş yok)", true, { entryClose: true }],
+  ["LG", "Limit giriş: ilk AL fiyatı, ~3 iş günü geçerli (2026-12-11 ABD limitOf)", true, { limitIlk: { atr: 0, gun: 4 } }],
+  ["LGA", "Limit giriş: ilk AL − 0,5 ATR, ~3 iş günü", true, { limitIlk: { atr: 0.5, gun: 4 } }],
+  ["LG1", "Limit giriş: ilk AL fiyatı, yalnız ertesi gün", true, { limitIlk: { atr: 0, gun: 1 } }],
+  ["LG7", "Limit giriş: ilk AL fiyatı, ~5 iş günü", true, { limitIlk: { atr: 0, gun: 7 } }],
   ["ORB", "Gün içi giriş yalnız açılış aralığı (ilk saat) kırılımında", true, { orbReq: true }],
   ["TTM", "Gün içi giriş yalnız TTM sıkışma/çıkışta", true, { ttmReq: true }],
   ["OT", "Gün içi giriş ORB VE TTM", true, { orbReq: true, ttmReq: true }],
@@ -220,7 +224,7 @@ async function simulate(cfg, intraday, mode) {
         const last = k === N - 1;
         const IN = !last && GUNICI ? DD[day].intra?.find(x => x.k === k) : null;   /* gün içi giriş noktası */
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
-        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
+        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
         st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, short: last ? DD[day].short : null });
       }
       st.hourOpens = []; st.hourCloses = [];

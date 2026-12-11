@@ -1532,3 +1532,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: 5 dk dosyası 35 dk gecikse de 15 dk'ya düşmez; site zaten dakikada bir yeniler
 
 - 2026-12-11: Yalnız gösterim; Eagle Trader, Yeni AL bildirimi ve karne değişmez
+
+- 2026-12-11: Karar etkisiz/yalnız ölçüm; canlı işlem kuralı değişmedi

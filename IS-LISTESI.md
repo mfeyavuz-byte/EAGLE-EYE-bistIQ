@@ -216,10 +216,10 @@
 - [x] T7. Masaüstü bildirim: ABD klasörü açılınca ABD'deki yöntemin aynısı
 
 ## 2026-12-11 isteği: yapışkan AL + vur-kaç fikirleri + ABD 1-5
-- [ ] Y1. Gün içi yapışkan AL: bugün verilen AL kapanışa kadar listede kalır, etiket "AL 10:41 · 319,75 → şimdi (+%x) · geç kaldı, kovalama" (alım satım kuralı değişmez)
-- [ ] Y2. Vur-kaç fikirleri: Eagle Trader için gün içi/gece fikirleri bul, gerçek veriyle ölç (plasebo + 3 dönem), sonucu sun
-- [ ] Y3. Limit giriş (ABD limitOf): simülatörde ölç; limit fiyatı seçenekleri (ilk AL fiyatı · ilk AL − ATR payı · süre) → kullanıcı seçer, onayla canlı
-- [ ] Y4. Kural kararlılığı (ABD vkStable): deney sonucu art arda iki ölçümde aynı yönde değilse ⏸, canlıya alma uyarısı
-- [ ] Y5. Endeksin gerisinde etiketi: son 8 haftada sonuçlanan AL'ler XU100 gerisindeyse yeni AL'de "zayıf" bilgisi
-- [ ] Y6. Dağıtım günü rejimi: XU100 satış baskılı gün sayısı, eşik ölçülür (yalnız bilgi, kenar varsa onayla)
-- [ ] Y7. Bildirim teslim karnesi: gönderilen ↔ telefona ulaşan, gecikme, kaçan (uygulama yerelde sayar, gist'e yazmaz)
+- [x] Y1. (7f77929) Gün içi yapışkan AL: bugün verilen AL kapanışa kadar listede kalır, etiket "AL 10:41 · 319,75 → şimdi (+%x) · geç kaldı, kovalama" (alım satım kuralı değişmez)
+- [x] Y2. (boşluk dolumu kenar adayı; ONERILER-VURKAC.md) Vur-kaç fikirleri: Eagle Trader için gün içi/gece fikirleri bul, gerçek veriyle ölç (plasebo + 3 dönem), sonucu sun
+- [x] Y3. (LG/LGA/LG1/LG7 hepsi ✗ tabanı geçmedi, canlı değişmedi) Limit giriş (ABD limitOf): simülatörde ölç; limit fiyatı seçenekleri (ilk AL fiyatı · ilk AL − ATR payı · süre) → kullanıcı seçer, onayla canlı
+- [x] Y4. (kapı #171'den beri vardı; canliya-al şartı + tools/kararlilik.mjs) Kural kararlılığı (ABD vkStable): deney sonucu art arda iki ölçümde aynı yönde değilse ⏸, canlıya alma uyarısı
+- [x] Y5. Endeksin gerisinde etiketi: son 8 haftada sonuçlanan AL'ler XU100 gerisindeyse yeni AL'de "zayıf" bilgisi
+- [x] Y6. (endeks bazlı kenar yok, hisse bazlı alarm kalır) Dağıtım günü rejimi: XU100 satış baskılı gün sayısı, eşik ölçülür (yalnız bilgi, kenar varsa onayla)
+- [x] Y7. Bildirim teslim karnesi: gönderilen ↔ telefona ulaşan, gecikme, kaçan (uygulama yerelde sayar, gist'e yazmaz)
