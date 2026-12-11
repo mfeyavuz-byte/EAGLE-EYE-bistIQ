@@ -54,6 +54,7 @@ ok(durum([{ sonuc: "≈", yon: 1 }, { sonuc: "✓", yon: 1 }]).ok, "kararlılık
 ok(/Kararlılık şartı/.test(readFileSync(new URL("../.claude/skills/canliya-al/SKILL.md", import.meta.url), "utf8")), "kararlılık: canlıya alma becerisi şart koşuyor");
 // ⚡ vur-kaç
 const V = readFileSync(new URL("../tools/vurkac.mjs", import.meta.url), "utf8");
+{ const R = readFileSync(new URL("../ONERILER.md", import.meta.url), "utf8"); ok(/Öneriler · 2026-12-11/.test(R) && (R.match(/\*\*Nasıl:\*\*/g) || []).length >= 5 && !/ — /.test(R), "Öneriler · 2026-12-11: her öneride nasıl ölçülür yazıyor"); }
 ok(/b\.open !== p\.close/.test(V) && /dr < 9\.5/.test(V) && /Math\.abs\(x\.r\) <= 20/.test(V) && existsSync(new URL("../ONERILER-VURKAC.md", import.meta.url)), "vur-kaç ölçümü: Yahoo açılış kusuru, tavan kapanış ve aşırı değer elenir; rapor var");
 ok(/\["BD", "Boşluk dolumu:/.test(SIM) && !/bosluk/.test(BAY), "boşluk dolumu canlıda kapalı (yalnız deney BD/BD3/BD5)");
 console.log(fail ? `✗ ${fail} hata` : "✓ limit giriş · kararlılık · vur-kaç · boşluk dolumu testleri geçti");

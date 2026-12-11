@@ -1536,3 +1536,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: Karar etkisiz/yalnız ölçüm; canlı işlem kuralı değişmedi
 
 - 2026-12-11: 1G önceki kapanış, sağlık bilgisi, boşluk ölçümü, dağıtım aracı
+
+- 2026-12-11: öneri listesi
