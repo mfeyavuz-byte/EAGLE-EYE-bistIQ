@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // ✂️ Bölünme düzeltmesi (bot/data.mjs applySplits) · 2026-12-08 CCOLA: Yahoo 11:1 kaydı var, fiyat düzeltilmemiş, kayıt tarihi kırılımdan geç
 import { applySplits } from "./data.mjs";
 let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
@@ -22,4 +23,10 @@ ok(applySplits(W, [ev("2026-09-15", 200, 100)], Dg).length === 0 && W[0].close =
 const W2 = [B("2024-07-15", 860, 880, 850, 874), B("2024-07-22", 875, 895, 76, 77.64), B("2024-07-29", 77.6, 78, 70, 70.4)];
 const Dg2 = [{ ts: D("2024-07-23"), close: 890.5 }, { ts: D("2024-07-24"), close: 80.2 }, { ts: D("2024-07-25"), close: 77.64 }];
 ok(applySplits(W2, [ev("2024-08-13", 1100, 100)], Dg2).length === 1 && Math.abs(W2[0].close - 874 / 11) < 0.01 && W2[1].open < 80 && W2[1].close === 77.64, "haftalık: günlük kırılım (23→24 Temmuz) kanıt → öncesi bölündü, kırılım haftasında yalnız eski fiyat alanları");
+/* ONCSM bedelsiz düzeltmesi (2026-12-11): %1200 bedelsiz (1→13) Yahoo'da kayıtsız → bot/bolunme.json; gerçek günlük kırılım 96,15 → 7,39 */
+{ const BX = JSON.parse((await import("node:fs")).readFileSync(new URL("./bolunme.json", import.meta.url), "utf8")).ONCSM || [];
+  const R = [B("2026-12-04", 91, 92, 88, 91.15), B("2026-12-08", 92.3, 98.45, 90.25, 96.15), B("2026-12-09", 7.28, 7.56, 7.19, 7.39), B("2026-12-10", 7.42, 8.09, 7.24, 7.40)];
+  ok(BX.length === 1 && applySplits(R, BX).length === 1 && Math.abs(R[1].close - 96.15 / 13) < 0.01 && R[2].close === 7.39, "ONCSM bedelsiz düzeltmesi: 1→13, öncesi ÷13, sonrası dokunulmaz"); }
+const RN = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+ok(/_atla\("bozuk seviye", s => !\(s\.price > 0 && \(s\.atr > s\.price \* 0\.3 \|\| \(s\.sl != null && s\.sl <= 0\)/.test(RN) && /s\.target1 > s\.price \* 2\)\)\)/.test(RN), "bozuk seviye kilidi: ATR > %30 fiyat, stop ≤ 0 ya da hedef > 2× giriş → Eagle Trader girmez");
 console.log(f ? `\n✗ ${f} hata` : "\n✓ bölünme testleri geçti"); process.exit(f ? 1 : 0);

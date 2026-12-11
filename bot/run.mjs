@@ -95,8 +95,10 @@ export const tgGider = (text, o = {}) => process.env.TG_HEPSI === "1" || !!o.aks
    ABD panelindeki gibi bot her otomatik bildirimi site verisine (eagle_signals.json → feed, son 80) yazar; uygulama ve site açılınca 📬 kutusu buradan dolar.
    Gist herkese açık → KİŞİSEL olanlar (fiyat alarmı, portföy, karnem, komut yanıtları) GİRMEZ. 90 dk özeti tek tek (qMsg) girer, toplu başlık girmez. */
 const _feed = [], FEED_KISISEL = /^(⚡ ANLIK UYARI|⚠ PORTFÖY UYARISI|🧾 KARNEM|💼|🗂 SON 90 DK)/u;
+/* 📬 2026-12-11: 1500 karakter takip listesini TRMET ortasında kesiyordu (TUPRS/XBANK/YEOTK yoktu) → 4000 (Telegram ~4096), satır sınırında kesilir */
+const _kes = (b, n) => { if (b.length <= n) return b; const i = b.lastIndexOf("\n", n - 2); return b.slice(0, i > n * 0.6 ? i : n - 2) + "\n…"; };
 export function feedTut(text, tag = "bot") { const t = String(text || "").trim(); if (!t || _tgKomut || FEED_KISISEL.test(t)) return _feed;
-  const [title, ...r] = t.split("\n"), body = r.join("\n").trim().slice(0, 1500), ts = Date.now(); let h = 0; for (const ch of title + body.slice(0, 200)) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  const [title, ...r] = t.split("\n"), body = _kes(r.join("\n").trim(), 4000), ts = Date.now(); let h = 0; for (const ch of title + body.slice(0, 200)) h = (h * 31 + ch.charCodeAt(0)) | 0;
   _feed.push({ id: ts.toString(36) + (h >>> 0).toString(36), t: ts, title: title.slice(0, 140), body, tag }); return _feed; }
 async function sendTG(text, o = {}) {
   siteMsgTut(text); feedTut(text);
@@ -1078,7 +1080,10 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
       for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2) }); }
       st.atla = st.atla.slice(-400); } candidates = candidates.filter(f); };
-  _atla("soğuma", s => !disabled.has(setupOf(s)));   /* 🧊 2026-12-10 kullanıcı "görünür yap": soğumadaki kurulumun adayı eskisi gibi elenir, artık atlanan kaydına da girer */
+  _atla("soğuma", s => !disabled.has(setupOf(s)));
+  /* 🧯 BOZUK SEVİYE KİLİDİ (2026-12-11, kullanıcı "ikisini de yap"): Yahoo'da kaydı olmayan bölünme/bedelsiz (ONCSM 1→13) geçmişi bozar → ATR fiyattan büyük, stop eksi, hedef 7 kat çıkıyordu.
+     ATR > fiyatın %30'u, stop ≤ 0 ya da hedef > 2× giriş ise aday atlanır. Strateji değişmez; normal hissede ATR %2–8. */
+  _atla("bozuk seviye", s => !(s.price > 0 && (s.atr > s.price * 0.3 || (s.sl != null && s.sl <= 0) || (s.stopLoss != null && s.stopLoss <= 0) || s.target1 > s.price * 2)));   /* 🧊 2026-12-10 kullanıcı "görünür yap": soğumadaki kurulumun adayı eskisi gibi elenir, artık atlanan kaydına da girer */
   st.savunma = defensive;   /* site: kilit satırı (kilitOzet) */
   if (cfg.avoidWeak && mkt.short?.weakSet) candidates = candidates.filter(s => !mkt.short.weakSet.has(s.sym));   // gün ≤−%4: kısa vadede zayıflık sürüyor
   const _buz = defensive && cfg.buzYok && disabled.has("dip");   /* 🧊 buz tutmasın (2026-12-10 kullanıcı): savunmada dip soğumadaysa dip dışı kurulum girebilir ("leader": yalnız lider); dip soğuması, 2 poz ve yarım risk aynı */

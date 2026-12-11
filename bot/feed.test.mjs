@@ -13,4 +13,9 @@ ok(/cur\.feed = \[\.\.\.\(cur\.feed \|\| \[\]\), \.\.\._feed\.filter\(x => !ids\
 ok(/load=\(\)=>gistRaw\("eagle_signals\.json"\)\.then\(t=>\{try\{return _feedSync\(JSON\.parse\(t\|\|"\{\}"\)\.feed\)/.test(A) && /async function _feedSync\(F\)/.test(A), "uygulama: 📬 açılınca ve dakikada bir akış kutuya eklenir");
 ok(/window\.__inbFeed&&window\.__inbFeed\(d\.feed\)/.test(B) && /window\.__inbFeed=function\(F\)/.test(B), "site: her yüklemede akış kutuya eklenir");
 ok(/read:first/.test(A) && /read:first/.test(B) && /feybot_feed_seen/.test(A) && /feybot_feed_seen/.test(B), "ilk eşleşmede eskiler okunmuş; görülen kimlikler saklanır (silinen geri gelmez)");
-console.log(fail ? `✗ ${fail} hata` : "✓ bildirim akışı testleri geçti"); process.exit(fail ? 1 : 0);
+{ const L = Array.from({ length: 12 }, (_, i) => `⚪ H${i} 10₺ — BEKLE\n   Kısa vade: → belirgin kısa vade sinyali yok\n   alım tetiği 11₺ → hedef 12₺ · stop 9₺ (tetik gelmeden alma) · ana trend düşüş` + (i === 11 ? " YEOTK" : "")).join("\n\n");
+  const F2 = feedTut("🎯 TAKİP LİSTESİ · 13:38\n\n" + L); const x = F2[F2.length - 1];
+  ok(L.length > 1500 && x.body.includes("YEOTK") && x.body.length <= 4000, "akış uzun mesajı kesmez: 12 hisselik takip listesi tam (YEOTK dahil)");
+  const U = feedTut("UZUN\n" + ("satır 1234567890\n").repeat(400)); const y = U[U.length - 1];
+  ok(y.body.length <= 4000 && y.body.endsWith("\n…") && /satır 1234567890\n…$/.test(y.body), "4000 üstü satır sınırında kesilir, … ile biter"); }
+console.log(fail ? `✗ ${fail} hata` : "✓ bildirim akışı testleri geçti · akış uzun mesajı kesmez"); process.exit(fail ? 1 : 0);
