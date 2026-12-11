@@ -573,7 +573,12 @@ async function mcpCacheBuild(st) {
   await run(jobs, 4);
   if (ok < jobs.length * 0.3 && fail.length) { console.log(`MCP önbelleği: ${ok}/${jobs.length} (${mcpHealth.last || "?"}) — 60 sn sonra düşenler bir kez daha`); await sleep(60000); await run(fail.splice(0), 2); }
   if (ok < jobs.length * 0.3) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu (${mcpHealth.last || "?"}), eski önbellek korunuyor.`); return 0; }
-  await gistPut({ "eagle_mcp.json": { content: JSON.stringify({ ts: Date.now(), syms: syms_, c }) } }); console.log(`MCP önbelleği yazıldı: ${ok}/${jobs.length}`); return ok;
+  /* 🧷 SON İYİ VERİ (2026-12-11, kullanıcı "borsa mcp güncelliği ve veri çekilmesini kontrol et"): sunucu yarı yolda 503 verince dosya 39/111 ile baştan yazılıp dünkü
+     hisse kartı verisi (fiyat/teknik/haber/kurumsal) siliniyordu → düşen kalemde son iyi veri 7 güne kadar korunur; kalem başına zaman kt'de (uygulama c'yi aynen okur) */
+  const _now = Date.now(), kt = Object.fromEntries(Object.keys(c).map(k => [k, _now])); let kept = 0;
+  const old = await gistGet("eagle_mcp.json", null).catch(() => null);
+  if (old && old !== READ_FAILED && old.c) for (const [k, v] of Object.entries(old.c)) { const t = old.kt?.[k] || old.ts || 0; if (!(k in c) && _now - t < 7 * 864e5) { c[k] = v; kt[k] = t; kept++; } }
+  await gistPut({ "eagle_mcp.json": { content: JSON.stringify({ ts: _now, syms: syms_, c, kt }) } }); console.log(`MCP önbelleği yazıldı: ${ok}/${jobs.length} taze${kept ? ` · ${kept} kalem son iyi veriyle korundu` : ""}`); return ok;
 }
 
 // ⚡ UYGULAMA HIZI (2026-11-29): HİSSE TARA tarayıcıda 195 hisse × 2 istek (CORS aracıları, 5 sn zaman aşımı) → dakikalar sürüyordu.
