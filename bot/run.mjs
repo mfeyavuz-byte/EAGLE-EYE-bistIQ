@@ -560,7 +560,7 @@ async function scanIndices() {
 // → uygulamanın ENDEKS TARA / Hisse Kartı / sektör ısı haritası çağrılarını bot sunucu tarafında yapar, gist eagle_mcp.json'a yazar; uygulama oradan okur.
 // Anahtar biçimi uygulamadaki _mcpKey ile AYNI olmalı: scan_stocks|ENDEKS|ÖNAYAR|1d · ARAÇ|SEMBOL · get_macro_data|inflation
 const MCP_IDX = ["XU100", "XU030", "XBANK", "XUSIN", "XUMAL", "XUHIZ"], MCP_PRE = ["oversold", "overbought", "bullish_momentum", "bearish_momentum", "supertrend_bullish", "t3_bullish", "high_volume"];
-async function mcpCacheBuild(st) {
+async function mcpCacheBuild(st, eksik = null) {   // eksik: yalnız bu kalemler (gün içi tek tekrar denemesi)
   const jobs = [], c = {}, syms_ = [...new Set([...WATCH.filter(s => !/^X(BANK|U\d{3}|USIN|UMAL|UHIZ)$/.test(s)), ...(st?.lastScan?.al || []), ...(st?.lastScan?.gz || []).map(g => g.sym), ...Object.keys(st?.my || {})])].slice(0, 30);
   for (const ix of MCP_IDX) for (const p of MCP_PRE) jobs.push([`scan_stocks|${ix}|${p}|1d`, "scan_stocks", { index: ix, preset: p, timeframe: "1d" }, r => ({ stocks: mcpRows(r), metadata: r.metadata })]);
   for (const sy of syms_) { jobs.push([`get_quote|${sy}`, "get_quote", { symbol: sy, market: "bist" }]); jobs.push([`get_technical_analysis|${sy}`, "get_technical_analysis", { symbol: sy, market: "bist", include_pivots: true }]);
@@ -570,12 +570,16 @@ async function mcpCacheBuild(st) {
      önce tek ısınma isteği (45 sn); dalga sonrası %30 altındaysa 60 sn bekleyip düşenler BİR kez (2'şerli) · gün sonu mesajı bundan ÖNCE gider, gecikmez · neden günlüğe yazılır */
   await mcpCall("get_quote", { symbol: "THYAO", market: "bist" }, 45000);
   let ok = 0; const fail = [], run = async (L, n) => { for (let i = 0; i < L.length; i += n) await Promise.all(L.slice(i, i + n).map(async J => { const [k, t, a, f] = J, r = await mcpCall(t, a, 25000); if (r && !r.error) { c[k] = f ? f(r) : r; ok++; } else fail.push(J); })); };
+  if (eksik) { const E = new Set(eksik); jobs.splice(0, jobs.length, ...jobs.filter(j => E.has(j[0]))); if (!jobs.length) { if (st) st.mcpPart = null; return 0; } }
+  /* 🔁 EKSİK KALEM TEKRARI (2026-12-11, kullanıcı "Evet, tekrar denesin"): taze < %80 ise eksik kalemler kaydedilir, seans içinde ≥60 dk sonra BİR kez yeniden denenir */
+  const _part = () => { if (!st) return; const eks = jobs.map(j => j[0]).filter(k => !(k in c)); st.mcpPart = eks.length > jobs.length * 0.2 || (eksik && eks.length) ? { d: st.dayKey, t: Date.now(), eksik: eks, tekrar: !!eksik } : null; };
   await run(jobs, 4);
   if (ok < jobs.length * 0.3 && fail.length) { console.log(`MCP önbelleği: ${ok}/${jobs.length} (${mcpHealth.last || "?"}) — 60 sn sonra düşenler bir kez daha`); await sleep(60000); await run(fail.splice(0), 2); }
-  if (ok < jobs.length * 0.3) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu (${mcpHealth.last || "?"}), eski önbellek korunuyor.`); return 0; }
+  if (ok < (eksik ? 1 : jobs.length * 0.3)) _part();
+  if (ok < (eksik ? 1 : jobs.length * 0.3)) { console.log(`⚠ MCP önbelleği: ${ok}/${jobs.length} — sunucu sorunlu (${mcpHealth.last || "?"}), eski önbellek korunuyor.`); return 0; }
   /* 🧷 SON İYİ VERİ (2026-12-11, kullanıcı "borsa mcp güncelliği ve veri çekilmesini kontrol et"): sunucu yarı yolda 503 verince dosya 39/111 ile baştan yazılıp dünkü
      hisse kartı verisi (fiyat/teknik/haber/kurumsal) siliniyordu → düşen kalemde son iyi veri 7 güne kadar korunur; kalem başına zaman kt'de (uygulama c'yi aynen okur) */
-  const _now = Date.now(), kt = Object.fromEntries(Object.keys(c).map(k => [k, _now])); let kept = 0;
+  _part(); const _now = Date.now(), kt = Object.fromEntries(Object.keys(c).map(k => [k, _now])); let kept = 0;
   const old = await gistGet("eagle_mcp.json", null).catch(() => null);
   if (old && old !== READ_FAILED && old.c) for (const [k, v] of Object.entries(old.c)) { const t = old.kt?.[k] || old.ts || 0; if (!(k in c) && _now - t < 7 * 864e5) { c[k] = v; kt[k] = t; kept++; } }
   await gistPut({ "eagle_mcp.json": { content: JSON.stringify({ ts: _now, syms: syms_, c, kt }) } }); console.log(`MCP önbelleği yazıldı: ${ok}/${jobs.length} taze${kept ? ` · ${kept} kalem son iyi veriyle korundu` : ""}`); return ok;
@@ -2577,6 +2581,9 @@ async function main() {
           else console.log("⚠ Endeks taraması boş döndü (MCP) — eski eagle_index.json korunuyor.");
         } catch (e) { console.error("Endeks tarama:", e.message); }
         try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }
+      } else if (st.mcpPart?.d === st.dayKey && !st.mcpPart.tekrar && st.mcpPart.eksik?.length && Date.now() - st.mcpPart.t > 3600e3) {
+        console.log(`MCP önbelleği yarımdı: ${st.mcpPart.eksik.length} eksik kalem bir kez daha deneniyor`); st.mcpPart.tekrar = true;
+        try { await mcpCacheBuild(st, st.mcpPart.eksik); } catch (e) { console.error("MCP önbelleği (tekrar):", e.message); }
       }
       // HABER PUANI ARŞİVİ — günde 1 kayıt (gün içinde son rapor kazanır), son 180 gün. Amaç: ileride "haber puanı kazandırıyor mu"
       // ölçülebilsin (geçmiş haber saklanmıyordu → hiç ölçülemiyordu). Gist okunamazsa YAZILMAZ (mevcut arşiv ezilmesin).

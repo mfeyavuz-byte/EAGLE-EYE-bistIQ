@@ -1524,3 +1524,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: ONCSM %1200 bedelsiz Yahoo'da kayıtsız: bolunme.json + uygulama, yalnız ONCSM geçmişi bir kez yeniden çekilir · kilit: ATR > %30 fiyat, stop ≤ 0, hedef > 2× giriş → aday atlanır · akış gövdesi 1500 → 4000, satır sınırında
 
 - 2026-12-11: borsa.surucu.dev 2026-12-11 HTTP 503 (no available server); dosya 39/111 ile baştan yazılıyordu
+
+- 2026-12-11: taze < %80 → eksikler günün kaydında; günde en çok 1 ek deneme, yalnız eksikler
