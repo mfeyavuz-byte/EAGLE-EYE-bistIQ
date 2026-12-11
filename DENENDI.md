@@ -1,20 +1,19 @@
 # Denendi listesi (otomatik: `node tools/denendi.mjs`, 2026-12-11)
 
-Kaynak: bot/kural-defteri.json (127 kayıt) + bot/bayraklar.json. Elle düzenlenmez.
+Kaynak: bot/kural-defteri.json (128 kayıt) + bot/bayraklar.json. Elle düzenlenmez.
 
 ## Vade özeti
 | Vade | Kenar var | Karışık | Kenar yok | Kenarı olanlar |
 |---|---|---|---|---|
 | Kısa (1–5 gün) | 0 | 0 | 3 | - |
-| Orta (Eagle Trader) | 4 | 10 | 36 | ORB · TTM · OT · BMN |
+| Orta (Eagle Trader) | 4 | 10 | 37 | ORB · TTM · OT · SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok) |
 | Uzun (aylık) | 3 | 0 | 5 | Momentum 12-1 son 10 (kaçın) · 52 hafta zirveye yakın ilk 10 · 52 hafta zirveye yakın son 10 (kaçın) |
 
-## Canlı (5)
+## Canlı (4)
 - **RR3** (`minRR=3`, 2026-12-07): 2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al'
 - **SKER** (`scoreEr=true`, 2026-12-07): 2026-12-07 tools/deney.mjs SKER (RR3 tabanı): ≈ iki yolda getiri ve net ↑, test %40 eşit, olasılık %69/%72. Kullanıcı 2026-12-07: '1 evet'
 - **KP** (`entryClose=true`, 2026-12-08): 2026-12-07 tools/deney.mjs KP (gün içi simülatör, kapalı dönem): iki yolda dört ölçüt ✓, olasılık %98/%100; ORB/TTM/OT de aynı sonuca (gün içi girişi azaltmak). Kullanıcı 2026-12-08: '1-2-3 yap'
 - **S1** (`pivotDiv=true`, 2026-12-08): 2026-12-08 tools/deney.mjs --kok (S1 pivot diverjans motoru, RR3+SKER+KP tabanı): ≈ toplam getiri ve net ↑, test %40 −0,1/−0,2 puan, plasebo 63/46, olasılık %97/%95. Kullanıcı 2026-12-08: 'devamı canlıya al'
-- **BMN** (`bearMode=none`, 2026-12-11): 2026-12-11 tools/deney.mjs BMN: ✓ iki yolda dört ölçüt, BH p=0,01, iki ölçüm aynı yön, kapalı dönem ✓. Düşüş rejiminde 'yalnız dip' kısıtı kalkar; 2 poz ve yarım risk aynı. Kullanıcı 2026-12-11: 'BMN canlıya al'
 
 ## Ölçüldü, sonuç karışık ya da olumlu ama canlı değil (17)
 - **sim: B@kok** · 2026-12-08 · tools/deney.mjs: ≈ normal · getiri +41.80% (B +38.16) ✓ · test %40 +10.42% (B +10.54) ✗ | ters · getiri +38.82% (B +35.25) ✓ · test %40 +10.58% (B +10.80) ✗
@@ -27,7 +26,7 @@ Kaynak: bot/kural-defteri.json (127 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **sim: OT** · 2026-12-07 · tools/deney.mjs: ✓ normal · getiri +36.88% (B +29.75) ✓ · test %40 +11.06% (B +10.81) ✓ | ters · getiri +33.77% (B +26.50) ✓ · test %40 +11.30% (B +10.28) ✓
 - **sim: BDY5** · 2026-12-11 · tools/deney.mjs: ≈ normal · getiri +40.41% (B +37.78) ✓ · test %40 +10.20% (B +10.42) ✗ | ters · getiri +40.91% (B +39.00) ✓ · test %40 +10.21% (B +10.44) ✗
 - **sim: SOG0** · 2026-12-11 · tools/deney.mjs: ≈ normal · getiri +37.92% (B +37.78) ✓ · test %40 +10.54% (B +10.42) ✓ | ters · getiri +39.15% (B +39.00) ✓ · test %40 +10.55% (B +10.44) ✓
-- **sim: BMN** · 2026-12-11 · tools/deney.mjs: ✓ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓ | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓
+- **sim: SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok)** · 2026-12-11 · tools/deney.mjs: ✓ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓ | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓
 - **sim: GG70** · 2026-12-11 · tools/deney.mjs: ≈ normal · getiri +38.36% (B +37.78) ✓ · test %40 +12.29% (B +10.42) ✓ | ters · getiri +39.59% (B +39.00) ✓ · test %40 +12.28% (B +10.44) ✓
 - **Faktör: Momentum 12-1 son 10 (kaçın)** · 2026-12-11 · tools/faktor.mjs: ✓ kenar · Momentum 12-1 · son 10 (kaçın): yıllık %-21.4 (XU100 %+20.7) · XU100'ü geçen ay %30 · 3 dönem ✗✗✗ · plasebo %0 → KENAR
 - **Faktör: 52 hafta zirveye yakın ilk 10** · 2026-12-11 · tools/faktor.mjs: ✓ kenar · 52 hafta zirveye yakın · ilk 10: yıllık %+36.2 (XU100 %+20.7) · XU100'ü geçen ay %64 · 3 dönem ✓✓✓ · plasebo %99.9 → KENAR
@@ -35,7 +34,7 @@ Kaynak: bot/kural-defteri.json (127 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **sim: FK** · 2026-12-11 · tools/deney.mjs: ≈ normal · getiri +38.43% (B +37.78) ✓ · test %40 +11.39% (B +10.42) ✓ | ters · getiri +39.96% (B +39.00) ✓ · test %40 +11.39% (B +10.44) ✓
 - **sim: SKER0** · 2026-12-11 · tools/deney.mjs: ≈ normal · getiri +38.14% (B +37.78) ✓ · test %40 +10.71% (B +10.42) ✓ | ters · getiri +39.37% (B +39.00) ✓ · test %40 +10.73% (B +10.44) ✓
 
-## Denendi, kenar yok (44)
+## Denendi, kenar yok (45)
 - **sim: WH** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +48.17% (B +51.61) ✗ · test %40 +15.99% (B +15.66) ✓ | ters · getiri +48.60% (B +48.18) ✓ · test %40 +15.75% (B +15.75) ✗
 - **sim: SC** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +45.44% (B +45.44) ✗ · test %40 +13.38% (B +13.38) ✗ | ters · getiri +41.65% (B +41.65) ✗ · test %40 +15.95% (B +15.95) ✗
 - **sim: RC** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +58.70% (B +45.44) ✓ · test %40 +15.28% (B +13.38) ✓ | ters · getiri +41.07% (B +41.65) ✗ · test %40 +15.88% (B +15.95) ✗
@@ -80,6 +79,7 @@ Kaynak: bot/kural-defteri.json (127 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **Faktör: Düşük oynaklık ilk 10** · 2026-12-11 · tools/faktor.mjs: ✗ kenar yok · Düşük oynaklık · ilk 10: yıllık %+22.9 (XU100 %+20.7) · XU100'ü geçen ay %53 · 3 dönem ✓✓✗ · plasebo %98.3
 - **Faktör: Düşük oynaklık son 10 (kaçın)** · 2026-12-11 · tools/faktor.mjs: ✗ kenar yok · Düşük oynaklık · son 10 (kaçın): yıllık %-31.4 (XU100 %+20.7) · XU100'ü geçen ay %30 · 3 dönem ✓✗✗ · plasebo %0
 - **sim: FKAC** · 2026-12-11 · tools/deney.mjs: ✗ normal · getiri +23.92% (B +37.78) ✗ · test %40 +11.22% (B +10.42) ✓ | ters · getiri +25.76% (B +39.00) ✗ · test %40 +11.24% (B +10.44) ✓
+- **sim: BMN** · 2026-12-11 · tools/deney.mjs: ✗ normal · getiri +35.68% (B +37.78) ✗ · test %40 +10.27% (B +10.42) ✗ | ters · getiri +35.06% (B +39.00) ✗ · test %40 +9.38% (B +10.44) ✗
 
 ## Eski kayıt, sonuç yazılmamış (54)
 - **200 HMA kırılımı / geri çekilme (haftalık)** · 2026-06…12 · PROJECT.md / kod notları

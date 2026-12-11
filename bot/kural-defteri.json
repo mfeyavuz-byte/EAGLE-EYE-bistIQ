@@ -1085,7 +1085,7 @@
    "sonuc": "✗ normal · getiri +37.26% (B +37.78) ✗ · test %40 +10.28% (B +10.42) ✗  | ters · getiri +38.59% (B +39.00) ✗ · test %40 +11.18% (B +10.44) ✓ "
   },
   {
-   "ad": "sim: BMN",
+   "ad": "sim: SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok)",
    "kaynak": "tools/deney.mjs",
    "tarih": "2026-12-11",
    "taban": {
@@ -1104,7 +1104,8 @@
    "bh": false,
    "iki": null,
    "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi",
-   "sonuc": "≈ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓ "
+   "sonuc": "≈ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓ ",
+   "not": "2026-12-11: BMN süzgeci ()=>false idi; ölçülen kural \"savunma rejiminde hiç yeni giriş yok\". Düzeltilmiş BMN ayrı kayıtta (✗)."
   },
   {
    "ad": "sim: AC",
@@ -1247,7 +1248,7 @@
    "sonuc": "≈ normal · getiri +37.92% (B +37.78) ✓ · test %40 +10.54% (B +10.42) ✓  | ters · getiri +39.15% (B +39.00) ✓ · test %40 +10.55% (B +10.44) ✓ "
   },
   {
-   "ad": "sim: BMN",
+   "ad": "sim: SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok)",
    "kaynak": "tools/deney.mjs",
    "tarih": "2026-12-11",
    "taban": {
@@ -1270,7 +1271,8 @@
     "x": 8.855334967509187,
     "ok": true
    },
-   "sonuc": "✓ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓ "
+   "sonuc": "✓ normal · getiri +38.38% (B +37.78) ✓ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +39.57% (B +39.00) ✓ · test %40 +10.86% (B +10.44) ✓ ",
+   "not": "2026-12-11 kapalı dönem koşusu; hatalı süzgeç ()=>false."
   },
   {
    "ad": "sim: FK",
