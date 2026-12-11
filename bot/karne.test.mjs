@@ -175,7 +175,11 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
   const R = await import("./run.mjs"), d = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), mk = (k, Rs, extra = {}) => Rs.map(r => ({ k, ...extra, sym: "X", e: 10, x: 10 * (1 + r / 20), s: 9.5, R: r, r: r > 0 ? "HEDEF" : "STOP", cd: d }));
   const b = { closed: [...mk("S52", Array(25).fill(0).map((_, i) => i % 5 ? 1 : -0.5)), ...mk("TT", Array(25).fill(-1).map((v, i) => i % 6 ? v : 0.2)), ...mk("KV", Array(30).fill(0).map((_, i) => i % 2 ? 0.6 : -0.5), { why: "dönüş günü" }), ...mk("EW", [1, 1, -1], { src: "W5" }), ...mk("AL", Array(22).fill(-0.2))] };
   const V = Object.fromEntries(R.srcVerdict(b).map(x => [x.k, x]));
-  ok(V.S52.v === "KAL (kanıtlı)" && V.S52.lo > 0, "kanıtlı pozitif kaynak → KAL (alt sınır > 0)");
+
+  { const t = new Date().toISOString().slice(0, 10), G = { pencere: "2025-04-04 → 2026-12-07", V: [{ k: "KV:güçlü kapanış", n: 635, m: 0.4, lo: 0.32, hi: 0.48, v: "KAL (kanıtlı)" }, { k: "KV:trendde 3g düşüş", n: 764, m: -0.01, lo: -0.06, hi: 0.05, v: "KAPAT (susturuldu)" }] };
+    const m = R.kalKapat({ closed: [{ k: "KV", why: "güçlü kapanış", cd: t, R: 0.5 }, ...Array.from({ length: 25 }, () => ({ k: "KV", why: "trendde 3g düşüş", cd: t, R: 0.3 }))] }, G);
+    ok(/güçlü kapanış: canlı 1 · R 0\.5 .* geçmiş 635 .*KAL \(kanıtlı\), geçmişe göre/.test(m) && /trendde 3g düşüş: canlı 25 .*→ KAL/.test(m) && /canlı son 365 gün/.test(m),
+      "KAL/KAPAT geriye dönük: canlı 365 gün, canlıda <20 sonuçta karar geçmiş ölçümden, ≥20 sonuçta canlıdan"); }  ok(V.S52.v === "KAL (kanıtlı)" && V.S52.lo > 0, "kanıtlı pozitif kaynak → KAL (alt sınır > 0)");
   ok(V.TT.v === "KAPAT (kanıtlı)" && V.TT.hi < 0, "kanıtlı negatif kaynak → KAPAT (üst sınır < 0)");
   ok(V["KV:dönüş günü"].v === "KAL (belirsiz)", "pozitif ama aralık 0'ı kesiyor → KAL (belirsiz)");
   ok(V["EW:W5"].v === "VERİ AZ" && V.AL.v === "EŞİK AYARI", "<20 sonuç → VERİ AZ · AL eşik ayarıyla yönetilir");

@@ -1538,3 +1538,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: 1G önceki kapanış, sağlık bilgisi, boşluk ölçümü, dağıtım aracı
 
 - 2026-12-11: öneri listesi
+
+- 2026-12-11: 2026-12-11: #213–#230 (ölçümler, 52H Zirve 10 ayrı modül, site sadeleştirme, KAL/KAPAT 365 gün + geriye dönük, sol menü, ago; BMN süzgeç hatası bulundu, canlıya alınmadı)

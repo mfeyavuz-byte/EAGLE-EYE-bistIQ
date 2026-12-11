@@ -132,7 +132,17 @@
    "kaynak": "saatlik 2 yıl gün içi ölçümü (2026-11): endeks ≤−%1 iken tek başına ≥+%1 yükselen hisse, sonraki 3 gün",
    "endeks": -1,
    "hisse": 1,
-   "g3": -1.0
+   "g3": -1
+  },
+  "bosluk": {
+   "kaynak": "tools/vurkac.mjs BOSLUK (2 yıl, 385 hisse, 2026-12-11): net/işlem, 3 dönem ✓, plasebo %100 · ONERILER-VURKAC.md",
+   "n0": 0.94
+  },
+  "z52": {
+   "kaynak": "tools/faktor.mjs (2022-12 → 2026-11, 47 ay, en likit 150, bedelsiz düzeltmeli): 52H zirveye yakın ilk 10 yıllık, XU100 yıllık, en uzak 10 yıllık",
+   "n0": 36.2,
+   "n1": 20.7,
+   "n2": -34
   }
  },
  "metin": [
@@ -435,6 +445,28 @@
    "sayilar": [
     "o18.n0",
     "o18.n1"
+   ]
+  },
+  {
+   "dosya": "standalone/bot.html",
+   "kalip": "<details style=\"margin-top:10px\"><summary class=\"sub\">⚡ Boşluk dolumu adayları (bilgi, Eagle Trader açmaz · ölçüm {0}/işlem, gün sonu çıkış) ▾</summary>",
+   "sayilar": [
+    "bosluk.n0"
+   ]
+  },
+  {
+   "dosya": "standalone/bot.html",
+   "kalip": "· ayda bir yenilenir · bilgi, Eagle Trader açmaz · ölçüm 4 yıl yıllık {0} (XU100 {1})",
+   "sayilar": [
+    "z52.n0",
+    "z52.n1"
+   ]
+  },
+  {
+   "dosya": "standalone/bot.html",
+   "kalip": "Likit hisseler · bilgi · ölçüm 4 yıl yıllık {0}",
+   "sayilar": [
+    "z52.n2"
    ]
   }
  ]

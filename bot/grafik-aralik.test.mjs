@@ -26,4 +26,12 @@ ok(/tm=setTimeout\(go,ts\?Math\.min\(33e4,Math\.max\(6e4,ts\+33e4-Date\.now\(\)\
 ok(/setInterval\(\(\)=>\{document\.visibilityState==="visible"&&_t5F\(\)\},3e5\)/.test(A) && (A.match(/const t5=_useT5\(\)/g) || []).length === 5 && /\},\[t,t5\]\);/.test(A), "uygulama: sinyal ve Eagle Trader verileri 5 dk'da bir yenilenir (5 ekran)");
 ok(/setInterval\(function\(\)\{document\.visibilityState==="visible"&&load\(\)\},6e4\)/.test(readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8")), "site: dakikada bir yeniler (5 dk içinde kalır)");
 ok(/if\(rg==="1G"&&_in&&pts\.length>1\)\{const dL=/.test(A) && /pts\.unshift\(\{time:t_,value:pc0,d:"Önceki kapanış"\}\)/.test(A) && A.indexOf('d:"Önceki kapanış"') > A.indexOf("pts.splice(0,pts.length,...f)}"), "1G önceki kapanıştan başlar (seans kırpmasından sonra, taban yoksa günlük veriden)");
+ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",lineWidth:1,lineStyle:2/.test(A), "1G önceki kapanış çizgisi (kesikli, ince)");
+{ const S = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+  ok(!/KORUYUCU TRAILING STOP|trailingStop\.seviye1/.test(A) && /POZ\\u0130SYON B\\xDCY/.test(A), "hisse kartında trailing stop kartı yok (pozisyon büyüklüğü kalır)");
+  ok(/@media \(min-width:721px\)\{\.has-bottom-nav\{padding-bottom:0\}\}/.test(A) && /className:"desk-only",style:\{width:72[\s\S]{0,300}?position:"sticky"/.test(A), "sol menü sabit: masaüstünde alt menü boşluğu yok (sayfa sonunda yukarı itilmez)");
+  ok(!/,ago=function/.test(S) && /agoH=function/.test(S), "site: ago çakışması yok (ago is not a function hatası)");
+  const tabs = (S.match(/TABS=\[(.*?)\],TMAP/) || [])[1] || "", oi = S.indexOf('$("out").innerHTML=out.join'), ki = S.indexOf('add("kaynak"'), ni = S.indexOf('$("nav").innerHTML');
+  ok((tabs.match(/\["/g) || []).length === 5 && !/"all"/.test(tabs) && oi > ki && oi < ni && /GRP=\{uzak:\["kacin"/.test(S) && /if\(mc\.ok\|\|an\.length\)add\("mcp"/.test(S) && /var KB=\{z52:"✓"/.test(S),
+    "site sadeleştirme: 5 sekme, birleşik bölümler (kaçın, sektörler, takvim, ölçüm), kenar rozeti, MCP kapalıyken gizli, kaynak/ölçümler bölümü çizilir"); }
 console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);

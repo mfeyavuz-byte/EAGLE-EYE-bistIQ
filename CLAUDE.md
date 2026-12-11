@@ -6,6 +6,7 @@
 - Kod işine başlarken: `proje-hafizasi` (HARITA.md) · arayüz: `ui-bilesen` · telefon görünümü: `telefon-onizleme` · TradingView farkı: `indikator-esitle` · Eagle Trader: `paper-denetim` · rejim: `rejim` · modeller/temalar: `portfoy-modelleri`
 - Kâr/zarar atfı (faiz · kurulum · çıkış · faiz engeli): `karne` (`node tools/karne.mjs`) · canlı ↔ simülatör: `uzlastir` (`tools/uzlastir.mjs`)
 - Deney/canlı/kenar/motor: `deney` (`node tools/deney.mjs --sen=AD`) · `canliya-al` (bot/bayraklar.json, yalnız onayla) · `kenar-haritasi` (`node tools/kenar.mjs`) · `motor-degistir` (`node tools/motor-esitle.mjs`) · bekleyen kararlar BEKLEYEN.md (açılışta görünür) · öncü formasyon/piyasa dönüşü: `erken-uyari` (`node tools/erken-olc.mjs`) · bildirim isabeti rejime göre: `bildirim-olc` (`node tools/bildirim-olc.mjs`)
+- 📦 run.mjs bölünmez (2026-12-11 karar), büyümesi durduruldu: yeni bot özelliği ayrı `bot/*.mjs` modülünde, run.mjs'e yalnız çağrı satırı (check.mjs ≤ 330 KB kilidi)
 - Büyük işin sonunda sormadan: fb + cd + kısa beceri önerisi, hepsi aynı commit'te (is-plani 7)
 - Kısa kodlar (.claude/hooks/route.mjs): fb · cd · on · yay · tel · pd · bt · zs · ip · kr · uz · dn · ca · kh · md · eu. Kilitler: .claude/hooks/kilit.mjs (yazı tipi, simge, robot emojisi yasak, yedek klasör)
 - Görerek doğrula (ABD'den): `node .claude/hooks/pv.mjs <scratchpad>` → preview_start `bist-preview` (gerçek veri) · "komutlarım yapıldı mı": `python3 tools/istekler.py [bugün|dün|son N]` → ISTEKLER/IS-LISTESI ile eşleştir

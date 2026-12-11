@@ -12,6 +12,10 @@ const _enc = isSealed(sig0) || isSealed(pap0), sig = unseal(sig0) || (isSealed(s
 if (_enc) console.log("🔒 Yayın şifreli" + (unseal(sig0) ? " (yerel PANEL_KEY ile çözüldü)" : ": ayrıntı için yerelde PANEL_KEY ortam değişkeni (yalnız sağlık/sürüm gösteriliyor)"));
 const ts = o => o && (o.ts || o.t || o.scan?.ts || o.u || o.lastRunAt);   // kağıt hesap: lastRunAt
 const hp = sig?.health, pl = sig?.pushLast;
+/* 🦅 EAGLE TRADER KİLİT DÖKÜMÜ (2026-12-11 Codex denetimi: "hangi kural yeni girişi engelliyor ayrıştırılmalı"): son işlem kaç gün önce + son 10 günde atlanan adayların nedeni */
+if (pap?.trades) { const son = pap.trades.map(t => t.close || "").sort().at(-1), gun = son ? Math.round((Date.now() - Date.parse(son)) / 864e5) : null, lim = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), c = {};
+  for (const a of pap.atla || []) if (a.d >= lim) c[a.why] = (c[a.why] || 0) + 1;
+  console.log(`EAGLE açık ${Object.keys(pap.pos || {}).length} · son kapanış ${son || "?"}${gun != null ? ` (${gun} gün)` : ""}${pap.savunma ? " · savunma" : ""} · 10 günde atlanan: ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + " " + v).join(" · ") || "yok"}${gun > 14 && !Object.keys(pap.pos || {}).length ? " ⚠ uzun süredir işlem yok" : ""}`); }
 console.log("BOT   son tarama " + age(hp?.scan) + " · son Telegram komutu " + age(hp?.cmd) + (pl ? " · son bildirim " + age(pl.t) + " (" + (pl.title || "") + ", " + (pl.cihaz ?? pl.ok) + " cihaz" + (pl.err ? ", " + pl.err + " hata" : "") + ")" : ""));
 { const P = await get(G + "eagle_ptr.json"), O = "https://gist.githubusercontent.com/mfeyavuz-byte/", [a, b] = P?.rt?.id ? await Promise.all(["m15.json", "m5.json"].map(f => get(O + P.rt.id + "/raw/" + f))) : [null, null];
   console.log("GÜNİÇİ 15 dk " + age(a?.ts) + (a?.d ? ` (${Object.keys(a.d).length} hisse${a.bad?.length ? ", 🔢 bozuk: " + a.bad.slice(0, 5).join(" ") : ""})` : "") + " · 5 dk " + age(b?.ts) + " · 15 dk arşivi " + (P?.m15w?.length || 0) + " hafta" + (P?.rt?.id ? "" : " · (bot ilk seans taramasında açar)")); }

@@ -16,6 +16,8 @@ const { default: syms } = await import("./symbols.json", { with: { type: "json" 
 const { default: ALLS } = await import("./allsymbols.json", { with: { type: "json" } }), { default: EXCL } = await import("./excluded.json", { with: { type: "json" } });
 
 const ARGS = process.argv.slice(2), OFF = Object.fromEntries(((ARGS.find(a => a.startsWith("--off=")) || "").slice(6)).split(",").filter(Boolean).map(k => [k, 1])), CACHE = (ARGS.find(a => a.startsWith("--cache=")) || "").slice(8), REV = ARGS.includes("--ters-yol"), HOURLY = ARGS.includes("--saatlik"), OZET = ARGS.includes("--ozet"), START = 500000, STEPS = 4;
+const SOFF_M = { GG0: { rsi: 1 }, GG70: { rsiEsik: 70 } };   /* sinyali değiştiren senaryolar: veri çekilmeden önce denetlenir (2026-12-11 Codex denetimi: birlikte koşulursa öteki senaryolar da aynı sinyallerle ölçülür) */
+{ const o = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean); if (o.some(k => SOFF_M[k]) && o.length > 1) { console.error(`✗ ${o.filter(k => SOFF_M[k]).join(",")} sinyal süzgecini değiştirir: tek başına koşulmalı (--sen=${o.find(k => SOFF_M[k])})`); process.exit(2); } }
 const FROM = ARGS.find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)) || (ARGS.includes("12ay") ? new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10) : "2026-06-16");   // segment başına 4 nokta → günde 13 kontrol
 
 console.log(`Veri çekiliyor…`);
@@ -67,7 +69,7 @@ async function buildDays(opts) {
 const DAY = {};
 for (const day of days) {
   { const u = UNI.get(day) || SYM0; syms.length = 0; syms.push(...u); }   // o haftanın evreni (scanAll ve kısa vade aynı listeyi kullanır)
-  const io = { opts: { ...opts, off: OFF },
+  const io = { opts: { ...opts, off: { ...OFF, ...SOFF() } },
     fetchDaily: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : a.slice(0, j + 1); },
     fetchWeekly: async s => { const a = D[s] || [], j = upto(a, day); return j < 0 ? [] : weeklyAsOf(W[s] || [], a, j); },
     intraToday: s => HB?.[s]?.get(day) || [],   /* ORB etiketi (kapanış: tüm gün saatlik) */
@@ -125,6 +127,7 @@ if (ARGS.includes("--alolc")) {
   console.log(`\nKISA VADE AL · stop min(1 ATR, %5) · hedef min(1,5 ATR, %7,5) · 3 gün`); rep("hepsi", kv); rep("düşüş rejimi", kv.filter(x => x.bear)); rep("yükseliş rejimi", kv.filter(x => !x.bear)); epRep(kv);
   process.exit(0);
 }
+function SOFF() { const o = (process.argv.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean); return Object.assign({}, ...o.map(k => SOFF_M[k] || {})); }   /* senaryonun sinyal süzgeci (GG0/GG70): yalnız o senaryonun kendi koşusunda */
 function SCEN_NEED_TOBO() { const o = (process.argv.find(a => a.startsWith("--sen=")) || "").slice(6); return !process.argv.includes("--ozet") && (!o || o.split(",").includes("J")); }
 const L = DAY[days.at(-1)];
 console.log(`Doğrulama (son gün ${days.at(-1)}): ${L.nAL + L.nSAT} sinyal (${L.nAL} AL, ${L.nSAT} SAT) · XU100 ${L.xuNow} vs MA200 ${L.mc.xuMA200?.toFixed(0)} · genişlik %${Math.round(L.mc.breadth * 100)} · risk ölçeği ${L.mc.volScale} — canlı taramayla aynı olmalı`);
@@ -145,6 +148,16 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["KP", "Yeni giriş yalnız kapanışta (gün içi giriş yok)", true, { entryClose: true }],
   ["BD", "Boşluk dolumu: −%2…−%9,5 aşağı açılan yükselen likit hisse, açılışta al, kapanışta sat (en çok 3)", true, { bosluk: { esik: 2, max: 3 } }],
   ["BDY", "Boşluk dolumu: −%2…, yalnız gün sonu çıkışı (gün içi stop/başabaş yok; hisse ölçümüyle aynı), en çok 3", true, { bosluk: { esik: 2, max: 3, yalin: 1 } }],
+  ["GG0", "Geç giriş süzgeci (RSI ≥ 63) kapalı", true, {}],
+  ["GG70", "Geç giriş eşiği RSI ≥ 70", true, {}],
+  ["SOG0", "Soğuma kapalı (son 10 işlemi zararlı kurulum 30 gün durmaz)", true, { coolOff: true }],
+  ["RR2", "R:R eşiği 2 (canlı 3)", true, { minRR: 2 }],
+  ["RR0", "R:R eşiği yok (RR3 ikinci ölçüm)", true, { minRR: 0 }],
+  ["BMN", "Düşüş rejiminde kurulum kısıtı yok (yalnız 2 poz, yarım risk)", true, { bearMode: "none", buzYok: false }],
+  ["AC", "Soğuma kapalı + R:R 2", true, { coolOff: true, minRR: 2 }],
+  ["FK", "Faiz kapısı: beklenen kazanç 7 günlük nakit faizini geçmiyorsa girilmez", true, { faizKapi: { gun: 7 } }],
+  ["FKAC", "Faiz kapısı + soğuma kapalı + R:R 2", true, { faizKapi: { gun: 7 }, coolOff: true, minRR: 2 }],
+  ["SKER0", "SKER kapalı (ikinci ölçüm)", true, { scoreEr: false }],
   ["BDY5", "Boşluk dolumu: yalnız gün sonu çıkışı, en çok 5, yarım risk", true, { bosluk: { esik: 2, max: 5, risk: 0.5, yalin: 1 } }],
   ["BD3", "Boşluk dolumu: yalnız −%3 ve daha sert açılış (en çok 3)", true, { bosluk: { esik: 3, max: 3 } }],
   ["BD5", "Boşluk dolumu: −%2…, en çok 5 pozisyon, yarım risk", true, { bosluk: { esik: 2, max: 5, risk: 0.5 } }],

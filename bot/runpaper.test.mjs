@@ -53,9 +53,11 @@ console.log("SENARYO 2 (düşüş rejimi):");
     sig("TRNC", "AL", 40, { sl: 38, tp: 48, atr: 1, dip: 0 }),   // lider olmayan momentum → elenmeli
     { ...sig("LEAD", "AL", 50, { sl: 48, tp: 56, atr: 1 }), leader: true },   // endeksten güçlü + MA50 üstü
   ];
-  const st = await runPaper(signals, 14000, true, { state, forceTrading: true });
+  const st = await runPaper(signals, 14000, true, { state: JSON.parse(JSON.stringify(state)), forceTrading: true, cfg: { bearMode: "dip" } });   /* eski kural (BMN öncesi) */
   ok(st.pos.DIPC, "düşüş rejiminde DİP açıldı");
   ok(!st.pos.TRNC && !st.pos.LEAD, "düşüş rejiminde dip olmayan (lider dahil) ELENDİ");
+  const sb = await runPaper(signals, 14000, true, { state: JSON.parse(JSON.stringify(state)), forceTrading: true, cfg: { bearMode: "none" } });   /* 2026-12-11 hata: "none" süzgeci ()=>false idi, tüm adayları eliyordu */
+  ok(Object.keys(sb.pos).some(k => k !== "DIPC") && Object.keys(sb.pos).length <= 2, `bearMode none: düşüş rejiminde kurulum kısıtı yok, dip dışı da açılır, en çok 2 poz (${Object.keys(sb.pos).join(",")})`);
 }
 
 // ---------- SENARYO 3: kurulum öğrenme — net-zararlı kurulum açılmaz ----------

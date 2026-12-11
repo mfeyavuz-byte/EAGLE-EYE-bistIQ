@@ -1,0 +1,32 @@
+[
+ {
+  "v": "Kısa (1–5 gün)",
+  "var": 0,
+  "kar": 0,
+  "yok": 3,
+  "ad": []
+ },
+ {
+  "v": "Orta (Eagle Trader)",
+  "var": 4,
+  "kar": 10,
+  "yok": 36,
+  "ad": [
+   "ORB",
+   "TTM",
+   "OT",
+   "BMN"
+  ]
+ },
+ {
+  "v": "Uzun (aylık)",
+  "var": 3,
+  "kar": 0,
+  "yok": 5,
+  "ad": [
+   "Momentum 12-1 son 10 (kaçın)",
+   "52 hafta zirveye yakın ilk 10",
+   "52 hafta zirveye yakın son 10 (kaçın)"
+  ]
+ }
+]

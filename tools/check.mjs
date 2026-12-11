@@ -1,5 +1,5 @@
 // SÖZDİZİMİ + YAPI KONTROLÜ (her push'ta GitHub'da ve elle: node tools/check.mjs). Bağımlılık yok.
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, existsSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process"; import { createRequire } from "node:module"; const require_ = createRequire(import.meta.url);
 import { join } from "node:path"; import { tmpdir } from "node:os";
 const R = new URL("..", import.meta.url).pathname, T = mkdtempSync(join(tmpdir(), "chk-")); let fail = 0;
@@ -64,6 +64,7 @@ for (const f of ["standalone/manifest.json", ...readdirSync(R + "bot").filter(f 
   { const AG = (() => { try { return readFileSync(R + "AGENTS.md", "utf8"); } catch { return ""; } })(); ok(["Önce açıkla, sonra sor", "Yavaşlatma yok", "Gist'e yalnız bot yazar", "Yedek klasöre dokunma", "#N tamam", "Hassas bölgeler", "parity.test.mjs"].every(k => AG.includes(k)), "kilit: AGENTS.md (Codex/Gemini aynı değişmezleri okur)"); }
   { const Y = readFileSync(R + "tools/yayinla.sh", "utf8"), H = readFileSync(R + ".claude/settings.json", "utf8"); ok(Y.includes('node tools/istek.mjs kontrol "$ISTEK"') && Y.includes("İstek: ") && H.includes("tools/istek.mjs tur"), "kilit: istek zinciri (ISTEK'siz commit yok · Stop kancası)"); }
   { const B = readFileSync(R + "bot/run.mjs", "utf8"), W = readFileSync(R + "standalone/bot.html", "utf8"); ok(B.includes("ayi: (await x30Ayi()) || undefined") && W.includes('k.ayi&&(k.al||[]).length?"XU030 düşüş rejiminde · "'), "kilit: eşlenik — kısa vade 'XU030 düşüş rejiminde' Telegram = site (yalnız rejimde ve AL varken)"); }
+  ok(statSync(R + "bot/run.mjs").size <= 330000, "kilit: run.mjs büyümesi durduruldu (≤ 330 KB; 2026-12-11 karar: bölme yok, yeni özellik ayrı bot/*.mjs modülünde, run.mjs'e yalnız çağrı satırı)");
   ok(readFileSync(R + "ONERILER.md", "utf8").includes("## ABD'den alınabilecekler"), "kilit: ABD'den alınabilecekler denetimi ONERILER.md'de");
   { const B = readFileSync(R + "bot/run.mjs", "utf8"); ok(B.includes('"scoreEr", ...Object.keys(LIVE_FLAGS)])].filter(k => cfg[k])'), "kilit: canlı bayraklar pozisyon etiketinde (geri alma karnesi her bayrağı sayar)"); }
   { const S = readFileSync(R + "bot/src-backtest.mjs", "utf8"), P = readFileSync(R + "bot/portfolio-sim.mjs", "utf8"); ok(S.includes("&& plaseboGecti(pl),") && /plaseboGecti = pl => pl != null && pl >= PLASEBO_ESIK/.test(readFileSync(R + "bot/kapi.mjs", "utf8")) && /PLASEBO_ESIK = 95/.test(readFileSync(R + "bot/kapi.mjs", "utf8")) && !S.includes("pl == null ||"), "kilit: plasebo ölçülemezse RED (src-backtest, Codex 2026-12-08)"); ok(!/Math\.random/.test(P), "kilit: simülatör ölçümleri tohumlu (Math.random yok)"); }

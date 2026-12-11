@@ -32,3 +32,11 @@ Kenar şartı: net > 0 · 3 dönem aynı yönde (✓✓✓) · plasebo ≥ %95.
 | BDY5 (gün sonu, en çok 5, yarım risk) | +%40,41 | +%40,91 | +206 / +221 | ≈ test %40'ta B altında, net düşük |
 
 **Sonuç:** hisse düzeyindeki kenar (+%0,94/işlem) portföyde tabanı aşmıyor: işlem başı net düşük, düşüş derinleşiyor, olasılık %75–82 (gürültüden ayrılmıyor). Canlıya alma önerilmez; kod bayrakla kapalı (`cfg.bosluk`), bayraklar.json değişmedi.
+
+## Maliyet tabanı (2026-12-11, Codex denetimi)
+| Ölçüm | Kayma | Komisyon | Faiz |
+|---|---|---|---|
+| Hisse düzeyi (`tools/vurkac.mjs`) | %0,10 gidiş-dönüş düşülür | yok | gece tutulursa %39/yıl düşülür |
+| Portföy (`bot/portfolio-sim.mjs`, `deney`) | düşülmez, yalnız bilgi sütunu (%0,2 gidiş-dönüş) | yok (kullanıcı kararı 2026-12-06) | nakit %39/yıl kazanır, ölçüt faiz engeli sonrası net ₺/poz |
+
+İki ölçüm aynı tabanda değil: hisse düzeyi daha sıkı (kayma düşülmüş). Boşluk dolumu hisse düzeyinde kaymaya rağmen +%0,94 verdi, portföyde kayma düşülmeden bile tabanı geçmedi; karar yönü değişmez.

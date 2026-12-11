@@ -48,3 +48,12 @@ node tools/istek.mjs teslim <no>
 - Yeri `grep` ile bul, tam metin değiştir ve tek eşleşmeyi doğrula.
 - `//` yorumu aynı satırdaki kodu yutar; `/* */` kullan.
 - Her uygulama ya da site değişikliğinde `sw.js` içindeki `CACHE` ile `__BUILD` birlikte artar (`yayinla.sh` yapar).
+
+## Dış denetim (Codex, Gemini)
+
+Konuşma kaydı repoda yoktur; "her talimat yerine getirildi mi" sorusu dosyalardan ölçülemez.
+
+- Denetimden önce kullanıcıdan `node tools/istek.mjs paket [N,M]` çıktısını iste (`.claude/istek/paket.local.md`). Her istek için kullanıcının sözü, kabul ölçütü, değişen dosyalar ve kanıt (commit, test) tek dosyadadır. Paket yereldir, herkese açık repoya girmez.
+- Puanı söz ↔ kanıt eşleşmesine göre ver: `node tools/istek.mjs denetim zincir` bağlanmamış mesajı, `rapor` onay durumunu gösterir.
+- Ne denendi, ne canlı, ne kenarsız: `DENENDI.md` (`node tools/denendi.mjs` kural defterinden yazar).
+- Canlı durum ve Eagle Trader kilit dökümü: `node tools/live.mjs`.

@@ -55,6 +55,9 @@ if (cmd === "ekle") {
   const x = { id: (L.at(-1)?.id || 0) + 1, t: today(), ozet, sz: m.ts, kabul, test: opt("--test"), canli: opt("--canli"), kapsam: opt("--kapsam"), hassas: has("--hassas") || undefined, durum: "acik" };
   mkdirSync(DIR, { recursive: true }); appendFileSync(DEF, JSON.stringify(x) + "\n");
   console.log(`#${x.id} ${ozet}  (söz ${m.ts.slice(0, 16)})\n${kabul.map(k => `  □ ${k}`).join("\n")}${x.kapsam.length ? `\n  kapsam: ${x.kapsam.join(" ")}` : ""}${x.hassas ? "\n  ⚠ hassas bölge: kontrol sözünde bölge anahtarını arar" : ""}`);
+  /* 🔐 KİLİT ÖNCEDEN UYARIR (2026-12-11 kullanıcı "hepsini yap", öneri: commit anında iki kez takıldı #210/#211): kapsamdaki dosya hassas bölgeye girebiliyorsa ve söz o bölgeyi anmıyorsa ŞİMDİ söyler */
+  for (const [kat, h] of Object.entries(AY.hassas || {})) { const dk = x.kapsam.filter(f => (h.dosya || []).some(d => f === d || f.startsWith(d)) || (() => { try { return new RegExp(h.satir).test(readFileSync(f, "utf8")); } catch { return false; } })());
+    if (dk.length && !hassasSozOk(m.tam, kat, AY)) console.log(`  🔐 kilit önceden uyarır: ${kat} (${dk.join(", ")}) → söz bu bölgeyi anmıyor; bu dosyalarda bölgeye dokunan satır commit'te durur`); else if (dk.length && !x.hassas) console.log(`  🔐 ${kat} (${dk.join(", ")}) → söz uygun, bölgeye dokunacaksan --hassas ekle`); }
 } else if (cmd === "dogrula" || cmd === "ekle-dogrula") {
   const L = defter(), x = get(L, A[1]); for (const k of ["test", "canli", "kapsam"]) x[k] = uniq([...(x[k] || []), ...opt("--" + k)]); if (has("--hassas")) x.hassas = true;
   save(L); console.log(`#${x.id} test ${x.test.length} · canlı ${x.canli.length} · kapsam ${x.kapsam.length}${x.hassas ? " · hassas" : ""}`);
