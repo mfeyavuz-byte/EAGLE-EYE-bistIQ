@@ -1009,6 +1009,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       ps.lot = Math.round(ps.lot * r); for (const k of ["entry", "sl", "tp", "peak", "atr"]) if (ps[k] > 0) ps[k] = +(ps[k] / r).toFixed(2);
       ps.caAdj = today; closed.push(`🔁 ${sym} bölünme/bedelsiz düzeltmesi: ×${r.toFixed(2)} lot, fiyatlar ÷${r.toFixed(2)}`); }
     ps.last = cur; ps.lastD = today;   // güncel fiyatı pozisyona yaz (performans/valuation için)
+    if (ps.setup === "bosluk" && ps.yalin && !atClose) continue;   /* 🕳 BDY: gün içi stop/başabaş/iz süren stop yok, yalnız gün sonu çıkışı (hisse ölçümüyle aynı) */
     if (ps.kay == null && ps.t0 && Date.now() - ps.t0 > 4 * 60e3) ps.kay = +((cur / ps.entry - 1) * 100).toFixed(2);   /* ABD giriş farkı (2026-12-07): girişten sonraki ilk taramada fiyat − giriş, % (kayma kararı veriyle) */
     const pct = (cur - ps.entry) / ps.entry;
     if (pct >= 0.02) { const np = Math.max(ps.peak || 0, cur); if (np > (ps.peak || 0)) ps.peak = np; }
@@ -1033,7 +1034,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     const hitTP = !ps.partial && ps.tp && cur >= ps.tp;
     const hitSTX = !!cfg.stAvoid && nearClose && scanMap[sym]?.ew === "stDonus";   /* deney ST: elde tutulana Supertrend aşağı dönüşünde çık */
     const hitTIME = daysHeld >= 14 && Math.abs(pct) < 0.02;
-    const hitKISA = ps.setup === "kisa" && daysHeld >= 5;   // kısa vade: ~3 iş günü (5 takvim günü) sonra çık
+    const hitKISA = ps.setup === "kisa" && daysHeld >= 5;
+    const hitBD = ps.setup === "bosluk" && atClose;   /* 🕳 boşluk dolumu: aynı gün kapanışta çık (deney BD*) */   // kısa vade: ~3 iş günü (5 takvim günü) sonra çık
     const sm = scanMap[sym];   // DENEY çıkışları (cfg; canlıda kapalı)
     const hitFAIL = cfg.failExit && atClose && !ps.pyr && daysHeld >= 1 && daysHeld <= 3 && cur < ps.entry * 0.99;
     // ZAYIFLAMA: o gün sinyali OLMAYAN pozisyon MA20 altına hacimle (>1.2×) kapanıyor ve endeksten belirgin zayıf (RS<−5) → çık
@@ -1042,9 +1044,9 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       const hi = sm?.ma20 != null ? sm : (_test ? {} : await heldInfo(sym, mkt.idxRet60 || 0));
       hitWEAK = hi.ma20 > 0 && cur < hi.ma20 && (hi.volR || 0) > 1.2 && (hi.rs ?? 0) < -5;
     }   // ÖLÜ PARA: 14 günde kıpırdamadı → sermayeyi boşalt
-    if (hitSL || hitTS || hitSIG || hitTP || hitTIME || hitFAIL || hitWEAK || hitKISA || hitSTX) {
-      const reason = hitSL ? (ps.sl >= ps.entry ? "BE" : "SL")   /* stop girişin üstünde/eşit: başabaş ya da ekleme sonrası kâr stopu */ : hitTS ? "TS" : hitSIG ? "SIG" : hitTP ? "TP" : hitFAIL ? "FAIL" : hitWEAK ? "WEAK" : hitSTX ? "ST" : hitKISA ? "KISA" : "ZAMAN";
-      const label = { SL: "Zarar Durdur", BE: "Başabaş (kâr korundu)", TS: "Trailing Stop", SIG: "SAT sinyali", TP: "Hedef", ZAMAN: "Ölü para (zaman stopu)", FAIL: "Başarısız kırılım", WEAK: "Zayıflama", ST: "Supertrend aşağı", KISA: "Kısa vade süresi doldu" }[reason];
+    if (hitSL || hitTS || hitSIG || hitTP || hitTIME || hitFAIL || hitWEAK || hitKISA || hitSTX || hitBD) {
+      const reason = hitBD && !hitSL && !hitTS ? "BD" : hitSL ? (ps.sl >= ps.entry ? "BE" : "SL")   /* stop girişin üstünde/eşit: başabaş ya da ekleme sonrası kâr stopu */ : hitTS ? "TS" : hitSIG ? "SIG" : hitTP ? "TP" : hitFAIL ? "FAIL" : hitWEAK ? "WEAK" : hitSTX ? "ST" : hitKISA ? "KISA" : "ZAMAN";
+      const label = { SL: "Zarar Durdur", BE: "Başabaş (kâr korundu)", TS: "Trailing Stop", SIG: "SAT sinyali", TP: "Hedef", ZAMAN: "Ölü para (zaman stopu)", FAIL: "Başarısız kırılım", WEAK: "Zayıflama", ST: "Supertrend aşağı", BD: "Boşluk dolumu: gün sonu", KISA: "Kısa vade süresi doldu" }[reason];
       const pnl = +((cur - ps.entry) * ps.lot).toFixed(0), pnlPct = +(pct * 100).toFixed(2);
       st.cash += ps.lot * cur;
       st.trades.unshift({ sym, entry: ps.entry, exit: cur, lot: ps.lot, pnl, pnlPct, open: ps.date, close: today, reason, setup: ps.setup || "?", feat: ps.feat, id: ps.id, risk: ps.risk0, ver: ps.ver, tag: ps.tag, kay: ps.kay });
@@ -1053,7 +1055,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       closed.push(`${pct >= 0 ? "📈" : "📉"} ${sym} @ ${cur}₺ · ${lab} · K/Z %${pnlPct} (${pnl >= 0 ? "+" : ""}${pnl}₺)`);
     }
     // PYRAMIDING: kazanan (+%4) + hâlâ AL sinyalli pozisyona BİR kez ekle (R:R edge'ini büyüt)
-    if (st.pos[sym] && !ps.pyr && pct >= 0.04 && scanMap[sym]?.signal === "AL") {
+    if (st.pos[sym] && !ps.pyr && ps.setup !== "bosluk" && pct >= 0.04 && scanMap[sym]?.signal === "AL") {
       const pyrSl = (ps.atr && ps.atr > 0) ? 2 * ps.atr : cur * 0.03;
       let addQ = Math.floor(equity * 0.01 * (bearRegime ? 0.5 : 1) * 0.5 / pyrSl);   // yarım tranş, aynı risk paritesi
       if (addQ * cur > st.cash) addQ = Math.floor(st.cash / cur);
@@ -1167,6 +1169,13 @@ Açmak için: /kural ${k} ac`); }
       opened.push(`📈 ${sig.sym} · ${Q} lot @ ${j}₺ (%${costPct} · ${setup}) · puan ${conf} · pot %${up.toFixed(1)} · stop ${sl} · hedef ${tp}\n   ↳ ${why}`);
     }
   }
+  /* 🕳 BOŞLUK DOLUMU (deney BD*, 2026-12-11 kullanıcı "Evet, ölç", #206): tools/vurkac.mjs'te kenar adayı → yükselen likit hisse −%esik…−%9,5 aşağı açılırsa AÇILIŞTA al, aynı gün kapanışta sat (hitBD) · mkt.gap = açılış adayları (simülatör verir; canlıda yok) · risk: 1 ATR'ye göre lot, stop 2 ATR · ana pozisyon sayısından ayrı en çok cfg.bosluk.max · VARSAYILAN KAPALI */
+  if (cfg.bosluk && mkt.gap?.length && !atClose && ddOK && !disabled.has("bosluk")) { const B_ = cfg.bosluk; let nB = Object.values(st.pos).filter(p => p.setup === "bosluk").length;
+    for (const g of mkt.gap.filter(g => g.gap <= -(B_.esik || 2)).sort((a, b) => a.gap - b.gap)) { if (nB >= (B_.max || 3)) break; if (st.pos[g.sym]) continue;
+      const j = g.price, a = g.atr > 0 ? g.atr : j * 0.03; let Q = Math.floor(equity * RISK_PCT * (B_.risk || 1) / a);
+      if (Q * j > equity * MAXCOST) Q = Math.floor(equity * MAXCOST / j); if (Q * j > st.cash) Q = Math.floor(st.cash / j); if (g.avgVol && Q > g.avgVol * 0.05) Q = Math.floor(g.avgVol * 0.05); if (Q <= 0) continue;
+      st.cash -= Q * j; nB++; st.pos[g.sym] = { id: `${g.sym}@${today}b`, ver: VER, tag, risk0: Math.round(Q * a), lot: Q, entry: j, date: today, t0: Date.now(), sl: +(j - 2 * a).toFixed(2), tp: null, peak: 0, setup: "bosluk", atr: a, rets20: g.rets20 || [], feat: { gap: g.gap }, ...(B_.yalin ? { yalin: 1 } : {}) };
+      opened.push(`🕳 ${g.sym} · boşluk %${g.gap} · ${Q} lot @ ${j}₺ · gün sonu çıkış`); } }
   // ⚡ KISA VADE AÇILIŞLARI (cfg.short; gün SONU, mkt.short): endeks dönüş günü dipten en çok toparlananlar + güçlü kapanış → en çok 3 'kisa' poz
   if (cfg.short && atClose && mkt.short && ddOK && !disabled.has("kisa")) {
     const K = mkt.short, seen = new Set(), vsrc = cfg.shortSrc === "vade"   // "vade": 5 yılda 3 günde ✓ kaynaklar (5. dalga, 52h zirve, 3. dalga)
@@ -2535,7 +2544,7 @@ async function main() {
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
-      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
+      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, ...(st?.health ? { health: st.health } : {}), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), gec: gecAL(st, signals), eg: _eg?.zayif ? _eg : undefined },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),

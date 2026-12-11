@@ -25,4 +25,5 @@ ok(/async function _m5Rows\(t\)\{const o=await _rtLoad\("m5\.json"\);if\(!_rtFre
 ok(/tm=setTimeout\(go,ts\?Math\.min\(33e4,Math\.max\(6e4,ts\+33e4-Date\.now\(\)\)\):6e4\)/.test(A), "1G: yeni 5 dk dosyası yazıldıktan ~30 sn sonra yenilenir (5 dk'da bir)");
 ok(/setInterval\(\(\)=>\{document\.visibilityState==="visible"&&_t5F\(\)\},3e5\)/.test(A) && (A.match(/const t5=_useT5\(\)/g) || []).length === 5 && /\},\[t,t5\]\);/.test(A), "uygulama: sinyal ve Eagle Trader verileri 5 dk'da bir yenilenir (5 ekran)");
 ok(/setInterval\(function\(\)\{document\.visibilityState==="visible"&&load\(\)\},6e4\)/.test(readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8")), "site: dakikada bir yeniler (5 dk içinde kalır)");
-console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme"); process.exit(fail ? 1 : 0);
+ok(/if\(rg==="1G"&&_in&&pts\.length>1\)\{const dL=/.test(A) && /pts\.unshift\(\{time:t_,value:pc0,d:"Önceki kapanış"\}\)/.test(A) && A.indexOf('d:"Önceki kapanış"') > A.indexOf("pts.splice(0,pts.length,...f)}"), "1G önceki kapanıştan başlar (seans kırpmasından sonra, taban yoksa günlük veriden)");
+console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);

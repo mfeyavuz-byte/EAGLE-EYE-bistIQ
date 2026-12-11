@@ -36,5 +36,8 @@ ok(/sc\.gec&&sc\.gec\.length/.test(SITE) && /Bugün AL verildi, şimdi listede d
   ok(_teslim(log, [{ title: "x" }], now) === null, "teslim karnesi: kimlikli bildirim gelmeden gösterilmez");
   ok(/pid: d\.pid \|\| '', ts: d\.ts \|\| 0/.test(SW) && /sendPush\(sub, \{ title, body: String\(body\)\.slice\(0, 300\), tag, url: "\.\/", pid, ts \}\)/.test(B) && /pushLog: \(st\.pushLog \|\| \[\]\)\.filter\(x => x\.ok > 0\)/.test(B), "teslim karnesi: bot kimlik gönderir + yayınlar, telefon kaydeder");
   ok(!/gistPut|api\.github\.com\/gists\/"\+gid,\{method:"PATCH"/.test(A.slice(i, j)), "teslim karnesi: uygulama gist'e yazmaz"); }
-console.log(fail ? `✗ ${fail} hata` : "✓ yapışkan AL testleri geçti · endeks gerisi · teslim karnesi");
+{ const G = readFileSync(new URL("../tools/dagitim.mjs", import.meta.url), "utf8"), O = readFileSync(new URL("./dagitim-olc.md", import.meta.url), "utf8");
+  ok(/b\.c <= B\[i - 1\]\.c \* 0\.998 && b\.v > B\[i - 1\]\.v/.test(G) && /!\(cnt\[i - 1\] >= N\)/.test(G) && /k \/ 10 >= 95/.test(G) && /kenar yok/.test(O), "dağıtım günü aracı: IBD tanımı, alarm başlangıcı (üst üste sayılmaz), plasebo ≥ %95; sonuç kayıtlı"); }
+ok(/istek: istekOzet\(\) \|\| undefined, \.\.\.\(st\?\.health \? \{ health: st\.health \} : \{\}\), scan: \{/.test(B), "sağlık bilgisi her raporda siteye yazılır (son tarama seans içinde bayat görünmez)");
+console.log(fail ? `✗ ${fail} hata` : "✓ yapışkan AL testleri geçti · endeks gerisi · teslim karnesi · dağıtım günü");
 process.exit(fail ? 1 : 0);

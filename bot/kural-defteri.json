@@ -894,6 +894,111 @@
    "bh": false,
    "iki": null,
    "sonuc": "✗ normal · getiri +33.96% (B +37.78) ✗ · test %40 +12.26% (B +10.42) ✓  | ters · getiri +33.66% (B +39.00) ✗ · test %40 +11.25% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: BD",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "ede90da",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 5,
+   "p": 0.07,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +49.27% (B +37.78) ✓ · test %40 +20.18% (B +10.42) ✓  | ters · getiri +29.22% (B +39.00) ✗ · test %40 +8.58% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: BD3",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "ede90da",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 5,
+   "p": 0.87,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +31.27% (B +37.78) ✗ · test %40 +9.50% (B +10.42) ✗  | ters · getiri +29.09% (B +39.00) ✗ · test %40 +8.80% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: BD5",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "ede90da",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 5,
+   "p": 0.84,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +35.96% (B +37.78) ✗ · test %40 +10.28% (B +10.42) ✗  | ters · getiri +33.52% (B +39.00) ✗ · test %40 +9.29% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: BDY",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "ede90da",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 8,
+   "p": 0.19,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +43.21% (B +37.78) ✓ · test %40 +12.83% (B +10.42) ✓  | ters · getiri +44.50% (B +39.00) ✓ · test %40 +12.85% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: BDY5",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "ede90da",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 8,
+   "p": 0.2,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "≈ normal · getiri +40.41% (B +37.78) ✓ · test %40 +10.20% (B +10.42) ✗  | ters · getiri +40.91% (B +39.00) ✓ · test %40 +10.21% (B +10.44) ✗ "
   }
  ]
 }

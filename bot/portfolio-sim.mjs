@@ -143,6 +143,11 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["ST", "Supertrend aşağı dönüşü: yeni AL yok + elde tutulandan kapanışta çık (Gemini)", true, { stAvoid: true }],
   ["SKER", "Aday sırası: güven/upside yerine verimlilik oranı (er) + kırılım + RS (Gemini SKOR_ER)", true, { scoreEr: true }],
   ["KP", "Yeni giriş yalnız kapanışta (gün içi giriş yok)", true, { entryClose: true }],
+  ["BD", "Boşluk dolumu: −%2…−%9,5 aşağı açılan yükselen likit hisse, açılışta al, kapanışta sat (en çok 3)", true, { bosluk: { esik: 2, max: 3 } }],
+  ["BDY", "Boşluk dolumu: −%2…, yalnız gün sonu çıkışı (gün içi stop/başabaş yok; hisse ölçümüyle aynı), en çok 3", true, { bosluk: { esik: 2, max: 3, yalin: 1 } }],
+  ["BDY5", "Boşluk dolumu: yalnız gün sonu çıkışı, en çok 5, yarım risk", true, { bosluk: { esik: 2, max: 5, risk: 0.5, yalin: 1 } }],
+  ["BD3", "Boşluk dolumu: yalnız −%3 ve daha sert açılış (en çok 3)", true, { bosluk: { esik: 3, max: 3 } }],
+  ["BD5", "Boşluk dolumu: −%2…, en çok 5 pozisyon, yarım risk", true, { bosluk: { esik: 2, max: 5, risk: 0.5 } }],
   ["LG", "Limit giriş: ilk AL fiyatı, ~3 iş günü geçerli (2026-12-11 ABD limitOf)", true, { limitIlk: { atr: 0, gun: 4 } }],
   ["LGA", "Limit giriş: ilk AL − 0,5 ATR, ~3 iş günü", true, { limitIlk: { atr: 0.5, gun: 4 } }],
   ["LG1", "Limit giriş: ilk AL fiyatı, yalnız ertesi gün", true, { limitIlk: { atr: 0, gun: 1 } }],
@@ -208,6 +213,16 @@ function held(s, day, mc) {
   const ret60 = (a[j].close - a[j - 59].close) / a[j - 59].close * 100;
   return { ma20, volR: v20 > 0 ? (a[j].volume || 0) / v20 : 0, rs: ret60 - mc.idxRet60 };
 }
+/* 🕳 BOŞLUK DOLUMU adayları (deney BD*, 2026-12-11 #206): o gün −%2…−%9,5 aşağı açılan, dünkü veriyle yükseliş eğilimli (kapanış > MA50, MA20 > MA50) ve likit (20 g ≥ 20 M₺) hisseler · açılış = simülatörün k=0 fiyatı (saatlik ilk mum), günlük açılışla %0,5 içinde (Yahoo açılış kusuru elenir) · ileriye bakmaz */
+const GAPC = new Map();
+function gapOf(day, N) { if (GAPC.has(day)) return GAPC.get(day); const out = [];
+  for (const [s, a] of Object.entries(D)) { const j = upto(a, day); if (j < 61 || istDay(a[j].ts) !== day) continue; const b = a[j], p = a[j - 1]; if (!(p.close > 0 && b.open > 0) || b.open === p.close) continue;
+    const g = (b.open / p.close - 1) * 100; if (g > -2 || g <= -9.5) continue;
+    const w = a.slice(j - 50, j), ma50 = w.reduce((x, y) => x + y.close, 0) / 50, w20 = w.slice(-20), ma20 = w20.reduce((x, y) => x + y.close, 0) / 20, tl = w20.reduce((x, y) => x + y.close * (y.volume || 0), 0) / 20;
+    if (tl < 20e6 || !(p.close > ma50 && ma20 > ma50)) continue; const px = ptPrice(s, day, b, 0, N); if (!(px > 0) || Math.abs(px / b.open - 1) > 0.005) continue;
+    let atr = 0; for (let k = j - 14; k < j; k++) atr += Math.max(a[k].high - a[k].low, Math.abs(a[k].high - a[k - 1].close), Math.abs(a[k].low - a[k - 1].close));
+    out.push({ sym: s, price: px, gap: +g.toFixed(2), atr: atr / 14, avgVol: w20.reduce((x, y) => x + (y.volume || 0), 0) / 20 }); }
+  GAPC.set(day, out); return out; }
 const realFetch = globalThis.fetch; let leaks = 0;
 async function simulate(cfg, intraday, mode) {
   const DD = mode === "tobo" ? DAYT : DAY;
@@ -225,7 +240,7 @@ async function simulate(cfg, intraday, mode) {
         const IN = !last && GUNICI ? DD[day].intra?.find(x => x.k === k) : null;   /* gün içi giriş noktası */
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
         for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
-        st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, short: last ? DD[day].short : null });
+        st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { gap: k === 0 && N > 1 && cfg.bosluk ? gapOf(day, N) : null, breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, short: last ? DD[day].short : null });
       }
       st.hourOpens = []; st.hourCloses = [];
     }

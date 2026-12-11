@@ -22,3 +22,13 @@ Kenar şartı: net > 0 · 3 dönem aynı yönde (✓✓✓) · plasebo ≥ %95.
 - **Kenar yok:** genel gece primi, zayıf kapanış tepkisi, gün içi dip limiti, ilk saat dönüşü, ilk saat kırılımı (ORB).
 - **Veri uyarıları:** Yahoo günlük açılışı günlerin %25'inde dünkü kapanışın aynısı (gerçek açılış değil) → o günler açılışla ölçülmedi; boşluk fikri saatlik ilk mumla teyitli açılışla ölçüldü. Evren bugünkü hisseler (borsadan çıkanlar yok), 2 yıl.
 - **Sonraki adım (onayla):** boşluk dolumunu simülatöre Eagle Trader senaryosu olarak ekleyip portföy düzeyinde (sermaye, eşzamanlı pozisyon, faiz) tabanla `deney` ölçümü. Kenar orada da çıkarsa canlıya alma ayrıca sorulur.
+
+## Portföy ölçümü (2026-12-11, `deney`, 2025-12-11 → 2026-09-11, taban B +%37,78 / +486₺/poz)
+| Senaryo | Normal | Ters yol | Net ₺/poz | Karar |
+|---|---|---|---|---|
+| BD (genel çıkışlar, en çok 3) | +%49,27 | +%29,22 | +592 / −285 | ✗ yola duyarlı |
+| BD3 / BD5 | — | — | — | ✗ |
+| BDY (yalnız gün sonu çıkışı, en çok 3) | +%43,21 | +%44,50 | +340 / +379 | ✗ DD %4,1 (B %2,3), net düşük |
+| BDY5 (gün sonu, en çok 5, yarım risk) | +%40,41 | +%40,91 | +206 / +221 | ≈ test %40'ta B altında, net düşük |
+
+**Sonuç:** hisse düzeyindeki kenar (+%0,94/işlem) portföyde tabanı aşmıyor: işlem başı net düşük, düşüş derinleşiyor, olasılık %75–82 (gürültüden ayrılmıyor). Canlıya alma önerilmez; kod bayrakla kapalı (`cfg.bosluk`), bayraklar.json değişmedi.

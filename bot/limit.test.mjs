@@ -31,6 +31,20 @@ const cfg = { limitIlk: { atr: 0, gun: 4 }, entryClose: true, minRR: 0, caSkip: 
   let s2 = S0(); s2 = await runPaper([sig("UCUZ", "AL", 104)], 10000, false, { state: s2, forceTrading: true, today: "2026-01-05", cfg: { entryClose: true, minRR: 0, caSkip: false }, isClose: true });
   ok(s2.pos.UCUZ?.entry === 104 && !s2.ilkAL, "limit giriş: bayrak kapalıyken (canlı) davranış aynı");
 }
+{ // 🕳 boşluk dolumu (#206): açılışta al, aynı gün kapanışta sat; bayrak kapalıyken yok
+  const cb = { bosluk: { esik: 2, max: 3 }, entryClose: true, minRR: 0, caSkip: false }, gap = [{ sym: "GAPA", price: 95, gap: -5, atr: 2, avgVol: 1e7 }, { sym: "GAPB", price: 98.5, gap: -1.5, atr: 2, avgVol: 1e7 }];
+  let st = S0(); st = await runPaper([], 10000, false, { state: st, forceTrading: true, today: "2026-01-07", cfg: cb, isClose: false }, { gap });
+  ok(st.pos.GAPA?.setup === "bosluk" && st.pos.GAPA.entry === 95 && !st.pos.GAPB, "boşluk dolumu: −%5 açılan aday açılışta alınır, eşik altı (−%1,5) alınmaz");
+  st = await runPaper([sig("GAPA", "NÖTR", 97)], 10000, false, { state: st, forceTrading: true, today: "2026-01-07", cfg: cb, isClose: true });
+  ok(!st.pos.GAPA && st.trades[0]?.reason === "BD" && st.trades[0].exit === 97, "boşluk dolumu: aynı gün kapanışta çıkar (BD)");
+  const cy = { ...cb, bosluk: { esik: 2, max: 3, yalin: 1 } }; let sy = S0(); sy = await runPaper([], 10000, false, { state: sy, forceTrading: true, today: "2026-01-07", cfg: cy, isClose: false }, { gap });
+  sy = await runPaper([sig("GAPA", "NÖTR", 90)], 10000, false, { state: sy, forceTrading: true, today: "2026-01-07", cfg: cy, isClose: false });
+  ok(sy.pos.GAPA && sy.pos.GAPA.yalin, "boşluk dolumu BDY: gün içinde stop altına inse de tutulur (yalnız gün sonu çıkışı)");
+  sy = await runPaper([sig("GAPA", "NÖTR", 96)], 10000, false, { state: sy, forceTrading: true, today: "2026-01-07", cfg: cy, isClose: true });
+  ok(!sy.pos.GAPA && sy.trades[0]?.exit === 96, "boşluk dolumu BDY: kapanışta çıkar");
+  let s3 = S0(); s3 = await runPaper([], 10000, false, { state: s3, forceTrading: true, today: "2026-01-07", cfg: { entryClose: true, minRR: 0, caSkip: false }, isClose: false }, { gap });
+  ok(!Object.keys(s3.pos).length, "boşluk dolumu: bayrak kapalıyken (canlı) alım yok");
+}
 const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), BAY = readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8"), SIM = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
 ok(!/limitIlk/.test(BAY) && /\["LG", "Limit giriş: ilk AL fiyatı/.test(SIM) && /\.\.\.Object\.keys\(st\.ilkAL\?\.m \|\| \{\}\)/.test(SIM), "limit giriş canlıda kapalı (yalnız deney LG/LGA/LG1/LG7)");
 // ⏸ kararlılık
@@ -41,5 +55,6 @@ ok(/Kararlılık şartı/.test(readFileSync(new URL("../.claude/skills/canliya-a
 // ⚡ vur-kaç
 const V = readFileSync(new URL("../tools/vurkac.mjs", import.meta.url), "utf8");
 ok(/b\.open !== p\.close/.test(V) && /dr < 9\.5/.test(V) && /Math\.abs\(x\.r\) <= 20/.test(V) && existsSync(new URL("../ONERILER-VURKAC.md", import.meta.url)), "vur-kaç ölçümü: Yahoo açılış kusuru, tavan kapanış ve aşırı değer elenir; rapor var");
-console.log(fail ? `✗ ${fail} hata` : "✓ limit giriş · kararlılık · vur-kaç testleri geçti");
+ok(/\["BD", "Boşluk dolumu:/.test(SIM) && !/bosluk/.test(BAY), "boşluk dolumu canlıda kapalı (yalnız deney BD/BD3/BD5)");
+console.log(fail ? `✗ ${fail} hata` : "✓ limit giriş · kararlılık · vur-kaç · boşluk dolumu testleri geçti");
 process.exit(fail ? 1 : 0);

@@ -2,7 +2,7 @@
 const INBOX = 'feybot-inbox';   // 📬 bildirim kutusu (uygulama + site ortak; sürüm değişiminde SİLİNMEZ)
 async function inboxAdd(d) { try { const c = await caches.open(INBOX), r = await c.match('inbox.json'), a = r ? await r.json() : [], id = Date.now().toString(36);
   a.unshift({ id, t: Date.now(), title: d.title || 'EAGLE EYE: bistIQ', body: d.body || '', url: d.url || './', tag: d.tag || '', pid: d.pid || '', ts: d.ts || 0 });   /* 📲 teslim karnesi: botun bildirim kimliği + gönderim zamanı */ await c.put('inbox.json', new Response(JSON.stringify(a.slice(0, 100)), { headers: { 'Content-Type': 'application/json' } })); return id; } catch (_) { return ''; } }
-const CACHE = 'feysbot-v209';
+const CACHE = 'feysbot-v210';
 
 const STATIC = 'eagle-static-1';   // ⚡ 2026-12-06: değişmeyen dosyalar (kütüphane + yazı tipi) — sürüm değişiminde SİLİNMEZ, ilk kurulumda önceden yüklenir
 const STATIC_FILES = ['vendor/react.min.js', 'vendor/react-dom.min.js', 'vendor/lwc.min.js', 'fonts/mona-latin.woff2', 'fonts/mona-latin-ext.woff2'];
