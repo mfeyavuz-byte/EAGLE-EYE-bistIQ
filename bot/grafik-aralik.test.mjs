@@ -20,4 +20,9 @@ ok(/if\(H1P&&H1P\.length>5\)\{_hr=!0;return toP\(H1P\)\}\n    if\(rg==="1H"\)/.t
 ok(/\[h1,setH1\]=useState\(null\)/.test(A) && /,xd,h1\]\);/.test(A) && /timeVisible:!!intra\|\|_hr/.test(A), "uygulama: veri gelince grafik yeniden çizilir, eksende saat görünür");
 ok(/if \(\(!o\?\.d5b \|\| !fresh\) && B5\.n < 150\) \{ B5\.n\+\+; const f = await fetchRange\(s, "1d", "5y"\)/.test(B) && /d5: d5\.length > 300 \? pk\(d5\) : undefined/.test(B), "bot: 5 yıllık günlük kapanış bir kez çekilir (turda en çok 150 hisse), sonra günlük birleşir");
 ok(/_histGet\(sy,"d5"\)\.then\(h=>h&&h\.length>400\?h:_histGet\(sy,"w"\)\)/.test(A) && /\(rg==="5Y"&&!_D5\?\[10,40\]:\[50,200\]\)/.test(A), "uygulama: 5Y günlük (yoksa haftalık), günlükte Ort. 50/200");
-console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti"); process.exit(fail ? 1 : 0);
+ok(/async function m5Save\(ptr\) \{ const L = \[\.\.\.new Set\(\[\.\.\.ALLSYMS, \.\.\.syms, "XU100"/.test(B), "bot: 5 dk mum canlı dosyadaki tüm hisseler için (1G her hissede 5 dk)");
+ok(/async function _m5Rows\(t\)\{const o=await _rtLoad\("m5\.json"\);if\(!_rtFresh\(o,35\)\)return null;/.test(A) && /pc:x\[2\]\|\|0,ts:o\.ts\}\}/.test(A), "uygulama: 5 dk dosyası 35 dk'ya kadar gecikse de 1G 15 dk'ya düşmez");
+ok(/tm=setTimeout\(go,ts\?Math\.min\(33e4,Math\.max\(6e4,ts\+33e4-Date\.now\(\)\)\):6e4\)/.test(A), "1G: yeni 5 dk dosyası yazıldıktan ~30 sn sonra yenilenir (5 dk'da bir)");
+ok(/setInterval\(\(\)=>\{document\.visibilityState==="visible"&&_t5F\(\)\},3e5\)/.test(A) && (A.match(/const t5=_useT5\(\)/g) || []).length === 5 && /\},\[t,t5\]\);/.test(A), "uygulama: sinyal ve Eagle Trader verileri 5 dk'da bir yenilenir (5 ekran)");
+ok(/setInterval\(function\(\)\{document\.visibilityState==="visible"&&load\(\)\},6e4\)/.test(readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8")), "site: dakikada bir yeniler (5 dk içinde kalır)");
+console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme"); process.exit(fail ? 1 : 0);

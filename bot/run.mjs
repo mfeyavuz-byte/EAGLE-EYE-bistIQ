@@ -668,7 +668,8 @@ async function m15Save(eod = false) {
   console.log(`15 dk arşivi: ${yaz.length} hafta yazıldı${seed ? " (60 gün tohum)" : ""} · toplam ${P2.m15w.length} hafta`); return M15;
 }
 // 1G grafiği: 5 dk kapanış (Yahoo spark, 20'li toplu istek) · tarama evreni + endeksler · canlı dosyayla aynı anda (seansta 5 dk'da bir)
-async function m5Save(ptr) { const L = [...new Set([...syms, "XU100", ...EXTRA.filter(x => x !== "USDTRY")])], S = await fetchSpark(L, 6, "5m"), k = Object.keys(S); if (k.length < 100) return;
+/* 📈 2026-12-11 kullanıcı "günlük grafikler 5 dk mumlardan oluşsun": 5 dk mum yalnız tarama evrenindeydi (206 hisse), öteki ~400 hissenin 1G grafiği 15 dk idi → canlı dosyadaki tüm hisseler (+0,7 sn, ölçüldü) */
+async function m5Save(ptr) { const L = [...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA.filter(x => x !== "USDTRY")])], S = await fetchSpark(L, 6, "5m"), k = Object.keys(S); if (k.length < 100) return;
   const t0 = Math.floor(Math.min(...k.flatMap(s => S[s].t.slice(0, 1))) * 1000 / SLOT5) * SLOT5, d = {};
   for (const s of k) d[s] = [S[s].t.map(t => Math.round((t * 1000 - t0) / SLOT5)), S[s].c, S[s].pc];
   const id = await rtGist(ptr); if (id && await rtPut(id, { "m5.json": { content: JSON.stringify({ ts: Date.now(), t0, slot: SLOT5, d }) } })) console.log(`5 dk mum yazıldı: ${k.length}`); }
