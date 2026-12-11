@@ -11,9 +11,16 @@ ok(/ · 3 mum$/.test(_olcTxt({ v: 10, i: 0, t: null }, { v: 11, i: 3, t: null })
 ok(/ev\.pointerType!=="mouse"\|\|ev\.button!==0\)return;dn=pt/.test(S) && /\(ev\.buttons&1\)\)return;const b=pt/.test(S), "bilgisayar: basılan yer → sürüklenen/bırakılan yer (sol tuş)");
 ok(/ev\.touches\.length!==2\)return;ev\.cancelable&&ev\.preventDefault\(\);const a=pt\(ev\.touches\[0\]/.test(S) && /te=ev=>\{ev\.touches\.length<2&&setMs\(null\)\}/.test(S), "telefon: birinci parmak → ikinci parmak, parmak kalkınca kapanır");
 const M = fn("MidasChart");
-ok(/const _ou=_olcBind\(el,host\.current,ch,se,setMs\)/.test(M) && /return\(\)=>\{_ou\(\);/.test(M) && /_olcBox\(ms\)/.test(M), "çizgi grafik (hisse + endeks): bağlı, temizleniyor, kutu çiziliyor");
+ok(/const _ou=_olc2Bind\(el,host\.current,ch,se,pts,setMs\)/.test(M) && /return\(\)=>\{_ou\(\);/.test(M) && /_olcBand\(ms,pts\)/.test(M) && /ms\?_olcHead\(ms,pts,f2\)/.test(M), "çizgi grafik (hisse + endeks): ABD gibi iki nokta ölçümü bağlı, bant + başlık");
+/* ABD gibi (2026-12-11, kullanıcı "us tarafındaki gibi yap") */
+const B2 = fn("_olc2Bind");
+ok(/if\(mA==null\|\|mFix\)\{off\(\);mA=i;meas\(i,i\)\}else\{mFix=!0;meas\(mA,i\)\}/.test(B2) && /pm=ev=>\{ev\.pointerType==="mouse"&&mA!=null&&!mFix&&meas\(mA,ix\(ev\.clientX\)\)\}/.test(B2), "ABD gibi iki nokta ölçümü: 1. tık başlangıç, arada canlı, 2. tık bitiş, 3. tık yeni ölçüm");
+ok(/ev\.touches\.length>=2\)\{ev\.cancelable&&ev\.preventDefault\(\);meas\(ix\(ev\.touches\[0\]\.clientX\),ix\(ev\.touches\[1\]\.clientX\)\)\}else if\(ev\.type==="touchstart"\)off\(\)/.test(B2), "telefon: iki parmak ölçer, tek parmak ölçümü siler");
+ok(/Math\.max\(0,Math\.min\(P\.length-1,Math\.round\(g\)\)\)/.test(B2) && /se\.priceToCoordinate\(P\[i\]\.value\)/.test(B2), "kapanış noktalarına oturur");
+ok(/rgba\(56,119,68,0\.12\)":"rgba\(213,77,77,0\.12\)/.test(fn("_olcBand")) && /borderLeft:"1px dashed/.test(fn("_olcBand")), "bant yükselişte yeşil, düşüşte kırmızı; kesikli çizgi + nokta");
+ok(/whiteSpace:"nowrap"/.test(fn("_olcHead")) && /textOverflow:"ellipsis"/.test(fn("_olcHead")), "başlık tek satır (telefonda grafik kaymaz)");
 ok(/_olcBind\(e\.current,e\.current,m,n,setMs\)/.test(fn("LWChartC")) && /pressedMouseMove:!1/.test(fn("LWChartC")) && /pinch:!1/.test(fn("LWChartC")), "mum grafiği: sürükleme ve iki parmak ölçüme ayrıldı");
 ok(!/_olcBind/.test(fn("EqChart")), "Eagle Trader sermaye grafiğine dokunulmadı");
 ok(/cx<\.35\?\{left:0\}:cx>\.65\?\{right:0\}/.test(S), "dar ekranda etiket kenardan taşmaz");
 ok(S.includes('["DOCO","Do&Co Aktiengesellschaft"]') && !S.includes("\\u0026"), "Do&Co Aktiengesellschaft adı düz yazılır (ekranda kaçış kodu görünmez, kullanıcı 2026-12-10)");
-console.log(fail ? `✗ ${fail} hata` : "✓ ölçüm aracı testleri geçti"); process.exit(fail ? 1 : 0);
+console.log(fail ? `✗ ${fail} hata` : "✓ ölçüm aracı testleri geçti · ABD gibi iki nokta ölçümü"); process.exit(fail ? 1 : 0);

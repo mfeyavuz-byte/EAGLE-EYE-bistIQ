@@ -1526,3 +1526,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: borsa.surucu.dev 2026-12-11 HTTP 503 (no available server); dosya 39/111 ile baştan yazılıyordu
 
 - 2026-12-11: taze < %80 → eksikler günün kaydında; günde en çok 1 ek deneme, yalnız eksikler
+
+- 2026-12-11: kapanış noktalarına oturur; başlık tek satır, telefonda grafik kaymaz; mum grafiği ve Eagle Trader grafiği aynı
