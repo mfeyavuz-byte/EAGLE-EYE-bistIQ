@@ -1547,3 +1547,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-12: gecAl canlı (bayraklar.json): scanOne geç giriş AL'ini gec işaretiyle döner (io.gecTut), canlı tarama listelerden ayırır, yalnız runPaper cfg.gecAl ile görür.
 
 - 2026-12-12: 2026-12-12: coolOff + gecAl canlı (kullanıcı onayı), yıllık kapı, UT gölge etiket, ES/TICK deneyleri ✗, bayrak kanıtı 12 ay
+
+- 2026-12-12: 2026-12-12: iki kart kaldırıldı; 9 yıl: gecAl ve soğuma kaldırma kazandırıyor

@@ -162,3 +162,6 @@ Kaynak: `node bot/portfolio-sim.mjs 2017-01-02 --cache=~/.cache/eagle-2017.json 
 | GEC0 (geç giriş Eagle'da yok) | +50,77 | 2,5 | 117 | +323₺ | gecAl **zarar** (−6,5 puan, DD +1,7) |
 | HEP0 (hepsi kapalı) | +59,05 | 2,7 | 180 | +470₺ | bayrak paketi bir bütün olarak −14,8 puan |
 ESB (portföy kötü gün bütçesi %1,5): deney ✗ → eklenmez. 9 yıllık aynı karşılaştırma koşuyor (bayrak-9).
+
+## 9 yıl ikinci tur + bayrak kanıtı (2026-12-12, taban = coolOff + gecAl canlı, toplam faiz hariç %, yıllık kapı)
+Taban B +146,8 (ilk turdaki taban −13,0). GEC0 −2,6 (1/10 ✗) → geç giriş 9 yılda büyük kazandırıyor, kalır. SOG1 +90,8 (3/10 ✗) → soğuma kaldırma doğru. SKER0 +143 (5/10 ✗) etkisiz. RR0 +367,8 (7/10, DD 10,8 ↔ 5,9) ≈. KAD8 +297,3 (5/10, DD 9,4) ≈. HMD 144,9 · E200B 138,9 · Z52 151,7 (3/10) · MOMK 140,5 → hepsi ✗. HEP0 (hepsi kapalı) +65,6 ✗.

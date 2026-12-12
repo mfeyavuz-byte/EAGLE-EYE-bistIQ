@@ -28,7 +28,7 @@ ok(/setInterval\(function\(\)\{document\.visibilityState==="visible"&&load\(\)\}
 ok(/if\(rg==="1G"&&_in&&pts\.length>1\)\{const dL=/.test(A) && /pts\.unshift\(\{time:t_,value:pc0,d:"Önceki kapanış"\}\)/.test(A) && A.indexOf('d:"Önceki kapanış"') > A.indexOf("pts.splice(0,pts.length,...f)}"), "1G önceki kapanıştan başlar (seans kırpmasından sonra, taban yoksa günlük veriden)");
 ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",lineWidth:1,lineStyle:2/.test(A), "1G önceki kapanış çizgisi (kesikli, ince)");
 { const S = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
-  ok(!/KORUYUCU TRAILING STOP|trailingStop\.seviye1/.test(A) && /POZ\\u0130SYON B\\xDCY/.test(A), "hisse kartında trailing stop kartı yok (pozisyon büyüklüğü kalır)");
+  ok(!/KORUYUCU TRAILING STOP|trailingStop\.seviye1/.test(A) && !/POZ\\u0130SYON B\\xDCY|G\\u0130R\\u0130\\u015E ZAMANI/.test(A), "hisse kartında trailing stop, pozisyon büyüklüğü ve giriş zamanı kartı yok");
   ok(/@media \(min-width:721px\)\{\.has-bottom-nav\{padding-bottom:0\}\}/.test(A) && /className:"desk-only",style:\{width:72[\s\S]{0,300}?position:"sticky"/.test(A), "sol menü sabit: masaüstünde alt menü boşluğu yok (sayfa sonunda yukarı itilmez)");
   ok(!/,ago=function/.test(S) && /agoH=function/.test(S), "site: ago çakışması yok (ago is not a function hatası)");
   const tabs = (S.match(/TABS=\[(.*?)\],TMAP/) || [])[1] || "", oi = S.indexOf('$("out").innerHTML=out.join'), ki = S.indexOf('add("kaynak"'), ni = S.indexOf('$("nav").innerHTML');
