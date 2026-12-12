@@ -60,7 +60,7 @@ const V = readFileSync(new URL("../tools/vurkac.mjs", import.meta.url), "utf8");
 { const { spawnSync } = await import("node:child_process"), sim = new URL("./portfolio-sim.mjs", import.meta.url).pathname, r = spawnSync(process.execPath, [sim, "12ay", "--sen=GG0,GG70", "--cache=/nonexistent"], { encoding: "utf8", timeout: 30000 });
   ok(r.status === 2 && /tek başına koşulmalı/.test(r.stderr), "sinyal süzgeci senaryosu (GG0/GG70) başka senaryoyla birlikte koşulamaz: simülatör durur (Codex denetimi)"); }
 { const R = readFileSync(new URL("../ONERILER.md", import.meta.url), "utf8").split("\n---\n")[0]; ok(/Öneriler · 2026-12-11/.test(R) && (R.match(/\*\*Nasıl:\*\*/g) || []).length >= 5 && !/ — /.test(R), "Öneriler · 2026-12-11: her öneride nasıl ölçülür yazıyor"); }
-ok(/b\.open !== p\.close/.test(V) && /dr < 9\.5/.test(V) && /Math\.abs\(x\.r\) <= 20/.test(V) && existsSync(new URL("../ONERILER-VURKAC.md", import.meta.url)), "vur-kaç ölçümü: Yahoo açılış kusuru, tavan kapanış ve aşırı değer elenir; rapor var");
+ok(/b\.open !== p\.close/.test(V) && /dr < 9\.5/.test(V) && /Math\.abs\(x\.r\) <= 20/.test(V) && existsSync(new URL("../arsiv/oneriler/ONERILER-VURKAC.md", import.meta.url)), "vur-kaç ölçümü: Yahoo açılış kusuru, tavan kapanış ve aşırı değer elenir; rapor var");
 ok(/\["BD", "Boşluk dolumu:/.test(SIM) && !/bosluk/.test(BAY), "boşluk dolumu canlıda kapalı (yalnız deney BD/BD3/BD5)");
 console.log(fail ? `✗ ${fail} hata` : "✓ limit giriş · kararlılık · vur-kaç · boşluk dolumu testleri geçti");
 process.exit(fail ? 1 : 0);

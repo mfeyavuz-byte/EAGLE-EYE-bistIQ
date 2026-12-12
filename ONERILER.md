@@ -1,8 +1,8 @@
 # Öneriler · 2026-12-11 (bugünkü ölçümlerden)
 
-> Üstü çizili = yapıldı (2026-12-12 denetimi). Yeni liste: `ONERILER-SPEK.md` (çoklu piyasa spesifikasyonu → BIST) · `ONERILER-KIRILIM-SWING.md`.
+> Üstü çizili = yapıldı (2026-12-12 denetimi). Yeni liste: `arsiv/oneriler/ONERILER-SPEK.md` (çoklu piyasa spesifikasyonu → BIST) · `arsiv/oneriler/ONERILER-KIRILIM-SWING.md`.
 
-Her madde bu haftanın bir bulgusundan çıktı. Hiçbiri canlı kuralı kendi başına değiştirmez: önce ölçülür, karar sende. Önceki listeler: `ONERILER-2026-12-10.md`, git geçmişi.
+Her madde bu haftanın bir bulgusundan çıktı. Hiçbiri canlı kuralı kendi başına değiştirmez: önce ölçülür, karar sende. Önceki listeler: `arsiv/oneriler/ONERILER-2026-12-10.md`, git geçmişi.
 
 ## En iyi 5
 

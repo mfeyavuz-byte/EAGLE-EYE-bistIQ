@@ -53,7 +53,7 @@
 - [x] CI duman testi ağ kaynaklı düşüş → 1 kez tekrar
 
 ## 5. istek (2026-12-06, fey-bot-3) · kural: trade mantığı ölçülmeden değişmez; ölçüm iki yolda (normal + ters) tabanı geçmezse canlıya girmez, sorulur
-- [x] Ö0. Önceki oturumların devir dosyası bulundu ve okundu: FEY-BOT-3-DEVIR.md (+ FEY-BOT-2-DEVIR.md, hafıza notları)
+- [x] Ö0. Önceki oturumların devir dosyası bulundu ve okundu: FEY-BOT-3-DEVIR.md (+ arsiv/devir/FEY-BOT-2-DEVIR.md, hafıza notları)
 - [x] A1. BIST tatil takvimi: gate (seans kapısı), gün sonu saati (arife yarım gün), VİOP vade günü → bot/tatil.json (2026 + 2027 taslak), gate/eod/VİOP vade/özet; uygulamada _TATIL + check kilidi
 - [x] A2. Cron güvenilirliği: yalnız otomasyonu/motoru/siteyi/push'u bozmayacağı kesinse → DEĞİŞİKLİK YOK: 30 Kasım zincir düzeltmesinden beri 100 koşuda >20 dk boşluk yok; dış tetikleyici token'ı dışarı taşırdı
 - [x] A3. Motor eşitlik kilidi (bot/engine.mjs = uygulama motoru), site hızını düşürmeden → check.mjs kilidi (motor gövdesi birebir), çalışma anına maliyeti 0
@@ -217,7 +217,7 @@
 
 ## 2026-12-11 isteği: yapışkan AL + vur-kaç fikirleri + ABD 1-5
 - [x] Y1. (7f77929) Gün içi yapışkan AL: bugün verilen AL kapanışa kadar listede kalır, etiket "AL 10:41 · 319,75 → şimdi (+%x) · geç kaldı, kovalama" (alım satım kuralı değişmez)
-- [x] Y2. (boşluk dolumu kenar adayı; ONERILER-VURKAC.md) Vur-kaç fikirleri: Eagle Trader için gün içi/gece fikirleri bul, gerçek veriyle ölç (plasebo + 3 dönem), sonucu sun
+- [x] Y2. (boşluk dolumu kenar adayı; arsiv/oneriler/ONERILER-VURKAC.md) Vur-kaç fikirleri: Eagle Trader için gün içi/gece fikirleri bul, gerçek veriyle ölç (plasebo + 3 dönem), sonucu sun
 - [x] Y3. (LG/LGA/LG1/LG7 hepsi ✗ tabanı geçmedi, canlı değişmedi) Limit giriş (ABD limitOf): simülatörde ölç; limit fiyatı seçenekleri (ilk AL fiyatı · ilk AL − ATR payı · süre) → kullanıcı seçer, onayla canlı
 - [x] Y4. (kapı #171'den beri vardı; canliya-al şartı + tools/kararlilik.mjs) Kural kararlılığı (ABD vkStable): deney sonucu art arda iki ölçümde aynı yönde değilse ⏸, canlıya alma uyarısı
 - [x] Y5. Endeksin gerisinde etiketi: son 8 haftada sonuçlanan AL'ler XU100 gerisindeyse yeni AL'de "zayıf" bilgisi

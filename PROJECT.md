@@ -1557,3 +1557,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-13: 2026-12-13: site XU030 gün içi çizgisi m5.json; ONERILER-ABD.md
 
 - 2026-12-13: İstek defteri temizliği (#259): istek.mjs eski + kabulsüz istek açılmaz
+
+- 2026-12-13: Kök düzeni (#261): eski öneri/tablo/devir notları arsiv/ altında

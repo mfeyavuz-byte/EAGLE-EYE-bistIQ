@@ -116,4 +116,4 @@ Bu dosya yalnız öneri. Hiçbir canlı kural değişmedi.
 - `histDue` geçmiş dosya bekçisi.
 - Uyum puanı canlıda.
 
-**Kırılım / swing** (`ONERILER-KIRILIM-SWING.md`): kod ve olay ölçümü bitti. Eagle Trader deneyleri çalışıyor, sonuç o dosyaya yazılacak.
+**Kırılım / swing** (`arsiv/oneriler/ONERILER-KIRILIM-SWING.md`): kod ve olay ölçümü bitti. Eagle Trader deneyleri çalışıyor, sonuç o dosyaya yazılacak.

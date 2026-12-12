@@ -1,4 +1,4 @@
-// 🧱 KIRILIM / 200 HMA OLAY ÖLÇÜMÜ (2026-12-12, kullanıcı "hepsini önerdiğin sırayla yap … mükemmel şekilde ölç ve ekle"; ONERILER-KIRILIM-SWING.md madde 2)
+// 🧱 KIRILIM / 200 HMA OLAY ÖLÇÜMÜ (2026-12-12, kullanıcı "hepsini önerdiğin sırayla yap … mükemmel şekilde ölç ve ekle"; arsiv/oneriler/ONERILER-KIRILIM-SWING.md madde 2)
 // Ağ YOK: 2 yıllık önbellek (~/.cache/eagle-sim-2y.json; 5 yıl yalnız kullanıcı "veri çek" derse). bot/kirilim.mjs'in canlıyla AYNI kodu, tek ileri geçiş (gelecek sızıntısı yok).
 // Her olay: giriş = olay günü kapanışı (KP canlıda açık) · çıkış: stop / hedef / 20. gün kapanışı, hangisi önce (aynı gün ikisi → stop, kötümser) · R = (çıkış − giriş − maliyet) / (giriş − stop).
 // Kıyas: XU100'e göre 10 gün fazla getiri · 3 dönem (takvim üçte biri) · PLASEBO: aynı hisse, rastgele gün, AYNI stop % ve hedef R, 500 tekrar → olayın yüzdeliği.

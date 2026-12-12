@@ -1,6 +1,6 @@
 # fey-bot-3 devir notu (2026-12-06)
 
-İlk iş bunu oku. Sonra `IS-LISTESI.md`, `.claude/skills/oneri/ISTEKLER.md` (kullanıcının kalıcı kuralları) ve `.claude/skills/proje-hafizasi/HARITA.md` (hangi özellik hangi dosyada). Eski ayrıntı `FEY-BOT-2-DEVIR.md`'de, sürüm geçmişi `PROJECT.md`'de.
+İlk iş bunu oku. Sonra `IS-LISTESI.md`, `.claude/skills/oneri/ISTEKLER.md` (kullanıcının kalıcı kuralları) ve `.claude/skills/proje-hafizasi/HARITA.md` (hangi özellik hangi dosyada). Eski ayrıntı `arsiv/devir/FEY-BOT-2-DEVIR.md`'de, sürüm geçmişi `PROJECT.md`'de.
 
 ## 1. Kullanıcı
 - Çok başarılı bir trader. Grafikleri ve indikatörleri senden iyi bilir.

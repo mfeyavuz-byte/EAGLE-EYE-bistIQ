@@ -1,4 +1,4 @@
-// 🧱 KIRILIM → RETEST → DESTEK DÖNÜŞÜMÜ + 200 HMA GERİ KAZANIM + FİB KESİŞİMİ (2026-12-12, kullanıcı "hepsini önerdiğin sırayla yap … ölç ve ekle", ONERILER-KIRILIM-SWING.md)
+// 🧱 KIRILIM → RETEST → DESTEK DÖNÜŞÜMÜ + 200 HMA GERİ KAZANIM + FİB KESİŞİMİ (2026-12-12, kullanıcı "hepsini önerdiğin sırayla yap … ölç ve ekle", arsiv/oneriler/ONERILER-KIRILIM-SWING.md)
 // Saf fonksiyonlar; uygulamadaki grafik bilgi satırı (standalone _KIR, birebir kopya) ve ölçüm (tools/kirilim-olc.mjs) AYNI kodu kullanır. Motora bağlı değil (2026-12-12: deney KIR/KIRK/HMA ✗, kullanıcı "işe yaramayanları motora eklemeyelim").
 // GELECEK SIZINTISI YOK: kirilimTara tek ileri geçiştir; j günündeki karar yalnız ≤ j mumlarıyla verilir (pivot tepe sağda 3 mumla onaylanır → i ≤ j−3).
 // Parametreler prompttaki değerlerle BAŞTAN sabit (ölçüme bakıp ayar yok): bölge ≥2 tepe ±0,5 ATR · kırılım 2 kapanış ya da ≥%1,5 taşma + hacim ≥1,5× ·

@@ -71,5 +71,5 @@ Kenar şartı: net > 0 · 3 dönem aynı yönde (✓✓✓) · plasebo ≥ %95.
 |---|---|---|---|---|---|---|---|
 ${satir.join("\n")}
 `;
-writeFileSync(new URL("../ONERILER-VURKAC.md", import.meta.url), md);
+writeFileSync(new URL("../arsiv/oneriler/ONERILER-VURKAC.md", import.meta.url), md);
 console.log(md); console.log(JSON.stringify(out.map(o => [o.k, o.net, o.uc, o.plas, o.kenar])));

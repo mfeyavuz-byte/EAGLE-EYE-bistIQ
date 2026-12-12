@@ -70,7 +70,7 @@ Kaynak: bot/kural-defteri.json (128 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **sim: RR0** · 2026-12-11 · tools/deney.mjs: ✗ normal · getiri +37.26% (B +37.78) ✗ · test %40 +10.28% (B +10.42) ✗ | ters · getiri +38.59% (B +39.00) ✗ · test %40 +11.18% (B +10.44) ✓
 - **sim: AC** · 2026-12-11 · tools/deney.mjs: ✗ normal · getiri +22.62% (B +37.78) ✗ · test %40 +6.27% (B +10.42) ✗ | ters · getiri +15.52% (B +39.00) ✗ · test %40 +2.39% (B +10.44) ✗
 - **VİOP XU030 motor yönü (AL/SAT dönüşü, her gün)** · 2026-12-11 · tools/xu30-olc.mjs: ✗ kenar yok · 4 yıl, ayrık pencereler: AL/SAT dönüşü ve yönde kalınan günler 1/5/10g fazla ±%0,5, plasebo %19–75 · üst üste binen pencerelerde görülen 'SAT ters işliyor' (plasebo %0) yanılsamaydı
-- **Vur-kaç 9 fikir (hisse düzeyi, gün içi)** · 2026-12-11 · tools/vurkac.mjs: yalnız BOŞLUK (−%2…−%9,5) kenar: +%0,94/işlem, ✓✓✓, plasebo %100 · öteki 8 fikir kenar yok (ONERILER-VURKAC.md)
+- **Vur-kaç 9 fikir (hisse düzeyi, gün içi)** · 2026-12-11 · tools/vurkac.mjs: yalnız BOŞLUK (−%2…−%9,5) kenar: +%0,94/işlem, ✓✓✓, plasebo %100 · öteki 8 fikir kenar yok (arsiv/oneriler/ONERILER-VURKAC.md)
 - **Boşluk dolumu Eagle Trader (portföy BD/BDY/BDY5)** · 2026-12-11 · tools/deney.mjs: ✗ tabanı geçmedi (BD yola duyarlı, BDY DD %4,1, BDY5 test %40 altı) · bayrak kapalı
 - **XU100 dağıtım günü (IBD)** · 2026-12-11 · tools/dagitim.mjs: ✗ kenar yok · 10 yıl, en iyi 6+ gün −1,36 puan, plasebo %92 (bot/dagitim-olc.md)
 - **Faktör: Momentum 12-1 ilk 10** · 2026-12-11 · tools/faktor.mjs: ✗ kenar yok · Momentum 12-1 · ilk 10: yıllık %-21.0 (XU100 %+20.7) · XU100'ü geçen ay %36 · 3 dönem ✓✗✗ · plasebo %0

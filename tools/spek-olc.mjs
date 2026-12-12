@@ -1,4 +1,4 @@
-// 📐 ÇOKLU PİYASA SPESİFİKASYONU → BIST OLAY ÖLÇÜMÜ (2026-12-12, kullanıcı "bist için uyarlanabilecekleri … derin düşünerek … önerilerle gel"; ONERILER-SPEK.md)
+// 📐 ÇOKLU PİYASA SPESİFİKASYONU → BIST OLAY ÖLÇÜMÜ (2026-12-12, kullanıcı "bist için uyarlanabilecekleri … derin düşünerek … önerilerle gel"; arsiv/oneriler/ONERILER-SPEK.md)
 // Ağ YOK, 2 yıllık önbellek (~/.cache/eagle-sim-2y.json). Olay günü KAPANIŞTA giriş (KP canlıda açık), 1/5/10 gün sonra XU100'e göre fazla getiri, %0,2 maliyet düşülür.
 // Kıyas: 3 dönem (takvim üçte biri) + PLASEBO (aynı hisseler, rastgele gün, 500 tekrar → olayın yüzdeliği). Parametreler spesifikasyondaki değerler, baştan sabit.
 // Evrenin ortalaması zaten XU100 gerisinde (küçük hisseler + maliyet) → asıl ölçü "FARK": olay − aynı dönemde rastgele gün (dönem ağırlıklı plasebo).

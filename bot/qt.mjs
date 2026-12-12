@@ -1,4 +1,4 @@
-// 📐 KANTİTATİF MATEMATİK (2026-12-12, kullanıcı "1-3'ü yap, 4-5'i deney olarak ölç"; ONERILER-QTMATH.md)
+// 📐 KANTİTATİF MATEMATİK (2026-12-12, kullanıcı "1-3'ü yap, 4-5'i deney olarak ölç"; arsiv/oneriler/ONERILER-QTMATH.md)
 // Kaynak: github.com/51bodila/quant-trading-math (qtmath, MIT). Formüller birebir taşındı; doğruluk bot/qt-altin.json'daki
 // kütüphanenin KENDİ ürettiği değerlerle sınanır (bot/qt.test.mjs, üretici tools/qt-altin.py). Bozuk girdide (NaN, sıfır varyans,
 // kısa seri, geçersiz olasılık) hata fırlatmaz, null döner: bot ve simülatör çökmez, çağıran eski davranışa düşer.

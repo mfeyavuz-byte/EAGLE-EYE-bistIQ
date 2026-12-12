@@ -38,6 +38,6 @@ const taban = () => Array.from({ length: 150 }, (_, i) => [40, 80, 120].includes
   const r1 = swingCikis(ps, 105.6, {}, cfg, false), r2 = swingCikis(ps, 112.5, {}, cfg, false), r3 = swingCikis(ps, 111, { e8: 112 }, cfg, false), r4 = swingCikis(ps, 111, { e8: 112 }, cfg, true);
   ok(r1?.sat === 25 && ps.sl === 100 && r2?.sat === 25 && !r3 && r4?.kapat && !swingCikis({ entry: 100, lot: 10 }, 101, { e8: 120 }, cfg, true), "kademeli çıkış: +%5,5'te %25 + stop girişe, +%12'de %25, kalan EMA8 altı GÜNLÜK KAPANIŞTA (gün içi değil), ilk kademeden önce EMA çıkışı yok"); }
 /* spek ölçümü: bot/spek-olc.json üreticisi node tools/spek-olc.mjs (2 yıllık önbellek) */
-{ const { readFileSync } = await import("node:fs"), J = JSON.parse(readFileSync(new URL("./spek-olc.json", import.meta.url), "utf8")), M = readFileSync(new URL("../ONERILER-SPEK.md", import.meta.url), "utf8");
+{ const { readFileSync } = await import("node:fs"), J = JSON.parse(readFileSync(new URL("./spek-olc.json", import.meta.url), "utf8")), M = readFileSync(new URL("../arsiv/oneriler/ONERILER-SPEK.md", import.meta.url), "utf8");
   ok(J.olay.length >= 9 && J.olay.every(o => o.n > 0 && /^(✓|≈|✗)/.test(o.karar) && o.farkDonem.length === 3) && J.olay.every(o => M.includes("| " + o.n + " | " + (o.fark10 > 0 ? "+" : o.fark10 < 0 ? "−" : "") + Math.abs(o.fark10).toFixed(2).replace(".", ",") + " |")), "spek ölçüm kaydı: her olay karar + 3 dönem, öneri tablosundaki fark rakamları ölçüm dosyasıyla aynı"); }
 console.log(fail ? `✗ ${fail} hata` : "✓ kırılım + swing testleri geçti"); process.exit(fail ? 1 : 0);
