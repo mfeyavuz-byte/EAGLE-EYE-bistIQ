@@ -32,6 +32,20 @@ export function degerle(x, { commits = [], originde = true, testOk = true, canli
   const isaret = x.durum === "onay" && !ek.length ? "✅" : x.durum === "teslim" && !ek.length ? "🟡" : ["teslim", "onay"].includes(x.durum) ? "⚠" : DURUM[x.durum]?.split(" ")[0] || "?";
   return { isaret, eksik: ek };
 }
+// Kabul ölçütü zorunlu (2026-12-13, abd-bot düzeni): boş / yalnız boşluk / tek kelime "tamam" gibi ölçütsüz kabul geçmez
+export const kabulGecerli = K => Array.isArray(K) && K.length > 0 && K.every(k => String(k || "").trim().length >= 6);
+// Paralel worktree (2026-12-13): yeni no = bütün çalışma kopyalarındaki defterlerin en büyüğü + 1 (iki oturum aynı numarayı almaz)
+export const yeniId = defterler => 1 + Math.max(0, ...defterler.flat().map(x => +x?.id || 0));
+// ZİNCİR ÖNCESİ TARAMA (2026-12-13): eski maddeler kodla eşlendi → teslim (test metni test kaynağında) · bilincli / iptal (gerekçeli) · doğrulanmamış (kod var test yok / kanıt yok)
+export function eskiDegerle(x, testSrc = "") {
+  if (x.durum === "teslim") { const yok = (x.test || []).filter(t => !testSrc.includes(t)); return { isaret: x.test?.length && !yok.length ? "🟡" : "⚠", eksik: yok.length ? ["test bulunamadı: " + yok.join(" | ")] : x.test?.length ? [] : ["test"] }; }
+  if (["bilincli", "iptal"].includes(x.durum)) return { isaret: DURUM[x.durum].split(" ")[0], eksik: x.not ? [] : ["gerekçe"] };
+  return { isaret: "◻", eksik: [x.kod?.length ? "test (kod var)" : "kanıt"] };
+}
+export function eskiOzet(E, testSrc = "") { const o = { n: E.length, teslim: 0, bilincli: 0, iptal: 0, acik: 0, kodVar: 0, kanitsiz: 0, bozuk: 0 };
+  for (const x of E) { const { isaret } = eskiDegerle(x, testSrc);
+    if (x.durum === "teslim") isaret === "🟡" ? o.teslim++ : o.bozuk++; else if (x.durum in o) o[x.durum]++; else if (x.kod?.length) o.kodVar++; else o.kanitsiz++; }
+  return o; }
 // Uyum puanı: yalnız ✅ (kullanıcı onaylı) ve 🟡 (makine doğruladı) sayılır; payda = zincirdeki iş (acik/teslim/onay)
 export function puan(sat) { const n = sat.filter(s => ["acik", "teslim", "onay"].includes(s.durum)).length, on = sat.filter(s => s.isaret === "✅").length, ma = sat.filter(s => s.isaret === "🟡").length;
   return { n, on, ma, p: n ? +((on + ma) / n).toFixed(3) : null }; }

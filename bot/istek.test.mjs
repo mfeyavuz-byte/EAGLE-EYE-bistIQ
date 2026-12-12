@@ -1,6 +1,6 @@
 // 📋 İstek zinciri (tools/istek-lib.mjs) · 2026-12-08: kapsam dışı + hassas bölge yakalanır, onay yalnız kullanıcı mesajından, ✅ yalnız onay + kanıt
 import { readFileSync } from "node:fs";
-import { kapsamDenetim, inKapsam, onayMesaji, gecis, degerle, hassasSozOk, puan, norm } from "../tools/istek-lib.mjs";
+import { kapsamDenetim, inKapsam, onayMesaji, gecis, degerle, hassasSozOk, puan, norm, kabulGecerli, yeniId, eskiDegerle, eskiOzet } from "../tools/istek-lib.mjs";
 const AY = JSON.parse(readFileSync(new URL("../.claude/istek/ayar.json", import.meta.url), "utf8")), S = AY.serbest;
 let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
 console.log("İstek zinciri:");
@@ -29,4 +29,12 @@ ok(kapsamDenetim(["bot/bayraklar.json"], { "bot/bayraklar.json": ["+ \"deney\": 
   ok(istekTgOnay(st, "#165 tamam #166 tamam", 1765190000).join() === "165,166" && st.istekOnay.length === 2 && istekTgOnay(st, "#12 neden olmadı", 1).length === 0 && istekTgOnay(st, "165 tamam", 1).length === 0, "Telegram onayı: yalnız '#N' + onay sözü");
   ok(/String\(u\.message\?\.chat\?\.id\) !== String\(TG_CHAT\)\) continue;\s*\{ const on = istekTgOnay/.test(R), "Telegram onayı yalnız kullanıcının kendi sohbetinden (sohbet kimliği süzgecinden sonra)");
   }
+// 2026-12-13 (abd-bot düzeni): kabulsüz istek açılmaz · paralel worktree aynı numarayı almaz · zincir öncesi tarama
+ok(!kabulGecerli([]) && !kabulGecerli([""]) && !kabulGecerli(["  ok "]) && kabulGecerli(["rapor ✅ ve test geçer"]), "kabulsüz istek açılmaz (boş / ölçütsüz kabul reddedilir)");
+ok(yeniId([[{ id: 254 }], [{ id: 256 }, { id: 255 }]]) === 257 && yeniId([[]]) === 1, "yeni istek no bütün worktree defterlerinin en büyüğü + 1");
+{ const TS = "ok(x, \"faiz engeli = değer\")", a = eskiDegerle({ durum: "teslim", test: ["faiz engeli = değer"] }, TS), b = eskiDegerle({ durum: "teslim", test: ["yok böyle test"] }, TS), c = eskiDegerle({ durum: "dogrulanmamis", kod: ["x:y"] }, TS), d = eskiDegerle({ durum: "iptal" }, TS);
+  const o = eskiOzet([{ durum: "teslim", test: ["faiz engeli = değer"] }, { durum: "bilincli", not: "n" }, { durum: "dogrulanmamis", kod: ["a"] }, { durum: "dogrulanmamis" }], TS);
+  ok(a.isaret === "🟡" && b.isaret === "⚠" && c.isaret === "◻" && d.eksik[0] === "gerekçe" && o.teslim === 1 && o.bilincli === 1 && o.kodVar === 1 && o.kanitsiz === 1, "zincir öncesi tarama: teslim yalnız test metni varsa, iptal/bilinçli gerekçeli, kod var test yok ayrı sayılır"); }
+{ const D = readFileSync(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8").trim().split("\n").map(JSON.parse), E = D.filter(x => x.eski);
+  ok(E.length >= 100 && E.every(x => x.durum !== "teslim" || x.test?.length) && E.every(x => !["bilincli", "iptal"].includes(x.durum) || x.not) && E.filter(x => x.durum === "teslim").length >= 40, "defter: eski teslim maddelerinin hepsinde test, bilinçli/iptal hepsinde gerekçe"); }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);

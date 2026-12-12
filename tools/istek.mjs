@@ -8,7 +8,7 @@
 //  paket [N,M]      → dış denetim dosyası (söz + kabul + değişiklik + kanıt) → Codex/Gemini · aktar → IS-LISTESI ✓ maddeleri "doğrulanmamış" olarak deftere · tur → Stop kancası
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { DURUM, SURUM, norm, kapsamDenetim, hassasSozOk, onayMesaji, gecis, degerle, puan, inKapsam } from "./istek-lib.mjs";
+import { DURUM, SURUM, norm, kapsamDenetim, hassasSozOk, onayMesaji, gecis, degerle, puan, inKapsam, kabulGecerli, yeniId, eskiDegerle, eskiOzet } from "./istek-lib.mjs";
 const ROOT = new URL("..", import.meta.url).pathname, DIR = ROOT + ".claude/istek/", DEF = DIR + "defter.jsonl", ESL = DIR + "esle.jsonl", SOZ = DIR + "soz.local.jsonl";
 const AY = (() => { try { return JSON.parse(readFileSync(DIR + "ayar.json", "utf8")); } catch { return {}; } })();
 const PROJ = process.env.HOME + "/.claude/projects/" + ROOT.replace(/\/$/, "").replace(/[^A-Za-z0-9]/g, "-") + "/";
@@ -19,6 +19,7 @@ const defter = () => load(DEF).map(norm), save = L => { mkdirSync(DIR, { recursi
 const get = (L, id) => { const x = L.find(y => y.id === +String(id).replace("#", "")); if (!x) { console.error(`❌ #${id} defterde yok`); process.exit(1); } return x; };
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }), gun = ts => new Date(ts).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
 const ids = s => String(s || "").split(/[ ,]+/).filter(Boolean).map(x => +x.replace("#", "")).filter(Number.isFinite), uniq = a => [...new Set(a)];
+const digerDefterler = () => (sh("git worktree list --porcelain") || "").split("\n").filter(l => l.startsWith("worktree ")).map(l => l.slice(9) + "/.claude/istek/defter.jsonl").filter(f => f !== DEF && existsSync(f)).map(f => { try { return load(f); } catch { return []; } });   /* paralel oturum aynı numarayı almasın */
 const glob = p => { const [d, pat] = [p.slice(0, p.lastIndexOf("/") + 1), p.slice(p.lastIndexOf("/") + 1)], re = new RegExp("^" + pat.replace(/\./g, "\\.").replace(/\*/g, ".*") + "$"); try { return readdirSync(ROOT + d).filter(f => re.test(f)).map(f => ROOT + d + f); } catch { return []; } };
 // Konuşma kayıtları → kullanıcı mesajları [{ts, t, tam}] · tur ortasında gelen mesajlar "queued_command" olarak durur
 function mesajlar(sinceMs = 0, onlyLatest = false) {
@@ -49,10 +50,10 @@ const isteksiz = since => (sh(`git log --since=${since} --format="%h %s%n%b%x00"
 
 if (cmd === "ekle") {
   const L = defter(), ozet = opt("--ozet")[0], kabul = opt("--kabul"), sz = opt("--soz")[0] || "son";
-  if (!ozet || !kabul.length) { console.error("❌ --ozet ve en az bir --kabul (ölçülebilir) gerekli"); process.exit(1); }
+  if (!ozet || !kabulGecerli(kabul)) { console.error("❌ --ozet ve en az bir --kabul (ölçülebilir, boş değil) gerekli · kabulsüz istek açılmaz"); process.exit(1); }
   const m = sz === "son" ? sonMesaj() : mesajlar(Date.parse(sz) - 864e5).find(x => x.ts === sz); if (!m?.ts) { console.error("❌ söz konuşma kaydında bulunamadı → --soz ISO (denetim çıktısındaki zaman)"); process.exit(1); }
   sozSakla(m.ts, m.tam);
-  const x = { id: (L.at(-1)?.id || 0) + 1, t: today(), ozet, sz: m.ts, kabul, test: opt("--test"), canli: opt("--canli"), kapsam: opt("--kapsam"), hassas: has("--hassas") || undefined, durum: "acik" };
+  const x = { id: yeniId([L, ...digerDefterler()]), t: today(), ozet, sz: m.ts, kabul, test: opt("--test"), canli: opt("--canli"), kapsam: opt("--kapsam"), hassas: has("--hassas") || undefined, durum: "acik" };
   mkdirSync(DIR, { recursive: true }); appendFileSync(DEF, JSON.stringify(x) + "\n");
   console.log(`#${x.id} ${ozet}  (söz ${m.ts.slice(0, 16)})\n${kabul.map(k => `  □ ${k}`).join("\n")}${x.kapsam.length ? `\n  kapsam: ${x.kapsam.join(" ")}` : ""}${x.hassas ? "\n  ⚠ hassas bölge: kontrol sözünde bölge anahtarını arar" : ""}`);
   /* 🔐 KİLİT ÖNCEDEN UYARIR (2026-12-11 kullanıcı "hepsini yap", öneri: commit anında iki kez takıldı #210/#211): kapsamdaki dosya hassas bölgeye girebiliyorsa ve söz o bölgeyi anmıyorsa ŞİMDİ söyler */
@@ -98,10 +99,11 @@ if (cmd === "ekle") {
     const { isaret, eksik } = degerle(x, { commits: cs, originde: org, testOk: tOk, canliOk: cOk }); sat.push({ ...x, isaret, eksik, commits: cs }); }
   const P = puan(sat), E = L.filter(x => x.eski), Ek = E.filter(x => x.kanit?.length);
   if (has("--yaz")) writeFileSync(DIR + "rapor.json", JSON.stringify({ d: today(), surum: SURUM, puan: P, items: sat.map(({ id, t, ozet, durum, kabul, commits, test, canli, eksik, isaret }) => ({ id, t, ozet, durum, kabul: kabul.length, commits, test, canli, eksik, isaret })) }, null, 1) + "\n");
-  if (has("--json")) { console.log(JSON.stringify({ puan: P, eski: { n: E.length, kanit: Ek.length } })); process.exit(0); }
+  const EO = eskiOzet(E, T);
+  if (has("--json")) { console.log(JSON.stringify({ puan: P, eski: { n: E.length, kanit: Ek.length, ...EO } })); process.exit(0); }
   for (const x of sat) if (has("--hepsi") || x.isaret !== "✅" || x.t === today()) console.log(`${x.isaret} #${x.id} ${x.t} ${x.ozet}${x.commits.length ? ` · ${x.commits.join(",")}` : ""}${x.eksik.length ? ` — eksik: ${x.eksik.join(", ")}` : ""}${x.isaret === "🟡" ? ` — onayın bekleniyor ("#${x.id} tamam")` : ""}`);
   console.log(`\n📋 Uyum: ${P.on} senin onaylı + ${P.ma} makine doğruladı / ${P.n} iş${P.p != null ? ` (%${Math.round(P.p * 100)})` : ""} · ✅ = onayın + kanıt · 🟡 = commit (GitHub'da) + test + canlı alan, onayın bekleniyor`);
-  if (E.length) console.log(`◻ Zincir öncesi ${E.length} "✓" madde: ${Ek.length}'inde doğrulanabilir commit bağı var, ${E.length - Ek.length}'i yalnız beyan (kanıtsız).`);
+  if (E.length) console.log(`◻ Zincir öncesi ${E.length} madde (tarama 2026-12-13): 🟡 ${EO.teslim} teslim (test var) · ⚠️ ${EO.bilincli} bilinçli farklı · ${EO.iptal} iptal · ◻ ${EO.kodVar} kodda var testi yok · ${EO.kanitsiz} kanıtsız${EO.bozuk ? ` · ⚠ ${EO.bozuk} teslimin testi düştü` : ""} → ayrıntı: istek.mjs eski`);
 } else if (cmd === "denetim") {
   const a = A.slice(1).join(" ") || "bugün", L = defter(), E = load(ESL), bagli = new Set([...L.map(x => x.sz), ...E.map(e => e.ts)]);
   const son = a.startsWith("son ") ? +a.split(" ")[1] : 0, z = a === "zincir", g = a === "bugün" ? today() : a === "dün" ? gun(Date.now() - 864e5) : son || z ? null : a;
@@ -115,6 +117,11 @@ if (cmd === "ekle") {
   const [ts, to] = [A[1], A[2]]; if (!ts || !to) { console.error("❌ esle ISO N|soru|once"); process.exit(1); }
   if (!["soru", "once"].includes(to)) get(defter(), to); mkdirSync(DIR, { recursive: true }); appendFileSync(ESL, JSON.stringify({ ts, to }) + "\n");
   console.log(`✓ ${ts.slice(0, 16)} → ${to === "soru" ? "soru/sohbet" : to === "once" ? "zincir öncesi (IS-LISTESI)" : "#" + to}`);
+} else if (cmd === "eski") {   // zincir öncesi maddeler: teslim (test), bilinçli, iptal, doğrulanamayan (kod var test yok / kanıtsız)
+  const T = testSrc(), E = defter().filter(x => x.eski), sec = A[1] || "acik";
+  for (const x of E) { const { isaret, eksik } = eskiDegerle(x, T); if (sec !== "hepsi" && (isaret === "🟡" || ["bilincli", "iptal"].includes(x.durum))) continue;
+    console.log(`${isaret} #${x.id} ${x.ozet.replace(/^\[[^\]]*\]\s*/, "").slice(0, 90)}${eksik.length ? " — eksik: " + eksik.join(", ") : ""}${x.not ? " · " + x.not : ""}`); }
+  console.log(JSON.stringify(eskiOzet(E, T)));
 } else if (cmd === "goster") {
   const x = get(defter(), A[1]); console.log(`#${x.id} ${x.ozet} · ${DURUM[x.durum]}\nSÖZ (${x.sz}):\n${sozMetni(x.sz) || "(bulunamadı)"}\n\nKABUL:\n${x.kabul.map(k => "  □ " + k).join("\n")}`);
 } else if (cmd === "paket") {
