@@ -41,7 +41,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit|Bash",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__plugin_context-mode_context-mode__ctx_(execute|execute_file|batch|batch_execute)",
         "hooks": [
           {
             "type": "command",

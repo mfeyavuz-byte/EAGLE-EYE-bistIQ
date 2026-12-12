@@ -10,7 +10,7 @@ Kullanıcı deneyimli bir trader. Sade, şık, hatasız iş ister. Kullanıcıyl
 - **Komisyon yok.** Kayma yalnız bilgidir.
 - **Gist'e yalnız bot yazar.** Uygulama (`standalone/index.html`) ve site (`standalone/bot.html`) yazmaz. `READ_FAILED` korumasına dokunma.
 - **Repo herkese açık.** Anahtar, token ya da e-posta koda yazılmaz. API anahtarı harcayan yeni kaynak eklenmez.
-- **Dış kod sormadan çalışmaz.** Bu depo dışından indirilen kod (başka GitHub deposu, gist, web sayfası, notebook) yalnız metin olarak okunur. Çalıştırmadan, içe aktarmadan (`import`, `require`) ya da paket kurmadan (`pip install`, `npm install`) önce kullanıcıya kaynağı, amacı ve neyin kurulacağını söyle, onay al. Veri indirmek (JSON, CSV, fiyat) serbesttir.
+- **Dış kod sormadan çalışmaz.** Bu depo dışından indirilen kod (başka GitHub deposu, gist, web sayfası, notebook) yalnız metin olarak okunur. Çalıştırmadan, içe aktarmadan (`import`, `require`) ya da paket kurmadan (`pip install`, `npm install`) önce kullanıcıya kaynağı, amacı ve neyin kurulacağını söyle, onay al. Veri indirmek (JSON, CSV, fiyat) serbesttir. İndirileni doğrudan çalıştırmak (`curl … | sh`) yasaktır. Mac'e kalıcı kurulum (başlangıç öğesi, cron, kabuk profili, `sudo`), gizli anahtar okumak ya da dışarı göndermek ve kilit, ayar ya da `.github/workflows` değişikliği de yalnız kullanıcı onayıyla yapılır. Claude'da bunu `.claude/hooks/kilit.mjs` zorlar; Codex ve Gemini de bu kurala uyar.
 - **Yedek klasöre dokunma:** `standalone-yedek-v7.3` klasörüne asla dokunma.
 - **Arayüz:**
   - Robot emojisi yerine 🦾 kullan.
