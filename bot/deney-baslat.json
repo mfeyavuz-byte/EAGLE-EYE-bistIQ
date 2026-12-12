@@ -1,0 +1,9 @@
+{
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). tg=true → sonuç özeti bir kez Telegram'a.",
+  "tg": true,
+  "isler": [
+    { "tur": "yillik", "sen": "SEK,CAL,WFK,META" },
+    { "tur": "islem", "sen": "KAD8", "bas": "2022-01-03", "bitis": "2022-12-30" },
+    { "tur": "islem", "sen": "B", "bas": "2026-01-02" }
+  ]
+}
