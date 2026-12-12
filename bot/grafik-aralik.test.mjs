@@ -34,5 +34,13 @@ ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",
   const tabs = (S.match(/TABS=\[(.*?)\],TMAP/) || [])[1] || "", oi = S.indexOf('$("out").innerHTML=out.join'), ki = S.indexOf('add("kaynak"'), ni = S.indexOf('$("nav").innerHTML');
   ok((tabs.match(/\["/g) || []).length === 5 && !/"all"/.test(tabs) && oi > ki && oi < ni && /GRP=\{uzak:\["kacin"/.test(S) && /if\(mc\.ok\|\|an\.length\)add\("mcp"/.test(S) && /var KB=\{z52:"✓"/.test(S),
     "site sadeleştirme: 5 sekme, birleşik bölümler (kaçın, sektörler, takvim, ölçüm), kenar rozeti, MCP kapalıyken gizli, kaynak/ölçümler bölümü çizilir"); }
+/* 🧱 2026-12-12: uygulamadaki kırılım kodu bot/kirilim.mjs ile birebir aynı + aynı sonuç; durum satırı ve Kırılım düğmesi */
+{ const K = readFileSync(new URL("./kirilim.mjs", import.meta.url), "utf8"), core = K.slice(K.indexOf("export const KP"), K.indexOf("/* 200 HMA")).replace(/export /g, ""), hm = K.match(/export function hma200\(w\) \{[^\n]*\n/)[0].replace("export ", "");
+  const i0 = A.indexOf("const _KIR=(()=>{"), blk = A.slice(i0 + 17, A.indexOf("return{KP,kirilimTara,hma200}})()", i0));
+  ok(i0 > 0 && blk === core + hm, "uygulama kırılım kodu = bot/kirilim.mjs (birebir)");
+  const M = await import("./kirilim.mjs"), F = new Function(blk + "return{KP,kirilimTara,hma200}")(), b = (c, o = {}) => ({ ts: 0, open: o.o ?? c, high: o.h ?? c + 1, low: o.l ?? c - 1, close: c, volume: o.v ?? 1000 });
+  const d = Array.from({ length: 150 }, (_, i) => [40, 80, 120].includes(i) ? b(99, { h: 100, l: 97 }) : b(95)); d.push(b(102, { h: 102.5, l: 99, v: 3000 }), b(102.5, { h: 103, l: 101.5, v: 900 }));
+  ok(JSON.stringify(F.kirilimTara(d, F.KP, d.length - 60)) === JSON.stringify(M.kirilimTara(d, M.KP, d.length - 60)) && F.kirilimTara(d, F.KP, d.length - 60).son?.faz === "KIRILIM", "uygulama ve bot aynı durumu verir (KIRILIM, retest bekleniyor)");
+  ok(/KD=_kirDur\(daily,lg\["5Y"\]\)/.test(A) && /KD&&KD\.txt\?React\.createElement/.test(A) && /\["kr","Kırılım"\]/.test(A) && /ov\.kr&&KD&&!_in/.test(A) && /bilgi, kanıtlı kenar yok/.test(A), "hisse grafiği: kırılım durum satırı + Kırılım düğmesiyle direnç / 200 HMA kesikli çizgileri (bilgi)"); }
 ok((A.match(/crosshairMarkerRadius:3,crosshairMarkerBorderWidth:0,/g) || []).length === 2 && !/crosshairMarkerRadius:5/.test(A), "grafik işaretçisi düz nokta (3 px, halkasız)");
 console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);

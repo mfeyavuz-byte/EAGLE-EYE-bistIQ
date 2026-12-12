@@ -19,4 +19,10 @@ ok(kararlilik([{ sonuc: "✓ a" }, { sonuc: "✗ b" }, { sonuc: "≈ c" }]) === 
 ok(kapiKarar("✓", { bhOk: false, iki: true }).karar === "≈" && kapiKarar("✓", { bhOk: true, iki: false }).karar === "≈" && kapiKarar("✓", { bhOk: true, iki: null }).karar === "✓" && kapiKarar("✗", { bhOk: true }).karar === "✗", "kapı yalnız sıkılaştırır (✓ → ≈), ✗'i geçirmez");
 const D = readFileSync(new URL("../tools/deney.mjs", import.meta.url), "utf8");
 ok(/from "\.\.\/bot\/kapi\.mjs"/.test(D) && /kapiKarar\(gec0/.test(D) && /deneme: DEN \+ 1, p, yon, bh: bhOk, iki/.test(D), "deney: kapı kararı + kayıtta p / yön / BH / iki ölçüm");
+ok(kapiKarar("✓", { bhOk: true, iki: null, dsr: 0.97 }).karar === "✓" && /deflated Sharpe %80/.test(kapiKarar("✓", { bhOk: true, iki: true, dsr: 0.8 }).neden) && kapiKarar("✓", { bhOk: true, iki: null }).karar === "✓" && kapiKarar("✗", { bhOk: true, dsr: 0.1 }).karar === "✗"
+  && /farkDSR\(rx, rb, L\.kurallar\.filter/.test(D) && /dsr: \+DS\.dsr/.test(D), "deney kapısı deflated Sharpe: ✓ için DSR ≥ %95 (deneme sayısı = tüm deney kayıtları), hesaplanamazsa şart yok, kayıtta dsr");
+{ const { yillikKarar } = await import("./kapi.mjs"), Y = (a, dd = 5) => ({ y: Object.fromEntries(a.map((v, i) => [2017 + i, { isl: v, dd }])) });
+  const B = Y([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), iyi = yillikKarar(Y([1, 1, 1, 1, 1, 1, 1, -1, -1, -1]), B), sansli = yillikKarar(Y([90, -1, -1, -1, -1, -1, -1, 1, 1, 1]), B), riskli = yillikKarar(Y([2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 9), B), kotu = yillikKarar(Y([-1, -1, -1, -1, -1, -1, 1, 1, 1, 1]), B);
+  const c = iyi.karar === "✓" && sansli.karar === "✗" && riskli.karar === "≈" && kotu.karar === "✗" && yillikKarar(Y([1, 1]), Y([0, 0])) === null;
+  ok(c, "yıllık tutarlılık: 7/10 ✓ · tek büyük yılla toplam ama 3/10 ✗ · her yıl iyi ama düşüş +4 puan ≈ · 4/10 ✗ · 2 yıl veri yok"); }
 console.log(fail ? `✗ ${fail} hata` : "✓ ölçüm kapısı testleri geçti"); process.exit(fail ? 1 : 0);

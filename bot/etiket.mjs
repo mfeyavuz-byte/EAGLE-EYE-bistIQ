@@ -9,6 +9,7 @@ export const ETIKET = {
   dag:  { ad: "Piyasa dağıtım alarmı", yon: -1, f: (s, c) => !!c.dag },                           // piyasa geneli: 20 günde XTUMY −%13,5 (%75)
   k15:  { ad: "15 dk kart AL (günlükle aynı yön)", yon: 1, f: s => s.k15 === "AL" },              // uygulama kartının 15 dk kararı (bot m15)
   k15s: { ad: "15 dk kart SAT (günlüğe ters)", yon: -1, f: s => s.k15 === "SAT" },
+  ut:   { ad: "UT Bot AL (1, 10, Heikin-Ashi)", yon: 1, f: s => s.ut === true },                  // #248 gölge: spek ölçümü ≈ (+0,25, plasebo %88); kural değil, 20 + 20 sonuçta karar
 };
 export const VK = { n: 20, fark: 0.5 };
 export const etiketler = (s, c = {}) => Object.entries(ETIKET).filter(([, r]) => { try { return r.f(s, c); } catch { return false; } }).map(([k]) => k);

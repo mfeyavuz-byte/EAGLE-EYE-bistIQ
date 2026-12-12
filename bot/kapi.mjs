@@ -28,8 +28,23 @@ export function ikiOlcum(onceki, simdiYon) { const y = onceki ? (onceki.yon ?? y
 // kararlılık etiketi: aynı kuralın son N sonucu (eskiden yeniye) "✓✗✓"
 export const kararlilik = (kayitlar, n = 5) => kayitlar.slice(-n).map(k => (k.sonuc || "?").trim()[0]).join("");
 // kapı kararı: mevcut karar ✓ ise BH + iki ölçüm de geçmeli; değilse ✓ "≈ (kapı)" olur
-export function kapiKarar(karar, { bhOk, iki }) {
+/* dsr (2026-12-12, qtmath #241): senaryo − taban günlük farkının Deflated Sharpe olasılığı (bot/qt.mjs farkDSR); deneme sayısı = tüm deney kaydı.
+   ✓ için ≥ DSR_ESIK şart (kapı yalnız sıkılaştırır; hesaplanamazsa (kısa seri) şart aranmaz, satırda "?" görünür). */
+export const DSR_ESIK = 0.95;
+export function kapiKarar(karar, { bhOk, iki, dsr = null }) {
   if (karar !== "✓") return { karar, neden: "" };
-  const n = [!bhOk && "çoklu deneme (BH) düzeltmesinde geçmedi", iki === false && "önceki ölçümle yön ters"].filter(Boolean);
+  const n = [!bhOk && "çoklu deneme (BH) düzeltmesinde geçmedi", iki === false && "önceki ölçümle yön ters", dsr != null && dsr < DSR_ESIK && `deflated Sharpe %${(dsr * 100).toFixed(0)} < %${DSR_ESIK * 100}`].filter(Boolean);
   return n.length ? { karar: "≈", neden: n.join(" · ") } : { karar: "✓", neden: "" };
+}
+
+/* 📅 YILLIK TUTARLILIK (#248, denetim aksiyonu 3: kayan pencere walk-forward'un pratik karşılığı). portfolio-sim --yillik çıktısı:
+   her yıl 500.000₺'den, faiz hariç işlem kârı. ✓: tabanı en az minYil/10 yılda geçer VE toplamı tabandan büyük VE en kötü düşüşü taban + 3 puanı aşmaz.
+   ✗: tabanı ≤ 4 yılda geçer YA DA toplamı küçük. Arası ≈. Kapı yalnız sıkılaştırır: 12 aylık deney ✓ olsa da yıllık ✗ canlıya önerilmez. */
+export const YIL_MIN = 6;
+export function yillikKarar(sen, taban, { minYil = YIL_MIN, ddPay = 3 } = {}) {
+  const Y = Object.keys(taban?.y || {}).filter(k => sen?.y?.[k] && taban.y[k].isl != null && sen.y[k].isl != null); if (Y.length < 3) return null;
+  const gec = Y.filter(k => sen.y[k].isl > taban.y[k].isl).length, top = Y.reduce((a, k) => a + sen.y[k].isl, 0), topB = Y.reduce((a, k) => a + taban.y[k].isl, 0);
+  const dd = Math.max(...Y.map(k => sen.y[k].dd || 0)), ddB = Math.max(...Y.map(k => taban.y[k].dd || 0)), oran = Math.round(gec / Y.length * 10);
+  const karar = oran >= minYil && top > topB && dd <= ddB + ddPay ? "✓" : oran <= 4 || top <= topB ? "✗" : "≈";
+  return { karar, gec, n: Y.length, top: +top.toFixed(1), topB: +topB.toFixed(1), dd, ddB };
 }

@@ -1358,6 +1358,906 @@
    "bh": false,
    "iki": false,
    "sonuc": "✗ normal · getiri +35.68% (B +37.78) ✗ · test %40 +10.27% (B +10.42) ✗  | ters · getiri +35.06% (B +39.00) ✗ · test %40 +9.38% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: EK",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.77,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +35.55% (B +37.78) ✗ · test %40 +11.00% (B +10.42) ✓  | ters · getiri +35.98% (B +39.00) ✗ · test %40 +11.02% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: EK2",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.81,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +35.30% (B +37.78) ✗ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +35.76% (B +39.00) ✗ · test %40 +10.86% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: AX7",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +37.78% (B +37.78) ✗ · test %40 +10.42% (B +10.42) ✗  | ters · getiri +39.00% (B +39.00) ✗ · test %40 +10.44% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: AX5",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +37.78% (B +37.78) ✗ · test %40 +10.42% (B +10.42) ✗  | ters · getiri +39.00% (B +39.00) ✗ · test %40 +10.44% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: ADR2",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +37.78% (B +37.78) ✗ · test %40 +10.42% (B +10.42) ✗  | ters · getiri +39.00% (B +39.00) ✗ · test %40 +10.44% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: EMU",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.75,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +35.37% (B +37.78) ✗ · test %40 +10.85% (B +10.42) ✓  | ters · getiri +35.92% (B +39.00) ✗ · test %40 +10.87% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: RS80",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.78,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +33.33% (B +37.78) ✗ · test %40 +11.02% (B +10.42) ✓  | ters · getiri +33.39% (B +39.00) ✗ · test %40 +11.02% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: LOD",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.89,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +30.46% (B +37.78) ✗ · test %40 +10.65% (B +10.42) ✓  | ters · getiri +30.83% (B +39.00) ✗ · test %40 +10.70% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: SWS",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.83,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +33.38% (B +37.78) ✗ · test %40 +8.97% (B +10.42) ✗  | ters · getiri +33.78% (B +39.00) ✗ · test %40 +9.02% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: KAD8",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.11,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi",
+   "sonuc": "≈ normal · getiri +44.54% (B +37.78) ✓ · test %40 +11.06% (B +10.42) ✓  | ters · getiri +44.73% (B +39.00) ✓ · test %40 +11.04% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: KAD21",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-11",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 23,
+   "p": 0.28,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +41.92% (B +37.78) ✓ · test %40 +10.07% (B +10.42) ✗  | ters · getiri +42.13% (B +39.00) ✓ · test %40 +10.07% (B +10.44) ✗ "
+  },
+  {
+   "ad": "olay: Momentum +%2…7,5, hacim ≥2×",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 5245,
+   "sonuc": "≈ kaçın · 10g fark -0.36 · dönem -0.45/-1.17/0.29 · plasebo %0"
+  },
+  {
+   "ad": "olay: Günlük ≥ +%7,5 (tavana yakın)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 6347,
+   "sonuc": "✓ · 10g fark 1.14 · dönem 2.82/0.31/0.44 · plasebo %100"
+  },
+  {
+   "ad": "olay: ↳ +%7,5…9,5 (dolabilir)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 1681,
+   "sonuc": "≈ · 10g fark 0.41 · dönem 0.46/-0.51/0.81 · plasebo %87.6"
+  },
+  {
+   "ad": "olay: ↳ ≥ +%9,5 (tavan, kapanışta dolmayabilir)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 4531,
+   "sonuc": "✓ · 10g fark 1.5 · dönem 3.96/0.67/0.35 · plasebo %100"
+  },
+  {
+   "ad": "olay: HA yeşile döndü + MACD yukarı kesti",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 2112,
+   "sonuc": "≈ · 10g fark 0.09 · dönem -0.7/0.52/-0.13 · plasebo %65.4"
+  },
+  {
+   "ad": "olay: UT Bot AL (1, 10, HA)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 8347,
+   "sonuc": "≈ · 10g fark 0.25 · dönem -0.08/0.13/0.26 · plasebo %87.6"
+  },
+  {
+   "ad": "olay: EMA bulutu yeşile döndü (8 > 21)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 4013,
+   "sonuc": "≈ · 10g fark 0 · dönem -0.04/-0.54/0.26 · plasebo %44.6"
+  },
+  {
+   "ad": "olay: 200 EMA yukarı geri kazanım",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 2319,
+   "sonuc": "≈ · 10g fark 0.32 · dönem /-0.56/0.96 · plasebo %96.8"
+  },
+  {
+   "ad": "olay: 200 EMA altında (5 günde bir)",
+   "kaynak": "tools/spek-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 13434,
+   "sonuc": "≈ kaçın · 10g fark -0.55 · dönem /-0.75/-0.59 · plasebo %0"
+  },
+  {
+   "ad": "olay: KIRILIM",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 811,
+   "sonuc": "≈ · ort. R 0.172 · isabet %47.5 · 10g fazla %-0.36 · dönem 0.522/0.11/0.004 · plasebo %77.4"
+  },
+  {
+   "ad": "olay: ONAY",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 239,
+   "sonuc": "≈ · ort. R 0.204 · isabet %51.9 · 10g fazla %0.14 · dönem 0.87/0.152/-0.133 · plasebo %91.8"
+  },
+  {
+   "ad": "olay: KONS",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 50,
+   "sonuc": "≈ · ort. R 0.005 · isabet %68 · 10g fazla %0.24 · dönem 0.231/-0.056/-0.083 · plasebo %44.6"
+  },
+  {
+   "ad": "olay: BASARISIZ",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 343,
+   "sonuc": "≈ kaçın · ort. R -0.058 · isabet %30 · 10g fazla %-1.46 · dönem 0.858/-0.037/-0.336 · plasebo %0.6"
+  },
+  {
+   "ad": "olay: HMA GERI",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 586,
+   "sonuc": "✗ · ort. R -0.104 · isabet %30.5 · 10g fazla %-1.71 · dönem /0.471/-0.489 · plasebo %1.6"
+  },
+  {
+   "ad": "olay: HMA DESTEK",
+   "kaynak": "tools/kirilim-olc.mjs",
+   "tarih": "2026-12-11",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "n": 440,
+   "sonuc": "✗ · ort. R -0.073 · isabet %31.8 · 10g fazla %-1.36 · dönem /0.417/-0.445 · plasebo %8.2"
+  },
+  {
+   "ad": "sim: KIR",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "deneme": 34,
+   "p": 0.14,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +42.71% (B +37.78) ✓ · test %40 +10.88% (B +10.42) ✓  | ters · getiri +39.00% (B +39.00) ✗ · test %40 +10.96% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: KIRK",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 1,
+   "p": 0.58,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +36.73% (B +38.43) ✗ · test %40 +9.17% (B +10.43) ✗  | ters · getiri +36.78% (B +38.91) ✗ · test %40 +9.36% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: HMA",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 2,
+   "p": 0.77,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +32.02% (B +38.43) ✗ · test %40 +8.83% (B +10.43) ✗  | ters · getiri +30.65% (B +38.91) ✗ · test %40 +8.99% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: DPN",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 3,
+   "p": 0.16,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi",
+   "sonuc": "≈ normal · getiri +40.85% (B +38.43) ✓ · test %40 +11.12% (B +10.43) ✓  | ters · getiri +41.41% (B +38.91) ✓ · test %40 +11.14% (B +10.44) ✓ "
+  },
+  {
+   "ad": "sim: KEL",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 4,
+   "p": 0.64,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.0045,
+   "denemeSay": 79,
+   "sonuc": "✗ normal · getiri +37.74% (B +38.43) ✗ · test %40 +9.83% (B +10.43) ✗  | ters · getiri +38.24% (B +38.91) ✗ · test %40 +9.85% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: KEL2",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 5,
+   "p": 0.7,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.002,
+   "denemeSay": 80,
+   "sonuc": "✗ normal · getiri +35.88% (B +38.43) ✗ · test %40 +8.33% (B +10.43) ✗  | ters · getiri +36.50% (B +38.91) ✗ · test %40 +8.47% (B +10.44) ✗ "
+  },
+  {
+   "ad": "sim: HMK",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 6,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "sim: HMD",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 7,
+   "p": 0.17,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.0411,
+   "denemeSay": 82,
+   "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %4 < %95",
+   "sonuc": "≈ normal · getiri +41.02% (B +38.58) ✓ · test %40 +11.25% (B +10.54) ✓  | ters · getiri +41.56% (B +39.05) ✓ · test %40 +11.25% (B +10.55) ✓ "
+  },
+  {
+   "ad": "sim: Z52",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 8,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "sim: E200A",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 9,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "sim: E200B",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 10,
+   "p": 0.23,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.0294,
+   "denemeSay": 85,
+   "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %3 < %95",
+   "sonuc": "≈ normal · getiri +40.44% (B +38.58) ✓ · test %40 +10.80% (B +10.54) ✓  | ters · getiri +41.01% (B +39.05) ✓ · test %40 +10.82% (B +10.55) ✓ "
+  },
+  {
+   "ad": "sim: MOMK",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 11,
+   "p": 0.33,
+   "yon": 1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.0157,
+   "denemeSay": 86,
+   "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %2 < %95",
+   "sonuc": "≈ normal · getiri +39.12% (B +38.58) ✓ · test %40 +10.84% (B +10.54) ✓  | ters · getiri +39.62% (B +39.05) ✓ · test %40 +10.84% (B +10.55) ✓ "
+  },
+  {
+   "ad": "sim: RSI63",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 12,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "sim: ORB",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 13,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": false,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "sim: TTM",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "1e2c2d4",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 14,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": false,
+   "sonuc": "✗ normal · getiri +38.58% (B +38.58) ✗ · test %40 +10.54% (B +10.54) ✗  | ters · getiri +39.05% (B +39.05) ✗ · test %40 +10.55% (B +10.55) ✗ "
+  },
+  {
+   "ad": "yıllık: SOG0",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 1,
+   "sonuc": "✓ yıllık · tabanı geçtiği yıl 6/10 · toplam 9.7 (taban -13) · DD %5.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: RR2",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 6/10 · toplam 43.2 (taban -13) · DD %10.8 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: RR0",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 6/10 · toplam 64.8 (taban -13) · DD %9.4 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: BMN",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 1,
+   "sonuc": "✓ yıllık · tabanı geçtiği yıl 6/10 · toplam -5.2 (taban -13) · DD %5.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: FK",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": -1,
+   "sonuc": "✗ yıllık · tabanı geçtiği yıl 4/10 · toplam -29.1 (taban -13) · DD %5.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: DPN",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 1,
+   "sonuc": "✓ yıllık · tabanı geçtiği yıl 6/10 · toplam -6.2 (taban -13) · DD %5.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: DK",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 7/10 · toplam 49.6 (taban -13) · DD %9.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: KAD8",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 7/10 · toplam 51.5 (taban -13) · DD %9.7 (taban %5.7)"
+  },
+  {
+   "ad": "yıllık: DPN",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B, --off=rsi)",
+   "yon": -1,
+   "sonuc": "✗ yıllık · tabanı geçtiği yıl 4/10 · toplam 65.5 (taban 90.8) · DD %5.5 (taban %5.9)"
+  },
+  {
+   "ad": "yıllık: DK",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B, --off=rsi)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 5/10 · toplam 235.8 (taban 90.8) · DD %8.7 (taban %5.9)"
+  },
+  {
+   "ad": "yıllık: KAD8",
+   "kaynak": "tools/yillik-kapi.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017→2026 yıllık (taban B, --off=rsi)",
+   "yon": 0,
+   "sonuc": "≈ yıllık · tabanı geçtiği yıl 5/10 · toplam 219.7 (taban 90.8) · DD %8.6 (taban %5.9)"
+  },
+  {
+   "ad": "trend: Alçalan trend çizgisi kırılımı",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 5988,
+   "sonuc": "1g ✓ (0.14/0.19) · 5g ≈ (0.21/0.16) · 20g ✗ (0.39/-0.46) · 60g ≈ kaçın (-0.15/-1.01)"
+  },
+  {
+   "ad": "trend: ↳ hacim ≥ 1,5 × 20g ort.",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 2203,
+   "sonuc": "1g ≈ (0.00/0.02) · 5g ✗ (0.42/-0.27) · 20g ✗ (1.09/-0.89) · 60g ✗ (1.03/-2.24)"
+  },
+  {
+   "ad": "trend: ↳ kapanış SMA200 üstünde",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 3374,
+   "sonuc": "1g ✓ (0.11/0.18) · 5g ≈ (0.21/0.02) · 20g ✗ (1.20/-0.84) · 60g ✗ (1.02/-1.78)"
+  },
+  {
+   "ad": "trend: ↳ kapanış SMA200 altında",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 2614,
+   "sonuc": "1g ✓ (0.19/0.20) · 5g ≈ (0.21/0.38) · 20g ✗ (-0.60/0.08) · 60g ✗ (-1.56/0.12)"
+  },
+  {
+   "ad": "trend: ↳ motor AL aynı gün",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 2454,
+   "sonuc": "1g ✓ (0.16/0.18) · 5g ✗ (0.50/-0.06) · 20g ✗ (1.42/-1.10) · 60g ✗ (0.93/-2.12)"
+  },
+  {
+   "ad": "trend: ↳ RSI ≥ 55 (güçlü kırılım)",
+   "kaynak": "tools/genis-olc.mjs",
+   "tarih": "2026-12-12",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "n": 2503,
+   "sonuc": "1g ✓ (0.17/0.26) · 5g ✗ (0.66/-0.15) · 20g ✗ (1.81/-0.55) · 60g ✗ (3.10/-1.37)"
+  },
+  {
+   "ad": "sim: TICK",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "cf53589",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true",
+     "gecAl=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 15,
+   "p": 0.67,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0.0004,
+   "denemeSay": 90,
+   "sonuc": "✗ normal · getiri +35.24% (B +35.27) ✗ · test %40 +8.71% (B +8.70) ✓  | ters · getiri +30.28% (B +30.30) ✗ · test %40 +8.41% (B +8.40) ✓ "
+  },
+  {
+   "ad": "sim: ESB",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "cf53589",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true",
+     "gecAl=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 16,
+   "p": 0.95,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "dsr": 0,
+   "denemeSay": 91,
+   "sonuc": "✗ normal · getiri +34.32% (B +35.27) ✗ · test %40 +8.58% (B +8.70) ✗  | ters · getiri +29.60% (B +30.30) ✗ · test %40 +8.41% (B +8.40) ✓ "
+  },
+  {
+   "ad": "sim: ESB2",
+   "kaynak": "tools/deney.mjs",
+   "tarih": "2026-12-12",
+   "taban": {
+    "sha": "cf53589",
+    "bayrak": [
+     "minRR=3",
+     "scoreEr=true",
+     "entryClose=true",
+     "pivotDiv=true",
+     "coolOff=true",
+     "gecAl=true"
+    ]
+   },
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "deneme": 17,
+   "p": 1,
+   "yon": -1,
+   "bh": false,
+   "iki": null,
+   "sonuc": "✗ normal · getiri +35.27% (B +35.27) ✗ · test %40 +8.70% (B +8.70) ✗  | ters · getiri +30.30% (B +30.30) ✗ · test %40 +8.40% (B +8.40) ✗ "
   }
  ]
 }

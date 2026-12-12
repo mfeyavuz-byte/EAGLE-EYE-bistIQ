@@ -8,7 +8,8 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, statSync, unlinkSync, mkdtempSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
-import { pDeger, bh, Q, ikiOlcum, kararlilik, kapiKarar } from "../bot/kapi.mjs";   /* 🚪 ortak ölçüm kapısı (2026-12-08, #171) */
+import { pDeger, bh, Q, ikiOlcum, kararlilik, kapiKarar, DSR_ESIK } from "../bot/kapi.mjs";
+import { farkDSR } from "../bot/qt.mjs";   /* 📐 deflated Sharpe (qtmath, #241) */   /* 🚪 ortak ölçüm kapısı (2026-12-08, #171) */
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("="), has = k => process.argv.includes("--" + k);
 const ROOT = new URL("..", import.meta.url).pathname, KOK = arg("kok"), SEN = (arg("sen") || (KOK ? "B" : "")).split(",").filter(Boolean);
 if (!SEN.length) { console.log("Kullanım: node tools/deney.mjs --sen=WH  (senaryo adları bot/portfolio-sim.mjs SCEN listesinde)"); process.exit(1); }
@@ -55,13 +56,16 @@ for (const id of SEN) {
   const gec0 = krit.every(c => c.g && c.t && c.dd && c.n), kis0 = !gec0 && krit.every(c => c.g && c.dd);
   /* 🚪 KAPI: p (normal yol bootstrap) · BH: bu penceredeki TÜM denemeler (p'si olmayan eski kayıt p=1) · iki ölçüm: aynı kuralın önceki kaydıyla yön · kararlılık: son 5 */
   const p = pDeger(P0), once = L.kurallar.filter(k => k.ad === "sim: " + ad), Pp = [...L.kurallar.filter(k => k.pencere === PEN).map(k => k.p ?? null), p], bhOk = bh(Pp).at(-1), yon = gec0 || kis0 ? 1 : -1, iki = ikiOlcum(once.at(-1), yon);
-  const kk = kapiKarar(gec0 ? "✓" : kis0 ? "≈" : "✗", { bhOk, iki }), gec = kk.karar === "✓", kis = kk.karar === "≈";
+  /* 📐 DSR: normal yol, ortak günlerin günlük getirisi (senaryo − taban); deneme = bugüne kadarki tüm deney kayıtları + bu */
+  const DS = (() => { const g = l => new Map((l || []).map(([d, e]) => [d, e])), mb = g(pick(R[0], "B").log), mx = g(pick(R[2], id).log), G = [...mx.keys()].filter(d => mb.has(d)).sort(), rb = [], rx = [];
+    for (let i = 1; i < G.length; i++) { rb.push(mb.get(G[i]) / mb.get(G[i - 1]) - 1); rx.push(mx.get(G[i]) / mx.get(G[i - 1]) - 1); } return farkDSR(rx, rb, L.kurallar.filter(k => k.kaynak === "tools/deney.mjs").length + 1); })();
+  const kk = kapiKarar(gec0 ? "✓" : kis0 ? "≈" : "✗", { bhOk, iki, dsr: DS?.dsr ?? null }), gec = kk.karar === "✓", kis = kk.karar === "≈";
   console.log(`${ad}: ${pick(R[2], id)?.label || ""}`); satir.forEach(s => console.log("  " + s));
   let ho = null; if (KR) { const hb = hoRet(pick(KR[0], "B").log), hx = hoRet(pick(KR[1], id).log); ho = { b: hb, x: hx, ok: hb != null && hx != null && hx >= hb - 1 }; console.log(`  🔓 KAPALI DÖNEM: ${f(hx ?? 0)}% (B ${f(hb ?? 0)}) ${ho.ok ? "✓ belirgin kötü değil" : "✗ tabandan 1 puandan fazla kötü"}`); }
-  console.log(`  KAPI: p=${p ?? "?"} · çoklu deneme BH (m=${Pp.length}, q=${Q}) ${bhOk ? "✓" : "✗"} · iki ölçüm ${iki == null ? "ilk ölçüm" : iki ? "✓ aynı yön" : "✗ önceki ölçümle ters"} · kararlılık ${kararlilik([...once, { sonuc: kk.karar }])}${kk.neden ? " · ⏸ " + kk.neden : ""}`);
+  console.log(`  KAPI: p=${p ?? "?"} · çoklu deneme BH (m=${Pp.length}, q=${Q}) ${bhOk ? "✓" : "✗"} · iki ölçüm ${iki == null ? "ilk ölçüm" : iki ? "✓ aynı yön" : "✗ önceki ölçümle ters"} · deflated Sharpe ${DS ? `%${(DS.dsr * 100).toFixed(1)} (${DS.trials} deneme, şans eşiği SR0 ${DS.sr0.toFixed(3)}, günlük fark SR ${DS.sr.toFixed(3)}, PSR>0 %${(DS.psr0 * 100).toFixed(1)}) ${DS.dsr >= DSR_ESIK ? "✓" : "✗"}` : "? (kısa seri)"} · kararlılık ${kararlilik([...once, { sonuc: kk.karar }])}${kk.neden ? " · ⏸ " + kk.neden : ""}`);
   console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? (kk.neden ? `≈ dört ölçütü geçti ama kapıdan geçmedi (${kk.neden}) → kapalı kalır; kullanıcıya sor` : "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor") : "✗ tabanı geçmedi → kapalı kalır"}\n`);
   sonuc.push([ad, gec ? "✓" : kis ? "≈" : "✗", satir]);
-  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, p, yon, bh: bhOk, iki, ...(kk.neden ? { kapi: kk.neden } : {}), ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
+  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, p, yon, bh: bhOk, iki, ...(DS ? { dsr: +DS.dsr.toFixed(4), denemeSay: DS.trials } : {}), ...(kk.neden ? { kapi: kk.neden } : {}), ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);

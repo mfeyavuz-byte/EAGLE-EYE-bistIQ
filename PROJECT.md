@@ -1542,3 +1542,8 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-11: 2026-12-11: #213–#230 (ölçümler, 52H Zirve 10 ayrı modül, site sadeleştirme, KAL/KAPAT 365 gün + geriye dönük, sol menü, ago; BMN süzgeç hatası bulundu, canlıya alınmadı)
 
 - 2026-12-12: 2026-12-12: #231 işaretçi 3 px düz nokta, #232 ONERILER-KIRILIM-SWING.md
+
+- 2026-12-12: Soğuma canlıda kapalı (bayraklar.json coolOff, SOG0). Site "soğumada" kilidi de gösterilmez (run.mjs LIVE_FLAGS.coolOff).
+- 2026-12-12: gecAl canlı (bayraklar.json): scanOne geç giriş AL'ini gec işaretiyle döner (io.gecTut), canlı tarama listelerden ayırır, yalnız runPaper cfg.gecAl ile görür.
+
+- 2026-12-12: 2026-12-12: coolOff + gecAl canlı (kullanıcı onayı), yıllık kapı, UT gölge etiket, ES/TICK deneyleri ✗, bayrak kanıtı 12 ay

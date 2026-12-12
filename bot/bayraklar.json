@@ -67,6 +67,39 @@
    },
    "deney": "2026-12-08 tools/deney.mjs --kok (S1 pivot diverjans motoru, RR3+SKER+KP tabanı): ≈ toplam getiri ve net ↑, test %40 −0,1/−0,2 puan, plasebo 63/46, olasılık %97/%95. Kullanıcı 2026-12-08: 'devamı canlıya al'",
    "_not": "Motor değişikliği (uygulama + bot aynı motor): bayrak yalnız pozisyon etiketi ve geri alma karnesi içindir. Geri alma = motorun eski 3 mumluk diverjansına dönmek (kullanıcı onayıyla)."
+  },
+  {
+   "bayrak": "coolOff",
+   "deger": true,
+   "sen": "SOG0",
+   "acilis": "2026-12-12",
+   "beklenti": {
+    "getiri": "+53,07% (taban +52,76%)",
+    "dd": "%1,7 (taban %1,7)",
+    "poz": "62 (taban 47)",
+    "avgR": 0.11
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.14
+   },
+   "deney": "2026-12-11 tools/deney.mjs SOG0 iki ölçüm ≈ aynı yön (getiri +37,92 / +39,15, taban +37,78 / +39,00) + 2026-12-12 portfolio-sim 12ay saatlik: 62 poz / 47, ort. R 0,11 / 0,11, plasebo strateji +%0,93 / −%0,45. Kullanıcı 2026-12-12: 'ben sana soğumayı kaldır diyorum'"
+  },
+  {
+   "bayrak": "gecAl",
+   "deger": true,
+   "sen": "GG0",
+   "acilis": "2026-12-12",
+   "beklenti": {
+    "getiri": "9 yıl faiz hariç toplam +90,8% (taban −13,0%), 9/10 yıl tabanın üstünde; 12ay test %40 +14,04 / +14,07 (taban +10,42 / +10,44)",
+    "dd": "en kötü yıl %5,9 (taban %5,7)",
+    "avgR": 0.11
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.14
+   },
+   "deney": "2026-12-11 portfolio-sim 12ay GG0 (getiri ve test iki yolda ✓) + 2026-12-12 9 yıllık --yillik --off=rsi (bot/yillik-2017-G.json). Yalnız Eagle: RSI ≥ 63 AL site/Telegram listesine girmez. Kullanıcı 2026-12-12: 'önerini yapabilirsin'"
   }
  ],
  "kapali": []

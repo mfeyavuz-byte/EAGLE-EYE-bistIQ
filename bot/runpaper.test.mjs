@@ -66,7 +66,7 @@ console.log("SENARYO 3 (öğrenme: zararlı kurulum durdurulur):");
   const trades = Array.from({ length: 11 }, () => ({ setup: "counter", pnl: -100, sym: "X" }));
   const state = { cash: 500000, start: 500000, pos: {}, trades, dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] };
   const signals = [ sig("CNT", "AL", 25, { sl: 24, tp: 28, atr: 0.5, dip: 0, htf: "ASAGI" }) ];  // setup=counter (dip yok, htf≠YUKARI)
-  const st = await runPaper(signals, 14000, false, { state, forceTrading: true });
+  const st = await runPaper(signals, 14000, false, { state, forceTrading: true, cfg: { coolOff: false } });   /* soğuma mekanizması (canlıda coolOff ile kapalı) */
   ok(!st.pos.CNT, "≥10 işlemde net-zararlı 'counter' kurulumu AÇILMADI");
 }
 
@@ -87,7 +87,7 @@ console.log("SENARYO 5 (kurulum soğuması: kalıcı kilit yok):");
   const ago = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
   const losers = d => Array.from({ length: 11 }, () => ({ setup: "dip", pnl: -400, sym: "X", close: ago(d) }));
   const run = async trades => (await runPaper([sig("DIPZ", "AL", 30, { sl: 28, tp: 36, atr: 1, dip: 3 })], 14000, true,
-    { state: { cash: 500000, start: 500000, pos: {}, trades, dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] }, forceTrading: true, cfg: { bearMode: "dip" } })).pos.DIPZ;
+    { state: { cash: 500000, start: 500000, pos: {}, trades, dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] }, forceTrading: true, cfg: { bearMode: "dip", coolOff: false } })).pos.DIPZ;
   ok(!(await run(losers(10))), "zararlı 'dip' son işlemi 10 gün önce → DURDURULDU (düşüş rejiminde dip açılmadı)");
   ok(!!(await run(losers(40))), "son işlemi 40 gün önce → soğuma bitti, küçük riskle YENİDEN DENENDİ (eski kod: kalıcı kilit)");
   const mixed = [...Array.from({ length: 10 }, () => ({ setup: "dip", pnl: 150, sym: "Y", close: ago(3) })), { setup: "dip", pnl: -60000, sym: "Z", close: ago(200) }, { setup: "dip", pnl: -60000, sym: "Z", close: ago(201) }];
@@ -115,5 +115,16 @@ console.log("SENARYO 6 (zayıflama çıkışı):");
     { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] }, forceTrading: true });
   ok(!st.pos.LOWRR && !!st.pos.HIRR, "RR3: R:R 2 alınmadı, R:R 3,2 alındı");
 }
+{ const tday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), st0 = () => ({ cash: 500000, start: 500000, pos: {}, trades: [], dayKey: tday, dayStart: 500000, startDate: tday, xuStart: 14000, equityLog: [] });
+  const g = { sym: "GECX", signal: "AL", price: 30, confidence: 80, sl: 28, stopLoss: 28, tp: 40, target1: 40, atr: 1, rr: 5, dip: 0, htf: "YUKARI", avgVol: 5e6, gec: true };
+  const a = await runPaper([g], 14000, false, { state: st0(), forceTrading: true, cfg: { gecAl: false } }), b = await runPaper([g], 14000, false, { state: st0(), forceTrading: true, cfg: { gecAl: true } });
+  ok(!a.pos.GECX && !!b.pos.GECX, `geç giriş AL'i (RSI ≥ 63): Eagle yalnız gecAl açıkken alır (kapalı ${!!a.pos.GECX}, açık ${!!b.pos.GECX})`); }
+
+{ const { tickAsagi, tickYakin } = await import("./run.mjs"), tday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  ok(tickAsagi(19.997) === 19.99 && tickAsagi(48.37) === 48.36 && tickAsagi(73.33) === 73.3 && tickAsagi(312.6) === 312.5 && tickYakin(312.6) === 312.5 && tickYakin(312.7) === 312.75 && tickAsagi(1234.5) === 1234 && tickAsagi(2600) === 2600,
+    "fiyat adımı: 0,01 / 0,02 / 0,05 / 0,25 / 1 / 2,5 kademeleri, stop aşağı, hedef en yakın");
+  const s = await runPaper([sig("TCK", "AL", 73.33, { atr: 1.237, rr: 4 })], 14000, false, { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: tday, dayStart: 500000, startDate: tday, xuStart: 14000, equityLog: [] }, forceTrading: true, cfg: { tick: true } });
+  const p = s.pos.TCK, adim = v => Math.abs(v / 0.05 - Math.round(v / 0.05)) < 1e-6;
+  ok(p && adim(p.sl) && p.sl <= +(73.33 - 2 * 1.237).toFixed(2) && adim(p.tp), `fiyat adımı (TICK): stop ${p?.sl} ve hedef ${p?.tp} 0,05 adımında, stop aşağı yuvarlandı`); }
 console.log(fail ? `\n❌ ${fail} ASSERT BAŞARISIZ` : "\n✅ TÜM ENTEGRASYON TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

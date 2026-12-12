@@ -1,3 +1,4 @@
+import { reqNFark, kelly } from "./qt.mjs";   /* 📐 gereken örnek sayısı (#241) · kesirli Kelly deneyi (#242) */
 // 📐 PERFORMANS ATFI (2026-12-06): Eagle Trader işlemlerini POZİSYON bazında birleştirir ve kâr/zararı kaynaklarına ayırır.
 // Neden: yarım kâr satışı (TP-yarı) ayrı işlem kaydediliyordu → bir pozisyon "1 kazanç + 1 başabaş kaybı" görünüyor,
 // isabet/kurulum istatistiği ve 30 günlük duraklatma bozuk sayıyla karar veriyordu. Saf fonksiyonlar (ağ/gist yok).
@@ -69,9 +70,20 @@ export function featKarne(merged, keys = ["conf", "er", "preMom", "rs", "dip", "
 
 // Canlı bayrak karnesi (canliya-al): açılıştan sonraki, bayrağı taşıyan pozisyonlar → n, ort. R; geri alma ölçütü (p10) ile kıyas.
 // Ölçüt ancak n ≥ min (varsayılan 20) olunca hüküm verir; öncesi "izleniyor".
+/* 📐 KESİRLİ KELLY (deney KEL/KEL2, #242; qtmath kelly_bet_fraction): kurulumun kapanmış pozisyonlarından p ve b → risk çarpanı.
+   p = Bayes (Beta 4,4) küçültülmüş isabet (riskMult ile aynı), b = ort. kazanç R / ort. kayıp R. Risk = kesir × f* (öntanım çeyrek Kelly);
+   çarpan = risk / taban risk (cfg.risk, %1), en çok tavan (KEL 1: yalnız küçültür, KEL2 2). f* ≤ 0 → 0 (giriş yok). Kanıt < minN → 1 (değişmez). */
+export function kellyCarpan(setup, merged, { kesir = 0.25, tavan = 1, minN = 10, baz = 0.01 } = {}) {
+  const L = (merged || []).filter(m => !m.fut && m.setup === setup).map(rOf)   /* mergeTrades yalnız kapanmış pozisyonları verir (açık olan atlanır) → ileriye bakmaz */.filter(Number.isFinite); if (L.length < minN) return 1;
+  const W = L.filter(r => r > 0), Ls = L.filter(r => r <= 0); if (!W.length || !Ls.length) return 1;
+  const p = (W.length + 4) / (L.length + 8), b = (W.reduce((a, r) => a + r, 0) / W.length) / Math.max(1e-9, -Ls.reduce((a, r) => a + r, 0) / Ls.length), f = kelly(p, b);
+  return f == null ? 1 : Math.max(0, Math.min(tavan, kesir * f / baz)); }
 export function bayrakKarne(merged, acik = []) {
   return acik.map(b => { const L = merged.filter(m => !m.fut && m.open >= b.acilis && String(m.tag || "").split(",").includes(b.bayrak)), n = L.length, avgR = n ? L.reduce((a, m) => a + rOf(m), 0) / n : 0, min = b.geriAl?.n || 20, esik = b.geriAl?.avgR;
-    return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
+    /* 📐 gereken örnek (qtmath required_sample_size, #241): beklenti ile geri alma eşiği arasındaki farkı %95 tek yönlü güvenle ayırmak için kaç pozisyon.
+       σ = bu bayrağın R dağılımı (≥ 5 poz), yoksa 1,5 R (Eagle Trader kapanmış pozisyon tipik σ'sı, temkinli) */
+    const sR = n >= 5 ? Math.sqrt(L.reduce((a, m) => a + (rOf(m) - avgR) ** 2, 0) / (n - 1)) : 1.5, gerek = b.beklenti?.avgR != null && esik != null ? reqNFark(sR, b.beklenti.avgR - esik) : null;
+    return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, sR, gerek: gerek != null ? Math.ceil(gerek) : null, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
 }
 
 // Giriş farkı (ABD, 2026-12-07): girişten sonraki ilk taramada fiyat − giriş (%). Ortalama eksi → girişler fiyatın tepesinde (kayma maliyeti); kayma kararı bu veriyle.
