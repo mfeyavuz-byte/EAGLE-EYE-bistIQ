@@ -1553,3 +1553,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-12: 2026-12-12: günlük mum 5 dk dosyasından güncellenir
 
 - 2026-12-12: 2026-12-12: çizgi grafiklerin son noktası 5 dk sonucundan
+
+- 2026-12-13: 2026-12-13: site XU030 gün içi çizgisi m5.json; ONERILER-ABD.md
