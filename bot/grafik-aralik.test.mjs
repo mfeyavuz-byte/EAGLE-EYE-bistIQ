@@ -29,6 +29,7 @@ ok(/if\(rg==="1G"&&_in&&pts\.length>1\)\{const dL=/.test(A) && /pts\.unshift\(\{
 ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",lineWidth:1,lineStyle:2/.test(A), "1G önceki kapanış çizgisi (kesikli, ince)");
 { const S = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   ok(/günlük grafikleri 5 dk mumların sonucuna göre yaz[\s\S]{0,400}_rtLoad\("m5\.json"\)[\s\S]{0,900}x\.c\[j\]=cl/.test(A), "günlük grafikte bugünün mumu 5 dk mumlarından (kapanış son 5 dk, uçlar gün içi)");
+  ok(/tüm grafiklerde 5 dk mumların sonucu[\s\S]{0,300}const L5=m5&&m5\.rows/.test(A) && /useEffect\(\(\)=>\{if\(!sy\)return;let x=!1;setM5\(null\)/.test(A), "çizgi grafiklerde her aralığın son noktası son 5 dk mumu (5 dk verisi her aralıkta yüklenir)");
   ok(!/KORUYUCU TRAILING STOP|trailingStop\.seviye1/.test(A) && !/POZ\\u0130SYON B\\xDCY|G\\u0130R\\u0130\\u015E ZAMANI/.test(A), "hisse kartında trailing stop, pozisyon büyüklüğü ve giriş zamanı kartı yok");
   ok(/@media \(min-width:721px\)\{\.has-bottom-nav\{padding-bottom:0\}\}/.test(A) && /className:"desk-only",style:\{width:72[\s\S]{0,300}?position:"sticky"/.test(A), "sol menü sabit: masaüstünde alt menü boşluğu yok (sayfa sonunda yukarı itilmez)");
   ok(!/,ago=function/.test(S) && /agoH=function/.test(S), "site: ago çakışması yok (ago is not a function hatası)");
