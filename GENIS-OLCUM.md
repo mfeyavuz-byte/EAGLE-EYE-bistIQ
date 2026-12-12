@@ -105,7 +105,7 @@ Panik günleri (XU100 60 günlük zirvenin ≥ %20 altı): 2018 Haziran–Temmuz
 |---|---|---|---|---|
 | **DPN** | Dip kurulumu yalnız XU100 panikteyken | **+%40,9 / +%41,4** | **+1.320 / +1.413** | ≈ (4 ölçütü geçti, çoklu deneme düzeltmesi geçmedi; olasılık %84) |
 | **KAD8** | %25 + %25 kâr al, stop girişe, kalan EMA8 kapanışında çık | **+%44,5 / +%44,7** | **+1.188 / +1.213** | ≈ (olasılık %89 / %86) |
-| FK | Faiz kapısı | aynı | +818 / +1.162 | ≈ (faize bağlı, 2017–22 ölçülemez) |
+| FK | Faiz kapısı | aynı | +818 / +1.162 | ⚠ GEÇERSİZ (9 yıl): 2017–22'ye sabit %39 faiz uygulandı; tarihsel faiz serisi olmadan ölçülmez (Gemini 2026-12-13) |
 | KIR, KIRK, HMA, EK, EK2, EMU, RS80, LOD, SWS, KAD21 | Swing prompt'u ve kırılım | | hepsi tabanın altında | ✗ → kodu silindi |
 | AX7, AX5, ADR2 | | B ile aynı | | etkisiz → kodu silindi |
 
@@ -165,3 +165,33 @@ ESB (portföy kötü gün bütçesi %1,5): deney ✗ → eklenmez. 9 yıllık ay
 
 ## 9 yıl ikinci tur + bayrak kanıtı (2026-12-12, taban = coolOff + gecAl canlı, toplam faiz hariç %, yıllık kapı)
 Taban B +146,8 (ilk turdaki taban −13,0). GEC0 −2,6 (1/10 ✗) → geç giriş 9 yılda büyük kazandırıyor, kalır. SOG1 +90,8 (3/10 ✗) → soğuma kaldırma doğru. SKER0 +143 (5/10 ✗) etkisiz. RR0 +367,8 (7/10, DD 10,8 ↔ 5,9) ≈. KAD8 +297,3 (5/10, DD 9,4) ≈. HMD 144,9 · E200B 138,9 · Z52 151,7 (3/10) · MOMK 140,5 → hepsi ✗. HEP0 (hepsi kapalı) +65,6 ✗.
+
+## Karşılaştırılabilirlik notu (2026-12-13, #255, Codex denetimi)
+- "Bayrak kanıtı 12 ay" (yukarıda) = `portfolio-sim 12ay --saatlik`, **2025-12-12 → 2026-12-11, 250 işlem günü, saatlik yol, tek 500.000₺**. Codex'in "9 ay" dediği pencere `tools/deney.mjs`'in (son 3 ay kapalı dönem) penceresidir; bu tablo değil.
+- "9 yıl ikinci tur" = `portfolio-sim --yillik`, **günlük yol, 2017-01-02 → 2026-09-11, 2026 yalnız 173 işlem günü** (on tam yıl değil), her yıl ayrı 500.000₺. "Toplam" = yıllık yüzdelerin toplamı, **bileşik değil**; bileşik ve faiz dahil toplam artık `tools/yillik-kapi.mjs` çıktısında ayrı sütun.
+- İki ölçüm mod (saatlik ↔ günlük), pencere (Aralık sonu ↔ Eylül) ve sermaye kurgusu bakımından farklı: **aynı bayrak için ters yön çıkması çelişki kanıtı değil, karşılaştırılamazlık**. Canlı ayar bu nedenle değiştirilmedi. Doğru karşılaştırma: aynı bitiş tarihi ve aynı modla yeniden ölçüm (öneri, onay bekliyor).
+- Yıllık kapı walk-forward değildir (sabit kural her yıl ayrı sınanır).
+- Evren: yerel 2017 verisinde 586 hissenin hiçbiri 30 günden uzun süredir verisiz değil → borsadan çıkan hisse yok, **hayatta kalma yanlılığı var** (sonuçlar iyimser olabilir). Eksik veri uydurulmadı.
+- Bundan sonra her ölçüm dosyasında `meta` (pencere, işlem günü, eksik yıl, mod, evren, canlı bayraklar, senaryo ayarı, maliyet, tohum, commit SHA, önbellek adı/boyutu) yazılır (`bot/olcum-meta.mjs`). Eski dosyalarda meta yok: koşulları doğrulanamaz olarak işaretlenir.
+- Olay ölçümü (genis-olc): eski "plasebo" bağımsızlık varsayar; yeni "küme" sütunu ufuk uzunluğunda tarih bloğu kümeli bootstrap (tohum 20261213). Eski ve yeni kararlar ayrı sütunda; birleştirilmedi. Eski olay sonuçları yeni yöntemle yeniden koşulmadıkça "küme" sütunu boştur.
+
+## Olay boşluğu + Stage-2 (2026-12-13, #255, ABD evx/hold) · `node tools/genis-olc.mjs --olay --yaz --kaydet`
+Pencere 2017-01-02 → 2026-09-11 (seçim ≤ 2022, sınama sonrası) · evren haftalık TL hacmi ilk 200 · hayatta kalma yanlılığı var · küme = ufuk uzunluğunda tarih bloğu kümeli bootstrap (tohum 20261213).
+| Kural | 1g sınama | 5g | 20g | 60g | Kümeli karar |
+|---|---|---|---|---|---|
+| Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200↑) | +0,10 | +0,30 | +1,06 | +1,96 | ✓ dört ufukta (küme %97–98) |
+| Olay boşluğu ≥ %4 + hacim ≥ 3× | −0,58 | −1,35 | −3,50 | −5,28 | ✓ kaçın 1g/5g (küme %3–5); 20g/60g ✗ (seçim dönemi +) |
+| ↳ boşluk gün içinde satıldı | −1,35 | −2,98 | −4,84 | −7,26 | ✓ kaçın dört ufukta (küme %0) |
+| ↳ boşluk yükselişle kapandı | +0,53 | +1,38 | | | 1g ✓ → ≈ (küme %84: bağımsız plasebo abartıyordu) |
+| Stage-2'ye yeni giriş | +0,18 | +0,12 | −0,69 | | ✗ |
+Yorum: hacimli boşluk yukarı açılışı ALMAK zararlı; özellikle gün içinde satılan boşluk en güçlü "kaçın" bulgusu. Stage-2 trend sürekli ama küçük pozitif (maliyet sonrası 20–60 g'de anlamlı). Canlıya hiçbir şey alınmadı; Eagle'da "bosluk" kurulumu ve Stage-2 sıralaması için deney önerisi BEKLEYEN'de.
+
+## Geçersiz ölçüm işaretleri (2026-12-13, #256, Gemini denetimi)
+- **FK (faiz kapısı) 9 yıl:** 2017–2022'ye bugünkü %39 faiz uygulandı → geçersiz; tarihsel TL mevduat/politika faizi serisi olmadan ölçülmez. 12 ay (2025–26) ölçümü geçerli kalır.
+- **ORB/TTM ikinci ölçüm:** entryClose açık → gün içi giriş yok → tabanla birebir aynı = ölçüm değil. Gün içi girişe izin veren tabanla ölçülmeden karar verilmez.
+- **avgR (yıllık JSON'lar):** bkz. aşağıdaki "avgR düzeltmesi" (aykırı küçük risk).
+
+## avgR düzeltmesi (2026-12-13, #256, Gemini denetimi)
+- **Kök neden:** piramit eklemesi (`run.mjs` PYRAMIDING, +%4 ve hâlâ AL) lotu büyütüyor ama `risk0` (R paydası) yalnız ilk girişin riskini tutuyordu. KAD8 2022 dökümünde TUKAS@2022-08-18: ilk giriş 46 lot, risk 3₺ (nakit azdı); ekleme +49.722 lot (~2.500₺ risk) → son parça 4.448 R → yıl ortalaması 46,84 R (medyan 0,1 R). 2026 satırlarındaki 3,9–4,72 aynı kökten.
+- **Düzeltme:** eklemenin riski `risk0`'a eklenir (`ps.risk0 += addQ × pyrSl`); test `bot/runpaper.test.mjs` "avgR küçük risk". Yalnız R istatistiği değişir: canlı karar yolu (lot, stop, giriş/çıkış) aynı (riskMultR/kelly kapalı).
+- **Eski yıllık JSON'lardaki avgR geçersiz** (yil2-A/B). Getiri, DD ve pozisyon sayısı etkilenmez. Gerçek avgR: GitHub Actions `deney.yml` tur=islem (KAD8 2022, B 2026) ile yeniden hesaplanacak; sonuç bot/deney-ci/'ye yazılır.

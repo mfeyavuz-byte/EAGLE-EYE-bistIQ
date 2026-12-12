@@ -1,0 +1,115 @@
+name: Deney (simülatör, bulutta)
+# 2026-12-13 (#258, kullanıcı "bu koşular github actionsta koşmalı"): uzun deneyler Mac'te değil burada koşar (ABD research iş akışları gibi).
+# tur=yillik → 9 yıl yıllık kapı (her senaryo ayrı işte, tabanla birlikte: B,<SEN>) · tur=deney → 12 ay deney (normal + ters yol, kapalı dönem)
+# · tur=islem → tek pencere işlem dökümü (avgR denetimi). Sonuçlar bot/deney-ci/ altına [skip ci] commit'iyle yazılır (diğer iş akışları tetiklenmez).
+# Canlı ayara (bot/bayraklar.json), gist'e ve kural defterine DOKUNMAZ; defter yerelde `node tools/yillik-kapi.mjs bot/deney-ci/X.json --kaydet` ile işlenir.
+on:
+  workflow_dispatch:
+    inputs:
+      tur:
+        description: "yillik | deney | islem"
+        required: true
+        default: yillik
+        type: choice
+        options: [yillik, deney, islem]
+      sen:
+        description: "Senaryolar (virgülle; her biri ayrı işte koşar)"
+        required: true
+        default: "SEK,CAL,WFK,META"
+      bitis:
+        description: "Bitiş (yillik/islem; boş = 2026-09-11)"
+        required: false
+        default: "2026-09-11"
+      bas:
+        description: "Başlangıç (yalnız islem)"
+        required: false
+        default: "2022-01-03"
+
+concurrency:
+  group: deney-${{ inputs.tur }}-${{ inputs.sen }}
+  cancel-in-progress: false
+
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.l.outputs.liste }}
+    steps:
+      - id: l
+        env:
+          SEN: ${{ inputs.sen }}
+        run: echo "liste=$(node -e 'console.log(JSON.stringify(process.env.SEN.split(",").map(s=>s.trim()).filter(s=>/^[A-Z0-9+]+$/.test(s))))')" >> "$GITHUB_OUTPUT"
+
+  kos:
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        sen: ${{ fromJSON(needs.hazirla.outputs.liste) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Veri önbelleği anahtarı
+        run: |
+          mkdir -p .simcache out
+          if [ "${{ inputs.tur }}" = "deney" ]; then echo "VK=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "VF=.simcache/sim.json" >> "$GITHUB_ENV";
+          else echo "VK=eagle-2017-v1" >> "$GITHUB_ENV"; echo "VF=.simcache/eagle-2017.json" >> "$GITHUB_ENV"; fi
+      - id: vc
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.VF }}
+          key: ${{ env.VK }}
+      - name: 2017 verisi (önbellek yoksa bir kez çekilir)
+        if: inputs.tur != 'deney' && steps.vc.outputs.cache-hit != 'true'
+        run: node tools/veri-2017.mjs --cache=.simcache/eagle-2017.json
+      - name: Koşu
+        env:
+          SEN: ${{ matrix.sen }}
+          TUR: ${{ inputs.tur }}
+          BIT: ${{ inputs.bitis }}
+          BAS: ${{ inputs.bas }}
+        run: |
+          set -o pipefail
+          ID="$TUR-$SEN-$(date -u +%Y%m%d-%H%M)"; echo "ID=$ID" >> "$GITHUB_ENV"
+          case "$TUR" in
+            yillik) node --max-old-space-size=6144 bot/portfolio-sim.mjs 2017-01-02 --cache=$VF --bitis=${BIT:-2026-09-11} --yillik --sen=B,$SEN --deney=out/$ID.json | tee out/$ID.txt
+                    node tools/yillik-kapi.mjs out/$ID.json | tee -a out/$ID.txt ;;
+            deney)  node tools/deney.mjs --sen=$SEN --cache=$VF --kaydetme | tee out/$ID.txt ;;
+            islem)  node bot/portfolio-sim.mjs $BAS --cache=$VF --bitis=${BIT:-2026-09-11} --sen=$SEN --islemler=out/$ID.json | tee out/$ID.txt ;;
+          esac
+          { echo '```'; tail -25 out/$ID.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: always() && steps.vc.outputs.cache-hit != 'true' && hashFiles('.simcache/*.json') != ''
+        with:
+          path: ${{ env.VF }}
+          key: ${{ env.VK }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.ID }}
+          path: out/
+          retention-days: 30
+
+  yaz:
+    needs: kos
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: gelen
+      - name: Sonuçları depoya yaz ([skip ci])
+        run: |
+          mkdir -p bot/deney-ci; find gelen -type f \( -name '*.json' -o -name '*.txt' \) -exec cp {} bot/deney-ci/ \;
+          git config user.name "eagle-deney"; git config user.email "actions@users.noreply.github.com"
+          git add bot/deney-ci; git diff --cached --quiet && exit 0
+          git commit -m "🧪 Deney sonucu (${{ inputs.tur }}: ${{ inputs.sen }}) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1

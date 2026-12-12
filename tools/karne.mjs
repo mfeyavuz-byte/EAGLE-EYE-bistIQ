@@ -2,7 +2,7 @@
 // Yarım kâr satışı + kalanı TEK pozisyon sayılır (bot/atif.mjs). Yalnız OKUR: gist'e/Telegram'a yazmaz, anahtar gerekmez.
 // Kullanım: node tools/karne.mjs [--dosya=feybot_paper.json] [--json]
 import { readFileSync } from "node:fs";
-import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne, kaymaKarne, rOf } from "../bot/atif.mjs";
+import { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats, bayrakKarne, kaymaKarne, rOf, otopsi } from "../bot/atif.mjs";
 import { unseal, isSealed } from "../bot/seal.mjs";   // 🔒 yayın şifresi (yerel PANEL_KEY)
 import BAYR from "../bot/bayraklar.json" with { type: "json" };
 const G = "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/";
@@ -28,7 +28,8 @@ for (const [k, v] of Object.entries(X).sort((a, b) => a[1].pnl - b[1].pnl)) cons
 const be = M.filter(m => m.reason === "BE" && m.pnl < 0); if (be.length) console.log(`  ⚠ başabaş çıkışı olup ZARARLA kapanan: ${be.map(m => `${m.sym} ${tl(m.pnl)}`).join(", ")} (fiyat stopun altından geçti / bot o sırada çalışmıyordu)`);
 if (Object.keys(FT).length) { console.log("\nÖzellik katkısı (girişteki değer 3 dilim → ort. R; puanlamayı değiştirmez):"); for (const [k, v] of Object.entries(FT)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${f2(x.avgR)}`).join(" · ")); }
 else console.log("\nÖzellik katkısı: en az 9 pozisyon gerekir.");
-const BK = bayrakKarne(M, BAYR.acik || []); console.log("\nCanlı bayraklar (canliya-al): " + (BK.length ? "" : "açık bayrak yok (tüm deneyler kapalı)")); for (const b of BK) console.log(`  ${b.bayrak} · ${b.acilis}'den beri ${b.n} poz · ort. R ${f2(b.avgR)}` + (b.beklenti != null ? ` (beklenti ${f2(b.beklenti)}, geri alma eşiği ${b.esik != null ? f2(b.esik) : "?"})` : "") + (b.gerek != null ? ` · farkı ayırmak için gereken ≈ ${b.gerek} poz (σ ${f2(b.sR)} R${b.n >= 5 ? "" : ", varsayılan"})` : "") + ` → ${b.durum}`);
+const BK = bayrakKarne(M, BAYR.acik || []); console.log("\nCanlı bayraklar (canliya-al): " + (BK.length ? "" : "açık bayrak yok (tüm deneyler kapalı)")); for (const b of BK) console.log(`  ${b.bayrak} · ${b.acilis}'den beri ${b.n} poz · ort. R ${f2(b.avgR)}` + (b.beklenti != null ? ` (beklenti ${f2(b.beklenti)}, geri alma eşiği ${b.esik != null ? f2(b.esik) : "?"})` : "") + (b.gerek != null ? ` · farkı ayırmak için gereken ≈ ${b.gerek} poz (σ ${f2(b.sR)} R${b.n >= 5 ? "" : ", varsayılan"})` : "") + ` → ${b.durum} · kanıt: ${b.kanit}${b.ust95 != null ? ` (üst %95 ${f2(b.ust95)})` : ""}`);
+{ const O = otopsi(M); console.log("\nKayıp otopsisi (ABD otopsi, #255): " + (O.length ? O.map(o => `${o.sinif} ${o.n} poz ${o.pnl.toLocaleString("tr-TR")}₺`).join(" · ") : "zararlı kapanış yok")); }
 { const K = kaymaKarne(M); console.log(`\nGiriş farkı (ilk tarama − giriş): ${K.n ? `${K.n} poz · ort. %${K.ort.toFixed(2)} · medyan %${K.med.toFixed(2)} · eksi kalan %${K.eksi.toFixed(0)}` : "henüz ölçüm yok (2026-12-07 sonrası açılan pozisyonlar)"}`); }
 const op = Object.entries(st.pos || {}); if (op.length) console.log("\nAçık: " + op.map(([s, p]) => `${s} (${p.setup}, ${p.date})`).join(" · "));
 // ORB + TTM (2026-12-07): canlı gün içi AL fikirleri ve Eagle Trader pozisyonları etikete göre (karar etkisiz; 2026-12-14 haftası kullanıcıya sorulacak)

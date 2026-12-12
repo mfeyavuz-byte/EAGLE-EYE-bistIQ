@@ -4,7 +4,7 @@
 // Veri bekçisi: XU100'ün 27.07.2020 "iki sıfır atma" kırılımı (÷100) varsa öncesi ölçeklenir; hisselerde bölünme düzeltmesi data.mjs'teki ortak kodla (fetchRange).
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fetchRange } from "../bot/data.mjs";
-const OUT = process.env.HOME + "/.cache/eagle-2017.json", J = f => JSON.parse(readFileSync(new URL("../bot/" + f, import.meta.url), "utf8")), EXCL = J("excluded.json");
+const OUT = (process.argv.find(a => a.startsWith("--cache=")) || "").slice(8) || process.env.HOME + "/.cache/eagle-2017.json",   /* --cache= (#258: GitHub Actions deney iş akışı) */ J = f => JSON.parse(readFileSync(new URL("../bot/" + f, import.meta.url), "utf8")), EXCL = J("excluded.json");
 const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]), SYMS = J("allsymbols.json").filter(s => !EX.has(s) && !/^(XU|ALTIN$|OPT)/.test(s));
 const ayikla = r => (r || []).filter(b => b && b.close > 0 && b.high > 0 && b.low > 0).map(b => ({ ts: b.ts, date: "", open: b.open > 0 ? b.open : b.close, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }));
 const D = {}, W = {}; let bos = 0, t0 = Date.now();

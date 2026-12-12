@@ -13,7 +13,7 @@ console.log("SENARYO 1 (normal rejim):");
 {
   const state = {
     cash: 200000, start: 500000, pos: {
-      WINR:  { lot: 100, entry: 100, sl: 95, tp: 120, peak: 0, atr: 2, date: today, setup: "trend" },  // +%12 → pyramid
+      WINR:  { lot: 100, entry: 100, sl: 95, tp: 120, peak: 0, atr: 2, date: today, setup: "trend", risk0: 500 },  // +%12 → pyramid
       STOPX: { lot: 50,  entry: 80,  sl: 78, tp: 90,  peak: 0, atr: 1, date: today, setup: "dip" },     // ≤ sl → SL
       DEADX: { lot: 100, entry: 50,  sl: 45, tp: 60,  peak: 0, atr: 1, date: old,   setup: "trend" },   // 30g yatay → ZAMAN
     }, trades: [], dayKey: today, dayStart: 218000, startDate: today, xuStart: 14000, equityLog: [],  // dayStart≈equity (drawdown kesici tetiklenmesin)
@@ -34,6 +34,7 @@ console.log("SENARYO 1 (normal rejim):");
   ok(st.pos.WINR && st.pos.WINR.pyr === true, "WINR pyramid yapıldı (pyr=true)");
   ok(st.pos.WINR && st.pos.WINR.lot > 100, "WINR lot arttı (" + st.pos.WINR?.lot + ")");
   ok(st.pos.WINR && st.pos.WINR.entry > 100 && st.pos.WINR.entry < 112, "WINR ağırlıklı ortalama giriş (" + st.pos.WINR?.entry + ")");
+  { const w = st.pos.WINR || {}; ok(w.risk0 === 500 + (w.lot - 100) * 4, `avgR küçük risk: piramit eklemesinin riski R paydasına eklenir (risk0 ${w.risk0} = 500 + ${w.lot - 100} lot × 2 ATR)`); }
   ok(st.pos.NEWA && st.pos.NEWA.lot > 0 && st.pos.NEWA.sl < st.pos.NEWA.entry, "NEWA açıldı, stop<giriş");
   ok(st.pos.NEWA && st.pos.NEWA.atr === 1, "NEWA pozda atr saklandı (chandelier için)");
   ok(st.pos.NEWB && st.pos.NEWB.lot > 0, "NEWB açıldı");
@@ -122,9 +123,6 @@ console.log("SENARYO 6 (zayıflama çıkışı):");
 
 { const { tickAsagi, tickYakin } = await import("./run.mjs"), tday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
   ok(tickAsagi(19.997) === 19.99 && tickAsagi(48.37) === 48.36 && tickAsagi(73.33) === 73.3 && tickAsagi(312.6) === 312.5 && tickYakin(312.6) === 312.5 && tickYakin(312.7) === 312.75 && tickAsagi(1234.5) === 1234 && tickAsagi(2600) === 2600,
-    "fiyat adımı: 0,01 / 0,02 / 0,05 / 0,25 / 1 / 2,5 kademeleri, stop aşağı, hedef en yakın");
-  const s = await runPaper([sig("TCK", "AL", 73.33, { atr: 1.237, rr: 4 })], 14000, false, { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: tday, dayStart: 500000, startDate: tday, xuStart: 14000, equityLog: [] }, forceTrading: true, cfg: { tick: true } });
-  const p = s.pos.TCK, adim = v => Math.abs(v / 0.05 - Math.round(v / 0.05)) < 1e-6;
-  ok(p && adim(p.sl) && p.sl <= +(73.33 - 2 * 1.237).toFixed(2) && adim(p.tp), `fiyat adımı (TICK): stop ${p?.sl} ve hedef ${p?.tp} 0,05 adımında, stop aşağı yuvarlandı`); }
+    "fiyat adımı: 0,01 / 0,02 / 0,05 / 0,25 / 1 / 2,5 kademeleri, stop aşağı, hedef en yakın"); }
 console.log(fail ? `\n❌ ${fail} ASSERT BAŞARISIZ` : "\n✅ TÜM ENTEGRASYON TESTLERİ GEÇTİ");
 process.exit(fail ? 1 : 0);

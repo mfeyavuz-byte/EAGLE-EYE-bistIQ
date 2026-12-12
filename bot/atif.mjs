@@ -83,7 +83,9 @@ export function bayrakKarne(merged, acik = []) {
     /* 📐 gereken örnek (qtmath required_sample_size, #241): beklenti ile geri alma eşiği arasındaki farkı %95 tek yönlü güvenle ayırmak için kaç pozisyon.
        σ = bu bayrağın R dağılımı (≥ 5 poz), yoksa 1,5 R (Eagle Trader kapanmış pozisyon tipik σ'sı, temkinli) */
     const sR = n >= 5 ? Math.sqrt(L.reduce((a, m) => a + (rOf(m) - avgR) ** 2, 0) / (n - 1)) : 1.5, gerek = b.beklenti?.avgR != null && esik != null ? reqNFark(sR, b.beklenti.avgR - esik) : null;
-    return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, sR, gerek: gerek != null ? Math.ceil(gerek) : null, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
+    /* ✅ KANIT KARNESİ (#255, ABD kanit.mjs): canlı ortalama R'nin tek yönlü %95 üst sınırı beklentinin altındaysa (n ≥ 30) "⚠ bozuluyor" */
+    const ust95 = n >= 5 ? avgR + (1.645 + 2.5 / n) * sR / Math.sqrt(n) : null, kanit = n < 5 ? "veri az" : b.beklenti?.avgR == null ? "beklenti yok" : n >= 30 && ust95 < b.beklenti.avgR ? "⚠ bozuluyor" : avgR >= b.beklenti.avgR ? "tutuyor" : "izleniyor";
+    return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, sR, ust95, kanit, gerek: gerek != null ? Math.ceil(gerek) : null, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });
 }
 
 // Giriş farkı (ABD, 2026-12-07): girişten sonraki ilk taramada fiyat − giriş (%). Ortalama eksi → girişler fiyatın tepesinde (kayma maliyeti); kayma kararı bu veriyle.
@@ -96,4 +98,13 @@ export function kaymaKarne(merged) {
 export function posStats(merged) {
   const L = merged.filter(m => !m.fut), n = L.length, w = L.filter(m => m.pnl > 0), gw = w.reduce((a, m) => a + m.pnl, 0), gl = -L.filter(m => m.pnl <= 0).reduce((a, m) => a + m.pnl, 0);
   return { n, winR: n ? w.length / n * 100 : 0, pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : 0), expc: n ? (gw - gl) / n : 0, avgR: n ? L.reduce((a, m) => a + rOf(m), 0) / n : 0 };
+}
+
+// 🔬 KAYIP OTOPSİSİ (#255, ABD otopsi.mjs): zararla kapanan işlem NEDEN kaybetti? İlk tutan sınıf: boşluk (zarar > 1,3 R: stop açılışta aşıldı) ·
+// aynı/ertesi gün stop · zayıflama/sinyal çıkışı · başabaş (küçük zarar) · süre/vade sonu · diğer. Sıradaki deney en çok kaybettiren sınıfa hedeflenir.
+export function otopsi(merged) {
+  const out = {}, ekle = (k, m) => { const o = out[k] ||= { n: 0, pnl: 0, setup: {} }; o.n++; o.pnl += m.pnl; o.setup[m.setup] = (o.setup[m.setup] || 0) + 1; };
+  for (const m of merged) { if (m.fut || !(m.pnl < 0)) continue; const r = rOf(m), why = String(m.reason || m.reasons?.at(-1) || ""), g = m.open && m.close ? Math.round((Date.parse(m.close) - Date.parse(m.open)) / 864e5) : null;
+    ekle(r < -1.3 ? "boşluk (stop açılışta aşıldı)" : /SL|Zarar/.test(why) && g != null && g <= 1 ? "aynı/ertesi gün stop" : /SL|Zarar/.test(why) ? "stop" : /WEAK|SIG/.test(why) ? "zayıflama/sinyal çıkışı" : /BE/.test(why) ? "başabaş (küçük zarar)" : /ZAMAN|Vade/.test(why) ? "süre/vade sonu" : "diğer", m); }
+  return Object.entries(out).map(([k, v]) => ({ sinif: k, ...v, pnl: Math.round(v.pnl) })).sort((a, b) => a.pnl - b.pnl);
 }
