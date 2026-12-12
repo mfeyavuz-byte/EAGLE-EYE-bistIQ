@@ -1549,3 +1549,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-12: 2026-12-12: coolOff + gecAl canlı (kullanıcı onayı), yıllık kapı, UT gölge etiket, ES/TICK deneyleri ✗, bayrak kanıtı 12 ay
 
 - 2026-12-12: 2026-12-12: iki kart kaldırıldı; 9 yıl: gecAl ve soğuma kaldırma kazandırıyor
+
+- 2026-12-12: 2026-12-12: günlük mum 5 dk dosyasından güncellenir
