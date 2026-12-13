@@ -9,6 +9,7 @@
 // Dahil DEĞİL (geçmişe dönük üretilemez): haber puanı, MCP katmanı (bilanço kara listesi / PE<0 / analist).
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
+const { buildModels } = await import("./model-portfolio.mjs");
 const { swingAlan: SWA } = await import("./swing.mjs");
 const { riskKarti, xuAlfa, xuAlfaSatir } = await import("./qt.mjs");   /* 📐 site Backtest risk kartı (#241) */
 const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats, setSimNow, kvList } = await import("./run.mjs");
@@ -70,7 +71,7 @@ const bar = (s, day) => { const a = D[s] || [], j = upto(a, day); return j < 0 ?
 // --- 1) Her günün sinyalleri (bir kez; tüm senaryolar aynı sinyalleri kullanır) ---
 console.log(`Sinyaller yeniden üretiliyor: ${days.length} işlem günü (${days[0]} → ${days.at(-1)})…`);
 async function buildDays(opts) {
-const DAY = {};
+const DAY = {}; let _mpWk = null, _mpSet = new Set();   /* 📊 #299 model portföy (aylık Stage-2) haftalık üyeliği: Pazartesi 08:00 gibi ÖNCEKİ günün verisiyle */
 for (const day of days) {
   { const u = UNI.get(day) || SYM0; syms.length = 0; syms.push(...u); }   // o haftanın evreni (scanAll ve kısa vade aynı listeyi kullanır)
   const io = { gecTut: true, opts: { ...opts, off: { ...OFF, ...SOFF() } },
@@ -90,6 +91,9 @@ for (const day of days) {
   const sig = await scanAll(io);
   const mc = marketContext(sig, ir, xuNow, OFF);
   const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 300 < 0 ? 0 : j - 300, j + 1); }   // 300 gün: 52h zirve/trend (≥261), Elliott (≥130), kısa trend (≥70) — eskiden 41 gündü → bu kurulumlar simülasyonda HİÇ oluşmuyordu
+  { const t_ = Date.parse(day + "T12:00:00Z"), wk = new Date(t_ - ((new Date(t_).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    if (wk !== _mpWk) { _mpWk = wk; try { const M = buildModels(Object.fromEntries(Object.entries(sd).map(([k, a]) => [k, a.slice(0, -1)])), ir.slice(0, -1)); _mpSet = new Set((M.monthly || []).map(x => x.sym)); } catch { _mpSet = new Set(); } }
+    for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) g.inMP = _mpSet.has(g.sym); }
   DAY[day] = { intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL" && !s.gec).length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
@@ -196,6 +200,8 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["SOG1", "Bayrak kanıtı: soğuma geri (coolOff kapalı)", true, { coolOff: false }],
   ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş, sektör sıralaması)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false, sekPri: 0 }],
   ["GEC", "Geç giriş (RSI ≥ 63) AL'i yalnız Eagle alır", true, { gecAl: true }],
+  ["MPT", "Model portföy → Eagle Trader: haftanın aylık model portföyü (Stage-2) üyesi aday +20 puan (sinyal silmez)", true, { mpPri: 20 }],
+  ["MPT2", "Model portföy güçlü öncelik: üye aday +100 puan (önce o alınır)", true, { mpPri: 100 }],
   ["SEK", "Sektör yumuşak sıralama: güçlü sektördeki aday +20 puan (ABD edge, sinyal silmez)", true, { sekPri: 20 }],
   ["SEK0", "SEK kapalı (canlı bayrak kanıtı: B sekPri=20 taşır → SEK0 tabanın altında kalırsa SEK katkı veriyor)", true, { sekPri: 0 }],
   ["CAL", "Kurulum önseli geçmiş yıllardan (yalnız --yillik; ABD calib)", true, { cal: true }],
