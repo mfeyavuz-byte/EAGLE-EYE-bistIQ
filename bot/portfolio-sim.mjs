@@ -385,7 +385,7 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
 { const RF = (ARGS.find(a => a.startsWith("--riskg=")) || "").slice(8); if (RF) { const { riskGolgeSim, riskGolgeMetni } = await import("./risk-golge.mjs"), r0 = res[0], Z = riskGolgeSim(mergeTrades(r0.st.trades, r0.st.pos), s => D[s], istDay);
   console.log("\n" + riskGolgeMetni(Z)); writeFileSync(RF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...Z }) + "\n"); } }
 /* 🎓 --egitim=dosya (C9–C11, 2026-12-13): taban işlemlerine giriş anı etiketleri (önceki kapanışa kadar veri) + kesit faktörleri + meta → eğitim/doğrulama/son test karnesi (bot/egitim.mjs) */
-{ const EF = (ARGS.find(a => a.startsWith("--egitim=")) || "").slice(8); if (EF) { const { girisEtiket, kesitFaktor, egitimKarne, egitimMetni, dagitimIBD, takipGunu, hmmEtiket, usd20, ppkHafta, IBD } = await import("./egitim.mjs"), r0 = res[0], S = [], KF = new Map();
+{ const EF = (ARGS.find(a => a.startsWith("--egitim=")) || "").slice(9); if (EF) { const { girisEtiket, kesitFaktor, egitimKarne, egitimMetni, dagitimIBD, takipGunu, hmmEtiket, usd20, ppkHafta, IBD } = await import("./egitim.mjs"), r0 = res[0], S = [], KF = new Map();
   const USD = await (await import("./data.mjs")).fetchRange("USDTRY", "1d", "max").catch(() => []), PPK = JSON.parse(readFileSync(new URL("./macro.json", import.meta.url), "utf8")).ppk || [];
   const ix = a => { const m = new Map(); (a || []).forEach((x, i) => m.set(istDay(x.ts), i)); return m; }, IX = new Map(), ixOf = s => IX.get(s) || (IX.set(s, ix(D[s])), IX.get(s)), XI = ix(IDX0), UI = ix(USD);
   const seri = (s, g) => { const j = ixOf(s).get(g); return j == null ? null : D[s].slice(Math.max(0, j - 252), j + 1).map(x => x.close); };

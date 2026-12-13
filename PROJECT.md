@@ -363,3 +363,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: Piyasa etiketleri (#283)
 
 - 2026-12-13: BIST olay ölçümü + XU100 alfası (#284)
+
+- 2026-12-13: Eğitim argüman düzeltmesi (#281)

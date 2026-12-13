@@ -22,7 +22,7 @@ const gun = i => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), 
   ok(K.etiket.gurultu.karar === "≈ bilgi" && K.etiket.seyrek.karar === "· az işlem", "rastgele etiket ≈ bilgi, 20'den az etiketli işlem karar almaz");
   ok("metaYuksek" in K.etiket && S.slice(0, 180).every(x => x.E.metaYuksek == null) && /GİRİŞ ANI ETİKETLERİ/.test(egitimMetni(K)), "meta: yalnız eğitimde öğrenilir, eğitim parçasında etiketlenmez (ileriye bakış yok)"); }
 { const P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), Y = readFileSync(new URL("../.github/workflows/deney.yml", import.meta.url), "utf8");
-  ok(/--egitim=/.test(P) && /girisEtiket\(D\[m\.sym\], i0 - 1/.test(P) && /--egitim=out\/\$ID-egitim\.json/.test(Y), "simülatör etiketi giriş gününden ÖNCEKİ kapanışla hesaplar; bulut islem türü karneyi yazar"); }
+  ok(/"--egitim="\)\) \|\| ""\)\.slice\(9\)/.test(P) && /girisEtiket\(D\[m\.sym\], i0 - 1/.test(P) && /--egitim=out\/\$ID-egitim\.json/.test(Y), "simülatör etiketi giriş gününden ÖNCEKİ kapanışla hesaplar; bulut islem türü karneyi yazar"); }
 { const X = Array.from({ length: 40 }, (_, i) => bar(i, 1000, 1000 + i)); X[20] = { ...X[20], close: 990 }; X[25] = { ...X[25], close: 980 };
   ok(dagitimIBD(X, 39).n === 2, "IBD: hacimli ≥ %0,2 düşüş = dağıtım günü");
   const Y = X.map((x, i) => i > 30 ? { ...x, close: 1035 } : x); ok(dagitimIBD(Y, 39).n === 1 && dagitimIBD(Y, 39).gunler[0] === 20, "IBD: endeks günün kapanışının %5 üstüne çıkınca o gün silinir (980 → 1035 ≥ 1029 silinir; 990 → 1039,5 kalır)");
