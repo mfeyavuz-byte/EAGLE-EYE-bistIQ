@@ -13,6 +13,7 @@ import { farkDSR } from "../bot/qt.mjs";   /* 📐 deflated Sharpe (qtmath, #241
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("="), has = k => process.argv.includes("--" + k);
 const ROOT = new URL("..", import.meta.url).pathname, KOK = arg("kok"), SEN = (arg("sen") || (KOK ? "B" : "")).split(",").filter(Boolean);
 if (!SEN.length) { console.log("Kullanım: node tools/deney.mjs --sen=WH  (senaryo adları bot/portfolio-sim.mjs SCEN listesinde)"); process.exit(1); }
+if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const FROM = arg("from") || "12ay", CACHE = (arg("cache") || join(homedir(), ".cache/eagle-sim.json")).replace(/^~/, homedir()), TMP = mkdtempSync(join(tmpdir(), "deney-"));
 if (has("yenile") && existsSync(CACHE)) unlinkSync(CACHE);
 if (existsSync(CACHE)) { const g = (Date.now() - statSync(CACHE).mtimeMs) / 864e5; if (g > 7) console.log(`⚠ önbellek ${g.toFixed(0)} günlük: son günler eksik. Tazelemek için --yenile (veri yeniden çekilir, ~15 dk)`); }

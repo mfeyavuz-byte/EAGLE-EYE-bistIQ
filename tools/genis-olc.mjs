@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ema } from "../bot/swing.mjs";
 import { kirilimTara } from "../bot/kirilim.mjs";
+if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const C = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017.json", "utf8")), MO = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017-motor.json", "utf8"));
 const H = [1, 5, 20, 60], HN = ["1g", "5g", "20g", "60g"], COST = 0.2, SECIM = "2022-12-31", SON = "2026-09-11", YAZ = process.argv.includes("--yaz");
 const gun = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10), XM = new Map(C.IDX.map(r => [gun(r.ts), r.close])), XD = C.IDX.map(r => gun(r.ts)).filter(d => d >= "2017-01-01");
