@@ -85,7 +85,6 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){r
 var n=function(v){if(v==null||!isFinite(v))return "–";var a=Math.abs(v);return (+v).toLocaleString("tr-TR",{maximumFractionDigits:a>=1000?0:2})};
 var pc=function(v){return v==null||!isFinite(v)?"":'<span class="'+(v>=0?"pos":"neg")+'">'+"%"+Math.abs(v).toFixed(2).replace(".",",")+"</span>"};
 var ago=function(ts){if(!ts)return "";var m=Math.round((Date.now()-ts)/6e4);return m<60?m+" dk önce":m<1440?Math.round(m/60)+" sa önce":Math.round(m/1440)+" gün önce"};
-var when=function(ts){return ts?new Date(ts).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" ("+ago(ts)+")":"–"};
 function tierTag(t){var s=/SAT/.test(t);return '<span class="tag '+(s?"t-sat":"t-al")+'">'+(/GÜÇLÜ/.test(t)?(s?"🔴🔴 ":"🟢🟢 "):(s?"🔴 ":"🟢 "))+esc(t)+"</span>"}
 function lvl(e,t,s){return '<span class="lv">giriş <b>'+n(e)+'₺</b> · hedef <b>'+n(t)+'₺</b> · stop <b>'+n(s)+'₺</b><span class="now" data-e="'+(+e||0)+'"></span></span>'}
 /* ⚡ fikirlerin anlık kâr/zararı: bot canlı fiyat dosyası (seansta 5 dk'da bir; seans dışında kapanış) */
@@ -316,7 +315,7 @@ document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb"
   var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
 document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
 /* 🔄 2026-12-06: push sonrası site açılınca / öne gelince en son sürüm: yayındaki sw.js sürümü bu sayfanınkinden farklıysa ?v=yeni ile (CDN önbelleğini aşarak) bir kez yenilenir */
-var SITEV='feysbot-v216';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
+var SITEV='feysbot-v217';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
 })();
 </script>
 </body>
