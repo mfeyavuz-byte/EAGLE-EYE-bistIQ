@@ -2,7 +2,7 @@
 // bot/run.mjs'ten davranış değiştirmeden taşındı (2026-12-13, kullanıcı onayı); run.mjs aynı adları dışa vermeye devam eder.
 import { kellyCarpan, mergeTrades, rOf as rOfT, riskMultR } from "./atif.mjs";
 import BAYR from "./bayraklar.json" with { type: "json" };
-import { fetchDaily, fetchWeekly } from "./data.mjs";
+import { fetchDaily, fetchWeekly, istDay } from "./data.mjs";
 import EWJ from "./erken-uyari.json" with { type: "json" };
 import { piyasaAlarm } from "./erken-uyari.mjs";
 import { ETIKET, canliKurallar, etiketKarne, etiketler, karneSatir, onerilecek } from "./etiket.mjs";
@@ -464,6 +464,9 @@ Açmak için: /kural ${k} ac`); }
   st.aday = st.aday || {}; st.aday[today] = candidates.slice(0, 5).map(c => [c.sym, Math.round(c._score)]);   // uzlastir: günün ilk 5 adayı (son tarama), 90 gün
   for (const d of Object.keys(st.aday).sort().slice(0, -90)) delete st.aday[d];
   if (fills.length) candidates = [...fills.filter(f => !disabled.has(setupOf(f))), ...candidates.filter(c => !fills.some(f => f.sym === c.sym))];
+  if (cfg.garch && !cfg.garchF && !_test && candidates.length) { const { garch11, garchCarpan } = await import("./risk-golge.mjs"), GM = new Map();   /* 🛡 GARCH CANLI (#301, kullanıcı 2026-12-14 "GARCH canlıya alınsın"): simülatörle aynı — bugünden ÖNCEKİ 250 kapanışla GARCH(1,1) σ, lot çarpanı = hedef σ / σ ∈ [0,5 · 1,5] */
+    for (const s of candidates.slice(0, 15)) { try { let a = (await fetchDaily(s.sym)).filter(x => x.close > 0); if (a.length && istDay(a.at(-1).ts) === today) a = a.slice(0, -1); const c = a.length > 61 ? a.slice(-251).map(x => x.close) : null, r = c ? c.slice(1).map((v, i) => v / c[i] - 1) : null, g = r ? garch11(r) : null; GM.set(s.sym, g ? garchCarpan(g.sigma, cfg.garch) : 1); } catch { } }
+    cfg.garchF = s => GM.get(s) ?? 1; }
   for (const sig of candidates) {
     if (Object.keys(st.pos).length >= MAX_POS || !ddOK) break;
     const sec = sectorOf(sig.sym);                                       // SEKTÖR LİMİTİ: aynı sektörde en fazla 2 poz
@@ -483,7 +486,7 @@ Açmak için: /kural ${k} ac`); }
     let sl = +(j - slDist).toFixed(2), tp = cardSL && sig.target1 > j ? +(+sig.target1).toFixed(2) : +(j + 2 * slDist).toFixed(2);
     // RİSK PARİTESİ: her işlem equity'nin sabit %'sini riske atar → lot = risk / stop-mesafesi
     const setup = setupOf(sig);
-    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]); const rmG = cfg.garchF ? cfg.garchF(sig.sym) : 1;   /* 🛡 GARCH deneyi (2026-12-13, yalnız simülatör: portfolio-sim cfg.garch) */   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
+    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]); const rmG = cfg.garchF ? cfg.garchF(sig.sym) : 1;   /* 🛡 GARCH (2026-12-13 deney · 2026-12-14 canlı bayrak garch, #301) */   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
     let Q = slDist > 0 ? Math.floor(equity * RISK_PCT * rm * rmG / slDist) : 0;
     if (Q * j > equity * MAXCOST) Q = Math.floor(equity * MAXCOST / j);   // tek-pozisyon tavanı
     if (Q * j > st.cash) Q = Math.floor(st.cash / j);                     // nakit sınırı

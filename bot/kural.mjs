@@ -4,7 +4,7 @@
 // Sonuç ana gist'te eagle_kapi.json. Bot bu dosyaya göre canlı cfg'yi kurar; ölçülemeyen ya da belirsiz kanıt canlı kuralı DÜŞÜRMEZ (yalnız olumlu ters kanıt düşürür).
 export const KAPI = { FILE: "eagle_kapi.json", V: 1, ESKI: 21 };   // gün: bundan eski kapı sonucu bilgi sayılmaz (canlı onaylı kalır)
 // canlı bayrak (bayraklar.json "sen") → kapalı hâlinin simülatör senaryosu (bot/portfolio-sim.mjs SCEN)
-export const TERS = { RR3: "RR0", SKER: "SKER0", KP: "KP0", SOG0: "SOG1", GG0: "GEC0", SEK: "SEK0" };
+export const TERS = { RR3: "RR0", SKER: "SKER0", KP: "KP0", SOG0: "SOG1", GG0: "GEC0", SEK: "SEK0", GARCH: "GARCH0" };
 export const kanitOf = sonuc => { const k = String(sonuc || "").trim()[0]; return k === "✓" ? "dustu" : k === "✗" ? "tutuyor" : k === "≈" ? "belirsiz" : "olculemedi"; };
 export const KANIT_AD = { tutuyor: "✅ kanıt tutuyor", belirsiz: "≈ belirsiz", dustu: "⛔ kanıt düştü", olculemedi: "⚠ ölçülemedi", olculmuyor: "ℹ️ ölçülmüyor (motor değişikliği)" };
 // kural defterine bu koşuda eklenen kayıtlardan kapı dosyası: her canlı bayrak için kapalı hâlinin sonucu
@@ -23,7 +23,8 @@ export const kapiMetni = K => ["SONUÇ (canlı kural kapısı: bayrağın kapal�
 // Hepsi /kural SEN kapat ile düşer; haftalık kapıda kanıt düşerse (kapalı hâli ✓) kendiliğinden canlıdan çıkar, kanıt dönerse geri girer. Listeye ekleme = kullanıcı kararı.
 export const ONAYLI = { RR3: "2026-12-07 'canlıya al' (#134)", SKER: "2026-12-07 '1 evet' (#142)", KP: "2026-12-08 '1-2-3 yap' (#157)", S1: "2026-12-08 'devamı canlıya al'",
   SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'",
-  SEK: "2026-12-13 01:53 'SEK sonucu gayet iyi canlıya al' + 2026-12-13 'evet, söyle' (açık kalsın, ℹ kanıt zayıf)" };
+  SEK: "2026-12-13 01:53 'SEK sonucu gayet iyi canlıya al' + 2026-12-13 'evet, söyle' (açık kalsın, ℹ kanıt zayıf)",
+  GARCH: "2026-12-14 'beklerken GARCH canlıya alınsın kapının amk' (kapı ✗ deflated Sharpe %45 bilerek, ℹ kanıt zayıf, #301)" };
 // ℹ KANIT ZAYIF: kullanıcı onaylı, ölçüm kapısını geçmemiş (kapatılmaz, canlı izlenir; karar kuralı bayraklar.json kaydında)
 export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)" };
 const obj = x => (x && typeof x === "object" ? x : null), gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;

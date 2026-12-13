@@ -13,3 +13,9 @@ test("MPB: model üyesi sinyalsiz aday (yalnız simülatör cfg.mpBuy; B etkilen
   assert.match(T, /function setupOf\(s\) \{ return s\.mpB \? "model"/); assert.match(T, /if \(cfg\.mpBuy\) \{ const nM =/); assert.match(T, /s => s\.mpB \|\| \(s\.rr \|\| 0\) >= cfg\.minRR/);
   assert.match(P, /if \(cfg\.mpBuy && last\) for \(const s of DD\[day\]\.mp/); assert.match(P, /\["MPB", "Model portföy işlem alır/);
 });
+test("GARCH canlı bayrak (#301): onaylı, canlıda önceki 250 kapanış, simülatör B taşır, GARCH0 kapalı hâli", async () => {
+  const T = readFileSync(new URL("./trader.mjs", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), { ONAYLI, TERS } = await import("./kural.mjs"), { LIVE_FLAGS } = await import("./trader.mjs");
+  assert.equal(LIVE_FLAGS.garch, 0.03); assert.ok(ONAYLI.GARCH && TERS.GARCH === "GARCH0");
+  assert.match(T, /if \(cfg\.garch && !cfg\.garchF && !_test && candidates\.length\)/); assert.match(T, /istDay\(a\.at\(-1\)\.ts\) === today\) a = a\.slice\(0, -1\)/);
+  assert.match(P, /if \(cfg\.garch == null && LF_\.garch\) cfg = \{ \.\.\.cfg, garch: LF_\.garch \}/); assert.match(P, /\["GARCH0", "GARCH kapalı/);
+});

@@ -9,6 +9,7 @@
 // Dahil DEĞİL (geçmişe dönük üretilemez): haber puanı, MCP katmanı (bilanço kara listesi / PE<0 / analist).
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
+const { LIVE_FLAGS: LF_ } = await import("./trader.mjs");
 const { buildModels } = await import("./model-portfolio.mjs");
 const { swingAlan: SWA } = await import("./swing.mjs");
 const { riskKarti, xuAlfa, xuAlfaSatir } = await import("./qt.mjs");   /* 📐 site Backtest risk kartı (#241) */
@@ -196,6 +197,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["HMD", "Dip kurulumu yalnız XU100 HMM çalkantıdayken", true, { hmm: "dip" }],
   ["GEC0", "Geç giriş AL'i Eagle'da da yok (eski davranış)", true, { gecAl: false }],
   ["GARCH", "GARCH(1,1) oynaklık boyutlama (hedef σ %3, çarpan 0,5–1,5)", true, { garch: 0.03 }],
+  ["GARCH0", "GARCH kapalı (canlı bayrak kanıtı: B garch taşır)", true, { garch: 0 }],
   ["KP0", "Bayrak kanıtı: gün içi giriş geri (entryClose kapalı)", true, { entryClose: false }],
   ["SOG1", "Bayrak kanıtı: soğuma geri (coolOff kapalı)", true, { coolOff: false }],
   ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş, sektör sıralaması)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false, sekPri: 0 }],
@@ -281,6 +283,7 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
   globalThis.fetch = async u => { leaks++; const k = String(u?.url ?? u).replace(/([?&](?:token|key|apikey|access_token)=)[^&]*/gi, "$1…").slice(0, 200); LEAKU.set(k, (LEAKU.get(k) || 0) + 1); throw new Error("simülasyonda ağ KAPALI: " + u); };   // ikinci güvenlik katmanı
   const log = console.log; console.log = (...a) => { if (!String(a[0]).startsWith("[TG]")) log(...a); };
   const TA = new Map(), EA = new Map(); let GD = null;
+  if (cfg.garch == null && LF_.garch) cfg = { ...cfg, garch: LF_.garch };   /* canlı bayrak garch açıkken B de taşır (#301); GARCH0 = kapalı hâli */
   if (cfg.garch) { const { garch11, garchCarpan } = await import("./risk-golge.mjs"), GM = new Map();   /* 🛡 GARCH boyut deneyi: o günden ÖNCEKİ 250 kapanışla σ, çarpan = hedef / σ ∈ [0,5 · 1,5] */
     cfg = { ...cfg, garchF: s => { const k = s + "|" + GD; if (!GM.has(k)) { const a = D[s] || [], j = upto(a, GD) - 1, c = j > 61 ? a.slice(Math.max(0, j - 250), j + 1).map(x => x.close) : null, r = c ? c.slice(1).map((v, i) => v / c[i] - 1) : null, g = r ? garch11(r) : null; GM.set(k, g ? garchCarpan(g.sigma, cfg.garch) : 1); } return GM.get(k); } }; }
   let st = { cash: START, start: START, pos: {}, trades: [], dayKey: null, dayStart: START, startDate: GUN[0], xuStart: null, equityLog: [], lastReportHour: -1, hourOpens: [], hourCloses: [], tgOffset: 0 };

@@ -129,6 +129,33 @@
     "arada": "diğer her sonuç → ℹ kanıt zayıf kalır",
     "geriAl": "mevcut geri alma ölçütü korunur"
    }
+  },
+  {
+   "bayrak": "garch",
+   "deger": 0.03,
+   "sen": "GARCH",
+   "acilis": "2026-12-14",
+   "onay": "kullanıcı 2026-12-14 \"beklerken GARCH canlıya alınsın kapının amk\" (kapı sonucunu bilerek)",
+   "beklenti": {
+    "getiri": "+43,40% / +41,53% (taban +37,46 / +35,32)",
+    "dd": "%3,4 / %3,3 (taban %3,3 / %3,2)",
+    "netPoz": "−87₺ / −170₺ (taban −323 / −411)",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-13 tools/deney.mjs --sen=GARCH (CI) · 8,9 ay (2025-12-15 → 2026-09-11) gün içi · dört ölçüt ✓ · 91/91 işlem değişti (boyut), fark +23.877₺, p=0,026, 3/3 dönem · KAPI ✗ deflated Sharpe %45 < %95",
+   "not": "Lot çarpanı = hedef σ %3 / GARCH(1,1) σ (önceki 250 kapanış), [0,5 · 1,5]. Sinyal ve çıkış değişmez, yalnız boyut. Geri alma: 20 pozisyonda canlı ort. R < −0,31 (diğer bayraklarla aynı).",
+   "kanit": "ℹ kanıt zayıf (kapı ✗, kullanıcı onayıyla açık)",
+   "karar": {
+    "olcum": "GARCH0 (garch:0) ↔ B, CI (deney.yml)",
+    "kanitli": "GARCH açık > kapalı, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "GARCH0 3 dönemin ≥ 2'sinde daha iyi → kapanır + bildirim",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "mevcut geri alma ölçütü korunur"
+   }
   }
  ],
  "kapali": []
