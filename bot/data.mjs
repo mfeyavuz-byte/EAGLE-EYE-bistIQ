@@ -156,7 +156,7 @@ export async function yahooHeadlines(sym, n = 3) {
   try { const r = await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(YMAP[sym] || sym)}&region=US&lang=en-US`, { headers: UA, signal: AbortSignal.timeout(10000) }); if (!r.ok) return [];
     return rssItems(await r.text(), n, HKW[sym]); } catch { return []; }
 }
-/* 📰 2026-12-14 #298: her <item> ayrı ayrıştırılır (Yahoo'da <link> <title>'dan önce: eski düzenli ifade başlığı SONRAKİ haberin bağlantısıyla eşliyordu) · metal haberlerinde konu süzgeci */
+/* 📰 2026-12-14 #297: her <item> ayrı ayrıştırılır (Yahoo'da <link> <title>'dan önce: eski düzenli ifade başlığı SONRAKİ haberin bağlantısıyla eşliyordu) · metal haberlerinde konu süzgeci */
 const HKW = { XAU: /gold|bullion|precious/i, XAG: /silver|precious/i, XPD: /palladium|pgm|precious/i, XPT: /platinum|pgm|precious/i };
 export function rssItems(x, n = 3, kw = null) { const out = [], un = v => String(v || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim();
   for (const m of String(x || "").matchAll(/<item>([\s\S]*?)<\/item>/g)) { const b = m[1], t = un((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]), l = un((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]), ds = un((b.match(/<description>([\s\S]*?)<\/description>/) || [])[1]);

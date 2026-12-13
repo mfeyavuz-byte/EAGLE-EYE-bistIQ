@@ -1,4 +1,4 @@
-// 📰 #298 RSS ayrıştırma: başlık ve bağlantı aynı haberden (Yahoo'da <link> önce gelir)
+// 📰 #297 RSS ayrıştırma: başlık ve bağlantı aynı haberden (Yahoo'da <link> önce gelir)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { rssItems } from "./data.mjs";

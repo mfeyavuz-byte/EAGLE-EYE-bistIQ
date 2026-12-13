@@ -46,7 +46,9 @@ function tierOf(s) {
   return [(s.confidence || 0) >= 85, !!s.pUp, !!s.strongClose, !!s.trendUp].filter(Boolean).length >= 2 ? "GÜÇLÜ AL" : "AL";
 }
 // 📑 VİOP (2026-11-30): kontrat kodu F_<DAYANAK><AAYY>. Pay vadeli her ay, endeks (XU030) çift aylar; vade = ayın son iş günü (resmi tatiller bot/tatil.json ile düşülür; arifede 13:00).
-const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XTUMY", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XTUMY: "BIST TÜM-100", USDTRY: "ABD doları / TL", XAU: "Altın/USD", XAG: "Gümüş/USD", XPD: "Paladyum/USD" };   // 2026-12-06: kullanıcı adı (VİOP hariç her yerde)
+/* 📊 2026-12-14 #298 BIST SEKTÖR ENDEKSLERİ (Yahoo XXXX.IS; seyrek günlük seri saatlikten toplanır): grafik dosyası + teknik motor. TradingView Türkiye tarayıcısı yalnız XBANK döndürüyordu. */
+const SEKTOR = [["XBANK", "Bankacılık"], ["XUSIN", "Sınai"], ["XHOLD", "Holding"], ["XELKT", "Elektrik"], ["XGIDA", "Gıda"], ["XULAS", "Ulaştırma"], ["XTCRT", "Ticaret"], ["XMANA", "Metal ana"], ["XMESY", "Metal eşya"], ["XKMYA", "Kimya"], ["XINSA", "İnşaat"], ["XILTM", "İletişim"], ["XSGRT", "Sigorta"], ["XGMYO", "GYO"], ["XBLSM", "Bilişim"], ["XTEKS", "Tekstil"], ["XTRZM", "Turizm"], ["XUTEK", "Teknoloji"], ["XMADN", "Madencilik"], ["XKAGT", "Kağıt"], ["XTAST", "Taş toprak"], ["XSPOR", "Spor"], ["XUHIZ", "Hizmetler"], ["XUMAL", "Mali"]];
+const VIOPSET = new Set(VIOPJ.list), EXTRA = ["XU030", "XTUMY", "USDTRY", "XAU", "XAG", "XPD"], ANAME = { XU030: "BIST 30 (VİOP endeks dayanağı)", XTUMY: "BIST TÜM-100", USDTRY: "ABD doları / TL", XAU: "Altın/USD", XAG: "Gümüş/USD", XPD: "Paladyum/USD" , ...Object.fromEntries(SEKTOR.map(([k, n]) => [k, n + " endeksi"]))};   // 2026-12-06: kullanıcı adı (VİOP hariç her yerde)
 // VADE KURALI (2026-12-01): kontrat ayın son iş gününde biter; o gün 18:15'ten (seans sonu) sonra BİTMİŞ sayılır → sonraki vade.
 // Aynı anda 3 vade işlem görür: pay vadeli ardışık 3 ay · endeks (XU030) ardışık 3 çift ay. viopCodes → [en yakın, sonraki, sonraki].
 let TEM = TEMJ.rows || {};
@@ -349,4 +351,4 @@ const setMuted = st => { if (st?.tem?.rows && Object.keys(st.tem.rows).length >=
 const isMuted = key => _muted.has(key);
 // 🧾 /karnem (ABD botundan, 2026-11-30): SENİN kararların (/cikar ile kapanan /ekle pozisyonları) vs bot fikirleri, aynı pencere.
 
-export { ANAME, CONC, EXTRA, TEM, VIOPSET, candlePatterns, divFlags, earnDays, ideaFor, isMuted, istDayOf, lv, marketContext, paCore, rsi2Core, sectorOf, setMuted, shortCore, shortTerm, shortTermC, temRefresh, themeCore, tickOf, tierOf, trendFlags, wma200Status, xiInd, zigzag };
+export { ANAME, CONC, EXTRA, SEKTOR, TEM, VIOPSET, candlePatterns, divFlags, earnDays, ideaFor, isMuted, istDayOf, lv, marketContext, paCore, rsi2Core, sectorOf, setMuted, shortCore, shortTerm, shortTermC, temRefresh, themeCore, tickOf, tierOf, trendFlags, wma200Status, xiInd, zigzag };

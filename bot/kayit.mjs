@@ -10,7 +10,7 @@ import { mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import TARA from "./tara-listesi.json" with { type: "json" };
 import { GIST_ID, GIST_TOKEN, READ_FAILED, gistGet, gistPut, sleep } from "./ileti.mjs";
-import { CONC, EXTRA, VIOPSET, divFlags, istDayOf, paCore, xiInd } from "./analiz.mjs";
+import { CONC, EXTRA, SEKTOR, VIOPSET, divFlags, istDayOf, paCore, xiInd } from "./analiz.mjs";
 import { M15, setM15, viopCodes } from "./tara.mjs";
 import { tvFut, vfMerge } from "./vadeli.mjs";
 
@@ -149,6 +149,7 @@ export function saatlik(R) { const M = new Map();
 async function histSave() {
   if (!GIST_TOKEN || !GIST_ID) return false; let ptr = await gistGet("eagle_ptr.json", {}); if (ptr === READ_FAILED) return false;
   const H = { Authorization: "Bearer " + GIST_TOKEN, "Content-Type": "application/json", Accept: "application/vnd.github+json" }, files = {}, list = [...new Set([...ALLSYMS, ...syms, "XU100", ...EXTRA])];
+  for (const [k] of SEKTOR) if (!list.includes(k)) list.push(k);   /* #298 sektör endeksleri: grafik dosyası */
   const pk = a0 => { const a = a0.filter(r => r.close > 0); return { t: a.map(r => Math.round(r.ts / 1000)), c: a.map(r => r.close) }; };   /* 2 haneye yuvarlanıp 0 olan çok eski fiyatlar atılır */
   // 🧠 HAFIZA (2026-11-30): geçmiş her gün baştan çekilmez — kayıtlı h_<SYM>.json okunur, yalnız son 1 ay günlük / 3 ay haftalık / 6 ay aylık
   // çekilip birleştirilir (aynı gün/hafta/ay yenisiyle değişir). Kayıt yoksa veya 10 günden eskiyse tam çekim. Çekim başarısızsa eski veri korunur.
