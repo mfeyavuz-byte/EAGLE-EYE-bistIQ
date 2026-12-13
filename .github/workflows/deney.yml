@@ -1,0 +1,299 @@
+name: Deney (simülatör, bulutta)
+# 2026-12-13 (#258, kullanıcı "bu koşular github actionsta koşmalı"): tüm ağır ölçümler Mac'te değil burada koşar (ABD research iş akışları gibi).
+# Türler (her senaryo/araç ayrı işte, matris paralel):
+#   yillik → 9 yıl yıllık kapı (B,<SEN>; 2017 verisi)          · islem → tek pencere işlem dökümü (2017 verisi)
+#   deney  → 12 ay deney, normal + ters yol (sim verisi)         · genis → motor-2017 + genis-olc; sen: TEMEL | OLAY | TREND | HMM
+#   olay   → olay ölçümleri; sen: KIRILIM | SPEK | VURKAC | FAKTOR | XU30 | ERKEN
+# Sonuçlar bot/deney-ci/ altına [skip ci] commit'iyle yazılır. Canlı ayara, gist'e ve kural defterine DOKUNMAZ (defter yerelde --kaydet ile).
+# Başlatma: (a) Actions → Run workflow · (b) bot/deney-baslat.json düzenle + push (gh gerekmez; birden çok tür tek koşuda).
+# tg=true → koşu sonunda özet bir kez Telegram'a (TG_CHAT). Varsayılan false. Hata gizlenmez: iş kırmızı olur.
+# Veri bir kez "veri" işinde çekilir/önbelleğe yazılır; ölçüm işleri yalnız önbellekten okur (Yahoo'ya paralel yük yok).
+on:
+  workflow_dispatch:
+    inputs:
+      tur:
+        description: "yillik | deney | islem | genis | olay"
+        required: true
+        default: yillik
+        type: choice
+        options: [yillik, deney, islem, genis, olay]
+      sen:
+        description: "Senaryolar / araçlar (virgülle; her biri ayrı işte koşar)"
+        required: true
+        default: "SEK0,CAL,WFK,META"
+      bitis:
+        description: "Bitiş (yillik/islem)"
+        required: false
+        default: "2026-09-11"
+      bas:
+        description: "Başlangıç (yalnız islem)"
+        required: false
+        default: "2022-01-03"
+      tg:
+        description: "Sonuç özetini bir kez Telegram'a gönder"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths: ["bot/deney-baslat.json"]
+
+concurrency:
+  group: deney-${{ github.event_name }}-${{ inputs.tur }}-${{ inputs.sen }}
+  cancel-in-progress: false
+
+env:
+  K2017: eagle-2017-v1
+
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.l.outputs.liste }}
+      tg: ${{ steps.l.outputs.tg }}
+      v2017: ${{ steps.l.outputs.v2017 }}
+      motor: ${{ steps.l.outputs.motor }}
+      sim: ${{ steps.l.outputs.sim }}
+      sim2y: ${{ steps.l.outputs.sim2y }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: l
+        env:
+          EV: ${{ github.event_name }}
+          TUR: ${{ inputs.tur }}
+          SEN: ${{ inputs.sen }}
+          BAS: ${{ inputs.bas }}
+          BIT: ${{ inputs.bitis }}
+          TG: ${{ inputs.tg }}
+        run: |
+          node -e '
+            const fs = require("fs"), E = process.env, gun = /^\d{4}-\d{2}-\d{2}$/;
+            const ARAC = { genis: ["TEMEL", "OLAY", "TREND", "HMM"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN"] };
+            const J = E.EV === "workflow_dispatch" ? { tg: E.TG === "true", isler: [{ tur: E.TUR, sen: E.SEN, bas: E.BAS, bitis: E.BIT }] }
+                                                   : JSON.parse(fs.readFileSync("bot/deney-baslat.json", "utf8"));
+            const L = [];
+            for (const i of J.isler || []) {
+              if (!["yillik", "deney", "islem", "genis", "olay"].includes(i.tur)) throw new Error("bilinmeyen tur: " + i.tur);
+              const bas = i.bas || "2022-01-03", bitis = i.bitis || "2026-09-11";
+              if (!gun.test(bas) || !gun.test(bitis)) throw new Error("tarih biçimi: " + bas + " / " + bitis);
+              for (const s of String(i.sen || "").split(",").map(x => x.trim()).filter(Boolean)) {
+                if (!/^[A-Z0-9+]+$/.test(s)) throw new Error("geçersiz senaryo adı: " + s);
+                if (ARAC[i.tur] && !ARAC[i.tur].includes(s)) throw new Error(i.tur + " için bilinmeyen: " + s + " (geçerli: " + ARAC[i.tur] + ")");
+                L.push({ tur: i.tur, sen: s, bas, bitis });
+              }
+            }
+            if (!L.length) throw new Error("koşulacak iş yok");
+            const var_ = f => L.some(f);
+            console.log(L.map(x => x.tur + " " + x.sen + (x.tur === "islem" ? " " + x.bas + "→" + x.bitis : "")).join("\n"));
+            fs.appendFileSync(E.GITHUB_OUTPUT, "liste=" + JSON.stringify(L) + "\ntg=" + (J.tg === true)
+              + "\nv2017=" + var_(x => ["yillik", "islem", "genis"].includes(x.tur)) + "\nmotor=" + var_(x => x.tur === "genis")
+              + "\nsim=" + var_(x => x.tur === "deney" || ["VURKAC", "FAKTOR"].includes(x.sen)) + "\nsim2y=" + var_(x => ["KIRILIM", "SPEK"].includes(x.sen)) + "\n");
+          '
+
+  # Veri bir kez çekilir ya da hesaplanır, önbelleğe yazılır (2017 verisi · motor sinyalleri · 12 ay saatlik sim · 2 yıl sim).
+  veri:
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Önbellek anahtarları
+        run: |
+          mkdir -p .simcache ~/.cache
+          echo "KSIM=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "KSIM2=sim2y-$(date -u +%G-%V)" >> "$GITHUB_ENV"
+          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs') }}" >> "$GITHUB_ENV"
+      # 2017 verisi
+      - id: c17
+        if: needs.hazirla.outputs.v2017 == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .simcache/eagle-2017.json
+          key: ${{ env.K2017 }}
+      - name: 2017 verisi (önbellek yoksa)
+        if: needs.hazirla.outputs.v2017 == 'true' && steps.c17.outputs.cache-hit != 'true'
+        run: node tools/veri-2017.mjs --cache=.simcache/eagle-2017.json
+      - if: needs.hazirla.outputs.v2017 == 'true' && steps.c17.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .simcache/eagle-2017.json
+          key: ${{ env.K2017 }}
+      # Motor sinyalleri 2017 → (genis-olc girdisi; motor kodu değişince anahtar değişir)
+      - id: cmo
+        if: needs.hazirla.outputs.motor == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/eagle-2017-motor.json
+          key: ${{ env.KMOT }}
+          lookup-only: true
+      - name: Motor sinyalleri (önbellek yoksa)
+        if: needs.hazirla.outputs.motor == 'true' && steps.cmo.outputs.cache-hit != 'true'
+        run: ln -sf "$PWD/.simcache/eagle-2017.json" ~/.cache/eagle-2017.json && node --max-old-space-size=6144 tools/motor-2017.mjs
+      - if: needs.hazirla.outputs.motor == 'true' && steps.cmo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/eagle-2017-motor.json
+          key: ${{ env.KMOT }}
+      # 12 ay saatlik sim verisi (deney, VURKAC, FAKTOR)
+      - id: csim
+        if: needs.hazirla.outputs.sim == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .simcache/sim.json
+          key: ${{ env.KSIM }}
+          lookup-only: true
+      - name: 12 ay saatlik veri (önbellek yoksa)
+        if: needs.hazirla.outputs.sim == 'true' && steps.csim.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=6144 bot/portfolio-sim.mjs 12ay --saatlik --sen=B --cache=.simcache/sim.json | tail -5
+      - if: needs.hazirla.outputs.sim == 'true' && steps.csim.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .simcache/sim.json
+          key: ${{ env.KSIM }}
+      # 2 yıl günlük sim verisi (KIRILIM, SPEK)
+      - id: csim2
+        if: needs.hazirla.outputs.sim2y == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/eagle-sim-2y.json
+          key: ${{ env.KSIM2 }}
+          lookup-only: true
+      - name: 2 yıl günlük veri (önbellek yoksa)
+        if: needs.hazirla.outputs.sim2y == 'true' && steps.csim2.outputs.cache-hit != 'true'
+        run: node --max-old-space-size=6144 bot/portfolio-sim.mjs 2024-12-02 --sen=B --cache=$HOME/.cache/eagle-sim-2y.json | tail -5
+      - if: needs.hazirla.outputs.sim2y == 'true' && steps.csim2.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/eagle-sim-2y.json
+          key: ${{ env.KSIM2 }}
+
+  kos:
+    needs: [hazirla, veri]
+    name: ${{ matrix.is.tur }} ${{ matrix.is.sen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        is: ${{ fromJSON(needs.hazirla.outputs.liste) }}
+    env:
+      SEN: ${{ matrix.is.sen }}
+      TUR: ${{ matrix.is.tur }}
+      BIT: ${{ matrix.is.bitis }}
+      BAS: ${{ matrix.is.bas }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Kimlik + önbellek anahtarları
+        run: |
+          mkdir -p .simcache out ~/.cache
+          T=$(date -u +%Y%m%d-%H%M)
+          if [ "$TUR" = "islem" ]; then ID="$TUR-$SEN-$BAS-$T"; else ID="$TUR-$SEN-$T"; fi
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          echo "KSIM=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "KSIM2=sim2y-$(date -u +%G-%V)" >> "$GITHUB_ENV"
+          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs') }}" >> "$GITHUB_ENV"
+      - if: contains(fromJSON('["yillik","islem","genis"]'), matrix.is.tur)
+        uses: actions/cache/restore@v4
+        with:
+          path: .simcache/eagle-2017.json
+          key: ${{ env.K2017 }}
+          fail-on-cache-miss: true
+      - if: matrix.is.tur == 'genis'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/eagle-2017-motor.json
+          key: ${{ env.KMOT }}
+          fail-on-cache-miss: true
+      - if: matrix.is.tur == 'deney' || matrix.is.sen == 'VURKAC' || matrix.is.sen == 'FAKTOR'
+        uses: actions/cache/restore@v4
+        with:
+          path: .simcache/sim.json
+          key: ${{ env.KSIM }}
+          fail-on-cache-miss: true
+      - if: matrix.is.sen == 'KIRILIM' || matrix.is.sen == 'SPEK'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/eagle-sim-2y.json
+          key: ${{ env.KSIM2 }}
+          fail-on-cache-miss: true
+      - name: Koşu
+        run: |
+          set -o pipefail
+          if [ -f .simcache/eagle-2017.json ]; then ln -sf "$PWD/.simcache/eagle-2017.json" ~/.cache/eagle-2017.json; fi
+          if [ -f .simcache/sim.json ]; then ln -sf "$PWD/.simcache/sim.json" ~/.cache/eagle-sim.json; fi
+          O=out/$ID.txt
+          case "$TUR" in
+            yillik) node --max-old-space-size=6144 bot/portfolio-sim.mjs 2017-01-02 --cache=.simcache/eagle-2017.json --bitis=$BIT --yillik --sen=B,$SEN --deney=out/$ID.json | tee $O
+                    node tools/yillik-kapi.mjs out/$ID.json | tee -a $O ;;
+            deney)  node tools/deney.mjs --sen=$SEN --cache=.simcache/sim.json --kaydetme | tee $O ;;
+            islem)  node bot/portfolio-sim.mjs $BAS --cache=.simcache/eagle-2017.json --bitis=$BIT --sen=$SEN --islemler=out/$ID.json | tee $O ;;
+            genis)  case "$SEN" in TEMEL) F="";; OLAY) F="--olay";; TREND) F="--trend";; HMM) F="--hmm";; esac
+                    node --max-old-space-size=6144 tools/genis-olc.mjs $F | tee $O ;;
+            olay)   case "$SEN" in
+                      KIRILIM) node tools/kirilim-olc.mjs | tee $O ;;
+                      SPEK)    node tools/spek-olc.mjs | tee $O ;;
+                      VURKAC)  node --max-old-space-size=6144 tools/vurkac.mjs | tee $O ;;
+                      FAKTOR)  node --max-old-space-size=6144 tools/faktor.mjs | tee $O ;;
+                      XU30)    node tools/xu30-olc.mjs | tee $O ;;
+                      ERKEN)   node tools/erken-olc.mjs | tee $O ;;
+                    esac ;;
+          esac
+          { echo '```'; tail -40 $O; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.ID }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  yaz:
+    needs: [hazirla, kos]
+    if: ${{ always() && needs.hazirla.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: gelen
+      - name: Sonuçları depoya yaz ([skip ci])
+        run: |
+          mkdir -p gelen bot/deney-ci; find gelen -type f \( -name '*.json' -o -name '*.txt' \) -exec cp {} bot/deney-ci/ \;
+          git config user.name "eagle-deney"; git config user.email "actions@users.noreply.github.com"
+          git add bot/deney-ci; git diff --cached --quiet && exit 0
+          git commit -m "🧪 Deney sonucu (${{ github.event_name }}) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
+      - name: Telegram özeti (yalnız tg=true)
+        if: always() && needs.hazirla.outputs.tg == 'true'
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          SONUC: ${{ needs.kos.result }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          test -n "$TG_TOKEN" && test -n "$TG_CHAT" || { echo "TG_TOKEN/TG_CHAT secret yok"; exit 1; }
+          node -e '
+            const fs = require("fs"), p = require("path"), E = process.env;
+            // bu koşunun sonuçları (gelen/) önce; altına bot/deney-ci son sonuçları (her tür-senaryo için en yenisi, tek satır)
+            const yeni = [], g = d => { if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) { const q = p.join(d, f); fs.statSync(q).isDirectory() ? g(q) : q.endsWith(".txt") && yeni.push(q); } }; g("gelen");
+            const ad = f => p.basename(f).replace(/-\d{8}-\d{4}\.txt$/, ""), D = "bot/deney-ci", son = {};
+            if (fs.existsSync(D)) for (const f of fs.readdirSync(D).filter(f => f.endsWith(".txt")).sort()) son[ad(f)] = p.join(D, f);
+            const buKosu = new Set(yeni.map(ad));
+            const ozet = f => { const L = fs.readFileSync(f, "utf8").split("\n"), k = L.findIndex(l => l.startsWith("YILLIK KAPI"));
+              const s = k >= 0 ? L.slice(k + 1).filter(l => /^\s+\S+\s+[✓✗≈]/.test(l)) : L.filter(l => /^\s+\S+: \d+ poz/.test(l) || /KARAR|kenar|✓|✗|≈/.test(l)).slice(0, 8);
+              return (s.length ? s : L.filter(Boolean).slice(-4)).map(l => l.trim().slice(0, 300)).join("\n"); };
+            let m = "🧪 Bulut deneyi bitti (" + E.SONUC + ")\n";
+            for (const f of yeni.sort()) m += "\n▪ " + p.basename(f, ".txt") + "\n" + ozet(f) + "\n";
+            if (!yeni.length) m += "\nBu koşudan sonuç dosyası yok.\n";
+            const eski = Object.entries(son).filter(([k]) => !buKosu.has(k));
+            if (eski.length) { m += "\n— Önceki son sonuçlar —\n"; for (const [, f] of eski) m += "▪ " + p.basename(f, ".txt") + ": " + ozet(f).split("\n")[0] + "\n"; }
+            fs.writeFileSync("tg.txt", m.slice(0, 3800) + "\n" + E.URL);
+          '
+          curl -sS --fail-with-body -o /dev/null https://api.telegram.org/bot$TG_TOKEN/sendMessage --form-string "chat_id=$TG_CHAT" --form-string "text=$(cat tg.txt)" --form-string "disable_web_page_preview=true"

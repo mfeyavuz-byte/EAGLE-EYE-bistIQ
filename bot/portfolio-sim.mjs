@@ -18,6 +18,8 @@ const { default: syms } = await import("./symbols.json", { with: { type: "json" 
 const { default: ALLS } = await import("./allsymbols.json", { with: { type: "json" } }), { default: EXCL } = await import("./excluded.json", { with: { type: "json" } });
 
 const ARGS = process.argv.slice(2), OFF = Object.fromEntries(((ARGS.find(a => a.startsWith("--off=")) || "").slice(6)).split(",").filter(Boolean).map(k => [k, 1])), CACHE = (ARGS.find(a => a.startsWith("--cache=")) || "").slice(8), REV = ARGS.includes("--ters-yol"), HOURLY = ARGS.includes("--saatlik"), OZET = ARGS.includes("--ozet"), START = 500000, STEPS = 4;
+/* 💻 Ağır ölçüm yalnız CI (2026-12-13, Mac enerjisi): --yillik GitHub Actions deney.yml'de; Mac'te yalnız küçük örneklem önbelleği (…-hizli.json) ya da açık --tam. */
+if (ARGS.includes("--yillik") && !process.env.CI && !ARGS.includes("--tam") && !/hizli/.test(CACHE)) { console.error("⛔ --yillik ağır ölçüm: GitHub Actions'ta koşar (bot/deney-baslat.json düzenle + push). Mac'te küçük örneklem: --cache=~/.cache/eagle-2017-hizli.json · zorla: --tam"); process.exit(1); }
 const SOFF_M = { GG0: { rsi: 1 }, GG70: { rsiEsik: 70 } };   /* sinyali değiştiren senaryolar: veri çekilmeden önce denetlenir (2026-12-11 Codex denetimi: birlikte koşulursa öteki senaryolar da aynı sinyallerle ölçülür) */
 { const o = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean); if (o.some(k => SOFF_M[k]) && o.length > 1) { console.error(`✗ ${o.filter(k => SOFF_M[k]).join(",")} sinyal süzgecini değiştirir: tek başına koşulmalı (--sen=${o.find(k => SOFF_M[k])})`); process.exit(2); } }
 const FROM = ARGS.find(a => /^\d{4}-\d{2}-\d{2}$/.test(a)) || (ARGS.includes("12ay") ? new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10) : "2026-06-16");   // segment başına 4 nokta → günde 13 kontrol
@@ -136,6 +138,7 @@ const L = DAY[days.at(-1)];
 console.log(`Doğrulama (son gün ${days.at(-1)}): ${L.nAL + L.nSAT} sinyal (${L.nAL} AL, ${L.nSAT} SAT) · XU100 ${L.xuNow} vs MA200 ${L.mc.xuMA200?.toFixed(0)} · genişlik %${Math.round(L.mc.breadth * 100)} · risk ölçeği ${L.mc.volScale} — canlı taramayla aynı olmalı`);
 
 // --- 2) Senaryolar ---
+/* #256 budandı (ölçümde ✗, sonuçlar bot/kural-defteri.json'da): TICK, ESB, ESB2, Z52, E200A, E200B, MOMK */
 const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıflama çıkışı). Yeni fikir İKİ yolda da B'yi geçmeli.
   ["B", "BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)", true, {}],
   ["SC", "ABD #5: SAT sinyali çıkışı yalnız kapanışta", true, { sigClose: true }],
@@ -190,15 +193,13 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["GEC0", "Geç giriş AL'i Eagle'da da yok (eski davranış)", true, { gecAl: false }],
   ["KP0", "Bayrak kanıtı: gün içi giriş geri (entryClose kapalı)", true, { entryClose: false }],
   ["SOG1", "Bayrak kanıtı: soğuma geri (coolOff kapalı)", true, { coolOff: false }],
-  ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false }],
+  ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş, sektör sıralaması)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false, sekPri: 0 }],
   ["GEC", "Geç giriş (RSI ≥ 63) AL'i yalnız Eagle alır", true, { gecAl: true }],
-  ["TICK", "BIST fiyat adımı: stop ve limit aşağı, hedef en yakın adıma yuvarlanır", true, { tick: true }],
-  ["ESB", "Portföy kötü gün bütçesi: en kötü %10 gün ort. kaybı ≤ sermayenin %1,5'i", true, { esButce: 0.015 }],
-  ["ESB2", "Portföy kötü gün bütçesi %2,5", true, { esButce: 0.025 }],
-  ["Z52", "52 hafta zirve kırılımı adayı öne (9 yıl ✓ her vade)", true, { z52Pri: true }],
-  ["E200A", "Hisse 200 EMA altında giriş yok (dip hariç)", true, { e200: "a" }],
-  ["E200B", "Hisse 200 EMA altında giriş yok (dip dahil)", true, { e200: "b" }],
-  ["MOMK", "Hacimli momentum günü (+%2…7,5, hacim ≥ 2×) kapanışında giriş yok", true, { momK: true }],
+  ["SEK", "Sektör yumuşak sıralama: güçlü sektördeki aday +20 puan (ABD edge, sinyal silmez)", true, { sekPri: 20 }],
+  ["SEK0", "SEK kapalı (canlı bayrak kanıtı: B sekPri=20 taşır → SEK0 tabanın altında kalırsa SEK katkı veriyor)", true, { sekPri: 0 }],
+  ["CAL", "Kurulum önseli geçmiş yıllardan (yalnız --yillik; ABD calib)", true, { cal: true }],
+  ["WFK", "Walk-forward kurulum seçimi: son 3 yılın ≥ 2'sinde kaybettiren kurulum o yıl kapalı (yalnız --yillik; ABD setuplive)", true, { wfk: true }],
+  ["META", "Meta-etiket: geçmiş yıllarla eğitilmiş lojistik model aday sırasına 0–100 puan (yalnız --yillik; ABD metalabel)", true, { meta: true }],
   ["RSI63", "Motor AL + RSI ≥ 63 adayı öne (9 yıl ✓ 60g)", true, { rsiPri: 63 }],
   ["DK", "DPN + KAD8 birlikte", true, { dipPanik: true, kad: "e8" }],
   ["KAD8", "Kademeli %25 (+%5,5, stop girişe) + %25 (+%12), kalan EMA8 kapanışında çıkar", true, { kad: "e8" }],
@@ -224,6 +225,11 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["E", "+ BC + MS + RR + WH birlikte", true, { beCost: true, mergeStats: true, rmR: true, waitHint: true }],
 ];
 const ONLY = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").filter(Boolean);   // ör. --sen=B,L
+/* 🧪 2026-12-13 (SEK ölçüm hatası): B canlı bayrakları (bot/bayraklar.json) taşır → bayrağı canlıdaki değeriyle açan senaryo B ile özdeştir, ölçüm değildir.
+   Sessizce "✗ 0/10 yıl" yazmak yerine dur; canlı bayrak kapalı hâliyle ölçülür (ör. SEK0, HEP0). */
+{ const LF = Object.fromEntries((JSON.parse((await import("node:fs")).readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8")).acik || []).map(b => [b.bayrak, b.deger ?? true]));
+  const ayni = SCEN.filter(([id, , , cfg]) => id !== "B" && ONLY.includes(id) && cfg && Object.keys(cfg).length && Object.entries(cfg).every(([k, v]) => LF[k] === v)).map(x => x[0]);
+  if (ayni.length) { console.error(`✗ ${ayni.join(",")} canlı bayrakla aynı (bot/bayraklar.json) → B ile özdeş, ölçüm değil. Kapalı hâliyle ölçün (ör. SEK0).`); process.exit(1); } }
 const pathPrice = (b, k, N) => {
   if (N === 1) return b.close;
   const [x1, x2] = (b.close < b.open) !== REV ? [b.high, b.low] : [b.low, b.high], seg = [[b.open, x1], [x1, x2], [x2, b.close]];
@@ -292,17 +298,24 @@ const xu0 = DAY[days[0]].xuNow, xu1 = L.xuNow, fmt = n => Math.round(n).toLocale
 /* 📅 --yillik (2026-12-12, kullanıcı "2017'den bugüne … test et"): her takvim yılı 500.000₺ ile SIFIRDAN. Uzun pencerede tek koşu yanıltır:
    sabit %39 nakit faizi 9 yıl bileşiklenip getiriyi yutar, şişen sermaye likidite sınırına (hacmin %5'i) takılıp işlem sayısını düşürür, sermaye kaydı 260 gün tutulur.
    Ölçüt: faiz HARİÇ işlem kârı (% başlangıç) · yıl içi en büyük düşüş · pozisyon sayısı · ilk senaryoya (taban) göre yıl yıl fark. --deney=dosya → yıllık tablo JSON. */
+/* 🚶 WALK-FORWARD TÜRETME (#255): CAL/WFK/META yıl Y'de yalnız TABAN (ilk senaryo) koşusunun Y'den ÖNCEKİ yıllarını kullanır (ileriye bakış yok) */
+const { egit } = await import("./meta.mjs");
+function wfTur(cfg, y, B0, Rcur) { if (!(cfg.cal || cfg.wfk || cfg.meta)) return cfg; const src = B0 || Rcur, gec = Object.keys(src.y).filter(k => k < y).sort(), o = { ...cfg };
+  if (cfg.cal) { const m = {}; for (const k of gec) for (const [s, v] of Object.entries(src.y[k].kur || {})) { const a = m[s] ||= { n: 0, w: 0 }; a.n += v.n; a.w += v.w; } o.calPri = Object.fromEntries(Object.entries(m).filter(([, a]) => a.n >= 20).map(([s, a]) => [s, a.w / a.n])); }
+  if (cfg.wfk) { const son = gec.slice(-3), S = new Set(son.flatMap(k => Object.keys(src.y[k].kur || {}))); o.wfkSkip = son.length >= 2 ? [...S].filter(s => son.filter(k => (src.y[k].kur?.[s]?.pnl || 0) < 0).length >= 2) : []; }
+  if (cfg.meta) o.metaW = egit(gec.flatMap(k => src.y[k]._tr || []));
+  return o; }
 if (ARGS.includes("--yillik")) { const Y = [...new Set(days.map(d => d.slice(0, 4)))], T = [];
   for (const [id, label, intraday, cfg, mode] of SCEN) { if (ONLY.length && !ONLY.includes(id)) continue; const R = { id, label, y: {} };
-    for (const y of Y) { const G = days.filter(d => d.startsWith(y)); if (G.length < 60) continue; const r = await simulate(cfg, intraday, mode, G), faiz = r.st.intEarned || 0;
+    for (const y of Y) { const G = days.filter(d => d.startsWith(y)); if (G.length < 60) continue; const cY = wfTur(cfg, y, T[0], R), r = await simulate(cY, intraday, mode, G), faiz = r.st.intEarned || 0;
       let pk = START, dd = 0; for (const e of r.st.equityLog || []) { pk = Math.max(pk, e.eq); dd = Math.max(dd, 1 - e.eq / pk); }
-      const p = posStats(mergeTrades(r.st.trades, r.st.pos)); R.y[y] = { isl: +((r.eq - START - faiz) / START * 100).toFixed(2), g: +((r.eq / START - 1) * 100).toFixed(2), dd: +(dd * 100).toFixed(1), n: p.n, avgR: +(p.avgR || 0).toFixed(2), xu: +((DAY[G.at(-1)].xuNow / DAY[G[0]].xuNow - 1) * 100).toFixed(1), gun: G.length }; }
+      const p = posStats(mergeTrades(r.st.trades, r.st.pos)); R.y[y] = { isl: +((r.eq - START - faiz) / START * 100).toFixed(2), g: +((r.eq / START - 1) * 100).toFixed(2), dd: +(dd * 100).toFixed(1), n: p.n, avgR: +(p.avgR || 0).toFixed(2), wf: cY.wfkSkip || cY.calPri || (cY.metaW ? { metaN: cY.metaW.n, w: cY.metaW.w } : undefined), kur: setupStats(r.st.trades), _tr: (r.st.trades || []).filter(t => t.feat).map(t => ({ feat: t.feat, pnl: t.pnl })), xu: +((DAY[G.at(-1)].xuNow / DAY[G[0]].xuNow - 1) * 100).toFixed(1), gun: G.length }; }
     T.push(R); console.log(`  ${id}: ` + Object.entries(R.y).map(([y, v]) => `${y} ${v.isl >= 0 ? "+" : ""}${v.isl}% (${v.n})`).join(" · ")); }
   const b = T[0]; console.log(`\nFAİZ HARİÇ İŞLEM KÂRI, yıl yıl (her yıl 500.000₺'den) · taban ${b.id} · ${OFF.rsi ? "sinyal: geç giriş süzgeci KAPALI (--off=rsi)" : "sinyal: bugünkü motor"}`);
   console.log("Sen. │ " + Object.keys(b.y).map(y => y.padStart(7)).join(" ") + " │ toplam │ tabanı geçtiği yıl │ en kötü DD");
   for (const r of T) { const ys = Object.keys(b.y), top = ys.reduce((a, y) => a + (r.y[y]?.isl || 0), 0), w = ys.filter(y => r.y[y] && r.y[y].isl > b.y[y].isl).length;
     console.log(`${r.id.padEnd(5)}│ ` + ys.map(y => ((r.y[y]?.isl >= 0 ? "+" : "") + (r.y[y]?.isl ?? "-")).padStart(7)).join(" ") + ` │ ${(top >= 0 ? "+" : "") + top.toFixed(1)} │ ${r === b ? "-" : w + "/" + ys.length} │ %${Math.max(...ys.map(y => r.y[y]?.dd || 0))}`); }
-  const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yillik: true, off: OFF, sen: T }));
+  const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yillik: true, off: OFF, sen: T.map(r => ({ ...r, y: Object.fromEntries(Object.entries(r.y).map(([k, v]) => { const { _tr, ...z } = v; return [k, z]; })) })), meta: (await import("./olcum-meta.mjs")).olcumMeta({ days, mod: { yillik: true, saatlik: ARGS.includes("--saatlik"), gunici: GUNICI, off: OFF, toplam: "yıllık yüzdelerin toplamı, bileşik değil (her yıl 500.000₺)" }, evren: EVREN, senaryo: Object.fromEntries(T.map(r => [r.id, (SCEN.find(s => s[0] === r.id) || [])[3] || {}])), cache: CACHE || null }) }));
   console.log(`Ağ sızıntısı: ${leaks} ${leaks ? "✗" : "✓"}`); process.exit(0); }
 const res = [];
 for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") || (ONLY.length && !ONLY.includes(id))) continue; res.push({ id, label, ...(await simulate(cfg, intraday, mode)) }); }
@@ -364,7 +377,7 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
   console.log(`  ${r.id}: ${p.n} poz · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · ort. R ${p.avgR.toFixed(2)}` + (h ? ` · ort. pozisyon ${fmt(h.notional)}₺ × ${h.hold.toFixed(1)} gün · işlem ${fmt(h.pnl)}₺ − faiz engeli ${fmt(h.cost)}₺ = ${h.net >= 0 ? "+" : ""}${fmt(h.net)}₺/poz` : "")
     + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
   console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }
-{ const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yol: REV ? "ters" : "normal", evren: EVREN, start: START, sen: DX })); }
+{ const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yol: REV ? "ters" : "normal", evren: EVREN, start: START, meta: (await import("./olcum-meta.mjs")).olcumMeta({ days, mod: { saatlik: ARGS.includes("--saatlik"), gunici: GUNICI, ters: !!REV }, evren: EVREN, senaryo: Object.fromEntries(DX.map(r => [r.id, (SCEN.find(s => s[0] === r.id) || [])[3] || {}])), cache: CACHE || null }), sen: DX })); }
 // ORB + TTM etiket karnesi (2026-12-07): giriş anı (gün içi / kapanış) × etiket → poz, isabet, ort. R, K/Z (karar etkisiz, yalnız ölçüm)
 if (ARGS.includes("--orb")) { const { rOf } = await import("./atif.mjs"); for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos).filter(m => !m.fut && m.feat && m.feat.gi != null), G = {};
   const add = (k, m) => { const g = G[k] = G[k] || { n: 0, w: 0, R: 0, p: 0 }; g.n++; g.w += m.pnl > 0; g.R += rOf(m); g.p += m.pnl; };

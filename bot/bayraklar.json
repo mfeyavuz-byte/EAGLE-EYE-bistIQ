@@ -83,7 +83,8 @@
     "n": 20,
     "avgR": -0.14
    },
-   "deney": "2026-12-11 tools/deney.mjs SOG0 iki ölçüm ≈ aynı yön (getiri +37,92 / +39,15, taban +37,78 / +39,00) + 2026-12-12 portfolio-sim 12ay saatlik: 62 poz / 47, ort. R 0,11 / 0,11, plasebo strateji +%0,93 / −%0,45. Kullanıcı 2026-12-12: 'ben sana soğumayı kaldır diyorum'"
+   "deney": "2026-12-11 tools/deney.mjs SOG0 iki ölçüm ≈ aynı yön (getiri +37,92 / +39,15, taban +37,78 / +39,00) + 2026-12-12 portfolio-sim 12ay saatlik: 62 poz / 47, ort. R 0,11 / 0,11, plasebo strateji +%0,93 / −%0,45. Kullanıcı 2026-12-12: 'ben sana soğumayı kaldır diyorum'",
+   "deney2": "2026-12-12 ikinci yıllık tur: B +146,8 ↔ SOG1 (soğuma geri) +90,8, 3/10 yıl. 12 ay saatlik (2025-12-12→2026-12-11): B +44,28 ↔ SOG1 +50,65 → ters yön; mod ve pencere farklı, karşılaştırılamaz."
   },
   {
    "bayrak": "gecAl",
@@ -99,7 +100,27 @@
     "n": 20,
     "avgR": -0.14
    },
-   "deney": "2026-12-11 portfolio-sim 12ay GG0 (getiri ve test iki yolda ✓) + 2026-12-12 9 yıllık --yillik --off=rsi (bot/yillik-2017-G.json). Yalnız Eagle: RSI ≥ 63 AL site/Telegram listesine girmez. Kullanıcı 2026-12-12: 'önerini yapabilirsin'"
+   "deney": "2026-12-11 portfolio-sim 12ay GG0 (getiri ve test iki yolda ✓) + 2026-12-12 9 yıllık --yillik --off=rsi (bot/yillik-2017-G.json). Yalnız Eagle: RSI ≥ 63 AL site/Telegram listesine girmez. Kullanıcı 2026-12-12: 'önerini yapabilirsin'",
+   "deney2": "2026-12-12 ikinci yıllık tur (günlük mod, 2017-01-02→2026-09-11, 2026 = 173 işlem günü, taban coolOff+gecAl): B yıllık % toplamı +146,8 (bileşik %258,2) ↔ GEC0 −2,6 (bileşik %−5,6), 1/10 yıl. Ayrı ölçüm: portfolio-sim 12ay --saatlik 2025-12-12→2026-12-11 (250 gün): B +44,28 ↔ GEC0 +50,77 → ters yön. İki ölçüm mod (günlük ↔ saatlik) ve pencere (Eylül ↔ Aralık sonu) farklı: karşılaştırılamaz. Eski +90,8/−13,0 = geç giriş süzgecinin motor genelinde kapatılması (--off=rsi), Eagle'a özel bayrakla aynı şey değil."
+  },
+  {
+   "bayrak": "sekPri",
+   "deger": 20,
+   "sen": "SEK",
+   "acilis": "2026-12-14",
+   "onay": "kullanıcı 2026-12-13 01:53 \"SEK sonucu gayet iyi canlıya al\"",
+   "beklenti": {
+    "getiri": "+37,85% / +33,95% (taban +35,27 / +30,30)",
+    "dd": "%4,4 / %4,3 (taban %4,3 / %4,3)",
+    "netPoz": "−305₺ / −476₺ (taban −392 / −604)",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.15
+   },
+   "deney": "2026-12-12 tools/deney.mjs --sen=SEK · 9,0 ay (2025-12-12 → 2026-09-11) gün içi · ≈ dört ölçüt ✓, kapı ✗ (p=0,23, BH ✗, deflated Sharpe %7) · ilk ölçüm (kararlılık için ikinci ölçüm yok) · 9 yıl yıllık kapı sonucu bekleniyor (bot/yillik-2017-yil3-A.json); ✗ çıkarsa kapatma önerilir",
+   "not": "deney ort. R vermedi → beklenti avgR yok; geri alma: 20 pozisyonda canlı ort. R < −0,15"
   }
  ],
  "kapali": []

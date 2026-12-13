@@ -24,4 +24,12 @@ ok(B[0].n === 1 && /beklenti içinde/.test(B[0].durum), "bayrak karnesi: etiketl
 const B2 = bayrakKarne(M, [{ bayrak: "waitHint", acilis: "2026-01-01", geriAl: { n: 1, avgR: 5 } }]);
 ok(/TETİKLENDİ/.test(B2[0].durum), "eşik altı → geri alma ölçütü tetiklenir");
 ok(bayrakKarne(M, [{ bayrak: "rmR", acilis: "2026-01-01" }])[0].durum.startsWith("izleniyor"), "örnek azsa hüküm yok (izleniyor)");
+{ const mk = (r, k) => ({ sym: "K" + k, open: "2026-02-01", tag: "gecAl", lot: 10, entry: 100, exit: 100 + r * 2, sl: 98, risk0: 20, pnl: r * 20, notional: 1000, closed: true });
+  const kotu = Array.from({ length: 40 }, (_, k) => ({ ...mk(k % 2 ? -0.6 : -0.2, k) })), M2 = mergeTrades(kotu, {}), K2 = bayrakKarne(M2, [{ bayrak: "gecAl", acilis: "2026-01-01", beklenti: { avgR: 0.11 }, geriAl: { n: 20, avgR: -0.14 } }])[0], K3 = bayrakKarne(M2.slice(0, 3), [{ bayrak: "gecAl", acilis: "2026-01-01", beklenti: { avgR: 0.11 } }])[0];
+  const c = K2 && K2.n >= 30 && K2.kanit === "⚠ bozuluyor" && K2.ust95 < 0.11 && K3.kanit === "veri az";
+  console.log(c ? "  ✓ kanıt karnesi: 40 poz, üst %95 sınır beklentinin altında → ⚠ bozuluyor; 3 poz → veri az" : `  ✗ kanıt karnesi ${JSON.stringify(K2 && { n: K2.n, k: K2.kanit, u: K2.ust95 })}`); if (!c) process.exitCode = 1; }
+{ const { otopsi } = await import("./atif.mjs"); const T = [{ sym: "A", open: "2026-02-02", close: "2026-02-03", lot: 10, entry: 100, exit: 95, sl: 98, risk: 20, pnl: -50, notional: 1000, reason: "SL", setup: "dip" }, { sym: "B", open: "2026-02-02", close: "2026-02-10", lot: 10, entry: 100, exit: 99.8, sl: 98, risk: 20, pnl: -2, notional: 1000, reason: "BE", setup: "trend" }, { sym: "C", open: "2026-02-02", close: "2026-02-03", lot: 10, entry: 100, exit: 98, sl: 98, risk: 20, pnl: -20, notional: 1000, reason: "SL", setup: "dip" }, { sym: "D", open: "2026-02-02", close: "2026-02-05", lot: 10, entry: 100, exit: 105, sl: 98, risk: 20, pnl: 50, notional: 1000, reason: "TP", setup: "dip" }];
+  const O = otopsi(mergeTrades(T, {})), k = Object.fromEntries(O.map(o => [o.sinif, o.n]));
+  const c = k["boşluk (stop açılışta aşıldı)"] === 1 && k["başabaş (küçük zarar)"] === 1 && k["aynı/ertesi gün stop"] === 1 && O.reduce((a, o) => a + o.n, 0) === 3;
+  console.log(c ? "  ✓ kayıp otopsisi: −2,5 R boşluk · ertesi gün stop · başabaş ayrılır, kârlı işlem sayılmaz" : "  ✗ kayıp otopsisi " + JSON.stringify(k)); if (!c) process.exitCode = 1; }
 console.log(fail ? `\n❌ ${fail} başarısız` : "\n✅ atif testleri geçti"); process.exit(fail ? 1 : 0);

@@ -25,4 +25,8 @@ ok(kapiKarar("✓", { bhOk: true, iki: null, dsr: 0.97 }).karar === "✓" && /de
   const B = Y([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), iyi = yillikKarar(Y([1, 1, 1, 1, 1, 1, 1, -1, -1, -1]), B), sansli = yillikKarar(Y([90, -1, -1, -1, -1, -1, -1, 1, 1, 1]), B), riskli = yillikKarar(Y([2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 9), B), kotu = yillikKarar(Y([-1, -1, -1, -1, -1, -1, 1, 1, 1, 1]), B);
   const c = iyi.karar === "✓" && sansli.karar === "✗" && riskli.karar === "≈" && kotu.karar === "✗" && yillikKarar(Y([1, 1]), Y([0, 0])) === null;
   ok(c, "yıllık tutarlılık: 7/10 ✓ · tek büyük yılla toplam ama 3/10 ✗ · her yıl iyi ama düşüş +4 puan ≈ · 4/10 ✗ · 2 yıl veri yok"); }
+{ const { kumeBoot } = await import("./kapi.mjs"); const v = [], k = [], vi = [], ki = []; let z = 1; const r = () => (z = (z * 16807) % 2147483647) / 2147483647 - 0.5;
+  for (let c = 0; c < 40; c++) { const m = r() * 2 + 0.15; for (let j = 0; j < 50; j++) { v.push(m + r() * 0.1); k.push(c); vi.push(m + r() * 0.1); ki.push(c * 50 + j); } }
+  const K = kumeBoot(v, k), I = kumeBoot(vi, ki), K2 = kumeBoot(v, k);
+  ok(K && I && K.kume === 40 && I.kume === 2000 && K.pct < I.pct && I.pct > 99 && K.pct === K2.pct && kumeBoot([1, 2], [1, 2]) === null, `kümeli bootstrap: aynı bloktaki 50 olay tek küme sayılır (40 küme %${K?.pct} ↔ bağımsız sanılırsa %${I?.pct}), tohumla aynı sonuç, < 10 küme null`); }
 console.log(fail ? `✗ ${fail} hata` : "✓ ölçüm kapısı testleri geçti"); process.exit(fail ? 1 : 0);

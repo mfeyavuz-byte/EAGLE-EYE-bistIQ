@@ -13,6 +13,7 @@ import { farkDSR } from "../bot/qt.mjs";   /* 📐 deflated Sharpe (qtmath, #241
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=").slice(1).join("="), has = k => process.argv.includes("--" + k);
 const ROOT = new URL("..", import.meta.url).pathname, KOK = arg("kok"), SEN = (arg("sen") || (KOK ? "B" : "")).split(",").filter(Boolean);
 if (!SEN.length) { console.log("Kullanım: node tools/deney.mjs --sen=WH  (senaryo adları bot/portfolio-sim.mjs SCEN listesinde)"); process.exit(1); }
+if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const FROM = arg("from") || "12ay", CACHE = (arg("cache") || join(homedir(), ".cache/eagle-sim.json")).replace(/^~/, homedir()), TMP = mkdtempSync(join(tmpdir(), "deney-"));
 if (has("yenile") && existsSync(CACHE)) unlinkSync(CACHE);
 if (existsSync(CACHE)) { const g = (Date.now() - statSync(CACHE).mtimeMs) / 864e5; if (g > 7) console.log(`⚠ önbellek ${g.toFixed(0)} günlük: son günler eksik. Tazelemek için --yenile (veri yeniden çekilir, ~15 dk)`); }
@@ -39,7 +40,9 @@ let KR = null; if (ACIK && HO) { console.log(`🔓 Kapalı dönem açılıyor ($
 const hoRet = log => { const i = log.findIndex(x => x[0] > HO); return i < 1 ? null : (log.at(-1)[1] / log[i - 1][1] - 1) * 100; };
 const f = n => (n >= 0 ? "+" : "") + n.toFixed(2), tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺";
 const PEN = `${R[0].from}→${R[0].to}${GI ? " gün içi" : " kapanış"}`, DEN = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")).kurallar.filter(x => x.pencere === PEN).length;
-console.log(`\nDENEY · ${R[0].from} → ${R[0].to}${HO ? ` (kapalı dönem ${HO} sonrası görülmedi)` : ""} · ${GI ? "gün içi giriş" : "kapanışta giriş"} · evren ${R[0].evren} (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · ${((Date.now() - t0) / 60e3).toFixed(1)} dk`);
+const { pencereAd } = await import("../bot/olcum-meta.mjs"), PAD = pencereAd(R[0].from, R[0].to);
+console.log(`\nDENEY · ${PAD} · "12 ay" penceresinin son ${KAPALI} ayı kapalı dönem (holdout)`);
+console.log(`  ${R[0].from} → ${R[0].to}${HO ? ` (kapalı dönem ${HO} sonrası görülmedi)` : ""} · ${GI ? "gün içi giriş" : "kapanışta giriş"} · evren ${R[0].evren} (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · ${((Date.now() - t0) / 60e3).toFixed(1)} dk`);
 console.log(`Bu pencerede daha önce ${DEN} deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.\n`);
 const L = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")), sonuc = [];
 /* taban kimliği (Gemini denetimi 2026-12-07): hangi canlı bayraklar + hangi commit üzerinde ölçüldü (RR3 sonrası taban değişti) */
@@ -65,7 +68,7 @@ for (const id of SEN) {
   console.log(`  KAPI: p=${p ?? "?"} · çoklu deneme BH (m=${Pp.length}, q=${Q}) ${bhOk ? "✓" : "✗"} · iki ölçüm ${iki == null ? "ilk ölçüm" : iki ? "✓ aynı yön" : "✗ önceki ölçümle ters"} · deflated Sharpe ${DS ? `%${(DS.dsr * 100).toFixed(1)} (${DS.trials} deneme, şans eşiği SR0 ${DS.sr0.toFixed(3)}, günlük fark SR ${DS.sr.toFixed(3)}, PSR>0 %${(DS.psr0 * 100).toFixed(1)}) ${DS.dsr >= DSR_ESIK ? "✓" : "✗"}` : "? (kısa seri)"} · kararlılık ${kararlilik([...once, { sonuc: kk.karar }])}${kk.neden ? " · ⏸ " + kk.neden : ""}`);
   console.log(`  KARAR: ${gec ? "✓ iki yolda dört ölçütü de geçti → canlıya alma kullanıcıya sorulur (canliya-al)" : kis ? (kk.neden ? `≈ dört ölçütü geçti ama kapıdan geçmedi (${kk.neden}) → kapalı kalır; kullanıcıya sor` : "≈ toplamda geçiyor, test/net ölçütünde eksik → kapalı kalır; olasılıklara bakıp kullanıcıya sor") : "✗ tabanı geçmedi → kapalı kalır"}\n`);
   sonuc.push([ad, gec ? "✓" : kis ? "≈" : "✗", satir]);
-  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, deneme: DEN + 1, p, yon, bh: bhOk, iki, ...(DS ? { dsr: +DS.dsr.toFixed(4), denemeSay: DS.trials } : {}), ...(kk.neden ? { kapi: kk.neden } : {}), ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
+  if (!has("kaydetme")) L.kurallar.push({ ad: "sim: " + ad, kaynak: "tools/deney.mjs", tarih: new Date().toISOString().slice(0, 10), taban: TABAN, pencere: PEN, pencereAd: PAD, meta: R[0].meta ? { islemGunu: R[0].meta.islemGunu, mod: R[0].meta.mod, evren: R[0].meta.evren, sha: R[0].meta.sha, cache: R[0].meta.cache, hayattaKalma: R[0].meta.hayattaKalma } : undefined, deneme: DEN + 1, p, yon, bh: bhOk, iki, ...(DS ? { dsr: +DS.dsr.toFixed(4), denemeSay: DS.trials } : {}), ...(kk.neden ? { kapi: kk.neden } : {}), ...(ho ? { kapali: ho } : {}), sonuc: (gec ? "✓ " : kis ? "≈ " : "✗ ") + satir.map(s => s.split("│").slice(0, 3).join("·").replace(/\s+/g, " ")).join(" | ") });
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);

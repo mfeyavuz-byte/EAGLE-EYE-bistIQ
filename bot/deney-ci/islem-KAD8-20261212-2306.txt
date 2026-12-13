@@ -1,0 +1,23 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 524 farklı hisse
+Sinyaller yeniden üretiliyor: 252 işlem günü (2022-01-03 → 2022-12-30)…
+Doğrulama (son gün 2022-12-30): 29 sinyal (27 AL, 2 SAT) · XU100 5509.2 vs MA200 3262 · genişlik %96 · risk ölçeği 0.65 — canlı taramayla aynı olmalı
+İşlem dökümü yazıldı: out/islem-KAD8-20261212-2306.json
+
+SONUÇ — 2022-01-03 → 2022-12-30 (252 işlem günü · 0 gün düşüş rejimi) · başlangıç 500.000₺ · aynı dönem XU100 %185.9
+  KAD8 NÖTR (XU100 korumalı, faizsiz): +60.11% · max DD %9.1 · ort. pozisyon oranı %40 · 3 dönem: +12.0% / +30.7% / +9.4%
+Sen. | Son değer   | Getiri  | Max DD | İşlem | İsabet | PF   | Beklenti/işlem | Açık poz | eğitim %60 / TEST %40
+  KAD8  |  1.231.148₺ | 146.23% | % 5.0 |   180 | %  53  | 4.07 |          3333₺ | 1 | 68.94% / 49.93%
+  KAD8: Kademeli %25 (+%5,5, stop girişe) + %25 (+%12), kalan EMA8 kapanışında çıkar
+
+Çıkış sebebine göre (adet · toplam K/Z):
+  KAD8: Vade sonu 66 (+26.328₺) · K1 63 (+93.115₺) · SL 29 (-166.788₺) · K2 27 (+80.935₺) · EMA 25 (+440.372₺) · ZAMAN 17 (+15.627₺) · Hedef 16 (+142.651₺) · BE 16 (-14.348₺) · WEAK 6 (-8.149₺) · SIG 4 (-6.623₺) · Teminatın %50'si kayıp 1 (-3.194₺)
+
+Kuruluma göre (kazanan/adet · K/Z):
+  KAD8: viop 36/83 (+165.785₺) · trend 73/101 (+283.828₺) · counter 44/71 (+147.266₺) · dip 11/15 (+3.047₺)
+
+Pozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):
+  KAD8: 97 poz · isabet %61 · PF 3.52 · ort. R 0.30 · ort. pozisyon 105.455₺ × 11.4 gün · işlem 4.476₺ − faiz engeli 1.455₺ = +3.020₺/poz · plasebo: strateji %1.79/poz, rastgele medyan %3.53, %95 5.48 → 4. yüzdelik (şans dışı değil)
+      kurulum: trend 33/51 R 0.36 (283.828₺) · counter 20/36 R 0.26 (147.266₺) · dip 6/10 R 0.14 (3.047₺)
+
+Ağ sızıntısı (simülasyon sırasında dış istek): 0 ✓

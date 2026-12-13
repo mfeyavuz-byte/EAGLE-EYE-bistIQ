@@ -37,7 +37,7 @@ export function kapiKarar(karar, { bhOk, iki, dsr = null }) {
   return n.length ? { karar: "≈", neden: n.join(" · ") } : { karar: "✓", neden: "" };
 }
 
-/* 📅 YILLIK TUTARLILIK (#248, denetim aksiyonu 3: kayan pencere walk-forward'un pratik karşılığı). portfolio-sim --yillik çıktısı:
+/* 📅 YILLIK TUTARLILIK (#248, denetim aksiyonu 3; Codex 2026-12-13: bu bir WALK-FORWARD DEĞİLDİR, aynı sabit kural her yıl ayrı sınanır, parametre geçmişe göre yeniden seçilmez). portfolio-sim --yillik çıktısı:
    her yıl 500.000₺'den, faiz hariç işlem kârı. ✓: tabanı en az minYil/10 yılda geçer VE toplamı tabandan büyük VE en kötü düşüşü taban + 3 puanı aşmaz.
    ✗: tabanı ≤ 4 yılda geçer YA DA toplamı küçük. Arası ≈. Kapı yalnız sıkılaştırır: 12 aylık deney ✓ olsa da yıllık ✗ canlıya önerilmez. */
 export const YIL_MIN = 6;
@@ -46,5 +46,16 @@ export function yillikKarar(sen, taban, { minYil = YIL_MIN, ddPay = 3 } = {}) {
   const gec = Y.filter(k => sen.y[k].isl > taban.y[k].isl).length, top = Y.reduce((a, k) => a + sen.y[k].isl, 0), topB = Y.reduce((a, k) => a + taban.y[k].isl, 0);
   const dd = Math.max(...Y.map(k => sen.y[k].dd || 0)), ddB = Math.max(...Y.map(k => taban.y[k].dd || 0)), oran = Math.round(gec / Y.length * 10);
   const karar = oran >= minYil && top > topB && dd <= ddB + ddPay ? "✓" : oran <= 4 || top <= topB ? "✗" : "≈";
-  return { karar, gec, n: Y.length, top: +top.toFixed(1), topB: +topB.toFixed(1), dd, ddB };
+  const bil = r => +((Y.reduce((a, k) => a * (1 + r.y[k].isl / 100), 1) - 1) * 100).toFixed(1), gT = r => Y.every(k => r.y[k].g != null) ? +Y.reduce((a, k) => a + r.y[k].g, 0).toFixed(1) : null;
+  return { karar, gec, n: Y.length, top: +top.toFixed(1), topB: +topB.toFixed(1), bil: bil(sen), bilB: bil(taban), gTop: gT(sen), gTopB: gT(taban), dd, ddB };   /* top = yıllık yüzdelerin toplamı (bileşik değil), bil = yıl yıl bileşik, gTop = faiz dahil toplam (nakit faizi ayrı ölçü) */
+}
+
+/* 🎲 KÜMELİ BOOTSTRAP (#255, Codex denetimi): olay çalışmasında örtüşen ufuklar ve aynı gün/aynı dönemdeki hisseler bağımsız değildir.
+   vals[i] = olayın taban üstü getirisi, keys[i] = küme anahtarı (tarih bloğu; aynı blok = aynı piyasa dönemi, ufuk kadar uzun). Kümeler (bloklar) yerine koyarak
+   yeniden örneklenir; sonuç = ortalamanın 0'dan büyük olma yüzdesi (plasebo % ile aynı ölçek). Tohum sabit → deterministik. */
+export function kumeBoot(vals, keys, { B = 1000, tohum = 20261213 } = {}) {
+  const M = new Map(); vals.forEach((v, i) => { if (!Number.isFinite(v)) return; const k = keys[i]; const c = M.get(k) || [0, 0]; c[0] += v; c[1]++; M.set(k, c); });
+  const C = [...M.values()]; if (C.length < 10) return null; let s = tohum >>> 0; const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let pos = 0; for (let b = 0; b < B; b++) { let a = 0, n = 0; for (let j = 0; j < C.length; j++) { const c = C[Math.floor(rnd() * C.length)]; a += c[0]; n += c[1]; } if (n && a / n > 0) pos++; }
+  return { pct: +(pos / B * 100).toFixed(1), kume: C.length, n: C.reduce((a, c) => a + c[1], 0), B, tohum };
 }

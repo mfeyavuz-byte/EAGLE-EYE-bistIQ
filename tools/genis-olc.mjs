@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ema } from "../bot/swing.mjs";
 import { kirilimTara } from "../bot/kirilim.mjs";
+if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const C = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017.json", "utf8")), MO = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017-motor.json", "utf8"));
 const H = [1, 5, 20, 60], HN = ["1g", "5g", "20g", "60g"], COST = 0.2, SECIM = "2022-12-31", SON = "2026-09-11", YAZ = process.argv.includes("--yaz");
 const gun = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10), XM = new Map(C.IDX.map(r => [gun(r.ts), r.close])), XD = C.IDX.map(r => gun(r.ts)).filter(d => d >= "2017-01-01");
@@ -138,6 +139,16 @@ function trendL(g, i) { if (!g.ph) { g.ph = []; for (let p = 5; p < g.n - 5; p++
   const p2 = g.ph[k], p1 = g.ph[k - 1]; if (i - p1 > 150 || p2 - p1 < 10 || !(g.h[p2] < g.h[p1])) return null; return g.h[p1] + (g.h[p2] - g.h[p1]) * (i - p1) / (p2 - p1); }
 const trK = (g, i) => { if (i < 30) return false; const L = trendL(g, i), L1 = trendL(g, i - 1); return L != null && L1 != null && g.c[i] > L && g.c[i - 1] <= L1; };
 const v20 = (g, i) => { let s = 0; for (let q = i - 20; q < i; q++) s += g.v[q]; return s / 20; };
+/* 📰 --olay (2026-12-13 #255, ABD evx pead + hold Stage-2): olay boşluğu ve orta vade trend. Ayrı çıktı (bot/olay-olc.json, OLAY-OLCUM-TABLO.md, defterde "olay2: ") */
+const OLMOD = process.argv.includes("--olay"), bos = (g, i) => i > 21 && g.o[i] >= g.c[i - 1] * 1.04 && g.v[i] >= 3 * v20(g, i);
+const st2 = (g, i) => { if (!g.sma150) g.sma150 = sma(g.c, 150); const a = g.sma50[i], b = g.sma150[i], c = g.sma200[i], c0 = g.sma200[i - 20]; return a != null && b != null && c != null && c0 != null && g.c[i] > a && a > b && b > c && c > c0; };
+if (OLMOD) K.splice(0, K.length,
+  ["Olay boşluğu ≥ %4 + hacim ≥ 3×", "Olay", (g, i) => bos(g, i)],
+  ["↳ gün yükselişle kapandı", "Olay", (g, i) => bos(g, i) && g.c[i] > g.o[i]],
+  ["↳ gün düşüşle kapandı (boşluk satıldı)", "Olay", (g, i) => bos(g, i) && g.c[i] < g.o[i]],
+  ["↳ SMA200 üstünde", "Olay", (g, i) => bos(g, i) && g.sma200[i] != null && g.c[i] > g.sma200[i]],
+  ["Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor)", "Orta vade", (g, i) => st2(g, i), true],
+  ["Stage-2 trende yeni giriş", "Orta vade", (g, i) => st2(g, i) && !st2(g, i - 1)]);
 if (TRMOD) K.splice(0, K.length,
   ["Alçalan trend çizgisi kırılımı", "Trend", (g, i) => trK(g, i)],
   ["↳ hacim ≥ 1,5 × 20g ort.", "Trend", (g, i) => trK(g, i) && g.v[i] >= 1.5 * v20(g, i)],
@@ -168,12 +179,12 @@ const VAR = {}; for (const [y, P] of Object.entries(HAVUZ)) VAR[y] = H.map((_, k
 const Phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 function plasebo(L, k) { const T = L.filter(e => e.d > SECIM && e.x[k] != null); if (T.length < 20) return null; const byY = {}; for (const e of T) byY[yil(e.d)] = (byY[yil(e.d)] || 0) + 1; const N = T.length, ev = ort(T.map(e => e.x[k]));
   let mu = 0, va = 0; for (const [y, c] of Object.entries(byY)) { mu += c * baz(y, k); va += c * VAR[y][k]; } mu /= N; const se = Math.sqrt(va) / N; return +(Phi((ev - mu) / se) * 100).toFixed(1); }
-const SON_ = [];
+const SON_ = [], { kumeBoot } = await import("../bot/kapi.mjs"), DI = new Map(XD.map((d, i) => [d, i])), TOHUM = 20261213;   /* 🎲 #255: sınama olayları tarih bloğu (ufuk uzunluğu) kümeli bootstrap; eski 'plasebo' bağımsızlık varsayar, ayrı sütun olarak kalır */
 for (const [q, [ad, grup]] of K.entries()) { const L = EV[q], row = { ad, grup, n: L.length, v: [] };
   for (let k = 0; k < H.length; k++) { const S = farkOf(L.filter(e => e.d <= SECIM), k), T = farkOf(L.filter(e => e.d > SECIM), k), Y = {}; for (const e of L) if (e.x[k] != null) (Y[yil(e.d)] ||= []).push(e.x[k] - baz(yil(e.d), k));
-    const yv = Object.values(Y).filter(v => v.length >= 30).map(ort), pos = yv.length ? yv.filter(x => x > 0).length / yv.length : 0, pl = plasebo(L, k);
+    const yv = Object.values(Y).filter(v => v.length >= 30).map(ort), pos = yv.length ? yv.filter(x => x > 0).length / yv.length : 0, pl = plasebo(L, k), TS = L.filter(e => e.d > SECIM && e.x[k] != null && DI.has(e.d)), kb = kumeBoot(TS.map(e => e.x[k] - baz(yil(e.d), k)), TS.map(e => Math.floor(DI.get(e.d) / H[k])), { tohum: TOHUM });
     const karar = S.f == null || T.f == null || T.n < 20 ? "az" : S.f > 0 && T.f > 0 ? (pos >= 0.7 && pl >= 95 ? "✓" : "≈") : S.f < 0 && T.f < 0 ? (pos <= 0.3 && pl != null && pl <= 5 ? "✓ kaçın" : "≈ kaçın") : "✗";
-    row.v.push({ h: HN[k], sec: S, sin: T, yil: Object.fromEntries(Object.entries(Y).map(([y, v]) => [y, { f: +ort(v).toFixed(2), n: v.length }])), pos: +(pos * 100).toFixed(0), pl, karar }); }
+    row.v.push({ h: HN[k], sec: S, sin: T, yil: Object.fromEntries(Object.entries(Y).map(([y, v]) => [y, { f: +ort(v).toFixed(2), n: v.length }])), pos: +(pos * 100).toFixed(0), pl, kume: kb && kb.pct, kumeN: kb && kb.kume, karar, karar2: karar === "✓" && !(kb && kb.pct >= 95) ? "≈ (küme)" : karar === "✓ kaçın" && !(kb && kb.pct <= 5) ? "≈ kaçın (küme)" : karar }); }
   SON_.push(row); }
 /* REJİM PENCERELERİ: XU100'den otomatik (2018 tepe → dip, 2018 dip sonrası 60 iş günü, 2020 dip sonrası 60 iş günü, 2022 boğası) */
 const xi = d => XD.indexOf(d), xmin = (a, b) => XD.filter(d => d >= a && d <= b).reduce((m, d) => XM.get(d) < XM.get(m) ? d : m), xmax = (a, b) => XD.filter(d => d >= a && d <= b).reduce((m, d) => XM.get(d) > XM.get(m) ? d : m);
@@ -193,7 +204,7 @@ const HZ = [["2018 dibinden 60 gün en hızlı dönenler", D18, XD[xi(D18) + 60]
 const f2 = x => x == null ? "  -  " : (x >= 0 ? "+" : "") + x.toFixed(2), tr = x => f2(x).replace(".", ",").replace("-", "−");
 console.log(`🔭 ${G.length} hisse · ${XD[0]} → ${SON} (sonrası kapalı) · evren haftalık TL hacmi ilk 200 · seçim ≤ ${SECIM} · sınama sonrası · fark = olay − aynı yıl rastgele gün (XU100'e göre, %0,2 maliyet)`);
 for (let k = 0; k < H.length; k++) { console.log(`\n── ${HN[k]} · en iyi (sınama farkına göre)`); const R = SON_.map(r => ({ r, v: r.v[k] })).filter(x => x.v.karar !== "az").sort((a, b) => b.v.sin.f - a.v.sin.f);
-  for (const { r, v } of [...R.slice(0, 12), ...R.slice(-6)]) console.log(`${r.ad.padEnd(42)} seçim ${f2(v.sec.f)} (${v.sec.n})  sınama ${f2(v.sin.f)} (${v.sin.n})  yıl+ %${v.pos}  plasebo ${v.pl ?? "-"}  ${v.karar}`); }
+  for (const { r, v } of [...R.slice(0, 12), ...R.slice(-6)]) console.log(`${r.ad.padEnd(42)} seçim ${f2(v.sec.f)} (${v.sec.n})  sınama ${f2(v.sin.f)} (${v.sin.n})  yıl+ %${v.pos}  plasebo ${v.pl ?? "-"}  küme ${v.kume ?? "-"} (${v.kumeN ?? 0})  ${v.karar}${v.karar2 !== v.karar ? " → " + v.karar2 : ""}`); }
 for (const p of PSON) { console.log(`\n── ${p.ad} ${p.a} → ${p.b} · XU100 %${p.xu} · rastgele gün 20g ${f2(p.baz[2])} 60g ${f2(p.baz[3])}`); const R = p.R.filter(r => r.v[0].f != null).sort((a, b) => b.v[0].f - a.v[0].f);
   for (const r of [...R.slice(0, 8), ...R.slice(-4)]) console.log(`${r.ad.padEnd(42)} 20g ${f2(r.v[0].f)} (${r.v[0].n})  60g ${f2(r.v[1].f)} (${r.v[1].n})`); }
 for (const z of HZ) { console.log(`\n── ${z.ad} (${z.a} → ${z.b}) · ${z.N} hisse, en iyi ${z.NT} ort. XU100'e göre +%${z.ort}`); for (const r of [...z.L.slice(0, 8), ...z.L.slice(-4)]) console.log(`${r.ad.padEnd(42)} kaldıraç ${r.kald}  (kazananlarda ${r.kaz}/${z.NT}, tümünde ${r.tum}/${z.N})`); }
@@ -202,14 +213,14 @@ const XUH = HMMOD ? [0, 1].map(c => { const o = { durum: c ? "çalkantı" : "sak
     XD.forEach((d, i) => { if (!f(d) || !HMP.has(d) || CAL(d) !== !!c) return; if (XD[i + 20] && XD[i + 20] <= SON) v20.push((XM.get(XD[i + 20]) / XM.get(d) - 1) * 100); if (XD[i + 60] && XD[i + 60] <= SON) v60.push((XM.get(XD[i + 60]) / XM.get(d) - 1) * 100); });
     o[ad] = { gun: v20.length, g20: ort(v20), g60: ort(v60) }; } return o; }) : null;
 if (XUH) { console.log("\n── XU100 sonraki getiri, HMM durumuna göre (gün sayısı)"); for (const o of XUH) console.log(`${o.durum.padEnd(9)} seçim 20g ${f2(o.secim.g20)} 60g ${f2(o.secim.g60)} (${o.secim.gun}) · sınama 20g ${f2(o.sinama.g20)} 60g ${f2(o.sinama.g60)} (${o.sinama.gun})`); }
-const OUTJ = HMMOD ? "../bot/hmm-olc.json" : TRMOD ? "../bot/trend-olc.json" : "../bot/genis-olc.json", OUTT = HMMOD ? "../HMM-OLCUM-TABLO.md" : TRMOD ? "../TREND-OLCUM-TABLO.md" : "../GENIS-OLCUM-TABLO.md", ONEK = HMMOD ? "hmm: " : TRMOD ? "trend: " : "genis: ";
-if (YAZ) writeFileSync(new URL(OUTJ, import.meta.url), JSON.stringify({ hmm: HMMP, xu: XUH, tarih: new Date().toISOString().slice(0, 10), pencere: [XD[0], SON], secim: SECIM, kural: SON_, rejim: PSON.map(p => ({ ...p, R: p.R.map(r => ({ ad: r.ad, f20: r.v[0].f == null ? null : +r.v[0].f.toFixed(2), n20: r.v[0].n, f60: r.v[1].f == null ? null : +r.v[1].f.toFixed(2), n60: r.v[1].n })) })), hizli: HZ }, null, 1));
+const OUTJ = HMMOD ? "../bot/hmm-olc.json" : OLMOD ? "../bot/olay-olc.json" : TRMOD ? "../bot/trend-olc.json" : "../bot/genis-olc.json", OUTT = HMMOD ? "../arsiv/olcum/HMM-OLCUM-TABLO.md" : OLMOD ? "../arsiv/olcum/OLAY-OLCUM-TABLO.md" : TRMOD ? "../arsiv/olcum/TREND-OLCUM-TABLO.md" : "../arsiv/olcum/GENIS-OLCUM-TABLO.md", ONEK = HMMOD ? "hmm: " : OLMOD ? "olay2: " : TRMOD ? "trend: " : "genis: ";
+if (YAZ) writeFileSync(new URL(OUTJ, import.meta.url), JSON.stringify({ hmm: HMMP, xu: XUH, tarih: new Date().toISOString().slice(0, 10), pencere: [XD[0], SON], secim: SECIM, kume: { yontem: "sınama olayları, ufuk uzunluğunda tarih bloğu kümeli bootstrap (aynı blok = aynı piyasa dönemi, örtüşen ufuklar tek küme)", tohum: TOHUM, B: 1000, not: "plasebo sütunu bağımsızlık varsayar; karar2 küme ≥ %95 şartı ekler" }, hayattaKalma: "evren bugünkü sembol havuzundan, borsadan çıkanlar yok", kural: SON_, rejim: PSON.map(p => ({ ...p, R: p.R.map(r => ({ ad: r.ad, f20: r.v[0].f == null ? null : +r.v[0].f.toFixed(2), n20: r.v[0].n, f60: r.v[1].f == null ? null : +r.v[1].f.toFixed(2), n60: r.v[1].n })) })), hizli: HZ }, null, 1));
 /* --yaz: tam tablo (elle aktarım hatası olmasın diye ölçüm dosyasından üretilir) → GENIS-OLCUM-TABLO.md */
 if (YAZ) { const tt = x => x == null ? "-" : tr(x), L = [`# ${HMMOD ? "HMM rejim ölçümü" : TRMOD ? "Alçalan trend çizgisi kırılımı ölçümü" : "Geniş ölçüm"} tam tablo (otomatik, tools/genis-olc.mjs${HMMOD ? " --hmm" : TRMOD ? " --trend" : ""} · ${new Date().toISOString().slice(0, 10)})`, "",
     `${G.length} hisse · ${XD[0]} → ${SON} (sonrası kapalı) · evren her hafta TL hacmiyle ilk 200 · fark = olay − aynı yıl rastgele gün (XU100'e göre, %0,2 maliyet, puan) · seçim ≤ ${SECIM}, sınama sonrası.`,
     "Karar: ✓ seçim ve sınama +, yılların ≥ %70'i +, plasebo ≥ %95 · ✓ kaçın tersi · ≈ iki dönem aynı yön, şart eksik · ✗ dönemler ters.", ""];
-  for (let k = 0; k < H.length; k++) { L.push(`## ${HN[k]}`, "", "| Kural | Seçim | Sınama | Yıl + | Plasebo | Karar |", "|---|---|---|---|---|---|");
-    for (const r of SON_.map(r => ({ r, v: r.v[k] })).filter(x => x.v.karar !== "az").sort((a, b) => b.v.sin.f - a.v.sin.f)) L.push(`| ${r.r.ad} | ${tt(r.v.sec.f)} (${r.v.sec.n}) | ${tt(r.v.sin.f)} (${r.v.sin.n}) | %${r.v.pos} | ${r.v.pl == null ? "-" : "%" + Math.round(r.v.pl)} | ${r.v.karar} |`); L.push(""); }
+  for (let k = 0; k < H.length; k++) { L.push(`## ${HN[k]}`, "", "| Kural | Seçim | Sınama | Yıl + | Plasebo (bağımsız) | Küme bootstrap (blok) | Karar | Kümeli karar |", "|---|---|---|---|---|---|---|---|");
+    for (const r of SON_.map(r => ({ r, v: r.v[k] })).filter(x => x.v.karar !== "az").sort((a, b) => b.v.sin.f - a.v.sin.f)) L.push(`| ${r.r.ad} | ${tt(r.v.sec.f)} (${r.v.sec.n}) | ${tt(r.v.sin.f)} (${r.v.sin.n}) | %${r.v.pos} | ${r.v.pl == null ? "-" : "%" + Math.round(r.v.pl)} | ${r.v.kume == null ? "-" : "%" + Math.round(r.v.kume) + " (" + r.v.kumeN + ")"} | ${r.v.karar} | ${r.v.karar2 || r.v.karar} |`); L.push(""); }
   for (const p of PSON) { L.push(`## ${p.ad} (${p.a} → ${p.b}, XU100 %${String(p.xu).replace(".", ",")})`, "", "| Kural | 20g fark (n) | 60g fark |", "|---|---|---|");
     for (const r of p.R.filter(r => r.v[0].f != null && r.v[0].n >= 25).sort((a, b) => b.v[0].f - a.v[0].f)) L.push(`| ${r.ad} | ${tt(r.v[0].f)} (${r.v[0].n}) | ${tt(r.v[1].f)} |`); L.push(""); }
   for (const z of HZ) { L.push(`## ${z.ad} (${z.a} → ${z.b}; ${z.N} hisse, en iyi ${z.NT} XU100'e göre ort. +%${String(z.ort).replace(".", ",")})`, "", "Kaldıraç = kazananlarda görülme oranı / tümünde görülme oranı. Kazanan sayısı küçük: yalnız ipucu.", "", "| Kural | Kaldıraç | Kazananlarda | Tümünde |", "|---|---|---|---|");
