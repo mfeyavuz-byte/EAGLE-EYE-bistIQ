@@ -130,3 +130,13 @@ export function portES(L, pay = 0.1) { const A = (L || []).filter(x => x && x.w 
 /* bütçeyi aşmayan en büyük aday payı f ∈ [0, 1] (aday ağırlığı f·w): ES monoton artmazsa da güvenli tarafta kalır (ikiye bölme, 20 adım) */
 export function esPay(mevcut, aday, butce) { if (!(butce > 0)) return 1; if (portES([...mevcut, aday]) <= butce) return 1; if (portES(mevcut) > butce) return 0;
   let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (portES([...mevcut, { ...aday, w: aday.w * m }]) <= butce) lo = m; else hi = m; } return lo; }
+/* 📐 XU100 FAKTÖR ALFASI (F24, 2026-12-13): günlük getiri = α + β·XU100 + ε (EKK). L = [{ d, eq }] sıralı özsermaye, X = Map(gün → XU100 kapanışı).
+   Yalnız ardışık iki günü de olan çiftler. α yıllık % (252 gün), t = α / SE(α). Faiz dahil özsermayede α nakit faizini de taşır (karne bunu ayrıca gösterir). */
+export function xuAlfa(L, X) { const a = [], b = []; for (let i = 1; i < (L || []).length; i++) { const e0 = L[i - 1].eq, e1 = L[i].eq, x0 = X?.get(L[i - 1].d), x1 = X?.get(L[i].d);
+    if (e0 > 0 && e1 > 0 && x0 > 0 && x1 > 0) { a.push(e1 / e0 - 1); b.push(x1 / x0 - 1); } }
+  const n = a.length; if (n < 30) return null; const ma = a.reduce((p, q) => p + q, 0) / n, mb = b.reduce((p, q) => p + q, 0) / n; let sxy = 0, sxx = 0;
+  for (let i = 0; i < n; i++) { sxy += (b[i] - mb) * (a[i] - ma); sxx += (b[i] - mb) ** 2; } if (!(sxx > 0)) return null;
+  const beta = sxy / sxx, al = ma - beta * mb; let sse = 0, sst = 0; for (let i = 0; i < n; i++) { sse += (a[i] - al - beta * b[i]) ** 2; sst += (a[i] - ma) ** 2; }
+  const s2 = sse / (n - 2), se = Math.sqrt(s2 * (1 / n + mb * mb / sxx));
+  return { gun: n, alfa: +(al * 252 * 100).toFixed(2), beta: +beta.toFixed(3), t: se > 0 ? +(al / se).toFixed(2) : null, r2: sst > 0 ? +(1 - sse / sst).toFixed(3) : null }; }
+export const xuAlfaSatir = A => !A ? null : `XU100 faktör alfası: yıllık ${A.alfa >= 0 ? "+" : ""}${String(A.alfa).replace(".", ",")}% · beta ${String(A.beta).replace(".", ",")} · t ${A.t == null ? "?" : String(A.t).replace(".", ",")}${A.t != null && Math.abs(A.t) >= 2 ? " (anlamlı)" : " (anlamlı değil)"} · ${A.gun} gün`;

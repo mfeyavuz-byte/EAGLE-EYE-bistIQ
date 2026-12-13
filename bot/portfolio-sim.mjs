@@ -10,7 +10,7 @@
 // Sınır: tek dönem, kısa örnek → ince ayar için değil, bariz yapısal hataları görmek için.
 for (const k of ["GH_GIST_TOKEN", "GIST_ID", "TG_TOKEN", "TG_CHAT", "XAI_API_KEY", "GEMINI_API_KEY"]) delete process.env[k];
 const { swingAlan: SWA } = await import("./swing.mjs");
-const { riskKarti } = await import("./qt.mjs");   /* 📐 site Backtest risk kartı (#241) */
+const { riskKarti, xuAlfa, xuAlfaSatir } = await import("./qt.mjs");   /* 📐 site Backtest risk kartı (#241) */
 const { scanAll, marketContext, runPaper, perfStats, shortCore, setupStats, setSimNow, kvList } = await import("./run.mjs");
 const { mergeTrades, setupKarne, exitKarne, hurdle, featKarne, posStats } = await import("./atif.mjs");
 const { fetchDaily, fetchWeekly, fetchHourly, istDay, weeklyAsOf } = await import("./data.mjs");
@@ -325,7 +325,7 @@ for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") 
     for (const t of T) { const k = t.reason || "?"; ex[k] = ex[k] || { n: 0, pnl: 0 }; ex[k].n++; ex[k].pnl += t.pnl || 0; }
     const out = { ts: Date.now(), from: days[0], to: days.at(-1), gun: days.length, yol: HOURLY ? "saatlik" : "günlük", start: START, son: Math.round(r.eq), g: +g.toFixed(2), x: +x.toFixed(2), fark: +(g - x).toFixed(2),
       dd: +p.maxDD.toFixed(1), n: p.n, isabet: +p.winR.toFixed(0), pf: isFinite(p.pf) ? +p.pf.toFixed(2) : null, beklenti: Math.round(p.expc), faiz: Math.round(r.st.intEarned || 0), faizOran: 39,
-      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), risk: riskKarti((r.st.equityLog || []).map(e => e.eq)), kurulum: setupStats(T), cikis: ex, evren: EVREN, ...(() => { const M = mergeTrades(T, r.st.pos), h = hurdle(M); return { poz: posStats(M), feat: featKarne(M), kurulumR: setupKarne(M), engel: h && { notional: Math.round(h.notional), gun: +h.hold.toFixed(1), islem: Math.round(h.pnl), faiz: Math.round(h.cost), net: Math.round(h.net) }, plasebo: placebo(M) }; })(), notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
+      viop: T.filter(t => t.fut).length, viopPnl: Math.round(T.filter(t => t.fut).reduce((a, t) => a + (t.pnl || 0), 0)), egitimTest: tt(r.st), alfa: xuAlfa(r.st.equityLog, new Map(IDX0.map(x => [istDay(x.ts), x.close]))), risk: riskKarti((r.st.equityLog || []).map(e => e.eq)), kurulum: setupStats(T), cikis: ex, evren: EVREN, ...(() => { const M = mergeTrades(T, r.st.pos), h = hurdle(M); return { poz: posStats(M), feat: featKarne(M), kurulumR: setupKarne(M), engel: h && { notional: Math.round(h.notional), gun: +h.hold.toFixed(1), islem: Math.round(h.pnl), faiz: Math.round(h.cost), net: Math.round(h.net) }, plasebo: placebo(M) }; })(), notlar: "Bugünkü kurallar geçmişe uygulandı · haber/MCP katmanı geçmişe üretilemez · nakit %39/yıl faiz · VİOP vadeli fiyat = spot × (1 + faiz × kalan gün)" };
     writeFileSync(J, JSON.stringify(out)); console.log("Backtest JSON yazıldı:", J); } }
 { const F = (ARGS.find(a => a.startsWith("--islemler=")) || "").slice(11);   // uzlaştırma için: ilk senaryonun işlemleri (tools/uzlastir.mjs okur)
   if (F) { const r = res[0]; writeFileSync(F, JSON.stringify({ id: r.id, from: days[0], to: days.at(-1), evren: EVREN, trades: r.st.trades, pos: r.st.pos, aday: r.st.aday || {}, intEarned: r.st.intEarned || 0, eq: r.eq })); console.log("İşlem dökümü yazıldı:", F); } }

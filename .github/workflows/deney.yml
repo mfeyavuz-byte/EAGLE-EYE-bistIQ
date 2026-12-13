@@ -68,7 +68,7 @@ jobs:
         run: |
           node -e '
             const fs = require("fs"), E = process.env, gun = /^\d{4}-\d{2}-\d{2}$/;
-            const ARAC = { olc: ["GENIS", "HMM", "TREND", "OLAY"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN", "GOLGE"] };
+            const ARAC = { olc: ["GENIS", "HMM", "TREND", "OLAY"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN", "GOLGE", "OLAYF"] };
             const J = E.EV === "workflow_dispatch" ? { tg: E.TG === "true", isler: [{ tur: E.TUR, sen: E.SEN, bas: E.BAS, bitis: E.BIT }] }
                                                    : JSON.parse(fs.readFileSync("bot/deney-baslat.json", "utf8"));
             const L = [];
@@ -86,7 +86,7 @@ jobs:
             const var_ = f => L.some(f);
             console.log(L.map(x => x.tur + " " + x.sen + (x.tur === "islem" ? " " + x.bas + "→" + x.bitis : "")).join("\n"));
             fs.appendFileSync(E.GITHUB_OUTPUT, "liste=" + JSON.stringify(L) + "\ntg=" + (J.tg === true)
-              + "\nv2017=" + var_(x => ["yillik", "islem", "olc"].includes(x.tur)) + "\nmotor=" + var_(x => x.tur === "olc")
+              + "\nv2017=" + var_(x => ["yillik", "islem", "olc"].includes(x.tur) || x.sen === "OLAYF") + "\nmotor=" + var_(x => x.tur === "olc")
               + "\nsim=" + var_(x => x.tur === "deney" || ["VURKAC", "FAKTOR", "GOLGE"].includes(x.sen)) + "\nsim2y=" + var_(x => ["KIRILIM", "SPEK"].includes(x.sen)) + "\n");
           '
 
@@ -197,7 +197,7 @@ jobs:
           echo "ID=$ID" >> "$GITHUB_ENV"
           echo "KSIM=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "KSIM2=sim2y-$(date -u +%G-%V)" >> "$GITHUB_ENV"
           echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs', 'tools/veri-2017.mjs') }}" >> "$GITHUB_ENV"
-      - if: contains(fromJSON('["yillik","islem","olc"]'), matrix.is.tur)
+      - if: contains(fromJSON('["yillik","islem","olc"]'), matrix.is.tur) || matrix.is.sen == 'OLAYF'
         uses: actions/cache/restore@v4
         with:
           path: .simcache/eagle-2017.json
@@ -242,6 +242,7 @@ jobs:
                       FAKTOR)  node --max-old-space-size=6144 tools/faktor.mjs | tee $O ;;
                       XU30)    node tools/xu30-olc.mjs | tee $O ;;
                       ERKEN)   node tools/erken-olc.mjs | tee $O ;;
+                      OLAYF)   node --max-old-space-size=6144 tools/olay-f.mjs --veri=.simcache/eagle-2017.json --olaylar --saatlik --json=out/$ID.json | tee $O ;;
                     esac ;;
           esac
           { echo '```'; tail -40 $O; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
