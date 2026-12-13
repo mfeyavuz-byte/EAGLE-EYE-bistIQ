@@ -12,6 +12,7 @@ import TARA from "./tara-listesi.json" with { type: "json" };
 import { GIST_ID, GIST_TOKEN, READ_FAILED, gistGet, gistPut, sleep } from "./ileti.mjs";
 import { CONC, EXTRA, VIOPSET, divFlags, istDayOf, paCore, xiInd } from "./analiz.mjs";
 import { M15, setM15, viopCodes } from "./tara.mjs";
+import { tvFut, vfMerge } from "./vadeli.mjs";
 
 const viopCode = (sym, d = new Date()) => viopCodes(sym, d, 1)[0] || `F_${sym}`;
 // Resmi liste: Borsa İstanbul "Veri Dağıtıcı Kuruluşlarda VİOP Sözleşmeleri" sayfası → haftada bir (gün sonu). Sayfa okunamaz / şüpheli kısa ise eski liste kalır.
@@ -78,8 +79,14 @@ async function liveSave() {
     ptr = { ...ptr, live: (await c.json()).id }; await gistPut({ "eagle_ptr.json": { content: JSON.stringify(ptr) } }); console.log("Canlı fiyat gist'i oluşturuldu"); return S; }
   const r = await fetch("https://api.github.com/gists/" + ptr.live, { method: "PATCH", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "live.json": { content: body } } }) });
   console.log(r.ok ? `Canlı fiyat yazıldı: ${keys.length} hisse` : "Canlı fiyat yazılamadı: HTTP " + r.status);
-  try { await m5Save(ptr); } catch (e) { console.error("5 dk mum:", e.message); } return S;
+  try { await m5Save(ptr); } catch (e) { console.error("5 dk mum:", e.message); }
+  try { await vfSave(ptr, H); } catch (e) { console.error("VİOP kontrat:", e.message); } return S;
 }
+/* 📑 #297 VİOP kontratlarının kendi fiyatı (TradingView vadeli) → canlı gist vf.json (günlük kapanış birikir) */
+async function vfSave(ptr, H) { const rows = await tvFut(); if (rows.length < 50) { console.log(`VİOP kontrat: yalnız ${rows.length} satır — yazılmadı`); return; }
+  const OWN = process.env.GITHUB_REPOSITORY_OWNER || "mfeyavuz-byte"; let old = null; try { const r = await fetch(`https://gist.githubusercontent.com/${OWN}/${ptr.live}/raw/vf.json?t=${Date.now()}`, { signal: AbortSignal.timeout(20000) }); if (r.ok) old = await r.json(); } catch {}
+  const r = await fetch("https://api.github.com/gists/" + ptr.live, { method: "PATCH", headers: H, signal: AbortSignal.timeout(30000), body: JSON.stringify({ files: { "vf.json": { content: JSON.stringify(vfMerge(old, rows)) } } }) });
+  console.log(r.ok ? `VİOP kontrat yazıldı: ${rows.length}` : "VİOP kontrat yazılamadı: HTTP " + r.status); }
 
 // ⚡ GÜN İÇİ MUM DOSYALARI (2026-12-06, kullanıcı onayı; ABD'den): uygulama 15 dk/5 dk mumları CORS vekilinden çekiyordu, vekillerin hepsi
 // 429/403/askı → Hisse Tara 3 dk'da 11 hisse. Artık bot yazar, uygulama tek dosya okur (vekil yedek). Sık yazılan dosyalar AYRI, AYLIK yenilenen

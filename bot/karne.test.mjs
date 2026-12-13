@@ -209,6 +209,7 @@ console.log("Gist kesilmesi (büyük gist) + ayrı OHLC gist'i:");
     globalThis.fetch = async (u, o = {}) => { u = String(u);
       if (/finance\/spark/.test(u)) { if (!yahooOk) return new Response("", { status: 503 });   /* 503: 429 her parçada 1,5 sn uyutuyordu (test 72 sn sürüyordu) */ const sy = decodeURIComponent(u.match(/symbols=([^&]+)/)[1]).split(",");
         return JS({ spark: { result: sy.map(s => ({ symbol: s, response: [{ meta: { regularMarketPrice: 10, chartPreviousClose: 9.5, regularMarketTime: 1 }, timestamp: [1000], indicators: { quote: [{ close: [10] }] } }] })) } }); }
+      if (/scanner\.tradingview\.com\/futures/.test(u)) return JS({ data: [] });   /* #297 VİOP kontrat ucu ayrı (canlı fiyat yedeği sayılmaz) */
       if (/scanner\.tradingview/.test(u)) { C.tv++; if (tv === "down") throw new Error("ağ"); if (tv === "bad") return new Response("<html>engellendi</html>"); return JS({ data: [...ALL.slice(0, 150), "UYDURMA1"].map(n => ({ s: "BIST:" + n, d: [n, 20, 5, 1000] })) }); }
       if (/finance\/chart/.test(u)) return JS({ chart: { result: null } });
       if (/gists\/id$/.test(u) && (o.method || "GET") === "GET") return JS({ files: { "eagle_ptr.json": { content: JSON.stringify({ hist: "H", live: "LIVE" }) } } });

@@ -154,8 +154,14 @@ export function weeklyAsOf(wk, all, i) {
 // Yahoo haber başlıkları (RSS) — değerli metal fikirleri/haberleri için. Döner: [{t, l}]
 export async function yahooHeadlines(sym, n = 3) {
   try { const r = await fetch(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(YMAP[sym] || sym)}&region=US&lang=en-US`, { headers: UA, signal: AbortSignal.timeout(10000) }); if (!r.ok) return [];
-    const x = await r.text(), out = []; for (const m of x.matchAll(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>[\s\S]*?<link>([\s\S]*?)<\/link>/g)) { out.push({ t: m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim(), l: m[2].trim() }); if (out.length >= n) break; }
-    return out; } catch { return []; }
+    return rssItems(await r.text(), n, HKW[sym]); } catch { return []; }
+}
+/* 📰 2026-12-14 #298: her <item> ayrı ayrıştırılır (Yahoo'da <link> <title>'dan önce: eski düzenli ifade başlığı SONRAKİ haberin bağlantısıyla eşliyordu) · metal haberlerinde konu süzgeci */
+const HKW = { XAU: /gold|bullion|precious/i, XAG: /silver|precious/i, XPD: /palladium|pgm|precious/i, XPT: /platinum|pgm|precious/i };
+export function rssItems(x, n = 3, kw = null) { const out = [], un = v => String(v || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim();
+  for (const m of String(x || "").matchAll(/<item>([\s\S]*?)<\/item>/g)) { const b = m[1], t = un((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1]), l = un((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1]), ds = un((b.match(/<description>([\s\S]*?)<\/description>/) || [])[1]);
+    if (!t || !l || kw && !kw.test(t + " " + ds)) continue; out.push({ t, l }); if (out.length >= n) break; }
+  return out;
 }
 // 🛟 YEDEK CANLI FİYAT (2026-12-01): TradingView tarayıcı ucu — TEK istekte tüm BIST hisseleri (15 dk gecikmeli, Yahoo ile aynı yayın).
 // YALNIZ Yahoo yetersiz kalınca kullanılır (liveSave). Resmi API değildir: hata/bozuk cevap → {} (çağıran eski davranışa döner).

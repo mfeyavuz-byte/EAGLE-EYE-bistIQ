@@ -47,10 +47,13 @@ ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",
   ok(/KD=_kirDur\(daily,lg\["5Y"\]\)/.test(A) && /KD&&KD\.txt\?React\.createElement/.test(A) && /\["kr","Kırılım"\]/.test(A) && /ov\.kr&&KD&&!_in/.test(A) && /bilgi, kanıtlı kenar yok/.test(A), "hisse grafiği: kırılım durum satırı + Kırılım düğmesiyle direnç / 200 HMA kesikli çizgileri (bilgi)"); }
 ok((A.match(/crosshairMarkerRadius:3,crosshairMarkerBorderWidth:0,/g) || []).length === 2 && !/crosshairMarkerRadius:5/.test(A), "grafik işaretçisi düz nokta (3 px, halkasız)");
 { const A2 = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");
-  ok((A2.match(/minBarSpacing:\.01/g) || []).length === 3, "5Y grafik tüm noktaları sığdırır (minBarSpacing .01: 1250 gün 375 px'e sığar)"); }
+  ok((A2.match(/minBarSpacing:\.01/g) || []).length >= 4, "5Y grafik tüm noktaları sığdırır (minBarSpacing .01: 1250 gün 375 px'e sığar)"); }
 { const S2 = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8"), A3 = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");
   ok(/\["swing","SWING TRADE"\],\["uzun","Uzun"\],\["model","Model Portföy"\],\["hma","200 Haftalık"\],\["piyasa","Piyasa"\],\["genel","Takip Listesi"\]/.test(S2) && /wma:"hma",/.test(S2) && /model:"model",/.test(S2), "site sekmeleri: SWING TRADE, Model Portföy, 200 Haftalık, Takip Listesi");
   ok(/\["hafta","📆 HAFTALIK ÖZET","bt"\]/.test(S2) && /burada görünür\.<\/div>'\)\),"karne"\);\}/.test(S2) && /SUBT=\[\["bt","Backtest"\],\["karne","Canlı Karne"\]\]/.test(S2) && /GOM&&\/\^\(bt\|karne\)\$\//.test(S2), "haftalık özet + canlı karne yalnız Backtest'te (Canlı Karne alt sekmesi)");
   ok(/body\[data-t=genel\] #out section\{border:1px solid/.test(S2), "Takip Listesi: VİOP gibi kutulu başlık");
   ok(/flex:"1 1 0",minWidth:0,whiteSpace:"nowrap"/.test(A3) && /\/\* 📏 2026-12-14 #296/.test(A3), "grafik aralık düğmeleri (1G…Tümü) tek satır, göstergeler alt satırda"); }
+{ const A4 = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), S4 = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+  ok(/function VfCard\(/.test(A4) && /React\.createElement\(VfCard,\{root:"XU030D"/.test(A4) && /React\.createElement\(VfCard,\{root:cs,/.test(A4) && /React\.createElement\(VfCard,\{root:M_\[0\]/.test(A4) && !/name:"BIST 30: VİOP endeks dayanağı"/.test(A4), "VİOP grafikleri kontratın kendi fiyatı (pay · XU030D · metaller)");
+  ok(/MT&&MT\.length&&!GOM\)add\("metal"/.test(S4) && /a\.news\.map\(\(h,i\)=>/.test(A4), "değerli metaller Eagle Sinyalleri'nden VİOP'a taşındı, haberler metalin altında"); }
 console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);

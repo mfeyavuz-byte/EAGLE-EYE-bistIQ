@@ -86,11 +86,11 @@ await until(() => /beklenen: gün ±%/.test(w.document.body.textContent), 6000);
 // 📑 VİOP sekmesi
 { const vb = [...w.document.querySelectorAll(".desk-only .nav-item")].find(e => /VİOP/.test(e.textContent || "")), R = () => w.document.getElementById("root").textContent;
   for (let k = 0; vb && k < 3 && !/Aktif vadeler/.test(R()); k++) { vb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Aktif vadeler/.test(R()) && /Pay vadeli — \d+ hisse/.test(R()), 5000); }
-  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli[:—] 47 hisse/.test(T) && /Pozisyonların/.test(T) && /BIST 30[:—] VİOP endeks dayanağı/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
+  const T = R(); chk.push([!!vb && /Aktif vadeler/.test(T) && /Pay vadeli[:—] 47 hisse/.test(T) && /Pozisyonların/.test(T) && /Endeks vadeli \(XU030D\)/.test(T) && /F_XU030\d{4}/.test(T) && /teminat ≈ [\d.]+₺\/kontrat/.test(T), "VİOP sekmesi: vadeler + BIST 30 + 47 pay vadeli (teminatlı) + pozisyonlar + hesaplayıcı"]); }
 // 📈 ENDEKS TARA: BIST 30 kartı (grafik + çok kısa vade paneli)
 { const eb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /PİYASA/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];
-  if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
-  chk.push([/BIST 30[:—] VİOP endeks dayanağı/.test(w.document.body.textContent) && /Çok kısa vade:/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
+  if (eb) { eb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); await until(() => /Endeks vadeli \(XU030D\)/.test(w.document.body.textContent) && /Çok kısa vade/.test(w.document.body.textContent), 10000); }
+  chk.push([/Endeks vadeli \(XU030D\)/.test(w.document.body.textContent) && /Çok kısa vade:/.test(w.document.body.textContent) && /Hisse gibi incele/.test(w.document.body.textContent), "ENDEKS TARA: BIST 30 grafiği + çok kısa vade paneli"]); }
 // AI TRADER ekranı: performans grafiği + endeks kıyası
 const tb = [...w.document.querySelectorAll(".desk-only *")].filter(e => /EAGLE TRADER/.test(e.textContent || "")).sort((x, y) => x.textContent.length - y.textContent.length)[0];   // kenar menüsü düğmesi
 if (tb) { tb.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); let t = ""; for (let i = 0; i < 15 && !/XU100 kıyası/.test(t); i++) { await sleep(1000); t = w.document.body.textContent; }
