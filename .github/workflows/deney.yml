@@ -2,7 +2,7 @@ name: Deney (simülatör, bulutta)
 # 2026-12-13 (#258, kullanıcı "bu koşular github actionsta koşmalı"): tüm ağır ölçümler Mac'te değil burada koşar (ABD research iş akışları gibi).
 # Türler (her senaryo/araç ayrı işte, matris paralel):
 #   yillik → 9 yıl yıllık kapı (B,<SEN>; 2017 verisi)          · islem → tek pencere işlem dökümü (2017 verisi)
-#   deney  → 12 ay deney, normal + ters yol (sim verisi)         · genis → motor-2017 + genis-olc; sen: TEMEL | OLAY | TREND | HMM
+#   deney  → 12 ay deney, normal + ters yol (sim verisi)         · olc → motor-2017 + genis-olc (yalnız rapor, --yaz/--kaydet yok); sen: GENIS | HMM | TREND | OLAY
 #   olay   → olay ölçümleri; sen: KIRILIM | SPEK | VURKAC | FAKTOR | XU30 | ERKEN
 # Sonuçlar bot/deney-ci/ altına [skip ci] commit'iyle yazılır. Canlı ayara, gist'e ve kural defterine DOKUNMAZ (defter yerelde --kaydet ile).
 # Başlatma: (a) Actions → Run workflow · (b) bot/deney-baslat.json düzenle + push (gh gerekmez; birden çok tür tek koşuda).
@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       tur:
-        description: "yillik | deney | islem | genis | olay"
+        description: "yillik | deney | islem | olc | olay"
         required: true
         default: yillik
         type: choice
-        options: [yillik, deney, islem, genis, olay]
+        options: [yillik, deney, islem, olc, olay]
       sen:
         description: "Senaryolar / araçlar (virgülle; her biri ayrı işte koşar)"
         required: true
@@ -68,12 +68,12 @@ jobs:
         run: |
           node -e '
             const fs = require("fs"), E = process.env, gun = /^\d{4}-\d{2}-\d{2}$/;
-            const ARAC = { genis: ["TEMEL", "OLAY", "TREND", "HMM"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN"] };
+            const ARAC = { olc: ["GENIS", "HMM", "TREND", "OLAY"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN"] };
             const J = E.EV === "workflow_dispatch" ? { tg: E.TG === "true", isler: [{ tur: E.TUR, sen: E.SEN, bas: E.BAS, bitis: E.BIT }] }
                                                    : JSON.parse(fs.readFileSync("bot/deney-baslat.json", "utf8"));
             const L = [];
             for (const i of J.isler || []) {
-              if (!["yillik", "deney", "islem", "genis", "olay"].includes(i.tur)) throw new Error("bilinmeyen tur: " + i.tur);
+              if (!["yillik", "deney", "islem", "olc", "olay"].includes(i.tur)) throw new Error("bilinmeyen tur: " + i.tur);
               const bas = i.bas || "2022-01-03", bitis = i.bitis || "2026-09-11";
               if (!gun.test(bas) || !gun.test(bitis)) throw new Error("tarih biçimi: " + bas + " / " + bitis);
               for (const s of String(i.sen || "").split(",").map(x => x.trim()).filter(Boolean)) {
@@ -86,7 +86,7 @@ jobs:
             const var_ = f => L.some(f);
             console.log(L.map(x => x.tur + " " + x.sen + (x.tur === "islem" ? " " + x.bas + "→" + x.bitis : "")).join("\n"));
             fs.appendFileSync(E.GITHUB_OUTPUT, "liste=" + JSON.stringify(L) + "\ntg=" + (J.tg === true)
-              + "\nv2017=" + var_(x => ["yillik", "islem", "genis"].includes(x.tur)) + "\nmotor=" + var_(x => x.tur === "genis")
+              + "\nv2017=" + var_(x => ["yillik", "islem", "olc"].includes(x.tur)) + "\nmotor=" + var_(x => x.tur === "olc")
               + "\nsim=" + var_(x => x.tur === "deney" || ["VURKAC", "FAKTOR"].includes(x.sen)) + "\nsim2y=" + var_(x => ["KIRILIM", "SPEK"].includes(x.sen)) + "\n");
           '
 
@@ -104,7 +104,7 @@ jobs:
         run: |
           mkdir -p .simcache ~/.cache
           echo "KSIM=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "KSIM2=sim2y-$(date -u +%G-%V)" >> "$GITHUB_ENV"
-          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs') }}" >> "$GITHUB_ENV"
+          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs', 'tools/veri-2017.mjs') }}" >> "$GITHUB_ENV"
       # 2017 verisi
       - id: c17
         if: needs.hazirla.outputs.v2017 == 'true'
@@ -196,14 +196,14 @@ jobs:
           if [ "$TUR" = "islem" ]; then ID="$TUR-$SEN-$BAS-$T"; else ID="$TUR-$SEN-$T"; fi
           echo "ID=$ID" >> "$GITHUB_ENV"
           echo "KSIM=sim-$(date -u +%G-%V)" >> "$GITHUB_ENV"; echo "KSIM2=sim2y-$(date -u +%G-%V)" >> "$GITHUB_ENV"
-          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs') }}" >> "$GITHUB_ENV"
-      - if: contains(fromJSON('["yillik","islem","genis"]'), matrix.is.tur)
+          echo "KMOT=eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs', 'tools/veri-2017.mjs') }}" >> "$GITHUB_ENV"
+      - if: contains(fromJSON('["yillik","islem","olc"]'), matrix.is.tur)
         uses: actions/cache/restore@v4
         with:
           path: .simcache/eagle-2017.json
           key: ${{ env.K2017 }}
           fail-on-cache-miss: true
-      - if: matrix.is.tur == 'genis'
+      - if: matrix.is.tur == 'olc'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/eagle-2017-motor.json
@@ -232,7 +232,7 @@ jobs:
                     node tools/yillik-kapi.mjs out/$ID.json | tee -a $O ;;
             deney)  node tools/deney.mjs --sen=$SEN --cache=.simcache/sim.json --kaydetme | tee $O ;;
             islem)  node bot/portfolio-sim.mjs $BAS --cache=.simcache/eagle-2017.json --bitis=$BIT --sen=$SEN --islemler=out/$ID.json | tee $O ;;
-            genis)  case "$SEN" in TEMEL) F="";; OLAY) F="--olay";; TREND) F="--trend";; HMM) F="--hmm";; esac
+            olc)    case "$SEN" in GENIS) F="";; OLAY) F="--olay";; TREND) F="--trend";; HMM) F="--hmm";; esac
                     node --max-old-space-size=6144 tools/genis-olc.mjs $F | tee $O ;;
             olay)   case "$SEN" in
                       KIRILIM) node tools/kirilim-olc.mjs | tee $O ;;

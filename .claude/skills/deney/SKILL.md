@@ -17,5 +17,5 @@ Her deney `bot/kural-defteri.json`'a yazılır (`--kaydetme` ile yazılmaz). Can
 
 ## 2026-12-13 · Ağır ölçüm yalnız CI (Mac enerjisi)
 - `tools/deney.mjs`, `tools/genis-olc.mjs`, `bot/portfolio-sim.mjs --yillik` Mac'te bayraksız durur (⛔, çıkış 1); GitHub Actions'ta `CI=true` ile koşar. Mac'te zorla: `--tam` (yalnız kullanıcı açıkça isterse). `--yillik` küçük örneklem: `--cache=~/.cache/eagle-2017-hizli.json`.
-- Başlatma: `bot/deney-baslat.json` düzenle + push → `.github/workflows/deney.yml` (türler: yillik · islem · deney · genis TEMEL/OLAY/TREND/HMM · olay KIRILIM/SPEK/VURKAC/FAKTOR/XU30/ERKEN). `tg: true` → özet bir kez Telegram'a. Sonuç `bot/deney-ci/` → `git pull` → gerekirse `--kaydet`.
+- Başlatma: `bot/deney-baslat.json` düzenle + push → `.github/workflows/deney.yml` (türler: yillik · islem · deney · olc GENIS/HMM/TREND/OLAY · olay KIRILIM/SPEK/VURKAC/FAKTOR/XU30/ERKEN). `tg: true` → özet bir kez Telegram'a. Sonuç `bot/deney-ci/` → `git pull` → gerekirse `--kaydet`.
 - ⚠ Canlı bayrak tuzağı: B `bot/bayraklar.json`'daki canlı bayrakları taşır. Canlıda açık bir bayrağı aynı değerle açan senaryo (ör. SEK, sekPri=20 canlı) B ile özdeştir → portfolio-sim artık ✗ ile durur. Canlı bayrak, kapalı hâliyle ölçülür (SEK0, HEP0): kapalı hâl tabanın altında kalıyorsa bayrak katkı veriyor.

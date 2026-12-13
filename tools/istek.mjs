@@ -41,7 +41,9 @@ const sozSakla = (ts, t) => { if (!t || load(SOZ).some(s => s.ts === ts)) return
 const sonMesaj = () => mesajlar(Date.now() - 3 * 864e5, true).filter(m => !gecis(m.t)).at(-1);
 const baslangic = L => Date.parse(((L.find(x => !x.eski) || {}).t || today()) + "T00:00:00+03:00");
 const baglanmamis = L => { const E = load(ESL), B = new Set([...L.map(x => x.sz), ...E.map(e => e.ts)]); return mesajlar(baslangic(L)).filter(m => !B.has(m.ts) && !gecis(m.t)); };
-const commitsOf = x => uniq([...(x.commits || []), ...((sh(`git log --format=%h -E --grep="^İstek:.*#${x.id}([^0-9]|$)"`) || "").split("\n").filter(Boolean))]);
+/* numara çakışması (iki oturum aynı no): commits'te açıkça sahiplenilen commit grep'le başka kayda bağlanmaz */
+let _sahip; const sahip = () => _sahip ??= new Map(load(DEF).flatMap(x => (x.commits || []).map(h => [h, x.id])));
+const commitsOf = x => uniq([...(x.commits || []), ...((sh(`git log --format=%h -E --grep="^İstek:.*#${x.id}([^0-9]|$)"`) || "").split("\n").filter(h => h && (sahip().get(h) ?? x.id) === x.id))]);
 const degisen = () => (sh("git status --porcelain") || "").split("\n").filter(Boolean).map(l => l.slice(3).replace(/^.* -> /, "").replace(/^"|"$/g, ""));
 const satirlar = fs => Object.fromEntries(fs.filter(f => /\.(mjs|js|html|yml|json|sh)$/.test(f)).map(f => [f, (sh(`git diff HEAD -U0 -- "${f}"`) || (existsSync(ROOT + f) ? readFileSync(ROOT + f, "utf8").split("\n").map(l => "+" + l).join("\n") : "")).split("\n").filter(l => /^[+-][^+-]/.test(l))]));
 const fieldOk = (o, p) => { const v = String(p).split(".").reduce((a, k) => a?.[k], o); return v != null && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length); };

@@ -328,18 +328,18 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 
 - 2026-12-13: 2026-12-13: site XU030 gün içi çizgisi m5.json; ONERILER-ABD.md
 
-- 2026-12-13: İstek defteri temizliği (#259): istek.mjs eski + kabulsüz istek açılmaz
+- 2026-12-13: İstek defteri temizliği (#265): istek.mjs eski + kabulsüz istek açılmaz
 
-- 2026-12-13: Kök düzeni (#261): eski öneri/tablo/devir notları arsiv/ altında
+- 2026-12-13: Kök düzeni (#267): eski öneri/tablo/devir notları arsiv/ altında
 
-- 2026-12-13: Ölçüm raporu kimliği (#260): node tools/olc-kos.mjs --ad AD -- <ölçüm komutu>
+- 2026-12-13: Ölçüm raporu kimliği (#266): node tools/olc-kos.mjs --ad AD -- <ölçüm komutu>
 
-- 2026-12-13: Canlı kural kapısı (#262): Pazar 09:00 UTC kapi-research.yml → eagle_kapi.json
+- 2026-12-13: Canlı kural kapısı (#268): Pazar 09:00 UTC kapi-research.yml → eagle_kapi.json
 
-- 2026-12-13: Canlıya alma (#263): canlı = ONAYLI ∪ /kural ac − kapat − kapıda kanıtı düşen
+- 2026-12-13: Canlıya alma (#269): canlı = ONAYLI ∪ /kural ac − kapat − kapıda kanıtı düşen
 - 2026-12-13 (#255, Codex denetimi): ölçüm kaydı `bot/olcum-meta.mjs` (her deney/yıllık çıktıda meta), gerçek pencere adı (deney 9,0 ay + 3 ay kapalı dönem), yıllık kapıda bileşik ve faiz dahil ayrı, kümeli bootstrap (`kapi.mjs kumeBoot`, genis-olc "küme" sütunu), hayatta kalma yanlılığı not edildi; bayrak notlarına ikinci tur (deney2) eklendi, canlı değer değişmedi.
 - 2026-12-13 (#256 Gemini denetimi): avgR kökü piramit eklemesinin riski R paydasında yoktu → düzeltildi + test · FK 9 yıl ve ORB/TTM ikinci ölçüm "geçersiz ölçüm" işaretli · SKER0 geçişi hazır (onay bekliyor) · run.mjs ✗ deney dalları budandı (TICK, ESB, E200, MOMK, Z52) → 324.9 KB. (#257) SEK sekPri=20 canlı (kullanıcı onayı, ilk ölçüm ≈, 9 yıl bekleniyor). (#258) uzun deneyler GitHub Actions `deney.yml`'de (Mac'te koşu yok).
 
 - 2026-12-13: 2026-12-13: denetim düzeltmeleri + SEK canlı + bulut deney
 
-- 2026-12-13: SEK (#264): onaylı, ℹ kanıt zayıf, kapatma ölçütü önceden yazılı
+- 2026-12-13: SEK (#270): onaylı, ℹ kanıt zayıf, kapatma ölçütü önceden yazılı
