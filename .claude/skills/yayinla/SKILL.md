@@ -12,4 +12,4 @@ tools/yayinla.sh "emoji + kısa Türkçe başlık · madde · madde" "PROJECT.md
 
 
 ## İstek zinciri (2026-12-08)
-Komut artık `ISTEK=<no[,no]> tools/yayinla.sh "mesaj" "not"` — istek no yoksa commit YOK. Kapsam dışı dosya varsa `DISI="gerekçe"` (rapora en üste yazılır). Hassas bölge (veri tazeleme, trade bayrağı, ölçüm kapısı) yalnız `--hassas` işaretli istekle. Commit sonrası `node tools/istek.mjs teslim N`; onayı yalnız kullanıcı verir.
+Komut artık `ISTEK=<no[,no]> tools/yayinla.sh "mesaj" "not"` — istek no yoksa commit YOK. Kapsam dışı dosya varsa `DISI="gerekçe"` (rapora en üste yazılır). Hassas bölge (canlı akış dosyaları, sırlar, iş akışı izinleri, kilit dosyaları) yalnız `--hassas` işaretli istekle. Commit sonrası `node tools/istek.mjs teslim N`; onayı yalnız kullanıcı verir.

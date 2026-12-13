@@ -1,5 +1,5 @@
 {
-  "_not": "İstek zinciri repoya özgü ayar (tools/istek*.mjs iki repoda birebir aynı). Hassas: dosya ya da değişen satır eşleşirse commit yalnız SÖZÜ 'soz' anahtarını içeren --hassas istekle geçer.",
+  "_not": "İstek zinciri repoya özgü ayar. Hassas (H2-b, daraltıldı): yalnız gerçekten tehlikeli olan — canlı akış/bayrak dosyaları, sırlar, iş akışı izinleri, kilit dosyalarının kendisi. Dosya ya da değişen satır eşleşirse commit yalnız SÖZÜ soz anahtarını içeren --hassas istekle geçer. Ölçüm/veri/kural satır taramaları kaldırıldı (yanlış pozitif); onları check.mjs testleri korur.",
   "gist": "https://gist.githubusercontent.com/mfeyavuz-byte/1ed22561b2f2803380f3dfb99cda53e7/raw/",
   "isListesi": "IS-LISTESI.md",
   "testKaynak": [
@@ -17,37 +17,34 @@
     "standalone/sw.js"
   ],
   "hassas": {
-    "trade bayrakları": {
+    "canlı akış": {
       "dosya": [
-        "bot/bayraklar.json"
+        "bot/bayraklar.json",
+        ".github/workflows/trade.yml",
+        "bot/gate.mjs"
       ],
-      "satir": "bayrak|BAYRAK|minRR|entryClose|scoreEr|sigClose|caSkip",
-      "soz": "bayrak|canlı|canlıya|aç|kapat|RR3|KP|SKER"
+      "soz": "bayrak|canlı|canlıya|aç|kapat|trade.yml|kapı|seans"
     },
-    "veri tazeleme": {
-      "dosya": [
-        "bot/data.mjs"
-      ],
-      "satir": "histSave|\\bfresh\\b|fetch(Daily|Range|Weekly|MonthlyMax|Intra)\\b|EAGLE_CACHE|AbortSignal\\.timeout|\\bCONC\\b|cron:",
-      "soz": "veri|çek|tazele|bölünme|önbellek|CCOLA|grafik"
+    "sırlar": {
+      "dosya": [],
+      "satir": "secrets\\.[A-Z_]+|GIST_TOKEN|TG_TOKEN|TELEGRAM_TOKEN|PANEL_KEY|VAPID_PRIV|BEGIN [A-Z ]*PRIVATE KEY",
+      "soz": "sır|secret|anahtar|token|şifre"
     },
-    "ölçüm kapısı": {
-      "dosya": [
-        "bot/src-backtest.mjs",
-        "bot/portfolio-sim.mjs",
-        "tools/deney.mjs",
-        "tools/kenar.mjs"
-      ],
-      "satir": "plasebo|placebo|\\bpl\\b\\s*[<>=!]",
-      "soz": "plasebo|ölç|backtest|deney|tohum|kapı|simülat"
+    "iş akışı izinleri": {
+      "dosya": [],
+      "satir": "^[+-]?\\s*permissions:|contents:\\s*write|actions:\\s*write|pull_request_target|workflow_run:",
+      "soz": "iş akışı|workflow|izin|actions"
     },
-    "Eagle Trader kuralları": {
+    "kilitler": {
       "dosya": [
-        "bot/gate.mjs",
-        ".github/workflows/trade.yml"
+        ".claude/hooks/kilit.mjs",
+        ".claude/hooks/dis-kod.mjs",
+        ".claude/settings.json",
+        ".claude/istek/ayar.json",
+        "tools/istek.mjs",
+        "tools/istek-lib.mjs"
       ],
-      "satir": "runPaper\\(|\\bcfg\\.[a-zA-Z]+|posEval|paperCfg",
-      "soz": "Eagle|trader|pozisyon|stop|hedef|giriş|çıkış|risk|işlem"
+      "soz": "kilit"
     }
   },
   "hassasHaric": [
