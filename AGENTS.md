@@ -32,7 +32,7 @@ node tools/istek.mjs teslim <no>
 ```
 
 - ✅ **Onay** yalnız kullanıcının "#N tamam" mesajıyla verilir. Model kendi işini onaylayamaz.
-- **Hassas bölgeler:** trade bayrakları, veri tazeleme, ölçüm kapısı ve Eagle Trader kuralları. Bunlar yalnız kullanıcının bu bölgeyi anan sözüyle değişir (`--hassas`).
+- **Hassas bölgeler (2026-12-13 kullanıcı kararıyla daraltıldı):** canlı akış dosyaları (bot/bayraklar.json, trade.yml, gate.mjs), sırlar, iş akışı izinleri ve kilit dosyaları (kancalar, ayar.json, istek*.mjs). Bunlar yalnız kullanıcının bu bölgeyi anan sözüyle değişir (`--hassas`). Veri tazeleme ve plasebo eşiği artık kilitle değil kurala + teste bağlı (bot/grafik-aralik.test.mjs yeniden çekim sınırı, tools/check.mjs plasebo satırı, bot/kapi.test.mjs): yeniden çekim yalnız etkilenen hisseye, plasebo eşiği kullanıcı sormadan değişmez.
 - **Kapsam dışı dosya:** `DISI="gerekçe"` ile beyan edilir.
 
 ## Komutlar
