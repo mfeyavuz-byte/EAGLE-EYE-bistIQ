@@ -1,0 +1,23 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 377 farklı hisse
+Sinyaller yeniden üretiliyor: 173 işlem günü (2026-01-02 → 2026-09-11)…
+Doğrulama (son gün 2026-09-11): 26 sinyal (13 AL, 13 SAT) · XU100 14467.3 vs MA200 13434 · genişlik %68 · risk ölçeği 1.24 — canlı taramayla aynı olmalı
+İşlem dökümü yazıldı: out/islem-B-2026-01-02-20261213-0807.json
+
+SONUÇ — 2026-01-02 → 2026-09-11 (173 işlem günü · 0 gün düşüş rejimi) · başlangıç 500.000₺ · aynı dönem XU100 %25.8
+  B NÖTR (XU100 korumalı, faizsiz): +28.93% · max DD %2.8 · ort. pozisyon oranı %23 · 3 dönem: +5.7% / +12.3% / +8.6%
+Sen. | Son değer   | Getiri  | Max DD | İşlem | İsabet | PF   | Beklenti/işlem | Açık poz | eğitim %60 / TEST %40
+  B  |    669.231₺ |  33.85% | % 3.8 |   138 | %  24  | 1.67 |           451₺ | 1 | 28.41% / 8.66%
+  B: BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)
+
+Çıkış sebebine göre (adet · toplam K/Z):
+  B: BE 58 (-26.789₺) · Vade sonu 41 (+4.037₺) · SL 9 (-42.287₺) · Hedef 8 (+44.983₺) · ZAMAN 7 (+5.357₺) · TS 7 (+48.873₺) · TP-yarı 7 (+37.185₺) · WEAK 4 (-5.808₺) · SIG 3 (+727₺) · Zarar Durdur 1 (-3.984₺)
+
+Kuruluma göre (kazanan/adet · K/Z):
+  B: counter 6/31 (-9.063₺) · trend 13/50 (+31.128₺) · dip 2/14 (-4.807₺) · viop 18/50 (+45.036₺)
+
+Pozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):
+  B: 88 poz · isabet %17 · PF 1.22 · ort. R -0.05 · ort. pozisyon 49.879₺ × 5.9 gün · işlem 196₺ − faiz engeli 444₺ = -248₺/poz · plasebo: strateji %-1.27/poz, rastgele medyan %-0.19, %95 1.08 → 8. yüzdelik (şans dışı değil)
+      kurulum: counter 4/29 R -0.15 (-9.063₺) · trend 9/45 R 0.03 (31.128₺) · dip 2/14 R -0.07 (-4.807₺)
+
+Ağ sızıntısı (simülasyon sırasında dış istek): 0 ✓
