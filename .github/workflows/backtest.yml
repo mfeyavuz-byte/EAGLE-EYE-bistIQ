@@ -10,6 +10,11 @@ on:
     branches: [main]
     paths: ["bot/portfolio-sim.mjs", "bot/btsave.mjs", "bot/src-backtest.mjs", "bot/engine.mjs", "bot/run.mjs", "bot/atif.mjs", "bot/bayraklar.json", ".github/workflows/backtest.yml"]
 
+# Üst üste push'larda eski koşu iptal (aynı ölçümü 5 kez koşmak runner'ı boşa yakıyordu, 2026-12-09: 20 dk'da 5 koşu)
+concurrency:
+  group: backtest-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backtest:
     runs-on: ubuntu-latest
@@ -18,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       # 💾 CI ÖNBELLEĞİ (kullanıcı onayı 2026-12-08): simülasyon verisi son KAPANMIŞ seans gününe göre anahtarlanır → aynı veriyle ikinci koşu Yahoo'dan çekmez.
       # Yalnız bu iş akışı; canlı tarama / uygulama etkilenmez. Veri bayatlamaz: yeni seans kapanınca (19:00 İstanbul) anahtar değişir.
       - name: Önbellek anahtarı (son kapanmış seans günü)
@@ -43,13 +48,17 @@ jobs:
           OUT=$(node bot/backtest.mjs 2>&1)
           echo "$OUT"
           # Portföy simülatörü: BUGÜNKÜ kural setiyle son 12 ay, gerçek saatlik gün içi yol (strateji bozuluyor mu → erken uyarı)
-          timeout 30m node bot/portfolio-sim.mjs 12ay --saatlik --ozet --cache=.simcache/sim.json --json=/tmp/bt.json > /tmp/sim.log 2>&1; SIMRC=$?; SIM=$(tail -4 /tmp/sim.log)
+          # ⏱ 2026-12-13 (30 dk zaman aşımı, 2026-12-09'dan beri kırmızı): 12 ay saatlik simülasyon 2–2,5 GB bellek tutar; Node 20'nin varsayılan yığın sınırında
+          # çöp toplayıcı boğuluyordu (Mac'te aynı iş ~3 dk). Açık yığın sınırı + süre/bellek ölçümü logda (bir dahaki uzamada neden görünsün).
+          TV=$( [ -x /usr/bin/time ] && echo "/usr/bin/time -v" ); S0=$(date +%s); NODE_OPTIONS=--max-old-space-size=6144 timeout 30m $TV node bot/portfolio-sim.mjs 12ay --saatlik --ozet --cache=.simcache/sim.json --json=/tmp/bt.json > /tmp/sim.log 2>&1; SIMRC=$?
+          echo "⏱ simülasyon $(( $(date +%s) - S0 )) sn · $(grep -m1 'Maximum resident' /tmp/sim.log)"; SIM=$(grep -v -E '^\s+(Command being timed|User time|System time|Percent|Elapsed|Average|Maximum|Major|Minor|Voluntary|Involuntary|Swaps|File system|Socket|Signals|Page size|Exit status)' /tmp/sim.log | tail -4)
           # 2026-12-08 fb: simülasyon da sessiz geçmez (6 Aralık 18:45 UTC'den beri 5 koşu eagle_backtest.json'a yazamadı, iş yeşil göründü)
           if [ "$SIMRC" != 0 ] || [ ! -s /tmp/bt.json ]; then E="⚠ Portföy simülasyonu $( [ "$SIMRC" = 124 ] && echo "30 dk zaman aşımı" || echo "hata ($SIMRC)" ) → sitedeki Backtest sekmesi eski"; echo "::error::$E"; tail -15 /tmp/sim.log; SIM=$(printf '%s\n%s' "$SIM" "$E"); SIMRC=${SIMRC/#0/1}; fi
           timeout 25m node bot/src-backtest.mjs --json=/tmp/src.json > /tmp/src.log 2>&1; SRC=$?   # Hisse Tara · MCP · Eagle ayrı ölçüm
           # ABD (2026-12-07): ölçüm sessiz geçmez → zaman aşımı/hata Kontrol notu + Telegram satırı (site eski sonucu gösterir)
           if [ "$SRC" != 0 ]; then E="⚠ Hisse Tara ölçümü $( [ "$SRC" = 124 ] && echo "25 dk zaman aşımı" || echo "hata ($SRC)" ) → sitedeki Backtest sekmesi eski"; echo "::error::$E"; tail -5 /tmp/src.log; SIM=$(printf '%s\n%s' "$SIM" "$E"); fi
-          node bot/btsave.mjs /tmp/bt.json /tmp/src.json || true   # site "Backtest" sekmesi
+          node bot/btsave.mjs /tmp/bt.json /tmp/src.json; BTS=$?   # site "Backtest" sekmesi (hata gizlenmez: iş kırmızı)
+          if [ "$BTS" != 0 ]; then E="⚠ Backtest sitedeki sekmeye yazılamadı (btsave $BTS)"; echo "::error::$E"; SIM=$(printf '%s\n%s' "$SIM" "$E"); fi
           echo "$SIM"
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
             MSG=$(printf '📐 HAFTALIK BACKTEST\n%s\n\n📊 PORTFÖY SİMÜLASYONU (bugünkü kurallar, son 12 ay)\n%s' "$OUT" "$SIM")
@@ -57,7 +66,7 @@ jobs:
               --data-urlencode "chat_id=${TG_CHAT}" \
               --data-urlencode "text=${MSG}" > /dev/null
           fi
-          [ "$SRC" = 0 ] && [ "$SIMRC" = 0 ]   # kırmızı rozet: ölçüm hatası sessiz kalmaz
+          [ "$SRC" = 0 ] && [ "$SIMRC" = 0 ] && [ "$BTS" = 0 ]   # kırmızı rozet: ölçüm hatası sessiz kalmaz
       - uses: actions/cache/save@v4   # simülasyon zaman aşımına düşse de veri çekildiyse kaydedilir (sonraki koşu hızlı)
         if: always() && steps.simc.outputs.cache-hit != 'true' && hashFiles('.simcache/sim.json') != ''
         continue-on-error: true
