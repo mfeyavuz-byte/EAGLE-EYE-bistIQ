@@ -5,8 +5,8 @@ const [A, B] = process.argv.slice(2).map(f => JSON.parse(readFileSync(f, "utf8")
 const norm = s => String(s)
   .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z?/g, "<ISO>")
   .replace(/\b1[6-9]\d{11}\b/g, "<MS>")
-  .replace(/\bm[w-z][0-9a-z]{6}/g, "<B36>")   // Date.now().toString(36) kimlikleri (bildirim id)
-  .replace(/\b\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}\b/g, "<TR-SAAT>")   // mesaj başlığındaki saniyeli saat (kuru koşu gerçek geçen süreyi kullanır)
+  .replace(/\bm[w-z][0-9a-z]{6}[0-9a-z]*/g, "<B36>")   // Date.now().toString(36) + özet kimlikleri (bildirim id; özet zamanlı metinden)
+  .replace(/(?<!\d)\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}(?!\d)/g, "<TR-SAAT>")   // mesaj başlığındaki saniyeli saat (kuru koşu gerçek geçen süreyi kullanır)
   .replace(/\b\d+(\.\d+)?\s?(ms|sn|s)\b/g, "<SÜRE>");
 const satir = x => norm(JSON.stringify(x));
 let fark = 0;
