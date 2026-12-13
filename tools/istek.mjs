@@ -22,14 +22,14 @@ const ids = s => String(s || "").split(/[ ,]+/).filter(Boolean).map(x => +x.repl
 const digerDefterler = () => (sh("git worktree list --porcelain") || "").split("\n").filter(l => l.startsWith("worktree ")).map(l => l.slice(9) + "/.claude/istek/defter.jsonl").filter(f => f !== DEF && existsSync(f)).map(f => { try { return load(f); } catch { return []; } });   /* paralel oturum aynı numarayı almasın */
 const glob = p => { const [d, pat] = [p.slice(0, p.lastIndexOf("/") + 1), p.slice(p.lastIndexOf("/") + 1)], re = new RegExp("^" + pat.replace(/\./g, "\\.").replace(/\*/g, ".*") + "$"); try { return readdirSync(ROOT + d).filter(f => re.test(f)).map(f => ROOT + d + f); } catch { return []; } };
 // Konuşma kayıtları → kullanıcı mesajları [{ts, t, tam}] · tur ortasında gelen mesajlar "queued_command" olarak durur
-function mesajlar(sinceMs = 0, onlyLatest = false, P = PROJ) {
-  if (!existsSync(P)) return [];
-  let F = readdirSync(P).filter(f => f.endsWith(".jsonl")).map(f => ({ f: P + f, m: statSync(P + f).mtimeMs })).filter(x => x.m >= sinceMs).sort((a, b) => b.m - a.m);
+function mesajlar(sinceMs = 0, onlyLatest = false, P = PROJ, dosya = null) {   // dosya: yalnız bu konuşma kaydı (Stop kancası kendi oturumu, #293)
+  if (!dosya && !existsSync(P)) return [];
+  let F = dosya ? (existsSync(dosya) ? [{ f: dosya }] : []) : readdirSync(P).filter(f => f.endsWith(".jsonl")).map(f => ({ f: P + f, m: statSync(P + f).mtimeMs })).filter(x => x.m >= sinceMs).sort((a, b) => b.m - a.m);
   if (onlyLatest) F = F.slice(0, 1);
   const out = new Map();
   for (const { f } of F) for (const line of readFileSync(f, "utf8").split("\n")) {
     const q = line.includes('"queued_command"'); if (!q && !line.includes('"type":"user"')) continue; let d; try { d = JSON.parse(line); } catch { continue; }
-    let t; if (q && d.attachment?.type === "queued_command") t = String(d.attachment.prompt || "");
+    let t; if (q && d.attachment?.type === "queued_command") { const p = d.attachment.prompt; t = Array.isArray(p) ? p.filter(x => x?.type === "text").map(x => x.text).join(" ") : String(p || ""); }   /* ara mesaj liste içerikli gelebilir ([object Object] değil, #293) */
     else { if (d.type !== "user" || d.isMeta) continue; const c = d.message?.content; t = typeof c === "string" ? c : Array.isArray(c) ? c.filter(x => x?.type === "text").map(x => x.text).join(" ") : ""; }
     t = sozTemiz(t);   /* uygulamanın başa eklediği bağlı oturum notu kullanıcı sözünü gizlemesin */
     if (!d.timestamp || !t || t.startsWith("<") && !t.startsWith("<pasted_content") || t.startsWith("This session is being continued") || t === "Try again") continue;
@@ -148,7 +148,8 @@ if (cmd === "ekle") {
 } else if (cmd === "tur") {
   let inp = {}; try { inp = JSON.parse(readFileSync(0, "utf8") || "{}"); } catch {}
   if (inp.stop_hook_active) process.exit(0);
-  const L = defter(), E = load(ESL), m = sonMesaj(), uy = [];
+  const L = defter(), E = load(ESL), uy = [];   /* kanca yalnız KENDİ oturumunun kaydına bakar: proje klasöründeki en yeni dosya başka (paralel) oturumunki olabilir (#293) */
+  const m = inp.transcript_path ? mesajlar(Date.now() - 3 * 864e5, false, PROJ, inp.transcript_path).filter(x => !gecis(x.t)).at(-1) : sonMesaj();
   if (m && !L.some(x => x.sz === m.ts) && !E.some(e => e.ts === m.ts)) uy.push(`son mesajın deftere bağlı değil → ekle --ozet … --kabul … --soz ${m.ts}   (yalnız soruysa: esle ${m.ts} soru)`);
   const K = L.filter(x => ["acik", "teslim"].includes(x.durum)).flatMap(x => x.kapsam), fs = degisen().filter(f => !inKapsam(f, K, AY.serbest || []));
   if (fs.length) uy.push(`açık bir isteğin kapsamında olmayan değişiklik: ${fs.slice(0, 5).join(", ")}${fs.length > 5 ? "…" : ""} → isteğe bağla (dogrula N --kapsam) ya da geri al`);
