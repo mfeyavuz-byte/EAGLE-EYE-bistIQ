@@ -1563,3 +1563,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-13: Ölçüm raporu kimliği (#260): node tools/olc-kos.mjs --ad AD -- <ölçüm komutu>
 
 - 2026-12-13: Canlı kural kapısı (#262): Pazar 09:00 UTC kapi-research.yml → eagle_kapi.json
+
+- 2026-12-13: Canlıya alma (#263): canlı = ONAYLI ∪ /kural ac − kapat − kapıda kanıtı düşen

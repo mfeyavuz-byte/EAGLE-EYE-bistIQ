@@ -39,7 +39,8 @@ import DENOZ from "./denendi-ozet.json" with { type: "json" };   /* 🧭 vade ö
 import ACO from "./acilis-olc.json" with { type: "json" };   // 🌅 açılış yönü ölçümü (acilis-olc.mjs)   // canliya-al: onaylı bayraklar
 import { readFileSync as _rfs } from "node:fs";   // 📋 istek defteri (istekOzet)
 const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
-const LIVE_FLAGS = Object.fromEntries((BAYR.acik || []).map(b => [b.bayrak, b.deger ?? true]));   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
+import { canliFlags, kuralBildir, bayrakKomut, kuralListe, KAPI } from "./kural.mjs";   /* 🚦 canlı = onaylı (ONAYLI ∪ /kural ac) − kapat − haftalık kapıda kanıtı düşen (2026-12-13) */
+let LIVE_FLAGS = canliFlags(BAYR), _kapi = null;   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
 
 const TG_TOKEN = process.env.TG_TOKEN || "";
 const PANEL_URL = "https://mfeyavuz-byte.github.io/EAGLE-EYE-bistIQ/";
@@ -939,6 +940,7 @@ async function heldInfo(sym, idxRet60 = 0) {
   const w_ = swingAlan(a); return { ma20, volR: v20 > 0 ? (a[j].volume || 0) / v20 : 0, rs: (a[j].close - a[j - 59].close) / a[j - 59].close * 100 - idxRet60, e8: w_.e8, e21: w_.e21 };
 }
 async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = {}) {
+  if (!_test) { _kapi = await gistGet(KAPI.FILE, null); LIVE_FLAGS = canliFlags(BAYR, _kapi, await gistGet(PAPER_FILE, null)); }
   const today = (_test && _test.today) || new Date().toISOString().slice(0, 10);   // _test.today: portföy simülatörünün günü
   // Çıkış ayarları. Varsayılanlar = CANLI davranış; yalnız portföy simülatörü _test.cfg ile senaryo dener
   // (beR: başabaşı +%2 yerine ilk riskin (2×ATR) katında yap · sigExitDip:false → dip kurulumunu SAT sinyali kapatmaz).
@@ -1146,7 +1148,8 @@ Açmak için: /kural ${k} ac`); }
   if (cfg.entryClose && !nearClose) candidates = [];   /* deney: yeni giriş yalnız kapanışa yakın (simülatör eski davranışı) */
   if (cfg.maxExt) _atla("uzama", s => s.dip || !(s.m20 > 0) || (s.price / s.m20 - 1) * 100 <= cfg.maxExt);   /* deney UZAMA: MA20'den maxExt%'den uzak AL'e girme (dip muaf) */
   if (cfg.stAvoid) candidates = candidates.filter(s => s.ew !== "stDonus");   /* deney ST: Supertrend aşağı dönen hisseye AL yok */
-  if (!_test) for (const b of BAYR.acik || []) if (!(st.flagSeen || []).includes(b.bayrak)) { st.flagSeen = [...(st.flagSeen || []), b.bayrak];   /* onaylı canlı bayrak: bir kez bildir */
+  if (!_test) for (const m of kuralBildir(st, BAYR, _kapi)) await qMsg(st, "🚦 Canlı kural", m);
+  if (!_test) for (const b of (BAYR.acik || []).filter(b => b.bayrak in LIVE_FLAGS)) if (!(st.flagSeen || []).includes(b.bayrak)) { st.flagSeen = [...(st.flagSeen || []), b.bayrak];   /* onaylı canlı bayrak: bir kez bildir */
     await qMsg(st, "🚦 Canlı kural", `🚦 CANLI KURAL AÇILDI: ${b.sen}${b.bayrak === "minRR" ? ` · Eagle Trader yalnız R:R ≥ ${b.deger} sinyale girer` : b.bayrak === "entryClose" ? " · Eagle Trader yeni pozisyonu yalnız 17:30 sonrası (kapanışa yakın) açar" : ""}\nBeklenti (12 ay simülatör): getiri ${b.beklenti?.getiri || "?"} · en büyük düşüş ${b.beklenti?.dd || "?"}\nGeri alma: ${b.geriAl?.n || 20} işlemde ort. R < ${b.geriAl?.avgR ?? "?"} → kapatılır`); }   /* Stockton 3:1 deneyi */
   if (cfg.slCool) { const lim = Date.parse(today) - cfg.slCool * 864e5; candidates = candidates.filter(s => !(st.trades || []).some(t => t.sym === s.sym && t.reason === "SL" && Date.parse(t.close) >= lim)); }   /* Tendler intikam kilidi: stoptan sonra N gün aynı hisse yok */   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
   candidates = candidates
@@ -1441,9 +1444,10 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       await sendTG(`📈 ENDEKSLER · ${fmtTime()}\n\n` + L.join("\n\n"));
     } else if (txt.startsWith("/kural")) {   // 🏷 etiket kuralları: /kural · /kural KOD kapat|ac
       const [, kod, ne] = raw.split(/\s+/), K = etiketKarne(st.trades, st.pos); st.ruleOn = st.ruleOn || [];
+      const _bk = bayrakKomut(st, BAYR, kod, ne); if (_bk) await sendTG(_bk);   /* 🚦 canlı bayrak kuralları (bot/kural.mjs) */
       if (kod && ETIKET[kod] && /^(kapat|ac|aç)$/i.test(ne || "")) { st.ruleOn = /^kapat$/i.test(ne) ? st.ruleOn.filter(x => x !== kod) : [...new Set([...st.ruleOn, kod])]; }
       await sendTG(`🏷 ETİKET KURALLARI · ${fmtTime()}
-` + Object.entries(K).map(([k, v]) => karneSatir(k, v, st.ruleOn)).join("\n") + `\n\nKanıtlanan kural sana sorulur, ONAYINLA açılır: /kural KOD ac · kapatmak: /kural KOD kapat`);
+` + Object.entries(K).map(([k, v]) => karneSatir(k, v, st.ruleOn)).join("\n") + `\n\nKanıtlanan kural sana sorulur, ONAYINLA açılır: /kural KOD ac · kapatmak: /kural KOD kapat\n\n` + kuralListe(st, BAYR, _kapi));
       replied++; await sleep(300);
     } else if (txt.startsWith("/hisse")) {
       const sym = (raw.split(/\s+/)[1] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");

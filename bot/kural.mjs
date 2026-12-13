@@ -17,3 +17,36 @@ export function kapiDosya(acik, yeni, { d, sha = null, run = null, pencere = nul
 }
 export const kapiMetni = K => ["SONUÇ (canlı kural kapısı: bayrağın kapalı hâli ↔ bugünkü canlı taban)", ...Object.entries(K.kurallar || {}).map(([s, r]) =>
   `${KANIT_AD[r.kanit] || r.kanit} · ${s} (${r.bayrak}${r.ters ? `, kapalı hâli ${r.ters}` : ""})${r.sonuc ? `: ${r.sonuc.slice(0, 160)}` : ""}`)].join("\n");
+
+// 🔐 KULLANICI ONAYLI CANLI BAYRAKLAR (AGENTS.md "canlıya yalnız kullanıcı onayıyla"; model kendi başına canlıya almaz).
+// Kullanıcının sohbette açıkça onayladığı bayraklar (tarih · söz · istek). Listede OLMAYAN yeni bayrak bayraklar.json'a girse de 🔔 ONAY BEKLER → /kural SEN ac.
+// Hepsi /kural SEN kapat ile düşer; haftalık kapıda kanıt düşerse (kapalı hâli ✓) kendiliğinden canlıdan çıkar, kanıt dönerse geri girer. Listeye ekleme = kullanıcı kararı.
+export const ONAYLI = { RR3: "2026-12-07 'canlıya al' (#134)", SKER: "2026-12-07 '1 evet' (#142)", KP: "2026-12-08 '1-2-3 yap' (#157)", S1: "2026-12-08 'devamı canlıya al'",
+  SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'" };
+const obj = x => (x && typeof x === "object" ? x : null), gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+// kapı sonucu taze mi (KAPI.ESKI gün) · eskiyse bilgi sayılmaz
+export const kapiTaze = (kapi, now = new Date()) => !!obj(kapi)?.d && gun(kapi.d, now.toISOString().slice(0, 10)) <= KAPI.ESKI;
+// her bayrağın durumu: canli · bekliyor (onay yok) · kapali (/kural kapat) · dustu (kapıda kanıt düştü)
+export function bayrakDurumlar(B, kapi, st, now = new Date()) { const K = kapiTaze(kapi, now) ? obj(kapi).kurallar || {} : {}, S = obj(st) || {}, on = new Set(S.bayrakOn || []), off = new Set(S.bayrakOff || []);
+  return (obj(B)?.acik || []).map(b => { const kanit = K[b.sen]?.kanit || (TERS[b.sen] ? "olculemedi" : "olculmuyor");
+    const durum = off.has(b.sen) ? "kapali" : !(b.sen in ONAYLI) && !on.has(b.sen) ? "bekliyor" : kanit === "dustu" ? "dustu" : "canli";
+    return { sen: b.sen, bayrak: b.bayrak, deger: b.deger ?? true, durum, kanit, onay: ONAYLI[b.sen] || (on.has(b.sen) ? "/kural ac" : null), sonuc: K[b.sen]?.sonuc || null }; }); }
+export const canliFlags = (B, kapi = null, st = null, now = new Date()) => Object.fromEntries(bayrakDurumlar(B, kapi, st, now).filter(x => x.durum === "canli").map(x => [x.bayrak, x.deger]));
+// durum değişince bir kez bildir (düştü / geri döndü / onay bekliyor) · ilk koşuda yalnız bekliyor + düştü
+export function kuralBildir(st, B, kapi, now = new Date()) { const D = bayrakDurumlar(B, kapi, st, now), eski = st.bayrakDurum || {}, out = [];
+  for (const x of D) { const o = eski[x.sen]; if (o === x.durum) continue;
+    if (x.durum === "dustu") out.push(`⛔ CANLI KURAL DÜŞTÜ: ${x.sen} (${x.bayrak})\nHaftalık kapı: bayrağın kapalı hâli canlı tabanı kapıdan geçerek yendi${x.sonuc ? ` (${x.sonuc.slice(0, 120)})` : ""}.\nEagle Trader bu kuralı uygulamıyor; kanıt dönerse kendiliğinden geri girer. Kalıcı kapatmak: /kural ${x.sen} kapat`);
+    else if (x.durum === "bekliyor") out.push(`🔔 Yeni kural onayın bekliyor: ${x.sen} (${x.bayrak})\nOnaylamazsan canlıya geçmez. ✅ Canlıya al: /kural ${x.sen} ac · ⛔ Alma: /kural ${x.sen} kapat`);
+    else if (x.durum === "canli" && o === "dustu") out.push(`✅ ${x.sen} yeniden canlı: haftalık kapıda kanıt döndü`); }
+  st.bayrakDurum = Object.fromEntries(D.map(x => [x.sen, x.durum])); return out; }
+// /kural SEN ac|kapat (yalnız bayraklar.json'daki "sen" kodları) · liste satırları
+export const bayrakKodu = (B, kod) => (obj(B)?.acik || []).find(b => b.sen.toLocaleLowerCase("tr") === String(kod || "").toLocaleLowerCase("tr"))?.sen || null;
+export function bayrakKomut(st, B, kod, ne) { const s = bayrakKodu(B, kod); if (!s || !/^(ac|aç|kapat)$/i.test(ne || "")) return null;
+  const on = new Set(st.bayrakOn || []), off = new Set(st.bayrakOff || []), kapat = /^kapat$/i.test(ne);
+  if (kapat) { off.add(s); on.delete(s); } else { off.delete(s); on.add(s); }
+  st.bayrakOn = [...on]; st.bayrakOff = [...off];
+  return kapat ? `⛔ ${s} kapatıldı: Eagle Trader uygulamaz, haftalık kapı ölçmeye devam eder · geri açmak: /kural ${s} ac` : `✅ ${s} onaylandı: haftalık kapıda kanıt sürdükçe canlı (kanıt düşerse kendiliğinden çıkar)`; }
+const DA = { canli: "✅", bekliyor: "🔔", kapali: "⛔", dustu: "↩️" };
+export const kuralListe = (st, B, kapi, now = new Date()) => ["🚦 CANLI BAYRAKLAR (✅ canlı · 🔔 onayın bekleniyor · ↩️ kapıda kanıt düştü · ⛔ kapalı)",
+  ...bayrakDurumlar(B, kapi, st, now).map(x => `${DA[x.durum]} ${x.sen} (${x.bayrak}) · ${KANIT_AD[x.kanit] || x.kanit}${x.onay ? ` · onay ${x.onay}` : ""}`),
+  kapiTaze(kapi, now) ? `kapı ${obj(kapi).d} · commit ${obj(kapi).sha || "?"}` : "kapı sonucu yok ya da eski (21 günden eski): onaylı kurallar canlı kalır"].join("\n");
