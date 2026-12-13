@@ -364,6 +364,7 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 
 - 2026-12-13: BIST olay ölçümü + XU100 alfası (#284)
 
+- 2026-12-13: GEC0 sızıntısı kök nedeni (gecAl süzgeci scanMap'ten önce) sim tarafında düzeltildi; deney.mjs hata metni stdout kuyruğu + sızan URL'ler (#285)
 - 2026-12-13: Eğitim argüman düzeltmesi (#281)
 
 - 2026-12-13: Simülatör tam işlem listesi (#281)

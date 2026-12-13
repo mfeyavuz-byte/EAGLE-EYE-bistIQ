@@ -23,8 +23,8 @@ if (existsSync(CACHE)) { const g = (Date.now() - statSync(CACHE).mtimeMs) / 864e
 const KAPALI = +(arg("kapali") || 3),   /* arg() yoksa "" döner ("" ?? 3 = "" → 0 idi: kapalı dönem hiç devreye girmiyordu) */ HO = KAPALI > 0 ? new Date(Date.now() - KAPALI * 30.4 * 864e5).toISOString().slice(0, 10) : "", ACIK = has("kapali-ac"), GI = !has("kapanis");
 const run = (dir, sen, rev, out, tam = false) => new Promise((ok, no) => {
   const a = [join(dir, "bot/portfolio-sim.mjs"), FROM, "--saatlik", "--sen=" + sen, "--cache=" + CACHE, "--deney=" + out, ...(rev ? ["--ters-yol"] : []), ...(GI ? ["--gunici"] : []), ...(HO && !tam ? ["--bitis=" + HO] : [])];
-  const p = spawn(process.execPath, a, { cwd: dir, stdio: ["ignore", "ignore", "pipe"] }); let e = ""; p.stderr.on("data", d => e += d);
-  p.on("close", c => c ? no(new Error(`${sen}${rev ? " (ters)" : ""}: çıkış ${c}\n${e.slice(-600)}`)) : ok(JSON.parse(readFileSync(out, "utf8"))));
+  const p = spawn(process.execPath, a, { cwd: dir, stdio: ["ignore", "pipe", "pipe"] }); let e = "", o = ""; p.stderr.on("data", d => e += d); p.stdout.on("data", d => { o = (o + d).slice(-20000); });   /* stdout kuyruğu: çıkış≠0 iken nedeni görünsün (GEC0 boş hata, #285) */
+  p.on("close", c => c ? no(new Error(`${sen}${rev ? " (ters)" : ""}: çıkış ${c}\n${e.slice(-1500)}\n--- stdout son 40 satır ---\n${o.split("\n").slice(-40).join("\n")}`)) : ok(JSON.parse(readFileSync(out, "utf8"))));
 });
 const t0 = Date.now(), J = [[ROOT, "B", 0], [ROOT, "B", 1], [KOK || ROOT, SEN.join(","), 0], [KOK || ROOT, SEN.join(","), 1]].map((x, i) => [...x, join(TMP, i + ".json")]);
 let R; if (!existsSync(CACHE)) { console.log("Önbellek yok: önce taban veriyi çekip yazar, sonra kalan 3 koşu paralel…"); const f = await run(...J[0]); R = [f, ...await Promise.all(J.slice(1).map(j => run(...j)))]; }

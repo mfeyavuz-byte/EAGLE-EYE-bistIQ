@@ -266,10 +266,11 @@ function gapOf(day, N) { if (GAPC.has(day)) return GAPC.get(day); const out = []
     let atr = 0; for (let k = j - 14; k < j; k++) atr += Math.max(a[k].high - a[k].low, Math.abs(a[k].high - a[k - 1].close), Math.abs(a[k].low - a[k - 1].close));
     out.push({ sym: s, price: px, gap: +g.toFixed(2), atr: atr / 14, avgVol: w20.reduce((x, y) => x + (y.volume || 0), 0) / 20 }); }
   GAPC.set(day, out); return out; }
-const realFetch = globalThis.fetch; let leaks = 0;
+const realFetch = globalThis.fetch; let leaks = 0; const LEAKU = new Map();   /* sızan istekler (URL → adet): çıkışta stderr'e, deney.mjs hata metninde görünsün */
+const leakRap = () => { if (leaks) process.stderr.write(`Ağ sızıntısı ${leaks} istek:\n` + [...LEAKU].slice(0, 20).map(([u, n]) => `  ${n}× ${u}`).join("\n") + "\n"); };
 async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik için yıl dilimi */
   const DD = DAYM[mode] || DAY;
-  globalThis.fetch = async u => { leaks++; throw new Error("simülasyonda ağ KAPALI: " + u); };   // ikinci güvenlik katmanı
+  globalThis.fetch = async u => { leaks++; const k = String(u?.url ?? u).replace(/([?&](?:token|key|apikey|access_token)=)[^&]*/gi, "$1…").slice(0, 200); LEAKU.set(k, (LEAKU.get(k) || 0) + 1); throw new Error("simülasyonda ağ KAPALI: " + u); };   // ikinci güvenlik katmanı
   const log = console.log; console.log = (...a) => { if (!String(a[0]).startsWith("[TG]")) log(...a); };
   const TA = new Map(), EA = new Map();
   let st = { cash: START, start: START, pos: {}, trades: [], dayKey: null, dayStart: START, startDate: GUN[0], xuStart: null, equityLog: [], lastReportHour: -1, hourOpens: [], hourCloses: [], tgOffset: 0 };
@@ -283,7 +284,8 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
         const last = k === N - 1;
         const IN = !last && GUNICI ? DD[day].intra?.find(x => x.k === k) : null;   /* gün içi giriş noktası */
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
-        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
+        /* gecAl kapalıyken runPaper geç giriş AL'ini scanMap'ten önce siler (run.mjs #245) → eldeki hisse fiyatsız kalıp currentPrice ağa çıkıyordu (GEC0 sızıntısı, 2026-12-13 #285): o sinyal yok sayılır, NÖTR fiyat satırı eklenir */
+        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s && !(x.gec && !cfg.gecAl))) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
         st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { gap: k === 0 && N > 1 && cfg.bosluk ? gapOf(day, N) : null, breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, xuPanik: (IN ? IN.mc : mc).xuPanik, xuHmm: (IN ? IN.mc : mc).xuHmm, short: last ? DD[day].short : null });
         for (const t of st.trades) { const k = `${t.id}|${t.close}|${t.lot}|${t.reason}|${t.pnl}`; if (!TA.has(k)) TA.set(k, t); } for (const e of st.equityLog || []) EA.set(e.d, e);   /* canlı Eagle 300 işlem / 260 gün keser → simülasyon TAMAMINI biriktirir (2026-12-13: 9 yıllık koşuda yalnız son 300 işlem kalıyordu) */
       }
@@ -320,7 +322,7 @@ if (ARGS.includes("--yillik")) { const Y = [...new Set(days.map(d => d.slice(0, 
   for (const r of T) { const ys = Object.keys(b.y), top = ys.reduce((a, y) => a + (r.y[y]?.isl || 0), 0), w = ys.filter(y => r.y[y] && r.y[y].isl > b.y[y].isl).length;
     console.log(`${r.id.padEnd(5)}│ ` + ys.map(y => ((r.y[y]?.isl >= 0 ? "+" : "") + (r.y[y]?.isl ?? "-")).padStart(7)).join(" ") + ` │ ${(top >= 0 ? "+" : "") + top.toFixed(1)} │ ${r === b ? "-" : w + "/" + ys.length} │ %${Math.max(...ys.map(y => r.y[y]?.dd || 0))}`); }
   const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yillik: true, off: OFF, sen: T.map(r => ({ ...r, y: Object.fromEntries(Object.entries(r.y).map(([k, v]) => { const { _tr, ...z } = v; return [k, z]; })) })), meta: (await import("./olcum-meta.mjs")).olcumMeta({ days, mod: { yillik: true, saatlik: ARGS.includes("--saatlik"), gunici: GUNICI, off: OFF, toplam: "yıllık yüzdelerin toplamı, bileşik değil (her yıl 500.000₺)" }, evren: EVREN, senaryo: Object.fromEntries(T.map(r => [r.id, (SCEN.find(s => s[0] === r.id) || [])[3] || {}])), cache: CACHE || null }) }));
-  console.log(`Ağ sızıntısı: ${leaks} ${leaks ? "✗" : "✓"}`); process.exit(0); }
+  console.log(`Ağ sızıntısı: ${leaks} ${leaks ? "✗" : "✓"}`); leakRap(); process.exit(0); }
 const res = [];
 for (const [id, label, intraday, cfg, mode] of SCEN) { if ((OZET && id !== "B") || (ONLY.length && !ONLY.includes(id))) continue; res.push({ id, label, ...(await simulate(cfg, intraday, mode)) }); }
 // 📊 SİTE BACKTEST SEKMESİ (2026-12-01): --json=dosya → özet JSON (bot/btsave.mjs gist'e yazar). Nakit %39 faiz ve VİOP defteri simülasyonda dahil.
@@ -338,7 +340,7 @@ if (OZET) {   // haftalık Telegram özeti: yalnız BUGÜNKÜ KOD
   console.log(`${days[0]} → ${days.at(-1)} · ${HOURLY ? "saatlik" : "günlük"} yol${REV ? " (ters)" : ""}`);
   console.log(`Getiri ${g >= 0 ? "+" : ""}${g.toFixed(2)}% · XU100 ${x >= 0 ? "+" : ""}${x.toFixed(1)}% · fark ${(g - x) >= 0 ? "+" : ""}${(g - x).toFixed(1)} puan`);
   console.log(`Max DD %${p.maxDD.toFixed(1)} · ${p.n} işlem · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · beklenti ${Math.round(p.expc)}₺/işlem`);
-  console.log(`Ağ sızıntısı: ${leaks}`);
+  console.log(`Ağ sızıntısı: ${leaks}`); leakRap();
   process.exit(leaks ? 1 : 0);
 }
 console.log(`\nSONUÇ${REV ? " (TERS gün içi yol)" : ""} — ${days[0]} → ${days.at(-1)} (${days.length} işlem günü · ${res[0].bearDays} gün düşüş rejimi) · başlangıç ${fmt(START)}₺ · aynı dönem XU100 %${((xu1 - xu0) / xu0 * 100).toFixed(1)}`);
@@ -411,5 +413,5 @@ if (ARGS.includes("--orb")) { const { rOf } = await import("./atif.mjs"); for (c
   console.log(`\nORB/TTM karnesi (${r.id}, ${M.length} poz):`); for (const [k, g] of Object.entries(G).sort()) console.log(`  ${k.padEnd(22)} n${String(g.n).padStart(4)} · isabet %${(g.w / g.n * 100).toFixed(0).padStart(3)} · ort. R ${(g.R / g.n >= 0 ? "+" : "") + (g.R / g.n).toFixed(2)} · ${fmt(g.p)}₺`); } }
 if (ARGS.includes("--feat")) { const r = res[0], F = featKarne(mergeTrades(r.st.trades, r.st.pos)); console.log(`\nÖzellik katkısı (${r.id}, pozisyonlar 3 dilim → ort. R; puanlamayı değiştirmez):`);
   for (const [k, v] of Object.entries(F)) console.log(`  ${k.padEnd(9)} ` + v.map(x => `[${(+x.lo).toFixed(2)}…${(+x.hi).toFixed(2)}] n${x.n} R ${x.avgR >= 0 ? "+" : ""}${x.avgR.toFixed(2)}`).join(" · ")); }
-console.log(`\nAğ sızıntısı (simülasyon sırasında dış istek): ${leaks} ${leaks ? "✗" : "✓"}`);
+console.log(`\nAğ sızıntısı (simülasyon sırasında dış istek): ${leaks} ${leaks ? "✗" : "✓"}`); leakRap();
 process.exit(leaks ? 1 : 0);
