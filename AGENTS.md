@@ -41,7 +41,7 @@ node tools/istek.mjs teslim <no>
 - Canlı durum: `node tools/live.mjs`
 - Deney: `node tools/deney.mjs --sen=AD`
 - Kâr/zarar atfı: `node tools/karne.mjs`
-- Proje haritası: `.claude/skills/proje-hafizasi/HARITA.md`
+- Proje haritası (oturumda İLK okunur, ≤ 5 KB): `.claude/skills/proje-hafizasi/HARITA.md` · ayrıntı `AYRINTI.md` ve `arsiv/proje-gunluk-2026.md` yalnız `grep -n` ile
 - Devir: `FEY-BOT-3-DEVIR.md` · `IS-LISTESI.md` · `.claude/skills/oneri/ISTEKLER.md`
 
 ## Uygulama dosyası
