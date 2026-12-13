@@ -1,6 +1,6 @@
 name: Deney (simülatör, bulutta)
 # 2026-12-13 (#258, kullanıcı "bu koşular github actionsta koşmalı"): uzun deneyler Mac'te değil burada koşar (ABD research iş akışları gibi).
-# tur=olc → 2017 geniş ölçüm (sen=GENIS|HMM|TREND|OLAY: motor-2017 + genis-olc; yalnız rapor, --yaz/--kaydet YOK) · tur=yillik → 9 yıl yıllık kapı (her senaryo ayrı işte, tabanla birlikte: B,<SEN>) · tur=deney → 12 ay deney · tur=islem → tek pencere işlem dökümü.
+# tur=yillik → 9 yıl yıllık kapı (her senaryo ayrı işte, tabanla birlikte: B,<SEN>) · tur=deney → 12 ay deney · tur=islem → tek pencere işlem dökümü.
 # Sonuçlar bot/deney-ci/ altına [skip ci] commit'iyle yazılır. Canlı ayara, gist'e ve kural defterine DOKUNMAZ.
 # Başlatma: (a) Actions → Run workflow · (b) bot/deney-baslat.json düzenle + push (gh gerekmez; birden çok iş tek koşuda).
 # tg=true → koşu sonunda özet bir kez Telegram'a (TG_CHAT). Varsayılan false. Hata gizlenmez: iş kırmızı olur.
@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       tur:
-        description: "yillik | deney | islem | olc"
+        description: "yillik | deney | islem"
         required: true
         default: yillik
         type: choice
-        options: [yillik, deney, islem, olc]
+        options: [yillik, deney, islem]
       sen:
         description: "Senaryolar (virgülle; her biri ayrı işte koşar)"
         required: true
@@ -62,12 +62,11 @@ jobs:
                                                    : JSON.parse(fs.readFileSync("bot/deney-baslat.json", "utf8"));
             const L = [];
             for (const i of J.isler || []) {
-              if (!["yillik", "deney", "islem", "olc"].includes(i.tur)) throw new Error("bilinmeyen tur: " + i.tur);
+              if (!["yillik", "deney", "islem"].includes(i.tur)) throw new Error("bilinmeyen tur: " + i.tur);
               const bas = i.bas || "2022-01-03", bitis = i.bitis || "2026-09-11";
               if (!gun.test(bas) || !gun.test(bitis)) throw new Error("tarih biçimi: " + bas + " / " + bitis);
               for (const s of String(i.sen || "").split(",").map(x => x.trim()).filter(Boolean)) {
                 if (!/^[A-Z0-9+]+$/.test(s)) throw new Error("geçersiz senaryo adı: " + s);
-                if (i.tur === "olc" && !["GENIS", "HMM", "TREND", "OLAY"].includes(s)) throw new Error("olc yalnız GENIS|HMM|TREND|OLAY: " + s);
                 L.push({ tur: i.tur, sen: s, bas, bitis });
               }
             }
@@ -139,12 +138,6 @@ jobs:
           path: ${{ env.VF }}
           key: ${{ env.VK }}
           fail-on-cache-miss: ${{ matrix.is.tur != 'deney' }}
-      - id: mc   # olc: motor kararları (motor-2017) motor değişmedikçe yeniden hesaplanmaz
-        if: matrix.is.tur == 'olc'
-        uses: actions/cache/restore@v4
-        with:
-          path: .simcache/eagle-2017-motor.json
-          key: eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs', 'tools/veri-2017.mjs') }}
       - name: Koşu
         run: |
           set -o pipefail
@@ -153,10 +146,6 @@ jobs:
                     node tools/yillik-kapi.mjs out/$ID.json | tee -a out/$ID.txt ;;
             deney)  node tools/deney.mjs --sen=$SEN --cache=$VF --kaydetme | tee out/$ID.txt ;;
             islem)  node bot/portfolio-sim.mjs $BAS --cache=$VF --bitis=$BIT --sen=$SEN --islemler=out/$ID.json | tee out/$ID.txt ;;
-            olc)    mkdir -p ~/.cache && cp $VF ~/.cache/eagle-2017.json
-                    if [ -f .simcache/eagle-2017-motor.json ]; then cp .simcache/eagle-2017-motor.json ~/.cache/; else node tools/motor-2017.mjs && cp ~/.cache/eagle-2017-motor.json .simcache/; fi
-                    case "$SEN" in GENIS) A="";; HMM) A="--hmm";; TREND) A="--trend";; OLAY) A="--olay";; esac
-                    node --max-old-space-size=6144 tools/genis-olc.mjs $A | tee out/$ID.txt ;;
           esac
           { echo '```'; tail -25 out/$ID.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/cache/save@v4
@@ -164,11 +153,6 @@ jobs:
         with:
           path: ${{ env.VF }}
           key: ${{ env.VK }}
-      - uses: actions/cache/save@v4
-        if: always() && matrix.is.tur == 'olc' && steps.mc.outputs.cache-hit != 'true' && hashFiles('.simcache/eagle-2017-motor.json') != ''
-        with:
-          path: .simcache/eagle-2017-motor.json
-          key: eagle-2017-motor-${{ hashFiles('bot/engine.mjs', 'tools/motor-2017.mjs', 'tools/veri-2017.mjs') }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

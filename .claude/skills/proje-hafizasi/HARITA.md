@@ -17,7 +17,7 @@ motor `engine.mjs` (= uygulama motoru, `tools/motor-esitle.mjs`) · veri `data.m
 
 ## Simülatör / ölçüm
 `bot/portfolio-sim.mjs` (Eagle Trader geçmişte, `--deney=` `--yillik` `--saatlik`) · `tools/deney.mjs --sen=AD` (taban ↔ aday, bootstrap) · `tools/yillik-kapi.mjs` · `tools/karne.mjs` · `tools/uzlastir.mjs` · `tools/kenar.mjs` · `tools/karar.mjs` · `bot/src-backtest.mjs` (Hisse Tara, plasebo)
-Ağır koşular BULUTTA: `.github/workflows/deney.yml` (tur yillik/deney/islem/olc — olc: motor-2017 + genis-olc GENIS/HMM/TREND/OLAY; tetik `bot/deney-baslat.json` push) · `backtest.yml` (Pazar). `tools/veri-2017.mjs`, `motor-2017.mjs`, `genis-olc.mjs` yerelde yalnız `--hizli` (25 hisse).
+Ağır koşular BULUTTA: `.github/workflows/deney.yml` (tur yillik/deney/islem; tetik `bot/deney-baslat.json` push) · `backtest.yml` (Pazar). `tools/veri-2017.mjs`, `motor-2017.mjs`, `genis-olc.mjs` yerelde yalnız `--hizli` (25 hisse).
 
 ## Uygulama / site
 `standalone/index.html` (tek dosya ~1 MB, sıkıştırılmış; `tools/rep.py` / `uygulama-duzenle`) · `standalone/bot.html` (site; `render`, `TABS`) · `standalone/sw.js` (CACHE = `__BUILD`, birlikte artar). Bileşen adları: `AYRINTI.md`.
