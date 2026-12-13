@@ -31,7 +31,8 @@ import MACRO from "./macro.json" with { type: "json" };
 import { analyzeNewsImpact } from "./news-impact.mjs";
 import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
-import { sealFiles, unseal, isSealed } from "./seal.mjs";   // 🔒 yayın şifresi (PANEL_KEY yoksa düz)
+import { sealFiles, unseal, isSealed } from "./seal.mjs";
+import { metaP } from "./meta.mjs";   // 🎯 META deneyi (cfg.metaW yalnız simülatörde)   // 🔒 yayın şifresi (PANEL_KEY yoksa düz)
 import { mergeTrades, riskMultR, posStats, bayrakKarne, kaymaKarne, kellyCarpan, rOf as rOfT } from "./atif.mjs";   // pozisyon bazlı istatistik (yarım satış birleşik) · ortalama R risk çarpanı
 import BAYR from "./bayraklar.json" with { type: "json" };
 import KVGERI from "./kv-geri.json" with { type: "json" };
@@ -463,10 +464,10 @@ function disabledSetups(trades, today, pos = null) {
 }
 
 // PORTFÖY YÖNETİCİSİ (anahtarsız, kural-tabanlı): kurulumun GERÇEK beklentisine göre risk çarpanı
-function riskMult(setup, st, merge = false) {
+function riskMult(setup, st, merge = false, pr = null) {   /* pr: CAL deneyi önseli (geçmiş yılların kurulum isabeti) */
   const s = setupStats(merge ? mergeTrades(st.trades, st.pos) : st.trades)[setup];
-  if (!s || s.n < 3) return 1;            // yeterli kanıt yok → nötr
-  const wr = (s.w + 4) / (s.n + 8);       // Bayes (Beta 4,4): küçük örneği %50e shrink
+  if ((!s || s.n < 3) && pr == null) return 1;            // yeterli kanıt yok → nötr
+  const wr = ((s?.w || 0) + (pr != null ? 8 * pr : 4)) / ((s?.n || 0) + 8);       // Bayes (Beta 4,4): küçük örneği %50e shrink
   return wr > 0.55 ? 1.3 : wr < 0.45 ? 0.6 : 1;
 }
 function corr(a, b) {
@@ -1076,7 +1077,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       if (addQ > 0) {
         const nl = ps.lot + addQ;
         ps.entry = +(((ps.entry * ps.lot) + (cur * addQ)) / nl).toFixed(2);   // ağırlıklı ortalama giriş
-        ps.lot = nl; st.cash -= addQ * cur; ps.pyr = true;
+        ps.lot = nl; st.cash -= addQ * cur; ps.pyr = true; ps.risk0 = (ps.risk0 || 0) + Math.round(addQ * pyrSl);   /* #256 avgR kökü: eklemenin riski R paydasına (TUKAS 2022: 46 lot risk 3₺ + 49.722 lot ekleme → 4.448 R) */
         ps.sl = Math.max(ps.sl || 0, +(cur - pyrSl).toFixed(2));              // stop'u yukarı çek
         opened.push(`➕ ${sym} EKLEME ${addQ} lot @ ${cur}₺ (pyramid) · ort. giriş ${ps.entry}₺ · stop ${ps.sl}`);
       }
@@ -1093,7 +1094,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const MAXCOST = cfg.maxCost || 0.30;   /* cfg.maxCost: Sosnoff alım gücü tavanı deneyi */                               // tek pozisyon en fazla portföyün %30'u
   const upside = s => (s.target1 && s.price) ? (s.target1 - s.price) / s.price * 100 : 0;
   const ddOK = !st.dayStart || (equity - st.dayStart) / st.dayStart > -0.03;
-  const disabled = cfg.coolOff ? new Set() : disabledSetups(st.trades, today, cfg.mergeStats ? st.pos : null);   /* cfg.coolOff: soğuma kapalı deneyi (SOG0, 2026-12-11 kullanıcı "sanal trader işlem yapmaya başlamalı") */
+  const disabled = cfg.coolOff ? new Set() : disabledSetups(st.trades, today, cfg.mergeStats ? st.pos : null); for (const k of cfg.wfkSkip || []) disabled.add(k);   /* WFK deneyi: geçmiş yıllarda kaybettiren kurulum */   /* cfg.coolOff: soğuma kapalı deneyi (SOG0, 2026-12-11 kullanıcı "sanal trader işlem yapmaya başlamalı") */
   // ⏳ BEKLEYEN LİMİT EMİRLER (cfg.waitHint): motor "GERİ ÇEKİLME / TEPKİ BEKLE" dediyse piyasadan alınmaz, giriş − 0,5 ATR'ye limit konur;
   // fiyat limite inerse limitten dolar · SAT sinyali gelirse ya da 4 takvim günü (~2-3 iş günü) içinde dolmazsa iptal. Dip kurulumu beklemez (hızlı dönüşü kaçırmasın).
   st.pend = st.pend || {}; const fills = [];
@@ -1128,16 +1129,15 @@ Açmak için: /kural ${k} ac`); }
   if (cfg.caSkip) _atla("ca", s => !s.ca);
   if (cfg.minRR) _atla("RR<" + cfg.minRR, s => (s.rr || 0) >= cfg.minRR);
   if (cfg.dipPanik) _atla("dip panik dışı", s => !s.dip || !!mkt.xuPanik);
-  if (cfg.hmm === "dip") _atla("dip HMM sakin", s => !s.dip || mkt.xuHmm > 0.5);
-  if (cfg.e200) _atla("200 EMA altı", s => s.u200 !== false || (cfg.e200 === "a" && s.dip));   /* deney E200A (dip hariç) / E200B (dip dahil), #244 */
-  if (cfg.momK) _atla("momentum kapanışı", s => !s.momG);   /* deney MOMK: hacimli +%2…7,5 günün kapanışında giriş yok, #244 */   /* 📐 deney HMD: dip kurulumu yalnız XU100 HMM çalkantıdayken */   /* 🌊 deney DPN: dip kurulumu yalnız XU100 panikteyken (bot/swing.mjs xuPanik) */
+  if (cfg.hmm === "dip") _atla("dip HMM sakin", s => !s.dip || mkt.xuHmm > 0.5);   /* deney HMD · budandı #256 (✗): TICK, ESB, E200, MOMK, Z52 */
+   /* 📐 deney HMD: dip kurulumu yalnız XU100 HMM çalkantıdayken */   /* 🌊 deney DPN: dip kurulumu yalnız XU100 panikteyken (bot/swing.mjs xuPanik) */
   if (cfg.orbReq && !nearClose) candidates = candidates.filter(s => s.orb === 1);   /* deney ORB: gün içi giriş yalnız açılış aralığı kırılımında */
   if (cfg.ttmReq && !nearClose) candidates = candidates.filter(s => s.ttm === "on" || s.ttm === "fired");   /* deney TTM: gün içi giriş yalnız sıkışma/çıkışta */
   /* 🎯 LİMİT GİRİŞ (deney LG*, 2026-12-11 kullanıcı "limit alım kuralı ne olacak, ilk AL sinyali mi" · ABD limitOf): günün İLK AL fiyatı saklanır; kapanışta fiyat ilk AL fiyatının (− atr × ATR) üstündeyse piyasadan alınmaz, o fiyata limit konur (g takvim günü, SAT gelirse iptal); gün içinde AL listesinden düşen hisse de limitle beklenir · VARSAYILAN KAPALI, yalnız onayla canlı */
   if (cfg.limitIlk) { if (st.ilkAL?.d !== today) st.ilkAL = { d: today, m: {} };
     const _PK = ["sym", "signal", "confidence", "atr", "avgVol", "rets20", "er", "preMom", "breakout", "dip", "rs", "htf", "tobo", "stopLoss", "target1", "rr", "secStrong", "ret60", "analyst"];
     for (const c of candidates) if (!st.ilkAL.m[c.sym]) st.ilkAL.m[c.sym] = { p: c.price, sig: Object.fromEntries(_PK.filter(k => c[k] != null).map(k => [k, c[k]])) };
-    if (nearClose) { const L = cfg.limitIlk, lim0 = sym => { const r = st.ilkAL.m[sym]; if (!r) return null; const a = r.sig.atr > 0 ? r.sig.atr : r.p * 0.03; return cfg.tick ? tickAsagi(+(r.p - (L.atr || 0) * a).toFixed(2)) : +(r.p - (L.atr || 0) * a).toFixed(2); }, keep = [];
+    if (nearClose) { const L = cfg.limitIlk, lim0 = sym => { const r = st.ilkAL.m[sym]; if (!r) return null; const a = r.sig.atr > 0 ? r.sig.atr : r.p * 0.03; return +(r.p - (L.atr || 0) * a).toFixed(2); }, keep = [];
       const koy = (sym, lim, why) => { if (!st.pend[sym] && Object.keys(st.pend).length < 6) { st.pend[sym] = { lim, d: today, g: L.gun || 4, hint: why, sig: st.ilkAL.m[sym].sig }; if (!_test) opened.push(`🎯 ${sym} · ilk AL ${st.ilkAL.m[sym].p}₺, şimdi üstünde → limit ${lim}₺`); } };
       for (const c of candidates) { const lim = lim0(c.sym); if (lim == null || c.price <= lim) keep.push(c); else koy(c.sym, lim, "ilk AL"); }
       for (const sym of Object.keys(st.ilkAL.m)) if (!st.pos[sym] && !st.pend[sym] && !satSet.has(sym) && !signals.some(x => x.sym === sym && x.signal === "AL")) { const lim = lim0(sym), cur = scanMap[sym]?.price;
@@ -1150,7 +1150,7 @@ Açmak için: /kural ${k} ac`); }
     await qMsg(st, "🚦 Canlı kural", `🚦 CANLI KURAL AÇILDI: ${b.sen}${b.bayrak === "minRR" ? ` · Eagle Trader yalnız R:R ≥ ${b.deger} sinyale girer` : b.bayrak === "entryClose" ? " · Eagle Trader yeni pozisyonu yalnız 17:30 sonrası (kapanışa yakın) açar" : ""}\nBeklenti (12 ay simülatör): getiri ${b.beklenti?.getiri || "?"} · en büyük düşüş ${b.beklenti?.dd || "?"}\nGeri alma: ${b.geriAl?.n || 20} işlemde ort. R < ${b.geriAl?.avgR ?? "?"} → kapatılır`); }   /* Stockton 3:1 deneyi */
   if (cfg.slCool) { const lim = Date.parse(today) - cfg.slCool * 864e5; candidates = candidates.filter(s => !(st.trades || []).some(t => t.sym === s.sym && t.reason === "SL" && Date.parse(t.close) >= lim)); }   /* Tendler intikam kilidi: stoptan sonra N gün aynı hisse yok */   /* ABD #2: bölünme/bedelsiz boşluğu olan hisse aday değil */
   candidates = candidates
-    .map(s => ({ ...s, _score: (cfg.z52Pri && s.z52 ? 100 : 0) + (cfg.rsiPri && !s.dip && s.rsi >= cfg.rsiPri ? 100 : 0) + (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (cfg.scoreEr ? (s.er || 0) * 40 : (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3)) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
+    .map(s => ({ ...s, _score: (cfg.sekPri && s.secStrong ? cfg.sekPri : 0) + (cfg.metaW ? metaP(cfg.metaW, s) * 100 : 0) + (cfg.rsiPri && !s.dip && s.rsi >= cfg.rsiPri ? 100 : 0) + (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (cfg.scoreEr ? (s.er || 0) * 40 : (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3)) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
     .sort((a, b) => b._score - a._score);
   st.aday = st.aday || {}; st.aday[today] = candidates.slice(0, 5).map(c => [c.sym, Math.round(c._score)]);   // uzlastir: günün ilk 5 adayı (son tarama), 90 gün
   for (const d of Object.keys(st.aday).sort().slice(0, -90)) delete st.aday[d];
@@ -1172,15 +1172,13 @@ Açmak için: /kural ${k} ac`); }
     const cardSL = cfg.stopCard && sig.stopLoss > 0 && sig.stopLoss < j;   // kart stopu/hedefi (motor profili) — ölçüm deneyi
     let slDist = cardSL ? +(j - sig.stopLoss).toFixed(2) : (sig.atr && sig.atr > 0) ? +(2 * sig.atr).toFixed(2) : +(j * 0.03).toFixed(2);
     let sl = +(j - slDist).toFixed(2), tp = cardSL && sig.target1 > j ? +(+sig.target1).toFixed(2) : +(j + 2 * slDist).toFixed(2);
-    if (cfg.tick) { sl = tickAsagi(sl); tp = tickYakin(tp); slDist = +(j - sl).toFixed(2); }   /* deney TICK (#247): BIST fiyat adımı · stop aşağı (verilebilir emir), hedef en yakın adım */
     // RİSK PARİTESİ: her işlem equity'nin sabit %'sini riske atar → lot = risk / stop-mesafesi
     const setup = setupOf(sig);
-    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats);   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
+    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]);   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
     let Q = slDist > 0 ? Math.floor(equity * RISK_PCT * rm / slDist) : 0;
     if (Q * j > equity * MAXCOST) Q = Math.floor(equity * MAXCOST / j);   // tek-pozisyon tavanı
     if (Q * j > st.cash) Q = Math.floor(st.cash / j);                     // nakit sınırı
     if (sig.avgVol && Q > sig.avgVol * 0.05) Q = Math.floor(sig.avgVol * 0.05);  // LİKİDİTE: günlük hacmin en fazla %5'i
-    if (cfg.esButce && Q > 0 && equity > 0) { const f = esPay(Object.values(st.pos).filter(pp => !pp.fut && pp.rets20).map(pp => ({ w: pp.lot * pp.entry / equity, r: pp.rets20 })), { w: Q * j / equity, r: sig.rets20 || [] }, cfg.esButce); Q = Math.floor(Q * f); }   /* 📐 deney ESB (#248): portföyün en kötü %10 gün ortalama kaybı bütçeyi (sermayenin %'si) aşmasın */
     /* 💰 FAİZ KAPISI (cfg.faizKapi, 2026-12-11 Gemini denetimi + kullanıcı "yapılabilirleri yap"; ABD "edge gate"): beklenen kazanç (kurulumun Bayes isabeti × R:R − kayıp) tutma süresinin nakit faizini geçmiyorsa girilmez · yalnız deney */
     if (cfg.faizKapi && Q > 0) { const s_ = setupStats(cfg.mergeStats ? mergeTrades(st.trades, st.pos) : st.trades)[setup], wr = s_ ? (s_.w + 4) / (s_.n + 8) : 0.5, rr = (tp - j) / slDist;
       if ((wr * rr - (1 - wr)) * Q * slDist <= Q * j * CASH_RATE / 365 * (cfg.faizKapi.gun || 7)) { if (!_test) st.atla = [...(st.atla || []), { sym: sig.sym, d: today, why: "faiz", e: j, s: sl, t: tp }].slice(-400); continue; } }
@@ -1308,7 +1306,7 @@ export function istekOzet(txt) { try { const L = (txt ?? _rfs(new URL("../.claud
 import { onayMesaji } from "../tools/istek-lib.mjs";
 import { nakitKarsi, nakitLine } from "./nakit.mjs";
 import { z52Olcu, z52Tick } from "./zirve52.mjs";
-import { hmmSon, esPay } from "./qt.mjs";   /* 📐 XU100 HMM çalkantı olasılığı (deney HMK/HMD, #242) */
+import { hmmSon } from "./qt.mjs";   /* 📐 XU100 HMM çalkantı olasılığı (deney HMK/HMD, #242) */
 import { xuPanik, swingAlan, swingCikis } from "./swing.mjs";   /* 🌊 kademeli çıkış + XU100 panik (yalnız cfg bayrağıyla) */
 export function istekTgOnay(st, raw, unix) { const ids = [...new Set([...String(raw || "").matchAll(/#(\d{1,4})\b/g)].map(m => +m[1]))].filter(n => onayMesaji(raw, n)); if (!ids.length || !st) return [];
   const t = new Date((unix || Date.now() / 1e3) * 1e3).toISOString(); st.istekOnay = [...(st.istekOnay || []), ...ids.map(id => ({ id, t, m: String(raw).slice(0, 120) }))].slice(-200); return ids; }

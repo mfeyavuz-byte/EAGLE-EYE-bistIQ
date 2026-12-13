@@ -65,7 +65,7 @@ Yöntem: dosya ve satır kanıtı (`grep -n`), motora bağlılık (run.mjs `runP
 | qtmath kurulumu / imza uyumu | JS taşıması | `bot/qt.mjs`; altın değer `bot/qt-altin.json` (`tools/qt-altin.py`), `bot/qt.test.mjs` 11/11 |
 | DSR, PSR, beklenen maks. Sharpe, Lo t | TAM, bağlı | qt.mjs:45-56; deney kapısı `tools/deney.mjs` farkDSR + `bot/kapi.mjs` DSR_ESIK |
 | Yanlış keşif (çoklu deneme) | TAM | `bh` kapi.mjs:11 (Benjamini-Hochberg q=0,10) |
-| Walk-forward | TAM (pratik karşılık) | Test %40 + iki yol + kapalı dönem (deney.mjs) + YILLIK KAPI `yillikKarar` kapi.mjs:44 (≥ 6/10 yıl, toplam, düşüş ≤ taban + 3), `tools/yillik-kapi.mjs`, canliya-al kuralı; 11 yıllık kayıt deftere yazıldı |
+| Walk-forward | KISMİ (2026-12-13 düzeltme: yıllık kapı walk-forward DEĞİL; sabit kural her yıl ayrı sınanır) | Test %40 + iki yol + kapalı dönem (deney.mjs) + YILLIK KAPI `yillikKarar` kapi.mjs:44 (≥ 6/10 yıl, toplam, düşüş ≤ taban + 3), `tools/yillik-kapi.mjs`, canliya-al kuralı; 11 yıllık kayıt deftere yazıldı |
 | HMM rejim | TAM, deney | `hmmFit/hmmFilter/hmmSon` qt.mjs:79-121; marketContext `xuHmm`; HMK ✗, HMD ≈ |
 | Kesirli Kelly + tavan | TAM, deney ✗ | `kellyCarpan` atif.mjs; tavan + MAXCOST %30 (run.mjs:1092). KEL/KEL2 ✗ → canlıda kapalı |
 | VaR / ES | TAM (deney) | Tarihsel ES `esHist` (site) + portföy ES bütçesi `portES/esPay` qt.mjs:127-131 → run.mjs:1183 `cfg.esButce`. ESB (%1,5) ✗; ESB2 (%2,5) koşuyor. Parametrik VaR bilinçli yok |
@@ -90,10 +90,10 @@ Yöntem: dosya ve satır kanıtı (`grep -n`), motora bağlılık (run.mjs `runP
 | 5 | Portföy ES bütçesi | ESB ✗, ESB2 koşuyor |
 | 6 | Alçalan trend çizgisi | Ölçüldü, kenar maliyet altı → eklenmez |
 
-Ek (bugün): **bayrak kanıtı** 12 ay (GENIS-OLCUM.md): R:R ≥ 3 yarıyor (+15,6), SKER ve kapanışta giriş etkisiz, soğuma kaldırma −6,4, geç giriş −6,5. 9 yıllık karşılaştırma koşuyor (~17:30–18:30).
+Ek (bugün): **bayrak kanıtı** 12 ay (GENIS-OLCUM.md): R:R ≥ 3 yarıyor (+15,6), SKER ve kapanışta giriş etkisiz, soğuma kaldırma −6,4, geç giriş −6,5. 9 yıllık karşılaştırma 2026-12-12 akşam bitti (bkz. GENIS-OLCUM.md "9 yıl ikinci tur" ve "Karşılaştırılabilirlik notu"): iki ölçüm farklı mod ve pencerede, karşılaştırılamaz; canlı ayar değişmedi.
 
 ## 5. Sıradaki (onayını bekler)
-1. 9 yıllık sonuçlar → geç giriş bayrağını kapatma kararı (12 ayda zarar).
+1. ~~9 yıllık sonuçlar → geç giriş kararı~~ (2026-12-13): 9 yıl günlükte geç giriş lehine, 12 ay saatlikte aleyhine; ölçümler karşılaştırılamaz → aynı bitiş tarihi + aynı modla yeniden ölçüm önerisi.
 2. Bekleyen #233–#248 commit + push (kod ölçülenle birebir aynı olsun).
 3. KAP: toplu bildirim çekimi isteyip istemediğin.
 

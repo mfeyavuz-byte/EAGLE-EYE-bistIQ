@@ -6,7 +6,7 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fetchRange } from "../bot/data.mjs";
 const HIZLI = process.argv.includes("--hizli");   /* ⚡ 2026-12-13: ağır tam koşu yalnız CI'da (GitHub Actions, CI=true) ya da bilerek --tam; yerelde --hizli = 25 hisse, ayrı dosya */
 if (!HIZLI && !process.argv.includes("--tam") && !process.env.CI) { console.error("⛔ Ağır koşu: yalnız CI'da (GitHub Actions). Yerelde küçük örneklem: --hizli (25 hisse, ayrı dosya) · bilerek tam koşu: --tam"); process.exit(1); }
-const OUT = process.env.HOME + (HIZLI ? "/.cache/eagle-2017-hizli.json" : "/.cache/eagle-2017.json"), J = f => JSON.parse(readFileSync(new URL("../bot/" + f, import.meta.url), "utf8")), EXCL = J("excluded.json");
+const OUT = (process.argv.find(a => a.startsWith("--cache=")) || "").slice(8) || process.env.HOME + (HIZLI ? "/.cache/eagle-2017-hizli.json" : "/.cache/eagle-2017.json"),   /* --cache= (#258: GitHub Actions deney iş akışı) */ J = f => JSON.parse(readFileSync(new URL("../bot/" + f, import.meta.url), "utf8")), EXCL = J("excluded.json");
 const EX = new Set([...EXCL.list.filter(x => !EXCL.istisna.includes(x)), ...(EXCL.kalici || [])]), SYMS0 = J("allsymbols.json").filter(s => !EX.has(s) && !/^(XU|ALTIN$|OPT)/.test(s)), SYMS = HIZLI ? J("symbols.json").filter(s => SYMS0.includes(s)).slice(0, 25) : SYMS0;
 const ayikla = r => (r || []).filter(b => b && b.close > 0 && b.high > 0 && b.low > 0).map(b => ({ ts: b.ts, date: "", open: b.open > 0 ? b.open : b.close, high: b.high, low: b.low, close: b.close, volume: b.volume || 0 }));
 const D = {}, W = {}; let bos = 0, t0 = Date.now();

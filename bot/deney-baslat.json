@@ -1,0 +1,7 @@
+{
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). tg=true → bot/deney-ci'deki son sonuçların özeti bir kez Telegram'a.",
+  "tg": true,
+  "isler": [
+    { "tur": "islem", "sen": "B", "bas": "2026-01-02" }
+  ]
+}
