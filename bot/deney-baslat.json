@@ -1,9 +1,9 @@
 {
-  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), genis (TEMEL,OLAY,TREND,HMM), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür.",
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür.",
   "tg": true,
   "isler": [
     { "tur": "yillik", "sen": "SEK0" },
-    { "tur": "genis", "sen": "TEMEL,OLAY,TREND,HMM" },
+    { "tur": "olc", "sen": "GENIS,HMM,TREND,OLAY" },
     { "tur": "olay", "sen": "KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN" }
   ]
 }
