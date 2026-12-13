@@ -1,5 +1,6 @@
 // 🕐 GRAFİK ARALIK TESTİ (2026-12-10, kullanıcı "1 haftalık grafikler … 1 saatlik mumlarla detaylandır") — ağsız. Çalıştır: node bot/grafik-aralik.test.mjs
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 const { saatlik } = await import("./run.mjs");
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 const T = (g, s) => Date.parse(`2026-12-03T${s}:00+03:00`) + g * 864e5, bar = (g, s, o, h, l, c) => ({ ts: T(g, s), open: o, high: h, low: l, close: c });
@@ -10,7 +11,7 @@ ok(H.length === 4 && H.map(f).join(",") === "10:00,11:00,17:00,10:00", "saat ba�
 ok(H[0].open === 100 && H[0].high === 103 && H[0].low === 98 && H[0].close === 99, "10:00 mumu: açılış ilk 15 dk, kapanış son 15 dk, en yüksek/en düşük doğru");
 ok(H[2].close === 103 && H[2].high === 104, "17:00 mumu kapanış seansını (18:00–18:10) içerir");
 ok(saatlik([{ ts: T(0, "10:00"), close: 50 }])[0].open === 50 && saatlik(null).length === 0, "yalnız kapanışlı mum ve boş girdi hata vermez");
-const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+const B = botKaynak();
 ok(/const hh = mrg\(mk\(o, "h"\), saatlik\(\[\.\.\.\(A15\[s\] \|\| \[\]\), \.\.\.q\.filter\(r => r\.open > 0\)\]\), t => t\)\.filter\(r => r\.ts >= Date\.now\(\) - 92 \* 864e5\);/.test(B), "bot: saatlik seri eski kayıt + 15 dk mumlardan, son 92 gün");
 ok(/list\.some\(s => old\[s\] && !old\[s\]\.hb\)\) for \(const w of ptr\.m15w\.slice\(-14\)\)/.test(B) && /h: hh\.length \? pkO\(hh\) : undefined, hb: o\?\.hb \|\| hbOk \? 1 : undefined/.test(B), "bot: 15 dk arşivi yalnız hb olmayan dosya varken bir kez okunur");
 ok((B.match(/fetchIntra\(s\)/g) || []).length === 2 && !/fetchRange\(s, "(60m|1h)"/.test(B), "bot: Yahoo'ya ek istek yok (saatlik veri zaten çekilen 15 dk mumlardan)");

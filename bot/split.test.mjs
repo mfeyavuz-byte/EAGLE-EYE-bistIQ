@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 // ✂️ Bölünme düzeltmesi (bot/data.mjs applySplits) · 2026-12-08 CCOLA: Yahoo 11:1 kaydı var, fiyat düzeltilmemiş, kayıt tarihi kırılımdan geç
 import { applySplits } from "./data.mjs";
 let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
@@ -27,6 +28,6 @@ ok(applySplits(W2, [ev("2024-08-13", 1100, 100)], Dg2).length === 1 && Math.abs(
 { const BX = JSON.parse((await import("node:fs")).readFileSync(new URL("./bolunme.json", import.meta.url), "utf8")).ONCSM || [];
   const R = [B("2026-12-04", 91, 92, 88, 91.15), B("2026-12-08", 92.3, 98.45, 90.25, 96.15), B("2026-12-09", 7.28, 7.56, 7.19, 7.39), B("2026-12-10", 7.42, 8.09, 7.24, 7.40)];
   ok(BX.length === 1 && applySplits(R, BX).length === 1 && Math.abs(R[1].close - 96.15 / 13) < 0.01 && R[2].close === 7.39, "ONCSM bedelsiz düzeltmesi: 1→13, öncesi ÷13, sonrası dokunulmaz"); }
-const RN = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+const RN = botKaynak();
 ok(/_atla\("bozuk seviye", s => !\(s\.price > 0 && \(s\.atr > s\.price \* 0\.3 \|\| \(s\.sl != null && s\.sl <= 0\)/.test(RN) && /s\.target1 > s\.price \* 2\)\)\)/.test(RN), "bozuk seviye kilidi: ATR > %30 fiyat, stop ≤ 0 ya da hedef > 2× giriş → Eagle Trader girmez");
 console.log(f ? `\n✗ ${f} hata` : "\n✓ bölünme testleri geçti"); process.exit(f ? 1 : 0);

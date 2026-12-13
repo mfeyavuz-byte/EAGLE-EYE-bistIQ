@@ -3,6 +3,7 @@
 // parçalanırken satır kayboluyor mu, (3) Telegram 429/5xx/ağ hatasında parça kayboluyor mu.
 process.env.TG_TOKEN = "t"; process.env.TG_CHAT = "c"; process.env.TG_GAP_MS = "0"; process.env.TG_HEPSI = "1";   /* teslim testleri susturmasız; sessiz yedek aşağıda ayrıca */
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 const { buildScanMsg, sendTG } = await import("./run.mjs");
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
@@ -95,8 +96,8 @@ console.log("🔕 Telegram sessiz yedek (yalnız acil + akşam özeti + komut ya
   ok(tgGider("🌇 GÜN SONU", { aksam: true }) && !tgGider("🌇 GÜN SONU"), "akşam özeti yalnız işaretle geçer");
   const r = await sendTG("📊 HİSSE TARA · 10:30"); ok(r === true && sent.length === 0, "susturulan mesaj Telegram'a gitmez ama 'gönderildi' sayılır (günlük işaretler bozulmaz)");
   await sendTG("⚡ ANLIK UYARI · test"); ok(sent.length === 1, "acil mesaj gider");
-  const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
-  ok(/_tgKomut = true; try \{/.test(R) && /\} finally \{ _tgKomut = false; \}/.test(R) && /await sendTG\(_ds \+ \(karne \? "\\n\\n" \+ karne : ""\), \{ aksam: true \}\)/.test(R), "komut yanıtları ve gün sonu özeti işaretli");
+  const R = botKaynak();
+  ok(/setTgKomut\(true\); try \{/.test(R) && /\} finally \{ setTgKomut\(false\); \}/.test(R) && /await sendTG\(_ds \+ \(karne \? "\\n\\n" \+ karne : ""\), \{ aksam: true \}\)/.test(R), "komut yanıtları ve gün sonu özeti işaretli");
   process.env.TG_HEPSI = "1";
 }
 console.log(fail ? `\n❌ ${fail} BAŞARISIZ` : "\n✅ TÜM TELEGRAM TESTLERİ GEÇTİ · sessiz yedek testleri geçti");

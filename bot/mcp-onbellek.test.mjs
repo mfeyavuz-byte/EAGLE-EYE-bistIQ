@@ -1,7 +1,8 @@
 // 🧷 BORSA MCP ÖNBELLEĞİ (2026-12-11, kullanıcı "borsa mcp güncelliği ve veri çekilmesini kontrol et") — ağsız.
 // Sunucu yarı yolda düşünce (HTTP 503) yarım dosya dünkü iyi veriyi siliyordu → düşen kalemde son iyi veri 7 güne kadar korunur.
 import { readFileSync } from "node:fs";
-const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
+const B = botKaynak();
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 ok(/const old = await gistGet\("eagle_mcp\.json", null\)/.test(B) && /old !== READ_FAILED && old\.c/.test(B), "eski dosya okunur; okunamazsa (READ_FAILED) yalnız taze veri yazılır");
 ok(/if \(!\(k in c\) && _now - t < 7 \* 864e5\) \{ c\[k\] = v; kt\[k\] = t; kept\+\+; \}/.test(B), "düşen kalemde son iyi veri 7 güne kadar korunur, taze veri her zaman önde");

@@ -1,5 +1,6 @@
 // bot/qt.mjs ↔ qtmath altın değerleri (bot/qt-altin.json, üretici: python3 -E tools/qt-altin.py <qtmath klasörü>)
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import * as Q from "./qt.mjs";
 const A = JSON.parse(readFileSync(new URL("./qt-altin.json", import.meta.url), "utf8"));
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
@@ -25,7 +26,7 @@ ok([Q.sharpe([1, 1, 1]), Q.sharpe([NaN, 1]), Q.psr(0.1, 0, 1), Q.kelly(1.2), Q.k
   const iyi = [...M("trend", 2, 8), ...M("trend", -1, 7)], kotu = [...M("dip", 0.5, 4), ...M("dip", -1, 11)];
   const k1 = kellyCarpan("trend", iyi), k2 = kellyCarpan("trend", iyi, { tavan: 2 }), k0 = kellyCarpan("dip", kotu), az = kellyCarpan("trend", iyi.slice(0, 9));
   ok(k1 === 1 && k2 > 1 && k2 <= 2 && k0 === 0 && az === 1, `Kelly boyutu: güçlü kurulum KEL ${k1} / KEL2 ${k2?.toFixed(2)} (tavan 2), eksi kenar ${k0} (giriş yok), kanıt < 10 → ${az}`); }
-{ const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), S = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), H = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+{ const R = botKaynak(), S = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), H = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
   ok(/cfg\.kelly \? kellyCarpan\(/.test(R) && /cfg\.hmm === "dip"/.test(R) && /cfg\.hmm === "savunma" && mkt\.xuHmm > 0\.5/.test(R) && /xuHmm: hmmSon\(idxRows/.test(R) && /\["KEL", /.test(S) && /\["HMD", /.test(S) && /risk: riskKarti\(/.test(S) && /BT\.risk\?/.test(H),
     "HMM süzgeci + Kelly deneyleri yalnız cfg bayrağıyla (canlıda kapalı), site Backtest risk satırı bağlı"); }
 { const dus = Array.from({ length: 20 }, (_, i) => i % 5 ? 0.01 : -0.05), ayni = { w: 0.2, r: dus }, ters = { w: 0.2, r: dus.map(x => -x) };

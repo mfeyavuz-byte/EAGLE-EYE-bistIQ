@@ -1,5 +1,6 @@
 // 🔒 YAYIN ŞİFRESİ TESTİ (2026-12-10) — ağsız. Çalıştır: node bot/seal.test.mjs
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 const { seal, unseal, sealOn, sealFiles, isSealed, SEAL } = await import("./seal.mjs");
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
 const P = "deneme-anahtari-123", st = { cash: 100000, pos: { THYAO: { lot: 10 } }, trades: [{ sym: "ASELS", pnl: 50 }] };
@@ -14,7 +15,7 @@ ok(sealFiles(F, undefined) === F, "anahtar yoksa dosyalar düz gider (bugünkü 
 const G = sealFiles(F, P);
 ok(isSealed(JSON.parse(G["feybot_paper.json"].content)) && isSealed(JSON.parse(G["eagle_signals.json"].content)) && G["eagle_ptr.json"].content === "{\"a\":1}", "yalnız kağıt hesap + site/sinyal dosyası şifrelenir, öteki dosyalar düz");
 const T = JSON.parse(G["eagle_status.json"].content); ok(T.ts === 5 && T.ver === "abc" && T.scanT === 4 && !("al" in T), "düz durum dosyası: yalnız zaman/sürüm/sağlık (sinyal yok)");
-const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+const R = botKaynak();
 ok(/if \(isSealed\(o\)\) \{ const u = unseal\(o\); if \(u == null\) \{[^}]*return READ_FAILED; \}/.test(R) && /body: JSON\.stringify\(\{ files: sealFiles\(files\) \}\)/.test(R), "bot: okumada çözülemeyen şifre READ_FAILED, yazmada şifre");
 const A = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8"), B = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
 ok(A.includes(`"${SEAL.SALT}"`) && A.includes(String(SEAL.ITER)) && B.includes(`"${SEAL.SALT}"`) && B.includes(String(SEAL.ITER)), "uygulama + site aynı tuz ve tur sayısıyla çözer");

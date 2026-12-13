@@ -1,5 +1,6 @@
 // node bot/egitim.test.mjs — C9–C11 giriş anı etiketleri, kesit faktörleri, eğitim/doğrulama/son test karnesi
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import { girisEtiket, kesitFaktor, egitimKarne, egitimMetni, EGITIM, dagitimIBD, takipGunu, hmmEtiket, usd20, ppkHafta, piyasaRozet, piyasaRozetSatir } from "./egitim.mjs";
 let bad = 0; const ok = (c, m) => { console.log(`  ${c ? "✓" : "✗"} ${m}`); if (!c) bad++; };
 const gun = i => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), bar = (i, c, v = 1000) => ({ ts: Date.UTC(2020, 0, 1 + i), open: c, high: c * 1.01, low: c * 0.99, close: c, volume: v });
@@ -38,6 +39,6 @@ const gun = i => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), 
 { const U = Array.from({ length: 30 }, (_, i) => bar(i, 30 * (1 + 0.002 * i)));
   ok(Math.abs(usd20(U, 29) - (1.058 / 1.018 - 1)) < 1e-9 && usd20(U, 10) === null, "USDTRY 20 gün değişimi");
   ok(ppkHafta("2026-12-09", ["2026-12-10"]) === true && ppkHafta("2026-12-16", ["2026-12-10"]) === false && ppkHafta("2019-05-01", ["2026-12-10"]) === null, "PPK haftası: aynı hafta ✓, takvimi olmayan yıl null (uydurma tarih yok)"); }
-{ const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), H = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
+{ const R = botKaynak(), H = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
   ok(/piyasaRozet\(await fetchDaily\("XU100"\), istDay\)/.test(R) && /var IB=d\.ibd/.test(H) && /hmmEtiket\(IDX0, T\[Math\.floor\(T\.length \* 0\.6\)\]/.test(P), "canlı özet + site rozeti; simülatörde HMM kesimi eğitim parçasının sonu"); }
 console.log(bad ? `✗ ${bad} hata` : "✓ eğitim kuralı çerçevesi testleri geçti"); process.exit(bad ? 1 : 0);

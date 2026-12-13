@@ -1,5 +1,6 @@
 // 🎯 Limit giriş deneyi (#200) · ⏸ kural kararlılığı (#201) · ⚡ vur-kaç ölçümü (#199)
 import { readFileSync, existsSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import { runPaper } from "./run.mjs";
 import { durum } from "../tools/kararlilik.mjs";
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
@@ -45,7 +46,7 @@ const cfg = { limitIlk: { atr: 0, gun: 4 }, entryClose: true, minRR: 0, caSkip: 
   let s3 = S0(); s3 = await runPaper([], 10000, false, { state: s3, forceTrading: true, today: "2026-01-07", cfg: { entryClose: true, minRR: 0, caSkip: false }, isClose: false }, { gap });
   ok(!Object.keys(s3.pos).length, "boşluk dolumu: bayrak kapalıyken (canlı) alım yok");
 }
-const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), BAY = readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8"), SIM = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
+const B = botKaynak(), BAY = readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8"), SIM = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
 ok(!/limitIlk/.test(BAY) && /\["LG", "Limit giriş: ilk AL fiyatı/.test(SIM) && /\.\.\.Object\.keys\(st\.ilkAL\?\.m \|\| \{\}\)/.test(SIM), "limit giriş canlıda kapalı (yalnız deney LG/LGA/LG1/LG7)");
 // ⏸ kararlılık
 ok(!durum([{ sonuc: "✓ x", yon: 1 }]).ok && /ilk ölçüm/.test(durum([{ sonuc: "✓", yon: 1 }]).txt), "kararlılık: tek ölçümle canlıya önerilmez");
@@ -54,7 +55,7 @@ ok(durum([{ sonuc: "≈", yon: 1 }, { sonuc: "✓", yon: 1 }]).ok, "kararlılık
 ok(/Kararlılık şartı/.test(readFileSync(new URL("../.claude/skills/canliya-al/SKILL.md", import.meta.url), "utf8")), "kararlılık: canlıya alma becerisi şart koşuyor");
 // ⚡ vur-kaç
 const V = readFileSync(new URL("../tools/vurkac.mjs", import.meta.url), "utf8");
-{ const P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), Rn = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+{ const P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), Rn = botKaynak();
   ok(["SOG0", "RR2", "RR0", "BMN", "AC"].every(k => P.includes(`["${k}",`)) && /const disabled = cfg\.coolOff \? new Set\(\) : disabledSetups/.test(Rn), "kilit açma senaryoları (SOG0 soğuma kapalı, RR2, RR0, BMN, AC) simülatörde");
   ok(/const SOFF_M = \{ GG0: \{ rsi: 1 \}, GG70: \{ rsiEsik: 70 \} \}/.test(P) && /\(last\.rsi \|\| 0\) >= \(off\.rsiEsik \|\| 63\)/.test(Rn), "geç giriş senaryoları (GG0, GG70) yalnız kendi koşusunda; canlıda eşik 63"); }
 { const { spawnSync } = await import("node:child_process"), sim = new URL("./portfolio-sim.mjs", import.meta.url).pathname, r = spawnSync(process.execPath, [sim, "12ay", "--sen=GG0,GG70", "--cache=/nonexistent"], { encoding: "utf8", timeout: 30000 });

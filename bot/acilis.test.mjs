@@ -1,5 +1,6 @@
 // 🌅 AÇILIŞ ÖNCESİ RAPOR testi (2026-12-08): açılış yönü tahmini ölçümle aynı kuralı mı kullanıyor, iş akışı 09:45'te tek sefer mi çağırıyor.
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import { acilisTahmin } from "./run.mjs";
 import { olc } from "./acilis-olc.mjs";
 let fail = 0;
@@ -24,7 +25,7 @@ const Z = olc([...Array(90)].map((_, i) => ({ d: "x" + i, p: i % 2 ? 0.01 : -0.0
 ok(!Z.gecti, "olc: hep yukarı açılan piyasada tahminci geçmez (taban tuzağı)");
 const Y = readFileSync(new URL("../.github/workflows/trade.yml", import.meta.url), "utf8");
 ok(/-ge 0945 \]; then PO=1; EAGLE_MODE=preopen/.test(Y), "trade.yml: açılış beklerken 09:45'te bir kez preopen");
-const S = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+const S = botKaynak();
 ok(/st\.preDay === d\)/.test(S) && /=== "preopen"\) return runPreopenMode/.test(S), "bot: günde 1 kez (st.preDay) + mod bağlı");
 ok(/st === READ_FAILED[^\n]*Açılış öncesi: gist okunamadı/.test(S), "gist okunamazsa gönderilmez (READ_FAILED korunur)");
 ok(/aday\.map\(x => scanOne/.test(S) && !/rk\(x\) < 150\)\.map\(x => scanOne/.test(S) && !/S\.slice\(0, 15\)\.map\(sigLine/.test(S), "Yeni AL: hacim/puan süzgeci yok, AL olan hepsi yazılır (kullanıcı 2026-12-08)");

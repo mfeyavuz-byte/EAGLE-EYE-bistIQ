@@ -3,7 +3,8 @@
 // · "zarf:" (başka mesajları taşıyan kap) · "kayıt:" (Telegram'a gitmeyen günlük satırı) · "eksik:" (otomatik gidiyor ama sitede YOK → raporda uyarı).
 // Yeni başlık eklenip buraya yazılmazsa test KIRMIZI: site ile Telegram'ın ayrışması sessiz kalmaz.
 import { readFileSync } from "node:fs";
-const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), B = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
+const R = botKaynak(), B = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
 const S = id => `sec("${id}"`;
 export const ESLIK = {
   "📈 VİOP ENDEKS ÖNERİSİ": S("viop"), "📈 VİOP": S("viop"), "⚡ ÇOK KISA VADE (5": S("viop"),

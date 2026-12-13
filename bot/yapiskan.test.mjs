@@ -1,9 +1,11 @@
 // ⏫ Yapışkan AL (#198) · endeks gerisi (#202) · dağıtım günü (#203) · teslim karnesi (#204)
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import { endeksGeri } from "./run.mjs";
-const B = readFileSync(new URL("./run.mjs", import.meta.url), "utf8"), SITE = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
+const B = botKaynak(), SITE = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
-{ const i = B.indexOf("const _PX = {}, _BOS = {}, _Z52 = {};"), j = B.indexOf("const siteRow = s =>"); const code = B.slice(i, j);
+{ const tanim = t => { const r = B.slice(B.indexOf(t)), k = r.slice(1).search(/\n(?:export |const |let |function |async function |\/\/|\/\*)/); return r.slice(0, k < 0 ? undefined : k + 1); };   // run.mjs bölündü: tanımlar ayrı modüllerde olabilir
+  const code = ["const _PX = {}, _BOS = {}, _Z52 = {};", "function gecAL(", "const gecLine = g =>"].map(tanim).join("\n");
   const { gecAL, gecLine, _PX } = new Function(code + "; return { gecAL, gecLine, _PX };")();
   _PX.THYAO = 329; _PX.ARMGD = 44.2; _PX.HUNER = 3.9;
   const st = { alIlk: { d: "2026-12-11", m: { THYAO: { h: "10:41", e: 319.75, t: 350, s: 300 }, ARMGD: { h: "10:05", e: 45, t: 52, s: 41 }, HUNER: { h: "10:20", e: 3.87, t: 4.49, s: 3.56 }, SASA: { h: "11:00", e: 3, t: 3.3, s: 2.8 } } } };

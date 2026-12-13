@@ -1,5 +1,6 @@
 // 🚦 Canlı kural kapısı testi (2026-12-13) · ağsız
 import { readFileSync } from "node:fs";
+import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): metin denetimi tüm modüllerde
 import { TERS, kanitOf, kapiDosya, kapiMetni, ONAYLI, canliFlags, bayrakDurumlar, kuralBildir, bayrakKomut, kuralListe } from "./kural.mjs";
 let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
 console.log("Canlı kural kapısı:");
@@ -26,7 +27,7 @@ ok(/process\.exit\(1\)/.test(T) && /eagle_kapi|KAPI\.FILE/.test(T) && !/bayrakla
   ok(/↩️ KP/.test(kuralListe({}, BB, kapi, now)) && /🔔 YENI/.test(kuralListe({}, BB, kapi, now)), "/kural listesi: canlı · onay bekliyor · kanıt düştü"); }
 { const S = B.find(b => b.sen === "SEK");
   ok(!S || (S.karar?.kapat && S.karar?.kanitli && /kanıt zayıf/.test(S.kanit || "") && TERS.SEK === "SEK0" && /kanıt zayıf/.test(kuralListe({}, { acik: [S] }, null))), "SEK: onaylı + ℹ kanıt zayıf, kapatma ölçütü bayrak kaydında önceden yazılı, kapıda SEK0 ile ölçülür"); }
-{ const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
+{ const R = botKaynak();
   ok(/let LIVE_FLAGS = canliFlags\(BAYR\)/.test(R) && /LIVE_FLAGS = canliFlags\(BAYR, _kapi, await gistGet\(PAPER_FILE, null\)\)/.test(R) && /kuralBildir\(st, BAYR, _kapi\)/.test(R) && /bayrakKomut\(st, BAYR, kod, ne\)/.test(R) && /filter\(b => b\.bayrak in LIVE_FLAGS\)/.test(R), "run.mjs: canlı cfg kapı + onaydan, açılış bildirimi yalnız canlı bayrağa, /kural bayrak dalı"); }
 { const BB = { acik: [{ sen: "RR3", bayrak: "minRR", deger: 3 }, { sen: "KP", bayrak: "entryClose" }, { sen: "SKER", bayrak: "scoreEr" }] }, now = new Date("2026-12-14T09:00:00Z");
   const K = kapiDosya(BB.acik, [{ ad: "sim: RR0", sonuc: "✗ x" }, { ad: "sim: KP0", sonuc: "≈ x" }, { ad: "sim: SKER0", sonuc: "⊘ x" }], { d: "2026-12-13" }), D = bayrakDurumlar(BB, K, null, now), z = s => D.find(x => x.sen === s);
