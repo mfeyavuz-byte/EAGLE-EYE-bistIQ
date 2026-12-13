@@ -8,3 +8,8 @@ test("MPT: model portföy üyesi aday puanı (yalnız deney, canlı bayrak kapal
   assert.match(P, /\["MPT", "Model portföy → Eagle Trader/); assert.match(P, /buildModels\(Object\.fromEntries\(Object\.entries\(sd\)\.map\(\(\[k, a\]\) => \[k, a\.slice\(0, -1\)\]\)\), ir\.slice\(0, -1\)\)/);   // önceki günün verisi (ileriye bakış yok)
   assert.ok(!(F.acik || []).some(x => x.bayrak === "mpPri"), "mpPri canlıda açılmadı");
 });
+test("MPB: model üyesi sinyalsiz aday (yalnız simülatör cfg.mpBuy; B etkilenmez)", () => {
+  const T = readFileSync(new URL("./trader.mjs", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
+  assert.match(T, /function setupOf\(s\) \{ return s\.mpB \? "model"/); assert.match(T, /if \(cfg\.mpBuy\) \{ const nM =/); assert.match(T, /s => s\.mpB \|\| \(s\.rr \|\| 0\) >= cfg\.minRR/);
+  assert.match(P, /if \(cfg\.mpBuy && last\) for \(const s of DD\[day\]\.mp/); assert.match(P, /\["MPB", "Model portföy işlem alır/);
+});

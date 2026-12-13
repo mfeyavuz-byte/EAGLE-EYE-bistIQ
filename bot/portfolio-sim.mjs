@@ -71,7 +71,7 @@ const bar = (s, day) => { const a = D[s] || [], j = upto(a, day); return j < 0 ?
 // --- 1) Her günün sinyalleri (bir kez; tüm senaryolar aynı sinyalleri kullanır) ---
 console.log(`Sinyaller yeniden üretiliyor: ${days.length} işlem günü (${days[0]} → ${days.at(-1)})…`);
 async function buildDays(opts) {
-const DAY = {}; let _mpWk = null, _mpSet = new Set();   /* 📊 #299 model portföy (aylık Stage-2) haftalık üyeliği: Pazartesi 08:00 gibi ÖNCEKİ günün verisiyle */
+const DAY = {}; let _mpWk = null, _mpSet = new Set(), _mpDay = [];   /* 📊 #299 model portföy (aylık Stage-2) haftalık üyeliği: Pazartesi 08:00 gibi ÖNCEKİ günün verisiyle */
 for (const day of days) {
   { const u = UNI.get(day) || SYM0; syms.length = 0; syms.push(...u); }   // o haftanın evreni (scanAll ve kısa vade aynı listeyi kullanır)
   const io = { gecTut: true, opts: { ...opts, off: { ...OFF, ...SOFF() } },
@@ -93,8 +93,8 @@ for (const day of days) {
   const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 300 < 0 ? 0 : j - 300, j + 1); }   // 300 gün: 52h zirve/trend (≥261), Elliott (≥130), kısa trend (≥70) — eskiden 41 gündü → bu kurulumlar simülasyonda HİÇ oluşmuyordu
   { const t_ = Date.parse(day + "T12:00:00Z"), wk = new Date(t_ - ((new Date(t_).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     if (wk !== _mpWk) { _mpWk = wk; try { const M = buildModels(Object.fromEntries(Object.entries(sd).map(([k, a]) => [k, a.slice(0, -1)])), ir.slice(0, -1)); _mpSet = new Set((M.monthly || []).map(x => x.sym)); } catch { _mpSet = new Set(); } }
-    for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) g.inMP = _mpSet.has(g.sym); }
-  DAY[day] = { intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL" && !s.gec).length, nSAT: sig.filter(s => s.signal === "SAT").length };
+    for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) g.inMP = _mpSet.has(g.sym);  _mpDay = [..._mpSet]; }
+  DAY[day] = { mp: _mpDay, intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL" && !s.gec).length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
 let on = -1; days.forEach((d, i) => { const b = DAY[d].mc.breadth; if (b >= 0.4 && days.slice(Math.max(0, i - 10), i).some(x => DAY[x].mc.breadth <= 0.1)) on = i; DAY[d].thrust = on >= 0 && i - on < 20; });
@@ -200,6 +200,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["SOG1", "Bayrak kanıtı: soğuma geri (coolOff kapalı)", true, { coolOff: false }],
   ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş, sektör sıralaması)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false, sekPri: 0 }],
   ["GEC", "Geç giriş (RSI ≥ 63) AL'i yalnız Eagle alır", true, { gecAl: true }],
+  ["MPB", "Model portföy işlem alır: haftanın aylık model üyesi sinyal yokken de aday (kurulum model, stop 2 ATR, hedef 2R, en çok 2 poz; rejim kapısı geçerli)", true, { mpBuy: 2 }],
   ["MPT", "Model portföy → Eagle Trader: haftanın aylık model portföyü (Stage-2) üyesi aday +20 puan (sinyal silmez)", true, { mpPri: 20 }],
   ["MPT2", "Model portföy güçlü öncelik: üye aday +100 puan (önce o alınır)", true, { mpPri: 100 }],
   ["SEK", "Sektör yumuşak sıralama: güçlü sektördeki aday +20 puan (ABD edge, sinyal silmez)", true, { sekPri: 20 }],
@@ -295,6 +296,10 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
         /* gecAl kapalıyken runPaper geç giriş AL'ini scanMap'ten önce siler (run.mjs #245) → eldeki hisse fiyatsız kalıp currentPrice ağa çıkıyordu (GEC0 sızıntısı, 2026-12-13 #285): o sinyal yok sayılır, NÖTR fiyat satırı eklenir */
         for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s && !(x.gec && !cfg.gecAl))) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
+        /* 📊 MPB (#300): kapanışta model portföy üyesi, sinyali yoksa "MP" satırı (fiyat + 14g ATR + 20g hacim); trader cfg.mpBuy ile "model" kurulumu olarak aday yapar */
+        if (cfg.mpBuy && last) for (const s of DD[day].mp || []) { if (sigs.some(x => x.sym === s) || st.pos[s] || st.pend?.[s]) continue; const a = D[s] || [], j = upto(a, day); if (j < 21 || istDay(a[j].ts) !== day) continue;
+          let tr = 0; for (let q = j - 13; q <= j; q++) tr += Math.max(a[q].high - a[q].low, Math.abs(a[q].high - a[q - 1].close), Math.abs(a[q].low - a[q - 1].close));
+          sigs.push({ sym: s, signal: "MP", mpB: 1, inMP: true, confidence: 50, price: a[j].close, atr: +(tr / 14).toFixed(4), avgVol: Math.round(a.slice(j - 19, j + 1).reduce((x, b) => x + (b.volume || 0), 0) / 20), htf: "YUKARI", rr: 2, dip: 0 }); }
         st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { gap: k === 0 && N > 1 && cfg.bosluk ? gapOf(day, N) : null, breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, xuPanik: (IN ? IN.mc : mc).xuPanik, xuHmm: (IN ? IN.mc : mc).xuHmm, short: last ? DD[day].short : null });
         for (const t of st.trades) { const k = `${t.id}|${t.close}|${t.lot}|${t.reason}|${t.pnl}`; if (!TA.has(k)) TA.set(k, t); } for (const e of st.equityLog || []) EA.set(e.d, e);   /* canlı Eagle 300 işlem / 260 gün keser → simülasyon TAMAMINI biriktirir (2026-12-13: 9 yıllık koşuda yalnız son 300 işlem kalıyordu) */
       }

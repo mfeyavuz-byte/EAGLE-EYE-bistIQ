@@ -61,7 +61,7 @@ function intRetro(st, today) {
   const tail = Math.max(0, Math.round((Date.parse(today) - Date.parse(E.at(-1).d)) / 864e5)); cum += Math.max(0, st.cash) * CASH_RATE / 365 * tail;
   st.cash += cum; st.intEarned = (st.intEarned || 0) + cum; st.intRetro = { d: today, total: Math.round(cum) }; return cum;
 }
-function setupOf(s) { return s.tobo ? "tobo" : s.dip ? "dip" : (s.htf === "YUKARI" ? "trend" : "counter"); }
+function setupOf(s) { return s.mpB ? "model" : s.tobo ? "tobo" : s.dip ? "dip" : (s.htf === "YUKARI" ? "trend" : "counter"); }
 function setupStats(trades) {
   const m = {};
   for (const t of trades || []) { const k = t.setup || "?"; (m[k] = m[k] || { n: 0, w: 0, pnl: 0 }); m[k].n++; if ((t.pnl || 0) > 0) m[k].w++; m[k].pnl += (t.pnl || 0); }
@@ -410,6 +410,8 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     if (cur != null && cur <= p.lim) { fills.push({ ...p.sig, price: p.lim, _fill: 1 }); delete st.pend[s]; }
   }  // ampirik: son 10'u net-zararlı kurulumu 30 gün durdur (soğuma)
   let candidates = signals.filter(s => s.signal === "AL" && !st.pos[s.sym] && !s.blackout && !s.weakFund);
+  if (cfg.mpBuy) { const nM = Object.values(st.pos).filter(p => p.setup === "model").length;   /* 📊 MPB deneyi (#300, yalnız simülatör): model portföy üyesi sinyalsiz aday */
+    candidates.push(...signals.filter(s => s.signal === "MP" && s.mpB && !st.pos[s.sym] && s.price > 0).slice(0, Math.max(0, cfg.mpBuy - nM)).map(s => ({ ...s, signal: "AL" }))); }
   /* 📒 ATLANAN SİNYAL KARNESİ (4a, 2026-12-08, Tendler/ABD S4): süzgecin elediği AL adayı günde bir kez kaydedilir (giriş, 2 ATR stop, 2R hedef) → tools/karne.mjs 10 gün sonrasını ölçer: hangi süzgeç fırsat kaçırıyor. Karar etkisiz. */
   const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
       for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2) }); }
@@ -433,7 +435,7 @@ ${karneSatir(k, _ekK[k], st.ruleOn || [])}
 Açılırsa: ${ETIKET[k].yon < 0 ? "bu etiketli hisseye yeni giriş yapılmaz." : "bu etiketli aday sıralamada öne alınır."}
 Açmak için: /kural ${k} ac`); }
   if (cfg.caSkip) _atla("ca", s => !s.ca);
-  if (cfg.minRR) _atla("RR<" + cfg.minRR, s => (s.rr || 0) >= cfg.minRR);
+  if (cfg.minRR) _atla("RR<" + cfg.minRR, s => s.mpB || (s.rr || 0) >= cfg.minRR);
   if (cfg.dipPanik) _atla("dip panik dışı", s => !s.dip || !!mkt.xuPanik);
   if (cfg.hmm === "dip") _atla("dip HMM sakin", s => !s.dip || mkt.xuHmm > 0.5);   /* deney HMD · budandı #256 (✗): TICK, ESB, E200, MOMK, Z52 */
    /* 📐 deney HMD: dip kurulumu yalnız XU100 HMM çalkantıdayken */   /* 🌊 deney DPN: dip kurulumu yalnız XU100 panikteyken (bot/swing.mjs xuPanik) */
@@ -441,7 +443,7 @@ Açmak için: /kural ${k} ac`); }
   if (cfg.ttmReq && !nearClose) candidates = candidates.filter(s => s.ttm === "on" || s.ttm === "fired");   /* deney TTM: gün içi giriş yalnız sıkışma/çıkışta */
   /* 🎯 LİMİT GİRİŞ (deney LG*, 2026-12-11 kullanıcı "limit alım kuralı ne olacak, ilk AL sinyali mi" · ABD limitOf): günün İLK AL fiyatı saklanır; kapanışta fiyat ilk AL fiyatının (− atr × ATR) üstündeyse piyasadan alınmaz, o fiyata limit konur (g takvim günü, SAT gelirse iptal); gün içinde AL listesinden düşen hisse de limitle beklenir · VARSAYILAN KAPALI, yalnız onayla canlı */
   if (cfg.limitIlk) { if (st.ilkAL?.d !== today) st.ilkAL = { d: today, m: {} };
-    const _PK = ["sym", "signal", "confidence", "atr", "avgVol", "rets20", "er", "preMom", "breakout", "dip", "rs", "htf", "tobo", "stopLoss", "target1", "rr", "secStrong", "inMP", "ret60", "analyst"];
+    const _PK = ["sym", "signal", "confidence", "atr", "avgVol", "rets20", "er", "preMom", "breakout", "dip", "rs", "htf", "tobo", "stopLoss", "target1", "rr", "secStrong", "inMP", "mpB", "ret60", "analyst"];
     for (const c of candidates) if (!st.ilkAL.m[c.sym]) st.ilkAL.m[c.sym] = { p: c.price, sig: Object.fromEntries(_PK.filter(k => c[k] != null).map(k => [k, c[k]])) };
     if (nearClose) { const L = cfg.limitIlk, lim0 = sym => { const r = st.ilkAL.m[sym]; if (!r) return null; const a = r.sig.atr > 0 ? r.sig.atr : r.p * 0.03; return +(r.p - (L.atr || 0) * a).toFixed(2); }, keep = [];
       const koy = (sym, lim, why) => { if (!st.pend[sym] && Object.keys(st.pend).length < 6) { st.pend[sym] = { lim, d: today, g: L.gun || 4, hint: why, sig: st.ilkAL.m[sym].sig }; if (!_test) opened.push(`🎯 ${sym} · ilk AL ${st.ilkAL.m[sym].p}₺, şimdi üstünde → limit ${lim}₺`); } };
@@ -471,7 +473,7 @@ Açmak için: /kural ${k} ac`); }
     const conf = sig.confidence || 0, j = sig.price, up = upside(sig);
     // ATR-tabanlı stop (2×ATR) + 2R hedef; ATR yoksa %3 stop'a düş (volatiliteye duyarlı).
     if (cfg.waitHint && !sig._fill && !sig.dip && /BEKLE/.test(sig.hint || "")) {   // motorun "bekle" uyarısı → limit emir (dip kurulumu hariç)
-      if (!st.pend[sig.sym] && Object.keys(st.pend).length < 6) { const a = sig.atr > 0 ? sig.atr : j * 0.03, K = ["sym", "signal", "confidence", "atr", "avgVol", "rets20", "er", "preMom", "breakout", "dip", "rs", "htf", "tobo", "stopLoss", "target1", "rr", "secStrong", "inMP", "ret60", "analyst"];
+      if (!st.pend[sig.sym] && Object.keys(st.pend).length < 6) { const a = sig.atr > 0 ? sig.atr : j * 0.03, K = ["sym", "signal", "confidence", "atr", "avgVol", "rets20", "er", "preMom", "breakout", "dip", "rs", "htf", "tobo", "stopLoss", "target1", "rr", "secStrong", "inMP", "mpB", "ret60", "analyst"];
         st.pend[sig.sym] = { lim: +(j - 0.5 * a).toFixed(2), d: today, hint: sig.hint, sig: Object.fromEntries(K.filter(k => sig[k] != null).map(k => [k, sig[k]])) };
         opened.push(`⏳ ${sig.sym} · motor "${sig.hint.toLowerCase()}" dedi → limit ${st.pend[sig.sym].lim}₺ (2-3 iş günü geçerli)`); }
       continue;
