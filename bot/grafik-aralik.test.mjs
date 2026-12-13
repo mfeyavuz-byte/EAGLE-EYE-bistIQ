@@ -35,8 +35,8 @@ ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",
   ok(/@media \(min-width:721px\)\{\.has-bottom-nav\{padding-bottom:0\}\}/.test(A) && /className:"desk-only",style:\{width:72[\s\S]{0,300}?position:"sticky"/.test(A), "sol menü sabit: masaüstünde alt menü boşluğu yok (sayfa sonunda yukarı itilmez)");
   ok(!/,ago=function/.test(S) && /agoH=function/.test(S), "site: ago çakışması yok (ago is not a function hatası)");
   const tabs = (S.match(/TABS=\[(.*?)\],TMAP/) || [])[1] || "", oi = S.indexOf('$("out").innerHTML=out.join'), ki = S.indexOf('add("kaynak"'), ni = S.indexOf('$("nav").innerHTML');
-  ok((tabs.match(/\["/g) || []).length === 5 && !/"all"/.test(tabs) && oi > ki && oi < ni && /GRP=\{uzak:\["kacin"/.test(S) && /if\(mc\.ok\|\|an\.length\)add\("mcp"/.test(S) && /var KB=\{z52:"✓"/.test(S),
-    "site sadeleştirme: 5 sekme, birleşik bölümler (kaçın, sektörler, takvim, ölçüm), kenar rozeti, MCP kapalıyken gizli, kaynak/ölçümler bölümü çizilir"); }
+  ok((tabs.match(/\["/g) || []).length === 7 && !/"all"/.test(tabs) && oi > ki && oi < ni && /GRP=\{uzak:\["kacin"/.test(S) && /if\(mc\.ok\|\|an\.length\)add\("mcp"/.test(S) && /var KB=\{z52:"✓"/.test(S),
+    "site sadeleştirme: 7 sekme, birleşik bölümler (kaçın, sektörler, takvim, ölçüm), kenar rozeti, MCP kapalıyken gizli, kaynak/ölçümler bölümü çizilir"); }
 /* 🧱 2026-12-12: uygulamadaki kırılım kodu bot/kirilim.mjs ile birebir aynı + aynı sonuç; durum satırı ve Kırılım düğmesi */
 { const K = readFileSync(new URL("./kirilim.mjs", import.meta.url), "utf8"), core = K.slice(K.indexOf("export const KP"), K.indexOf("/* 200 HMA")).replace(/export /g, ""), hm = K.match(/export function hma200\(w\) \{[^\n]*\n/)[0].replace("export ", "");
   const i0 = A.indexOf("const _KIR=(()=>{"), blk = A.slice(i0 + 17, A.indexOf("return{KP,kirilimTara,hma200}})()", i0));
@@ -46,4 +46,11 @@ ok(/if\(rg==="1G"&&_in&&_bs>0\)se\.createPriceLine\(\{price:_bs,color:"#A3A0A1",
   ok(JSON.stringify(F.kirilimTara(d, F.KP, d.length - 60)) === JSON.stringify(M.kirilimTara(d, M.KP, d.length - 60)) && F.kirilimTara(d, F.KP, d.length - 60).son?.faz === "KIRILIM", "uygulama ve bot aynı durumu verir (KIRILIM, retest bekleniyor)");
   ok(/KD=_kirDur\(daily,lg\["5Y"\]\)/.test(A) && /KD&&KD\.txt\?React\.createElement/.test(A) && /\["kr","Kırılım"\]/.test(A) && /ov\.kr&&KD&&!_in/.test(A) && /bilgi, kanıtlı kenar yok/.test(A), "hisse grafiği: kırılım durum satırı + Kırılım düğmesiyle direnç / 200 HMA kesikli çizgileri (bilgi)"); }
 ok((A.match(/crosshairMarkerRadius:3,crosshairMarkerBorderWidth:0,/g) || []).length === 2 && !/crosshairMarkerRadius:5/.test(A), "grafik işaretçisi düz nokta (3 px, halkasız)");
+{ const A2 = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");
+  ok((A2.match(/minBarSpacing:\.01/g) || []).length === 3, "5Y grafik tüm noktaları sığdırır (minBarSpacing .01: 1250 gün 375 px'e sığar)"); }
+{ const S2 = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8"), A3 = readFileSync(new URL("../standalone/index.html", import.meta.url), "utf8");
+  ok(/\["swing","SWING TRADE"\],\["uzun","Uzun"\],\["model","Model Portföy"\],\["hma","200 Haftalık"\],\["piyasa","Piyasa"\],\["genel","Takip Listesi"\]/.test(S2) && /wma:"hma",/.test(S2) && /model:"model",/.test(S2), "site sekmeleri: SWING TRADE, Model Portföy, 200 Haftalık, Takip Listesi");
+  ok(/\["hafta","📆 HAFTALIK ÖZET","bt"\]/.test(S2) && /burada görünür\.<\/div>'\)\),"karne"\);\}/.test(S2) && /SUBT=\[\["bt","Backtest"\],\["karne","Canlı Karne"\]\]/.test(S2) && /GOM&&\/\^\(bt\|karne\)\$\//.test(S2), "haftalık özet + canlı karne yalnız Backtest'te (Canlı Karne alt sekmesi)");
+  ok(/body\[data-t=genel\] #out section\{border:1px solid/.test(S2), "Takip Listesi: VİOP gibi kutulu başlık");
+  ok(/flex:"1 1 0",minWidth:0,whiteSpace:"nowrap"/.test(A3) && /\/\* 📏 2026-12-14 #296/.test(A3), "grafik aralık düğmeleri (1G…Tümü) tek satır, göstergeler alt satırda"); }
 console.log(fail ? `✗ ${fail} hata` : "✓ grafik aralık testleri geçti · 5Y günlük testleri geçti · 1G 5 dk mum ve 5 dk yenileme · 1G önceki kapanıştan başlar"); process.exit(fail ? 1 : 0);
