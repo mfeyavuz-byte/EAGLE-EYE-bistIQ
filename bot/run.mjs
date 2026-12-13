@@ -41,7 +41,8 @@ import ACO from "./acilis-olc.json" with { type: "json" };   // 🌅 açılış 
 import { readFileSync as _rfs } from "node:fs";   // 📋 istek defteri (istekOzet)
 const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
 import { canliFlags, kuralBildir, bayrakKomut, kuralListe, KAPI } from "./kural.mjs";
-import { portfoyRiskCanli, portfoyRiskSatir } from "./risk-golge.mjs";   /* 🚦 canlı = onaylı (ONAYLI ∪ /kural ac) − kapat − haftalık kapıda kanıtı düşen (2026-12-13) */
+import { portfoyRiskCanli, portfoyRiskSatir } from "./risk-golge.mjs";
+import { piyasaRozet, piyasaRozetSatir } from "./egitim.mjs";   /* 🚦 canlı = onaylı (ONAYLI ∪ /kural ac) − kapat − haftalık kapıda kanıtı düşen (2026-12-13) */
 let LIVE_FLAGS = canliFlags(BAYR), _kapi = null;   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
 
 const TG_TOKEN = process.env.TG_TOKEN || "";
@@ -2077,6 +2078,7 @@ async function daySummary(st) {
   try { const C = await calendarBuild(st); _site.takvim = C; const cl = calLine(C); if (cl) m += "\n\n" + cl; } catch (e) { console.error("Takvim:", e.message); }
   try { const R = await riskRadar(await shortTermC()); _site.radar = R; m += "\n\n" + radarLine(R); } catch (e) { console.error("Risk radarı:", e.message); }
   try { const P = await portfoyRiskCanli(await gistGet(PAPER_FILE, null), fetchDaily); if (P) { _site.portRisk = P; m += "\n\n" + portfoyRiskSatir(P); } } catch (e) { console.error("Portföy riski:", e.message); }   /* 🛡 D12/D14 gölge (bot/risk-golge.mjs) */
+  try { const R = piyasaRozet(await fetchDaily("XU100"), istDay); if (R) { _site.ibd = R; m += "\n" + piyasaRozetSatir(R); } } catch (e) { console.error("IBD rozeti:", e.message); }   /* E19 bilgi rozeti (bot/egitim.mjs) */
   try { const V = vadePicks(await shortTermC(), _site.wma || [], st.lastScan); _site.vade = V; const head = m.indexOf("\n\n"); m = m.slice(0, head) + "\n\n" + vadeMsg(V) + m.slice(head); } catch (e) { console.error("Vade listeleri:", e.message); }
   // 💼 PORTFÖYÜM en üstte (son taramanın SAT / GÜÇLÜ SAT sinyalleriyle)
   try { if (st.my && Object.keys(st.my).length) { const ls = st.lastScan || {}, sg = (ls.sat || []).map(sym => ({ sym, signal: "SAT", bigDrop: (ls.gz || []).some(g => g.sym === sym && g.tier === "GÜÇLÜ SAT") }));

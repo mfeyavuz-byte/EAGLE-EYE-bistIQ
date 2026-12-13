@@ -359,3 +359,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: Eğitim kuralı çerçevesi (#281)
 
 - 2026-12-13: Portföy riski gölgesi (#282)
+
+- 2026-12-13: Piyasa etiketleri (#283)

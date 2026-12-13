@@ -103,7 +103,7 @@ var MEAS=[];function sec(id,title,sub,body){if(sub&&id!=="bt"&&/ölçüm|isabet|
   var kat=kb==="ⓘ",in2='<h2'+(kat?' style="display:inline"':"")+">"+h+"</h2>";
   return '<section id="s-'+id+'">'+(kat?"<details><summary>"+in2+"</summary>":in2)+(sub?'<div class="sub">'+sub+"</div>":"")+body+(kat?"</details>":"")+"</section>"}
 /* 2026-12-11 kenar rozeti (DENENDI.md + tools/kv-geri.mjs): ✓ ölçüldü kenar var · ≈ belirsiz · ⓘ bilgi (katlı) */
-var KB={z52:"✓",ew:"✓",uzak:"✓",kacin52:"✓",kisa:"≈",ma20:"≈",viop:"ⓘ",mcp:"ⓘ",radar:"ⓘ",portrisk:"ⓘ"};
+var KB={z52:"✓",ew:"✓",uzak:"✓",kacin52:"✓",kisa:"≈",ma20:"≈",viop:"ⓘ",mcp:"ⓘ",radar:"ⓘ",portrisk:"ⓘ",ibd:"ⓘ"};
 var SEC=[],TABS=[["bugun","Bugün"],["swing","Swing"],["uzun","Uzun"],["piyasa","Piyasa"],["genel","Genel"]],TMAP={gun:"bugun","3g":"bugun","5g":"swing","10g":"swing","20g":"uzun","60g":"uzun",piyasa:"piyasa",viop:"piyasa",bt:"genel",genel:"genel",all:"bugun"};   /* 2026-12-11 sadeleştirme: 11 sekme → 5, bölüm yalnız ilk etiketinin sekmesinde */
 var GOM=/[?&]gom=1/.test(location.search),paneTab=function(v){return TMAP[String(v).split(" ")[0]]||"genel"};
 var SOLO=(location.search.match(/[?&]tab=(\w+)/)||[])[1]||"";
@@ -125,7 +125,7 @@ function render(d){MEAS=[];try{window.__inbFeed&&window.__inbFeed(d.feed)}catch(
   var row=function(r){return '<div class="row"><span class="sym">'+esc(r.sym)+"</span><span>"+tierTag(r.tier)+lvl(r.e,r.t,r.s)+"</span></div>"};
   var out=[];SEC=[];
   var TG={tara:"3g 10g",kisa:"3g 5g",ma20:"gun 3g 5g 10g 20g",uzak:"3g 5g",ew:"5g 10g 20g 60g",uyari:"10g 20g 60g",wma:"20g 60g",mcp:"genel",takip:"genel",model:"20g 60g genel",z52:"20g 60g genel",trader:"genel",karne:"genel"};
-  var GB={},GRP={uzak:["kacin","⛔ KAÇIN"],kacin52:["kacin","⛔ KAÇIN"],radar:["kacin","⛔ KAÇIN"],portrisk:["kacin","⛔ KAÇIN"],temalar:["sektorG","📊 SEKTÖRLER"],sektor:["sektorG","📊 SEKTÖRLER"],isi:["sektorG","📊 SEKTÖRLER"],takvim:["takvimG","📅 TAKVİM"],bilrisk:["takvimG","📅 TAKVİM"],vade:["olcumG","📐 ÖLÇÜM"],lig:["olcumG","📐 ÖLÇÜM"],karne:["olcumG","📐 ÖLÇÜM"],kaynak:["olcumG","📐 ÖLÇÜM"],olc:["olcumG","📐 ÖLÇÜM"]};   /* 2026-12-11 sadeleştirme: benzer bölümler tek başlık altında */
+  var GB={},GRP={uzak:["kacin","⛔ KAÇIN"],kacin52:["kacin","⛔ KAÇIN"],radar:["kacin","⛔ KAÇIN"],portrisk:["kacin","⛔ KAÇIN"],ibd:["kacin","⛔ KAÇIN"],temalar:["sektorG","📊 SEKTÖRLER"],sektor:["sektorG","📊 SEKTÖRLER"],isi:["sektorG","📊 SEKTÖRLER"],takvim:["takvimG","📅 TAKVİM"],bilrisk:["takvimG","📅 TAKVİM"],vade:["olcumG","📐 ÖLÇÜM"],lig:["olcumG","📐 ÖLÇÜM"],karne:["olcumG","📐 ÖLÇÜM"],kaynak:["olcumG","📐 ÖLÇÜM"],olc:["olcumG","📐 ÖLÇÜM"]};   /* 2026-12-11 sadeleştirme: benzer bölümler tek başlık altında */
   var add=function(id,lab,html,tags){var g=GRP[id];if(g){var G=GB[g[0]];if(!G){G=GB[g[0]]={i:out.length,v:tags||TG[id]||"genel",h:[]};SEC.push([g[0],g[1]]);out.push("")}G.h.push(html);out[G.i]='<div class="tabpane grp" data-v="'+G.v+'"><section id="s-'+g[0]+'"><h2>'+g[1]+"</h2>"+G.h.join("")+"</section></div>";return}
     SEC.push([id,lab]);out.push('<div class="tabpane" data-v="'+(tags||TG[id]||"genel")+'">'+html+"</div>")};
   var VD=d.vade,VL=[["3g","⚡ 2–3 GÜN",3],["5g","📅 HAFTALIK",5],["10g","📅 2 HAFTA",10],["20g","🗓 AYLIK",20],["60g","📆 3 AYLIK",60]];
@@ -212,6 +212,9 @@ function render(d){MEAS=[];try{window.__inbFeed&&window.__inbFeed(d.feed)}catch(
   var PR=d.portRisk,pz=function(v){return v==null?"?":"%"+(v*100).toFixed(1).replace(".",",")};
   if(PR&&PR.n)add("portrisk","Portföy riski",sec("portrisk","🛡 PORTFÖY RİSKİ: "+PR.n+" pozisyon · maruziyet "+pz(PR.maruz),"Gölge · işlemi değiştirmez · Ledoit-Wolf kovaryans, tarihsel %95, XU100 −%5 stresi 60 günlük betayla",
     [["Etkin bağımsız bahis",PR.enb==null?"?":PR.enb.toFixed(1).replace(".",",")+(PR.yedek?" (köşegen)":"")],["Günlük VaR %95",pz(PR.var95)],["Günlük ES %95",pz(PR.es95)],["XU100 −%5 günde tahmini",pz(PR.stres)]].map(function(x){return '<div class="row"><span class="sym">'+x[0]+'</span><span class="lv">'+x[1]+"</span></div>"}).join("")),"genel");
+  var IB=d.ibd;
+  if(IB)add("ibd","XU100 dağıtım",sec("ibd","📉 XU100 IBD: "+IB.dagitim+"/25 seans dağıtım günü"+(IB.baski?" ⚠":""),"Bilgi rozeti · işlem kuralı değil · IBD tanımı · ölçümü eğitim karnesinde",
+    '<div class="row"><span class="sym">Son takip günü</span><span class="lv">'+(IB.takip?esc(IB.takip)+(IB.takipYakin?" (yeni)":""):"yok")+"</span></div>"),"genel");
   var KP=d.karneP;
   if(KP){var cv=KP.curve||[],svg="";
     if(cv.length>1){var W=640,H=140,vs=cv.map(function(x){return x.v}),mn=Math.min(0,Math.min.apply(null,vs)),mx=Math.max(0,Math.max.apply(null,vs)),rg=(mx-mn)||1,X=function(i){return 8+i*(W-16)/(cv.length-1)},Y=function(v){return 8+(mx-v)*(H-16)/rg};
@@ -231,7 +234,7 @@ function render(d){MEAS=[];try{window.__inbFeed&&window.__inbFeed(d.feed)}catch(
 
 }
 /* 🔎 arama + ⭐ favoriler (uygulamanın ☆ listesi, aynı site) + sembole dokun → uygulamada hisse ekranı (ABD tarafından) */
-var VIOPL=[],NOSYM="#s-portrisk,#s-radar,#s-takvim,#s-karne,#s-karneP,#s-bt,#s-kaynak,#s-olc";   /* bu bölümlerdeki satırlar hisse değil (dokununca açılmaz) */
+var VIOPL=[],NOSYM="#s-ibd,#s-portrisk,#s-radar,#s-takvim,#s-karne,#s-karneP,#s-bt,#s-kaynak,#s-olc";   /* bu bölümlerdeki satırlar hisse değil (dokununca açılmaz) */
 function favLd(){try{return JSON.parse(localStorage.getItem("feybot_favs")||"[]").map(function(x){return String(x&&x.symbol||x).toUpperCase()}).filter(Boolean)}catch(e){return[]}}
 var FAVS=favLd(),FAVON=false,APPV="";
 fetch("sw.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/feysbot-v(\d+)/);if(m){APPV="v"+m[1];var v=$("ver");if(v)v.textContent=v.textContent.replace("…",APPV)}}).catch(function(){});
@@ -319,7 +322,7 @@ document.addEventListener("click",function(e){var t=e.target;if(t.closest("#inb"
   var it=t.closest("[data-inb-id]");if(it){var id=it.getAttribute("data-inb-id");SEL=SEL===id?null:id;edit(function(a){return a.map(function(y){if(y.id===id)y.read=true;return y})}).then(function(a){A=a;draw()})}});
 document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&load2()});load2();})();
 /* 🔄 2026-12-06: push sonrası site açılınca / öne gelince en son sürüm: yayındaki sw.js sürümü bu sayfanınkinden farklıysa ?v=yeni ile (CDN önbelleğini aşarak) bir kez yenilenir */
-var SITEV='feysbot-v218';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
+var SITEV='feysbot-v219';(function(){function c(){fetch("sw.js?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){var m=t.match(/feysbot-v\d+/);if(!m||m[0]===SITEV)return;try{if(sessionStorage.getItem("__rls")===m[0])return;sessionStorage.setItem("__rls",m[0])}catch(e){}location.replace(location.pathname+"?"+(location.search.indexOf("gom=1")>=0?"gom=1&":"")+(/[?&]tab=bt/.test(location.search)?"tab=bt&":"")+"v="+m[0]+location.hash)}).catch(function(){})}c();document.addEventListener("visibilitychange",function(){document.visibilityState==="visible"&&c()});})();
 })();
 </script>
 </body>

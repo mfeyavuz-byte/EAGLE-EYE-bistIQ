@@ -6,6 +6,7 @@
 //   parçasında eğitilir, doğrulama ve son testte "meta olasılığı ≥ 0,6" etiketi olarak sınanır (aynı karne, aynı kapı).
 import { tohum } from "./kapi.mjs";
 import { egit, metaP } from "./meta.mjs";
+import { hmmFit, hmmFilter } from "./qt.mjs";
 
 export const EGITIM = { MIN: 20, P: 0.05, UZAMA: 3, GEC: 2, KURU: 0.6, PATLAMA: 2, DAGITIM: 4 };
 export const EGITIM_AD = { dagitim: "XU100'de ≥ 4 dağıtım günü (25 gün)", rsiUyumsuz: "RSI negatif uyumsuzluk", emaDizilim: "tam EMA dizilimi 8>21>50>200",
@@ -63,3 +64,37 @@ const f2 = x => x == null ? "?" : (x >= 0 ? "+" : "") + x.toFixed(2);
 export const egitimMetni = K => [`GİRİŞ ANI ETİKETLERİ · ${K.n} işlem · eğitim ${K.parca[0]} (${K.tarih[0]}→) · doğrulama ${K.parca[1]} (${K.tarih[1]}→) · son test ${K.parca[2]} (${K.tarih[2]}→${K.tarih[3]})`,
   "  etiket: etiketli/etiketsiz işlem · ort. R etiketli ↔ etiketsiz · fark eğitim / doğrulama / son test · p (permütasyon) → karar",
   ...Object.entries(K.etiket).map(([k, v]) => `  ${(EGITIM_AD[k] || k).padEnd(44)} ${v.ne}/${v.nd} · ${v.rE != null ? `${f2(v.rE)} ↔ ${f2(v.rD)} · ` : ""}fark ${v.fark.map(f2).join(" / ")}${v.p != null ? ` · p=${v.p}${v.iki === false ? " · eğitim↔doğrulama ters" : ""}` : ""} → ${v.karar}`)].join("\n");
+
+// ── E17–E19 PİYASA ETİKETLERİ (2026-12-13): giriş gününden önceki kapanışla; karne aynı (eğitim → doğrulama → son test) ──
+Object.assign(EGITIM_AD, { hmmCalkanti: "XU100 HMM çalkantı durumu (P > 0,5; eğitimde uydurulur)", usdSok: "USDTRY 20 günde > +%3", usdSakin: "USDTRY 20 günde < +%0,5",
+  ppkHafta: "TCMB PPK karar haftası", ibdBaski: "XU100 ≥ 5 IBD dağıtım günü (25 seans)", takipGunu: "XU100 takip günü son 10 seansta (IBD)" });
+export const IBD = { DUSUS: -0.002, SIL: 0.05, PENCERE: 25, BASKI: 5, TAKIP: 0.0125, TAKIP_GUN: 4, TAKIP_PENCERE: 10 };
+
+// IBD dağıtım günü: endeks ≥ %0,2 düşer ve hacim önceki günden yüksek; 25 seans sonra ya da endeks o günün kapanışının %5 üstüne çıkınca silinir
+export function dagitimIBD(X, i) {
+  if (!X || i < 2) return null; const G = []; let hacim = false;
+  for (let j = Math.max(1, i - IBD.PENCERE + 1); j <= i; j++) { if (!(X[j].volume > 0 && X[j - 1].volume > 0)) continue; hacim = true;
+    if (X[j].close / X[j - 1].close - 1 <= IBD.DUSUS && X[j].volume > X[j - 1].volume) { let sil = false; for (let q = j + 1; q <= i; q++) if (X[q].close >= X[j].close * (1 + IBD.SIL)) { sil = true; break; } if (!sil) G.push(j); } }
+  return hacim ? { n: G.length, gunler: G } : null;
+}
+// takip günü: düzeltme dibinden sonraki toparlanmanın ≥ 4. günü, endeks ≥ %1,25 yükselir ve hacim önceki günden yüksek; dip kırılırsa deneme biter
+export function takipGunu(X, i, { pencere = 60 } = {}) {
+  if (!X || i < 10) return null; let dip = i - pencere < 0 ? 0 : i - pencere; for (let j = dip; j <= i; j++) if (X[j].close < X[dip].close) dip = j;
+  let son = null; for (let j = dip + IBD.TAKIP_GUN; j <= i; j++) if (X[j].close / X[j - 1].close - 1 >= IBD.TAKIP && X[j].volume > X[j - 1].volume && X[j].volume > 0) son = j;
+  return son;
+}
+// HMM: yalnız kesim gününden ÖNCEKİ getirilerle uydurulur, ileri süzgeç (nedensel) tüm seride → gün → P(çalkantı)
+export function hmmEtiket(X, kesim, gunOf) {
+  const g = [], r = []; for (let j = 1; j < (X || []).length; j++) if (X[j].close > 0 && X[j - 1].close > 0) { g.push(gunOf(X[j].ts)); r.push(Math.log(X[j].close / X[j - 1].close)); }
+  const n = g.findIndex(d => d >= kesim), tr = r.slice(0, n < 0 ? r.length : n); if (tr.length < 250) return null;
+  const F = hmmFit(tr, 2, 200); if (!F) return null; const hi = F.sd[0] > F.sd[1] ? 0 : 1, P = hmmFilter(r, F.P, F.mu, F.sd); if (!P) return null;
+  return { gun: new Map(g.map((d, k) => [d, P[k][hi]])), egitimGun: tr.length, sd: F.sd.map(s => +s.toFixed(5)) };
+}
+// USDTRY 20 günlük değişim (gün dahil, önceki kapanışlar) · PPK haftası (bilinen takvim yılları dışında null)
+export const usd20 = (U, j) => U && j >= 20 && U[j - 20].close > 0 ? U[j].close / U[j - 20].close - 1 : null;
+const hafta = d => { const t = Date.parse(d), w = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - w * 864e5).toISOString().slice(0, 10); };
+export function ppkHafta(gun, ppk) { const Y = new Set((ppk || []).map(d => d.slice(0, 4))); if (!Y.has(gun.slice(0, 4))) return null; const h = hafta(gun); return (ppk || []).some(d => hafta(d) === h); }
+// tek satırlık bilgi rozeti (canlı özet): XU100 IBD dağıtım günü sayısı + son takip günü
+export function piyasaRozet(X, gunOf) { const i = (X || []).length - 1, D = dagitimIBD(X, i), t = takipGunu(X, i); if (!D) return null;
+  return { dagitim: D.n, baski: D.n >= IBD.BASKI, takip: t == null ? null : gunOf(X[t].ts), takipYakin: t != null && i - t < IBD.TAKIP_PENCERE }; }
+export const piyasaRozetSatir = R => !R ? null : `📉 XU100 IBD dağıtım günü ${R.dagitim}/25 seans${R.baski ? " ⚠ baskı" : ""} · takip günü ${R.takip ? R.takip + (R.takipYakin ? " (yeni)" : "") : "yok"} · bilgi, işlem kuralı değil`;
