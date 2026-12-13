@@ -44,7 +44,7 @@
         "tools/istek.mjs",
         "tools/istek-lib.mjs"
       ],
-      "soz": "kilit"
+      "soz": "kilit|kilid"
     }
   },
   "hassasHaric": [

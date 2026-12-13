@@ -1,0 +1,40 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 558 farklı hisse
+Sinyaller yeniden üretiliyor: 2421 işlem günü (2017-01-02 → 2026-09-11)…
+Doğrulama (son gün 2026-09-11): 26 sinyal (13 AL, 13 SAT) · XU100 14467.3 vs MA200 13434 · genişlik %68 · risk ölçeği 1.24 — canlı taramayla aynı olmalı
+İşlem dökümü yazıldı: out/islem-B-2017-01-02-20261213-1339.json
+
+SONUÇ — 2017-01-02 → 2026-09-11 (2421 işlem günü · 498 gün düşüş rejimi) · başlangıç 500.000₺ · aynı dönem XU100 %1760.7
+  B NÖTR (XU100 korumalı, faizsiz): +49.89% · max DD %5.6 · ort. pozisyon oranı %23 · 3 dönem: +18.4% / +7.2% / +18.2%
+Sen. | Son değer   | Getiri  | Max DD | İşlem | İsabet | PF   | Beklenti/işlem | Açık poz | eğitim %60 / TEST %40
+  B  | 38.525.846₺ | 7605.17% | % 3.8 |   283 | %  25  | 1.36 |         13712₺ | 1 | 6778.74% / 17.55%
+  B: BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)
+
+Çıkış sebebine göre (adet · toplam K/Z):
+  B: BE 112 (-2.911.598₺) · Vade sonu 87 (+7.492₺) · SL 21 (-4.317.100₺) · TP-yarı 17 (+4.051.497₺) · TS 16 (+4.411.046₺) · WEAK 12 (-253.523₺) · ZAMAN 12 (+498.832₺) · Hedef 11 (+3.633.325₺) · SIG 7 (-117.729₺) · Zarar Durdur 3 (-863.301₺) · Teminatın %50'si kayıp 2 (-258.387₺)
+
+Kuruluma göre (kazanan/adet · K/Z):
+  B: counter 18/75 (-1.305.881₺) · trend 19/80 (+1.088.313₺) · dip 14/42 (+1.578.993₺) · viop 35/103 (+2.519.129₺)
+
+Pozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):
+  B: 180 poz · isabet %20 · PF 1.17 · ort. R -0.06 · ort. pozisyon 2.410.838₺ × 6.6 gün · işlem 7.563₺ − faiz engeli 22.662₺ = -15.099₺/poz · plasebo: strateji %-0.82/poz, rastgele medyan %0.29, %95 1.28 → 2. yüzdelik (şans dışı değil)
+      kurulum: counter 13/69 R -0.18 (-1.305.881₺) · trend 12/72 R -0.04 (1.088.313₺) · dip 11/39 R 0.13 (1.578.993₺)
+
+GİRİŞ ANI ETİKETLERİ · 180 işlem · eğitim 108 (2025-02-26→) · doğrulama 36 (2026-02-06→) · son test 36 (2026-05-14→2026-09-09)
+  etiket: etiketli/etiketsiz işlem · ort. R etiketli ↔ etiketsiz · fark eğitim / doğrulama / son test · p (permütasyon) → karar
+  XU100'de ≥ 4 dağıtım günü (25 gün)           118/62 · -0.11 ↔ +0.04 · fark -0.24 / -0.13 / +0.01 · p=0.1708 → ≈ bilgi
+  RSI negatif uyumsuzluk                       41/139 · -0.10 ↔ -0.04 · fark -0.31 / +0.33 / +0.16 · p=0.6374 · eğitim↔doğrulama ters → ≈ bilgi
+  tam EMA dizilimi 8>21>50>200                 87/93 · -0.13 ↔ +0.02 · fark -0.22 / -0.20 / +0.06 · p=0.1379 → ≈ bilgi
+  EMA21'den > 3 ATR uzak                       10/170 · fark -0.29 / -0.39 / +0.04 → · az işlem
+  5 günde > 2 ATR yükselmiş (geç giriş)        37/143 · -0.12 ↔ -0.04 · fark -0.30 / +0.27 / +0.15 · p=0.5205 · eğitim↔doğrulama ters → ≈ bilgi
+  hacim kuruması (5g < 0,6 × 50g)              17/163 · fark +0.13 / -0.10 / -0.24 → · az işlem
+  hacim patlaması (> 2 × 50g)                  59/121 · -0.04 ↔ -0.06 · fark +0.04 / +0.05 / -0.20 · p=0.8831 → ≈ bilgi
+  52 hafta zirvesine yakınlıkta evrenin ilk 10'u 14/166 · fark -0.26 / -0.08 / +0.23 → · az işlem
+  momentum 12-1 evrenin ilk %10'u              14/166 · fark +0.33 / +0.17 / -0.13 → · az işlem
+  XU100 ≥ 5 IBD dağıtım günü (25 seans)        18/162 · fark -0.12 / -0.12 / -0.10 → · az işlem
+  XU100 takip günü son 10 seansta (IBD)        120/60 · -0.04 ↔ -0.09 · fark +0.12 / +0.23 / -0.34 · p=0.6643 → ≈ bilgi
+  TCMB PPK karar haftası                       9/73 · fark -0.18 / -0.04 / +0.29 → · az işlem
+  USDTRY 20 günde > +%3                        4/0 · fark ? / ? / ? → · az işlem
+  USDTRY 20 günde < +%0,5                      0/4 · fark ? / ? / ? → · az işlem
+  XU100 HMM çalkantı durumu (P > 0,5; eğitimde uydurulur) 16/164 · fark -0.21 / -0.01 / +0.14 → · az işlem
+  meta olasılığı ≥ 0,6 (eğitimde öğrenilmiş)   0/72 · fark ? / ? / ? → · az işlem
