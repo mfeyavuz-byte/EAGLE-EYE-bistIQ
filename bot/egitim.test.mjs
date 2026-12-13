@@ -41,4 +41,7 @@ const gun = i => new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), 
   ok(ppkHafta("2026-12-09", ["2026-12-10"]) === true && ppkHafta("2026-12-16", ["2026-12-10"]) === false && ppkHafta("2019-05-01", ["2026-12-10"]) === null, "PPK haftası: aynı hafta ✓, takvimi olmayan yıl null (uydurma tarih yok)"); }
 { const R = botKaynak(), H = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
   ok(/piyasaRozet\(await fetchDaily\("XU100"\), istDay\)/.test(R) && /var IB=d\.ibd/.test(H) && /hmmEtiket\(IDX0, T\[Math\.floor\(T\.length \* 0\.6\)\]/.test(P), "canlı özet + site rozeti; simülatörde HMM kesimi eğitim parçasının sonu"); }
+{ const P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
+  ok(/if \(!TA\.has\(k\)\) TA\.set\(k, t\)/.test(P) && /if \(TA\.size > st\.trades\.length\) st\.trades = /.test(P) && /EA\.set\(e\.d, e\)/.test(P), "simülatör tüm işlemleri ve özsermaye günlerini biriktirir (canlı Eagle 300 / 260 keser; 9 yıllık koşu yalnız son 300 işlemi görüyordu)");
+  ok(/fetchRange\("USDTRY", "1d", "10y"\)/.test(P), "USDTRY günlük 10 yıl (range=max aylık döner)"); }
 console.log(bad ? `✗ ${bad} hata` : "✓ eğitim kuralı çerçevesi testleri geçti"); process.exit(bad ? 1 : 0);

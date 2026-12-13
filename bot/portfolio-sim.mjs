@@ -271,6 +271,7 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
   const DD = DAYM[mode] || DAY;
   globalThis.fetch = async u => { leaks++; throw new Error("simülasyonda ağ KAPALI: " + u); };   // ikinci güvenlik katmanı
   const log = console.log; console.log = (...a) => { if (!String(a[0]).startsWith("[TG]")) log(...a); };
+  const TA = new Map(), EA = new Map();
   let st = { cash: START, start: START, pos: {}, trades: [], dayKey: null, dayStart: START, startDate: GUN[0], xuStart: null, equityLog: [], lastReportHour: -1, hourOpens: [], hourCloses: [], tgOffset: 0 };
   const N = intraday ? (HOURLY ? 41 : 1 + 3 * STEPS) : 1, bearDays = { n: 0 };
   try {
@@ -284,10 +285,13 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
         for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s)) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
         st = await runPaper(sigs, xuNow, bear, { state: st, forceTrading: true, today: day, cfg, isClose: last }, { gap: k === 0 && N > 1 && cfg.bosluk ? gapOf(day, N) : null, breadth: (IN ? IN.mc : mc).breadth, volScale: (IN ? IN.mc : mc).volScale, xuPanik: (IN ? IN.mc : mc).xuPanik, xuHmm: (IN ? IN.mc : mc).xuHmm, short: last ? DD[day].short : null });
+        for (const t of st.trades) { const k = `${t.id}|${t.close}|${t.lot}|${t.reason}|${t.pnl}`; if (!TA.has(k)) TA.set(k, t); } for (const e of st.equityLog || []) EA.set(e.d, e);   /* canlı Eagle 300 işlem / 260 gün keser → simülasyon TAMAMINI biriktirir (2026-12-13: 9 yıllık koşuda yalnız son 300 işlem kalıyordu) */
       }
       st.hourOpens = []; st.hourCloses = [];
     }
   } finally { globalThis.fetch = realFetch; console.log = log; }
+  if (TA.size > st.trades.length) st.trades = [...TA.values()].sort((a, b) => String(b.close).localeCompare(String(a.close)));
+  if (EA.size > (st.equityLog || []).length) st.equityLog = [...EA.values()].sort((a, b) => String(a.d).localeCompare(String(b.d)));
   const lastDay = GUN.at(-1), eq = st.cash + Object.entries(st.pos).reduce((a, [s, p]) => a + p.lot * (bar(s, lastDay)?.close || p.last || p.entry), 0);
   return { st, eq, bearDays: bearDays.n };
 }
@@ -386,7 +390,7 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
   console.log("\n" + riskGolgeMetni(Z)); writeFileSync(RF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...Z }) + "\n"); } }
 /* 🎓 --egitim=dosya (C9–C11, 2026-12-13): taban işlemlerine giriş anı etiketleri (önceki kapanışa kadar veri) + kesit faktörleri + meta → eğitim/doğrulama/son test karnesi (bot/egitim.mjs) */
 { const EF = (ARGS.find(a => a.startsWith("--egitim=")) || "").slice(9); if (EF) { const { girisEtiket, kesitFaktor, egitimKarne, egitimMetni, dagitimIBD, takipGunu, hmmEtiket, usd20, ppkHafta, IBD } = await import("./egitim.mjs"), r0 = res[0], S = [], KF = new Map();
-  const USD = await (await import("./data.mjs")).fetchRange("USDTRY", "1d", "max").catch(() => []), PPK = JSON.parse(readFileSync(new URL("./macro.json", import.meta.url), "utf8")).ppk || [];
+  const USD = await (await import("./data.mjs")).fetchRange("USDTRY", "1d", "10y")   /* "max" aylık döner (2026-12-13) */.catch(() => []), PPK = JSON.parse(readFileSync(new URL("./macro.json", import.meta.url), "utf8")).ppk || [];
   const ix = a => { const m = new Map(); (a || []).forEach((x, i) => m.set(istDay(x.ts), i)); return m; }, IX = new Map(), ixOf = s => IX.get(s) || (IX.set(s, ix(D[s])), IX.get(s)), XI = ix(IDX0), UI = ix(USD);
   const seri = (s, g) => { const j = ixOf(s).get(g); return j == null ? null : D[s].slice(Math.max(0, j - 252), j + 1).map(x => x.close); };
   for (const m of mergeTrades(r0.st.trades, r0.st.pos)) { if (m.fut || !(m.risk > 0) || !D[m.sym]) continue; const i0 = ixOf(m.sym).get(m.open); if (!(i0 > 0)) continue; const g = istDay(D[m.sym][i0 - 1].ts);
