@@ -481,8 +481,8 @@ Açmak için: /kural ${k} ac`); }
     let sl = +(j - slDist).toFixed(2), tp = cardSL && sig.target1 > j ? +(+sig.target1).toFixed(2) : +(j + 2 * slDist).toFixed(2);
     // RİSK PARİTESİ: her işlem equity'nin sabit %'sini riske atar → lot = risk / stop-mesafesi
     const setup = setupOf(sig);
-    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]);   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
-    let Q = slDist > 0 ? Math.floor(equity * RISK_PCT * rm / slDist) : 0;
+    const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]); const rmG = cfg.garchF ? cfg.garchF(sig.sym) : 1;   /* 🛡 GARCH deneyi (2026-12-13, yalnız simülatör: portfolio-sim cfg.garch) */   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
+    let Q = slDist > 0 ? Math.floor(equity * RISK_PCT * rm * rmG / slDist) : 0;
     if (Q * j > equity * MAXCOST) Q = Math.floor(equity * MAXCOST / j);   // tek-pozisyon tavanı
     if (Q * j > st.cash) Q = Math.floor(st.cash / j);                     // nakit sınırı
     if (sig.avgVol && Q > sig.avgVol * 0.05) Q = Math.floor(sig.avgVol * 0.05);  // LİKİDİTE: günlük hacmin en fazla %5'i

@@ -368,3 +368,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: Eğitim argüman düzeltmesi (#281)
 
 - 2026-12-13: Simülatör tam işlem listesi (#281)
+
+- 2026-12-13: GARCH boyutlama deneyi (#294)

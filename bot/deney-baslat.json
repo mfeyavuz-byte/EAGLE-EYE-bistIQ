@@ -1,11 +1,10 @@
 {
-  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3 koşusu 76d759b'de başladı; B6–B8: olay GOLGE = taban işlemleri gölge çıkış / stop yeri / hedefle (bot/golge.mjs). C9–C11: islem B 2017→ = taban işlemleri + giriş anı etiket karnesi (eğitim/doğrulama/son test, bot/egitim.mjs). F21–F23: olay OLAYF = tavan serisi (kapanış + ertesi açılış girişi), açılış boşluğu, bedelsiz/temettü, kapanış seansı ↔ son işlem; 2017 önbelleği (tools/olay-f.mjs). (2026-12-13: bekleyen koşu yenisiyle iptal olduğu için üçü tek tetikte.) (13:39 koşusu: --egitim= kesimi + simülatör 300 işlem kesimi + USDTRY aylık → düzeltildi, islem B 2017 yeniden.)",
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3 koşusu 76d759b'de başladı; B6–B8: olay GOLGE = taban işlemleri gölge çıkış / stop yeri / hedefle (bot/golge.mjs). C9–C11: islem B 2017→ = taban işlemleri + giriş anı etiket karnesi (eğitim/doğrulama/son test, bot/egitim.mjs). F21–F23: olay OLAYF = tavan serisi (kapanış + ertesi açılış girişi), açılış boşluğu, bedelsiz/temettü, kapanış seansı ↔ son işlem; 2017 önbelleği (tools/olay-f.mjs). (2026-12-13: bekleyen koşu yenisiyle iptal olduğu için üçü tek tetikte.) (13:39 koşusu: --egitim= kesimi + simülatör 300 işlem kesimi + USDTRY aylık → düzeltildi, islem B 2017 yeniden.) GARCH (2026-12-13, kullanıcı 'GARCH ile boyutlama deney'): 12 ay saatlik taban ↔ GARCH, kapı.",
   "tg": true,
   "isler": [
     {
-      "tur": "islem",
-      "sen": "B",
-      "bas": "2017-01-02"
+      "tur": "deney",
+      "sen": "GARCH"
     }
   ]
 }
