@@ -1,0 +1,16 @@
+4 koşu paralel (taban + MPT2 · normal + ters yol)…
+
+DENEY · 8,9 ay (2025-12-15 → 2026-09-11, 271 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-15 → 2026-09-11 (kapalı dönem 2026-09-13 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 17.3 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+MPT2: Model portföy güçlü öncelik: üye aday +100 puan (önce o alınır)
+  normal │ getiri +37.46% (B +37.46) ✗ │ test %40 +9.34% (B +9.34) ✗ │ DD %3.3 (B %3.3) ✓ │ net −323₺/poz (B −323₺) ✗ │ B'yi geçme olasılığı: tüm %0 · test %0 │ plasebo 27. yüzdelik · dairesel 56.2. (B 56.2.)
+  normal │ ⊘ GEÇERSİZ: 91 işlemin hiçbiri değişmedi (bayrak bu ölçümde etkisiz)
+  ters   │ getiri +35.32% (B +35.32) ✗ │ test %40 +9.21% (B +9.21) ✗ │ DD %3.2 (B %3.2) ✓ │ net −411₺/poz (B −411₺) ✗ │ B'yi geçme olasılığı: tüm %0 · test %0 │ plasebo 15. yüzdelik · dairesel 50.7. (B 50.7.)
+  ters   │ ⊘ GEÇERSİZ: 92 işlemin hiçbiri değişmedi (bayrak bu ölçümde etkisiz)
+  KAPI: p=1 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe ? (kısa seri) · kararlılık ✗
+  KARAR: ⊘ GEÇERSİZ: bayrak bu ölçümde hiçbir işlemi değiştirmedi → karar verilemez (ölçüm kurgusu düzeltilmeli)
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
