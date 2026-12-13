@@ -40,3 +40,16 @@ const tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString(
 export const islemMetni = e => !e ? "işlem eşleşmesi yok (eski çıktı)"
   : e.gecersiz ? `⊘ GEÇERSİZ: ${e.toplam} işlemin hiçbiri değişmedi (bayrak bu ölçümde etkisiz)`
   : `işlem: ${e.degisen}/${e.toplam} değişti (yalnız taban ${e.yalnizTaban} · yalnız aday ${e.yalnizAday} · çıkış/boyut ${e.farkli}) · fark ${tl(e.top)} (ort. ${tl(e.ort)}) · p=${e.p} · plasebo %${e.yuzdelik} · dönem ${e.donem.map(tl).join(" / ")} (${e.donemPoz}/3)${e.degisen < ESL.MIN ? ` · az örnek (< ${ESL.MIN})` : ""}`;
+
+/* 🔁 DAİRESEL TARİH BLOĞU PLASEBOSU (A4, 2026-12-13; abd circOf düzeni): her işlem aynı hisse ve aynı tutma süresiyle, bütün işlemler
+   birlikte k işlem günü kaydırılarak (dairesel, blok ≤ k ≤ N − blok) yeniden fiyatlanır. Hisse seçimi ve otokorelasyon korunur, yalnız zamanlama bozulur.
+   Gerçek ortalama getirinin kaydırılmış dağılımdaki yüzdeliği ≥ %95 → zamanlama şans dışı. px(hisse, gün) → kapanış ya da null. */
+export function dairePlasebo(L, days, px, { blok = 20 } = {}) {
+  const N = days.length, ix = new Map(days.map((d, i) => [d, i])), T = (L || []).map(m => [m.sym, ix.get(m.open), ix.get(m.close)]).filter(t => t[1] != null && t[2] != null && t[2] >= t[1]);
+  if (T.length < 10 || N < blok * 3) return null;
+  const ort = k => { let s = 0, n = 0; for (const [h, i, j] of T) { const a = (i + k) % N, b = (j + k) % N; if (b < a) continue; const p0 = px(h, days[a]), p1 = px(h, days[b]); if (p0 > 0 && p1 > 0) { s += p1 / p0 - 1; n++; } } return n ? s / n : null; };
+  const g = ort(0), V = []; if (g == null) return null;
+  for (let k = blok; k <= N - blok; k++) { const v = ort(k); if (v != null) V.push(v); }
+  if (V.length < 20) return null;
+  return { gercek: +(g * 100).toFixed(3), pct: +(V.filter(v => v < g).length / V.length * 100).toFixed(1), n: T.length, kaydirma: V.length };
+}
