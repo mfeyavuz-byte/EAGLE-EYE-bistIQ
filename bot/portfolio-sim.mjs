@@ -371,9 +371,9 @@ function placebo(M, reps = 1000) {   // aynı günlerde, o haftanın evreninden 
   means.sort((a, b) => a - b); return { real: real * 100, p50: means[reps >> 1] * 100, p95: means[Math.floor(reps * 0.95)] * 100, pct: Math.round(means.filter(x => x < real).length / reps * 100), n: L.length };
 }
 console.log("\nPozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):");
-const DX = [];   // --deney=dosya: tools/deney.mjs için senaryo başına günlük sermaye + özet (karar tablosu ve eşli bootstrap)
+const { islemOzet } = await import("./eslesme.mjs"), DX = [];   // --deney=dosya: tools/deney.mjs için senaryo başına günlük sermaye + özet (karar tablosu ve eşli bootstrap)
 for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStats(M), h = hurdle(M), pl = placebo(M), K = setupKarne(M);
-  DX.push({ id: r.id, label: r.label, eq: r.eq, log: (r.st.equityLog || []).map(e => [e.d, e.eq]), poz: p, engel: h, plasebo: pl });
+  DX.push({ id: r.id, label: r.label, eq: r.eq, log: (r.st.equityLog || []).map(e => [e.d, e.eq]), poz: p, engel: h, plasebo: pl, isl: islemOzet(M) });   /* 🔗 işlem bazında eşleşme (bot/eslesme.mjs) */
   console.log(`  ${r.id}: ${p.n} poz · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · ort. R ${p.avgR.toFixed(2)}` + (h ? ` · ort. pozisyon ${fmt(h.notional)}₺ × ${h.hold.toFixed(1)} gün · işlem ${fmt(h.pnl)}₺ − faiz engeli ${fmt(h.cost)}₺ = ${h.net >= 0 ? "+" : ""}${fmt(h.net)}₺/poz` : "")
     + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
   console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }

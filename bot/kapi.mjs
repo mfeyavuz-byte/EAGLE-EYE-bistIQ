@@ -31,9 +31,10 @@ export const kararlilik = (kayitlar, n = 5) => kayitlar.slice(-n).map(k => (k.so
 /* dsr (2026-12-12, qtmath #241): senaryo − taban günlük farkının Deflated Sharpe olasılığı (bot/qt.mjs farkDSR); deneme sayısı = tüm deney kaydı.
    ✓ için ≥ DSR_ESIK şart (kapı yalnız sıkılaştırır; hesaplanamazsa (kısa seri) şart aranmaz, satırda "?" görünür). */
 export const DSR_ESIK = 0.95;
-export function kapiKarar(karar, { bhOk, iki, dsr = null }) {
+/* isl (2026-12-13, A1): işlem bazında eşleştirilmiş kanıt (bot/eslesme.mjs islemKanit); false → ✓ olamaz, null → şart aranmaz (eski çıktı) */
+export function kapiKarar(karar, { bhOk, iki, dsr = null, isl = null }) {
   if (karar !== "✓") return { karar, neden: "" };
-  const n = [!bhOk && "çoklu deneme (BH) düzeltmesinde geçmedi", iki === false && "önceki ölçümle yön ters", dsr != null && dsr < DSR_ESIK && `deflated Sharpe %${(dsr * 100).toFixed(0)} < %${DSR_ESIK * 100}`].filter(Boolean);
+  const n = [!bhOk && "çoklu deneme (BH) düzeltmesinde geçmedi", iki === false && "önceki ölçümle yön ters", dsr != null && dsr < DSR_ESIK && `deflated Sharpe %${(dsr * 100).toFixed(0)} < %${DSR_ESIK * 100}`, isl === false && "işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)"].filter(Boolean);
   return n.length ? { karar: "≈", neden: n.join(" · ") } : { karar: "✓", neden: "" };
 }
 

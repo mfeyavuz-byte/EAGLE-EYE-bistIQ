@@ -345,3 +345,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: SEK (#270): onaylı, ℹ kanıt zayıf, kapatma ölçütü önceden yazılı
 
 - 2026-12-13: İstek aracı (#275): çok oturum + çakışma
+
+- 2026-12-13: İşlem eşleşmesi (#276): değişen işlem 0 → geçersiz

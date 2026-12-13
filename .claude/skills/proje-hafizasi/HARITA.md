@@ -16,7 +16,7 @@ Ayrıntı: `AYRINTI.md` (grep ile) · eski günlük: `arsiv/proje-gunluk-2026.md
 motor `engine.mjs` (= uygulama motoru, `tools/motor-esitle.mjs`) · veri `data.mjs` (Yahoo) · kapı/tatil `gate.mjs` + `tatil.json` · ölçüm kapısı `kapi.mjs` · kâr atfı `atif.mjs` · gölge etiket `etiket.mjs` · erken uyarı `erken-uyari.mjs` · swing/KAD8 `swing.mjs` · kantitatif `qt.mjs` · ölçüm kaydı `olcum-meta.mjs` · meta-etiket `meta.mjs` · sağlık `saglik.mjs` · şifre `seal.mjs` · push `webpush.mjs` · LLM `llm.mjs` · MCP `mcp.mjs` · haber `news.mjs`/`news-impact.mjs` · model portföy `model-portfolio.mjs` · 15/5 dk mum `m15.mjs`
 
 ## Simülatör / ölçüm
-`bot/portfolio-sim.mjs` (Eagle Trader geçmişte, `--deney=` `--yillik` `--saatlik`) · `tools/deney.mjs --sen=AD` (taban ↔ aday, bootstrap) · `tools/yillik-kapi.mjs` · `tools/karne.mjs` · `tools/uzlastir.mjs` · `tools/kenar.mjs` · `tools/karar.mjs` · `bot/src-backtest.mjs` (Hisse Tara, plasebo)
+`bot/portfolio-sim.mjs` (Eagle Trader geçmişte, `--deney=` `--yillik` `--saatlik`) · `tools/deney.mjs --sen=AD` (taban ↔ aday, bootstrap, işlem eşleşmesi `bot/eslesme.mjs`: değişen işlem 0 → ⊘ geçersiz) · `tools/yillik-kapi.mjs` · `tools/karne.mjs` · `tools/uzlastir.mjs` · `tools/kenar.mjs` · `tools/karar.mjs` · `bot/src-backtest.mjs` (Hisse Tara, plasebo)
 Ağır koşular BULUTTA: `.github/workflows/deney.yml` (tur yillik/deney/islem; tetik `bot/deney-baslat.json` push) · `backtest.yml` (Pazar). `tools/veri-2017.mjs`, `motor-2017.mjs`, `genis-olc.mjs` yerelde yalnız `--hizli` (25 hisse).
 
 ## Uygulama / site
