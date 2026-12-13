@@ -2,7 +2,7 @@
 - Türkçe konuş; kısa, kanıtlı rapor; her işin sonunda yapılanların kanıtı.
 - Push'u kullanıcı yapar: commit hazırla, `git push` komutunu ver.
 - Repo herkese açık: anahtar/token koda yazılmaz (yalnız GitHub Secrets). Uygulama gist'e asla yazmaz. READ_FAILED korumasına dokunma.
-- `standalone-yedek-v7.3` klasörüne dokunma. Başka uygulamaların verisine erişim isteme. "api key yakmayacağım" (anahtarlı AI yok).
+- `arsiv/standalone-yedek-v7.3` klasörüne dokunma. Başka uygulamaların verisine erişim isteme. "api key yakmayacağım" (anahtarlı AI yok).
 - Yazı tipi = ABD / The New Money (Mona Sans, 15px/1.45) — kilitli, kullanıcı demeden değişmez. 🤖 yasak → 🦾.
 - Motor/kural değişikliği önce ölçülür (3 dönem, maliyet sonrası); değilse "bilgi".
 - Sade, şık: tekrar eden bilgi yok, statik kalıp uyarı yok, ' — ' yok, yükleniyor yazısı yok, gereksiz emoji yok.

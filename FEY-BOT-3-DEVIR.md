@@ -13,7 +13,7 @@
 ## 2. Değişmez kurallar (kancalar ve check.mjs bir kısmını zorlar)
 - Repo herkese açık: anahtar, token ya da e-posta koda girmez. Secret'lar yalnız GitHub Secrets'ta. "API key yakmayacağım": anahtarlı yapay zekâ özelliği önerme.
 - Uygulama ve site gist'e yazmaz, yalnız bot yazar. `READ_FAILED` korumasına dokunma.
-- `standalone-yedek-v7.3` klasörüne dokunma. Başka uygulamaların verisine erişim isteme.
+- `arsiv/standalone-yedek-v7.3` klasörüne dokunma. Başka uygulamaların verisine erişim isteme.
 - Yazı tipi = ABD / The New Money (Mona Sans 15px/1.45, en çok 700 kalınlık). Kilitli, kullanıcı demeden değişmez.
 - Robot emojisi yasak, yerine 🦾. `kilit.mjs` Bash komut metninde bile reddeder, komutlarda o emojiyi yazma.
 - Motor ya da kural değişikliği **önce ölçülür**: 3 dönemin üçünde de maliyet sonrası pozitif olmalı. Tutmazsa canlıya girmez, olsa olsa "bilgi" olarak gösterilir.

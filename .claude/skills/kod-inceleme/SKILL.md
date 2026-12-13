@@ -10,7 +10,7 @@ Kullanıcı "fix bugs", "genel tarama", "uyum kontrolü", "kontrol et" ya da "co
 ## 0. Değişmez kurallar (ihlal = hata)
 - Kullanıcıyla her zaman Türkçe konuş; az token harca; dediğinin dışına çıkma, kendi kafana göre özellik ekleme/çıkarma.
 - **Push'u kullanıcı yapar.** Sen commit hazırlarsın, `git push` komutunu verirsin. Commit mesajı sonunda Co-Authored-By satırı.
-- `standalone-yedek-v7.3` klasörüne **asla dokunma**. Başka uygulamaların verilerine erişim izni isteme.
+- `arsiv/standalone-yedek-v7.3` klasörüne **asla dokunma**. Başka uygulamaların verilerine erişim izni isteme.
 - Anahtar/token/secret koda veya repoya yazılmaz (repo herkese açık). Secret'lar yalnız GitHub Secrets'ta (`GH_GIST_TOKEN`, `GIST_ID`, `TG_TOKEN`, `TG_CHAT`, `VAPID_PRIVATE` …).
 - Uygulama (`standalone/index.html`) ve site (`standalone/bot.html`) gist'e **yazmaz**; yalnız bot yazar.
 - `READ_FAILED` korumasını değiştirme: gist okunamazsa durum asla "boş/ilk kez" sayılmaz (sanal trader sıfırlanmasın).
