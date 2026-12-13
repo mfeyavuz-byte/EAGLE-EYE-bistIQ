@@ -68,7 +68,7 @@ jobs:
         run: |
           node -e '
             const fs = require("fs"), E = process.env, gun = /^\d{4}-\d{2}-\d{2}$/;
-            const ARAC = { olc: ["GENIS", "HMM", "TREND", "OLAY"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN"] };
+            const ARAC = { olc: ["GENIS", "HMM", "TREND", "OLAY"], olay: ["KIRILIM", "SPEK", "VURKAC", "FAKTOR", "XU30", "ERKEN", "GOLGE"] };
             const J = E.EV === "workflow_dispatch" ? { tg: E.TG === "true", isler: [{ tur: E.TUR, sen: E.SEN, bas: E.BAS, bitis: E.BIT }] }
                                                    : JSON.parse(fs.readFileSync("bot/deney-baslat.json", "utf8"));
             const L = [];
@@ -231,7 +231,7 @@ jobs:
             yillik) node --max-old-space-size=6144 bot/portfolio-sim.mjs 2017-01-02 --cache=.simcache/eagle-2017.json --bitis=$BIT --yillik --sen=B,$SEN --deney=out/$ID.json | tee $O
                     node tools/yillik-kapi.mjs out/$ID.json | tee -a $O ;;
             deney)  node tools/deney.mjs --sen=$SEN --cache=.simcache/sim.json --kaydetme --kayit=out/$ID.json | tee $O ;;
-            islem)  node bot/portfolio-sim.mjs $BAS --cache=.simcache/eagle-2017.json --bitis=$BIT --sen=$SEN --islemler=out/$ID.json | tee $O ;;
+            islem)  node --max-old-space-size=6144 bot/portfolio-sim.mjs $BAS --cache=.simcache/eagle-2017.json --bitis=$BIT --sen=$SEN --islemler=out/$ID.json --egitim=out/$ID-egitim.json | tee $O ;;
             olc)    case "$SEN" in GENIS) F="";; OLAY) F="--olay";; TREND) F="--trend";; HMM) F="--hmm";; esac
                     node --max-old-space-size=6144 tools/genis-olc.mjs $F | tee $O ;;
             olay)   case "$SEN" in

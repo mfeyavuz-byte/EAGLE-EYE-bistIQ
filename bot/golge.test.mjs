@@ -24,5 +24,5 @@ const dusus = [...Array.from({ length: 30 }, (_, i) => bar(i, 100)), ...Array.fr
   const G = golgeTablo(M, () => yukari, ts => new Date(ts).toISOString().slice(0, 10));
   ok(G.n === 1 && G.gercekR === 5 && /GÖLGE ÇIKIŞLAR/.test(golgeMetni(G)) && /STOP YERİ/.test(golgeMetni(G)) && /HEDEF/.test(golgeMetni(G)), "simülatör işlemi gölge tabloya: giriş = tutar/lot, R = kâr/risk, vadeli hariç, metin üç bölüm"); }
 { const S = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), Y = readFileSync(new URL("../.github/workflows/deney.yml", import.meta.url), "utf8");
-  ok(/--golge=/.test(S) && /golgeTablo\(/.test(S) && /GOLGE\)/.test(Y), "simülatör --golge ile tabloyu yazar, bulutta olay türü GOLGE"); }
+  ok(/--golge=/.test(S) && /golgeTablo\(/.test(S) && /GOLGE\)/.test(Y) && /"ERKEN", "GOLGE"\]/.test(Y), "simülatör --golge ile tabloyu yazar, bulutta olay türü GOLGE"); }
 console.log(bad ? `✗ ${bad} hata` : "✓ gölge çıkış testleri geçti"); process.exit(bad ? 1 : 0);

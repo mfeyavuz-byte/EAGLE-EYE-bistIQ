@@ -355,3 +355,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: Canlı bayraklar yeni kapıdan (#279)
 
 - 2026-12-13: Gölge çıkış/stop/hedef (#280)
+
+- 2026-12-13: Eğitim kuralı çerçevesi (#281)

@@ -381,6 +381,15 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
 /* 👤 --golge=dosya (B6–B8, 2026-12-13): ilk senaryonun (taban) işlemleri gerçek değişmeden başka çıkış / stop / hedefle yeniden kapatılır (bot/golge.mjs) */
 { const GF = (ARGS.find(a => a.startsWith("--golge=")) || "").slice(8); if (GF) { const { golgeTablo, golgeMetni } = await import("./golge.mjs"), r0 = res[0], G = golgeTablo(mergeTrades(r0.st.trades, r0.st.pos), s => D[s], istDay);
   console.log("\n" + golgeMetni(G)); writeFileSync(GF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...G }) + "\n"); } }
+/* 🎓 --egitim=dosya (C9–C11, 2026-12-13): taban işlemlerine giriş anı etiketleri (önceki kapanışa kadar veri) + kesit faktörleri + meta → eğitim/doğrulama/son test karnesi (bot/egitim.mjs) */
+{ const EF = (ARGS.find(a => a.startsWith("--egitim=")) || "").slice(8); if (EF) { const { girisEtiket, kesitFaktor, egitimKarne, egitimMetni } = await import("./egitim.mjs"), r0 = res[0], S = [], KF = new Map();
+  const ix = a => { const m = new Map(); (a || []).forEach((x, i) => m.set(istDay(x.ts), i)); return m; }, IX = new Map(), ixOf = s => IX.get(s) || (IX.set(s, ix(D[s])), IX.get(s)), XI = ix(IDX0);
+  const seri = (s, g) => { const j = ixOf(s).get(g); return j == null ? null : D[s].slice(Math.max(0, j - 252), j + 1).map(x => x.close); };
+  for (const m of mergeTrades(r0.st.trades, r0.st.pos)) { if (m.fut || !(m.risk > 0) || !D[m.sym]) continue; const i0 = ixOf(m.sym).get(m.open); if (!(i0 > 0)) continue; const g = istDay(D[m.sym][i0 - 1].ts);
+    const E = girisEtiket(D[m.sym], i0 - 1, { X: IDX0, xi: XI.get(g) ?? -1 }); if (!E) continue;
+    if (!KF.has(g)) KF.set(g, kesitFaktor(UNI.get(m.open) || SYM0, g, seri)); const k = KF.get(g);
+    S.push({ t: m.open, R: m.pnl / m.risk, feat: m.feat, E: { ...E, zirve52: k.n >= 20 ? k.zirve.has(m.sym) : null, mom121: k.n >= 20 ? k.mom.has(m.sym) : null } }); }
+  const K = egitimKarne(S); console.log("\n" + egitimMetni(K)); writeFileSync(EF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...K }) + "\n"); } }
 { const DF = (ARGS.find(a => a.startsWith("--deney=")) || "").slice(8); if (DF) writeFileSync(DF, JSON.stringify({ from: days[0], to: days.at(-1), yol: REV ? "ters" : "normal", evren: EVREN, start: START, meta: (await import("./olcum-meta.mjs")).olcumMeta({ days, mod: { saatlik: ARGS.includes("--saatlik"), gunici: GUNICI, ters: !!REV }, evren: EVREN, senaryo: Object.fromEntries(DX.map(r => [r.id, (SCEN.find(s => s[0] === r.id) || [])[3] || {}])), cache: CACHE || null }), sen: DX })); }
 // ORB + TTM etiket karnesi (2026-12-07): giriş anı (gün içi / kapanış) × etiket → poz, isabet, ort. R, K/Z (karar etkisiz, yalnız ölçüm)
 if (ARGS.includes("--orb")) { const { rOf } = await import("./atif.mjs"); for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos).filter(m => !m.fut && m.feat && m.feat.gi != null), G = {};
