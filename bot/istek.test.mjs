@@ -1,6 +1,6 @@
 // 📋 İstek zinciri (tools/istek-lib.mjs) · 2026-12-08: kapsam dışı + hassas bölge yakalanır, onay yalnız kullanıcı mesajından, ✅ yalnız onay + kanıt
 import { readFileSync } from "node:fs";
-import { kapsamDenetim, inKapsam, onayMesaji, gecis, degerle, hassasSozOk, puan, norm, kabulGecerli, yeniId, eskiDegerle, eskiOzet } from "../tools/istek-lib.mjs";
+import { kapsamDenetim, inKapsam, onayMesaji, gecis, degerle, hassasSozOk, puan, norm, kabulGecerli, yeniId, eskiDegerle, eskiOzet, sozTemiz } from "../tools/istek-lib.mjs";
 const AY = JSON.parse(readFileSync(new URL("../.claude/istek/ayar.json", import.meta.url), "utf8")), S = AY.serbest;
 let f = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) f++; };
 console.log("İstek zinciri:");
@@ -35,6 +35,9 @@ ok(yeniId([[{ id: 254 }], [{ id: 256 }, { id: 255 }]]) === 257 && yeniId([[]]) =
 { const TS = "ok(x, \"faiz engeli = değer\")", a = eskiDegerle({ durum: "teslim", test: ["faiz engeli = değer"] }, TS), b = eskiDegerle({ durum: "teslim", test: ["yok böyle test"] }, TS), c = eskiDegerle({ durum: "dogrulanmamis", kod: ["x:y"] }, TS), d = eskiDegerle({ durum: "iptal" }, TS);
   const o = eskiOzet([{ durum: "teslim", test: ["faiz engeli = değer"] }, { durum: "bilincli", not: "n" }, { durum: "dogrulanmamis", kod: ["a"] }, { durum: "dogrulanmamis" }], TS);
   ok(a.isaret === "🟡" && b.isaret === "⚠" && c.isaret === "◻" && d.eksik[0] === "gerekçe" && o.teslim === 1 && o.bilincli === 1 && o.kodVar === 1 && o.kanitsiz === 1, "zincir öncesi tarama: teslim yalnız test metni varsa, iptal/bilinçli gerekçeli, kod var test yok ayrı sayılır"); }
+ok(sozTemiz("<system-reminder>\nLinked sessions now: a\n</system-reminder>\n\n4ünü de başlat") === "4ünü de başlat" && sozTemiz("<cross-session-message>x</cross-session-message>").startsWith("<"), "söz: başa eklenen sistem notu atlanır, başka oturumun mesajı söz sayılmaz");
+{ const D = readFileSync(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8").trim().split("\n").map(JSON.parse), N = D.filter(x => x.eskiNo);
+  ok(N.length === 6 && N.every(x => x.id === x.eskiNo + 6 && x.commits?.length === 1) && D.filter(x => x.id === 259).length === 1, "numara çakışması: bu dalın #259–#264'ü #265–#270, commit'i açık yazılı, tek #259"); }
 { const D = readFileSync(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8").trim().split("\n").map(JSON.parse), E = D.filter(x => x.eski);
   ok(E.length >= 100 && E.every(x => x.durum !== "teslim" || x.test?.length) && E.every(x => !["bilincli", "iptal"].includes(x.durum) || x.not) && E.filter(x => x.durum === "teslim").length >= 40, "defter: eski teslim maddelerinin hepsinde test, bilinçli/iptal hepsinde gerekçe"); }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);

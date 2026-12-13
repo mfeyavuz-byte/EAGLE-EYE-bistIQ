@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 📋 İSTEK ZİNCİRİ — ORTAK KOD (BIST + ABD birebir aynı; repoya özgü: .claude/istek/ayar.json). Her iş kullanıcının SÖZÜNE bağlı; "yapıldı" = makine kanıtı + KULLANICI onayı.
-//  ekle --ozet "…" --kabul "…" [--test "test metni"] [--canli dosya.json:yol] [--kapsam yol|klasör/] [--hassas] [--soz son|ISO]   (söz tam metni yerel dosyaya)
+//  ekle --ozet "…" --kabul "…" [--test "test metni"] [--canli dosya.json:yol] [--kapsam yol|klasör/] [--hassas] [--soz son|ISO] [--soz-proje /yol/başka-proje] [--commit HASH]   (söz tam metni yerel dosyaya)
 //  dogrula N [--test|--canli|--kapsam …] [--hassas] · durum N acik|teslim|bilincli|kullanicida|iptal [--not "…"] · teslim N   (eski adlar: ekle-dogrula, kapat, ac)
 //  onay N           → yalnız konuşma kaydında teslimden sonra kullanıcının "#N tamam/onay" mesajı varsa (model kendi onaylayamaz)
 //  kontrol "N,M"    → yayinla.sh: bağlanmamış mesaj yok · kabul + doğrulama yolu · KAPSAM (dışı → DISI="gerekçe") · HASSAS bölge yalnız sözü o bölgeyi anan istekle
@@ -8,7 +8,7 @@
 //  paket [N,M]      → dış denetim dosyası (söz + kabul + değişiklik + kanıt) → Codex/Gemini · aktar → IS-LISTESI ✓ maddeleri "doğrulanmamış" olarak deftere · tur → Stop kancası
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { DURUM, SURUM, norm, kapsamDenetim, hassasSozOk, onayMesaji, gecis, degerle, puan, inKapsam, kabulGecerli, yeniId, eskiDegerle, eskiOzet } from "./istek-lib.mjs";
+import { DURUM, SURUM, norm, kapsamDenetim, hassasSozOk, onayMesaji, gecis, degerle, puan, inKapsam, kabulGecerli, yeniId, eskiDegerle, eskiOzet, sozTemiz } from "./istek-lib.mjs";
 const ROOT = new URL("..", import.meta.url).pathname, DIR = ROOT + ".claude/istek/", DEF = DIR + "defter.jsonl", ESL = DIR + "esle.jsonl", SOZ = DIR + "soz.local.jsonl";
 const AY = (() => { try { return JSON.parse(readFileSync(DIR + "ayar.json", "utf8")); } catch { return {}; } })();
 const PROJ = process.env.HOME + "/.claude/projects/" + ROOT.replace(/\/$/, "").replace(/[^A-Za-z0-9]/g, "-") + "/";
@@ -22,16 +22,17 @@ const ids = s => String(s || "").split(/[ ,]+/).filter(Boolean).map(x => +x.repl
 const digerDefterler = () => (sh("git worktree list --porcelain") || "").split("\n").filter(l => l.startsWith("worktree ")).map(l => l.slice(9) + "/.claude/istek/defter.jsonl").filter(f => f !== DEF && existsSync(f)).map(f => { try { return load(f); } catch { return []; } });   /* paralel oturum aynı numarayı almasın */
 const glob = p => { const [d, pat] = [p.slice(0, p.lastIndexOf("/") + 1), p.slice(p.lastIndexOf("/") + 1)], re = new RegExp("^" + pat.replace(/\./g, "\\.").replace(/\*/g, ".*") + "$"); try { return readdirSync(ROOT + d).filter(f => re.test(f)).map(f => ROOT + d + f); } catch { return []; } };
 // Konuşma kayıtları → kullanıcı mesajları [{ts, t, tam}] · tur ortasında gelen mesajlar "queued_command" olarak durur
-function mesajlar(sinceMs = 0, onlyLatest = false) {
-  if (!existsSync(PROJ)) return [];
-  let F = readdirSync(PROJ).filter(f => f.endsWith(".jsonl")).map(f => ({ f: PROJ + f, m: statSync(PROJ + f).mtimeMs })).filter(x => x.m >= sinceMs).sort((a, b) => b.m - a.m);
+function mesajlar(sinceMs = 0, onlyLatest = false, P = PROJ) {
+  if (!existsSync(P)) return [];
+  let F = readdirSync(P).filter(f => f.endsWith(".jsonl")).map(f => ({ f: P + f, m: statSync(P + f).mtimeMs })).filter(x => x.m >= sinceMs).sort((a, b) => b.m - a.m);
   if (onlyLatest) F = F.slice(0, 1);
   const out = new Map();
   for (const { f } of F) for (const line of readFileSync(f, "utf8").split("\n")) {
     const q = line.includes('"queued_command"'); if (!q && !line.includes('"type":"user"')) continue; let d; try { d = JSON.parse(line); } catch { continue; }
     let t; if (q && d.attachment?.type === "queued_command") t = String(d.attachment.prompt || "");
     else { if (d.type !== "user" || d.isMeta) continue; const c = d.message?.content; t = typeof c === "string" ? c : Array.isArray(c) ? c.filter(x => x?.type === "text").map(x => x.text).join(" ") : ""; }
-    t = (t || "").trim(); if (!d.timestamp || !t || t.startsWith("<") && !t.startsWith("<pasted_content") || t.startsWith("This session is being continued") || t === "Try again") continue;
+    t = sozTemiz(t);   /* uygulamanın başa eklediği bağlı oturum notu kullanıcı sözünü gizlemesin */
+    if (!d.timestamp || !t || t.startsWith("<") && !t.startsWith("<pasted_content") || t.startsWith("This session is being continued") || t === "Try again") continue;
     const kisa = t.replace(/<pasted_content[^>]*>\s*([^]{0,80})[^]*?<\/pasted_content[^>]*>/g, (_, a) => `[YAPIŞTIRMA: ${a.replace(/\s+/g, " ")}…]`).replace(/\s+/g, " ");
     if (Date.parse(d.timestamp) >= sinceMs) out.set(d.timestamp, { ts: d.timestamp, t: kisa, tam: t }); }
   return [...out.values()].sort((a, b) => a.ts.localeCompare(b.ts));
@@ -53,9 +54,11 @@ const isteksiz = since => (sh(`git log --since=${since} --format="%h %s%n%b%x00"
 if (cmd === "ekle") {
   const L = defter(), ozet = opt("--ozet")[0], kabul = opt("--kabul"), sz = opt("--soz")[0] || "son";
   if (!ozet || !kabulGecerli(kabul)) { console.error("❌ --ozet ve en az bir --kabul (ölçülebilir, boş değil) gerekli · kabulsüz istek açılmaz"); process.exit(1); }
-  const m = sz === "son" ? sonMesaj() : mesajlar(Date.parse(sz) - 864e5).find(x => x.ts === sz); if (!m?.ts) { console.error("❌ söz konuşma kaydında bulunamadı → --soz ISO (denetim çıktısındaki zaman)"); process.exit(1); }
+  /* --soz-proje KLASÖR: söz başka projenin (ör. ~/Desktop/abd-bot ana oturumu) konuşma kaydında; yalnız kullanıcının kendi mesajı kabul edilir */
+  const sp = opt("--soz-proje")[0], SP = sp ? process.env.HOME + "/.claude/projects/" + sp.replace(/\/$/, "").replace(/[^A-Za-z0-9]/g, "-") + "/" : PROJ;
+  const m = sz === "son" ? sonMesaj() : mesajlar(Date.parse(sz) - 864e5, false, SP).find(x => x.ts === sz); if (!m?.ts) { console.error("❌ söz konuşma kaydında bulunamadı → --soz ISO (denetim çıktısındaki zaman)"); process.exit(1); }
   sozSakla(m.ts, m.tam);
-  const x = { id: yeniId([L, ...digerDefterler()]), t: today(), ozet, sz: m.ts, kabul, test: opt("--test"), canli: opt("--canli"), kapsam: opt("--kapsam"), hassas: has("--hassas") || undefined, durum: "acik" };
+  const x = { id: yeniId([L, ...digerDefterler()]), t: today(), ozet, sz: m.ts, kabul, test: opt("--test"), canli: opt("--canli"), kapsam: opt("--kapsam"), hassas: has("--hassas") || undefined, ...(sp ? { szProje: sp } : {}), ...(opt("--commit").length ? { commits: opt("--commit") } : {}), durum: "acik" };
   mkdirSync(DIR, { recursive: true }); appendFileSync(DEF, JSON.stringify(x) + "\n");
   console.log(`#${x.id} ${ozet}  (söz ${m.ts.slice(0, 16)})\n${kabul.map(k => `  □ ${k}`).join("\n")}${x.kapsam.length ? `\n  kapsam: ${x.kapsam.join(" ")}` : ""}${x.hassas ? "\n  ⚠ hassas bölge: kontrol sözünde bölge anahtarını arar" : ""}`);
   /* 🔐 KİLİT ÖNCEDEN UYARIR (2026-12-11 kullanıcı "hepsini yap", öneri: commit anında iki kez takıldı #210/#211): kapsamdaki dosya hassas bölgeye girebiliyorsa ve söz o bölgeyi anmıyorsa ŞİMDİ söyler */

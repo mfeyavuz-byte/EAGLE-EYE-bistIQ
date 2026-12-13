@@ -49,3 +49,6 @@ export function eskiOzet(E, testSrc = "") { const o = { n: E.length, teslim: 0, 
 // Uyum puanı: yalnız ✅ (kullanıcı onaylı) ve 🟡 (makine doğruladı) sayılır; payda = zincirdeki iş (acik/teslim/onay)
 export function puan(sat) { const n = sat.filter(s => ["acik", "teslim", "onay"].includes(s.durum)).length, on = sat.filter(s => s.isaret === "✅").length, ma = sat.filter(s => s.isaret === "🟡").length;
   return { n, on, ma, p: n ? +((on + ma) / n).toFixed(3) : null }; }
+
+/* uygulamanın kullanıcı mesajının başına eklediği <system-reminder> blokları (bağlı oturum notu) sözü gizlemesin (2026-12-13) */
+export const sozTemiz = t => String(t || "").replace(/^(\s*<system-reminder>[^]*?<\/system-reminder>)+/, "").trim();
