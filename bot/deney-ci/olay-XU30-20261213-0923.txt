@@ -1,0 +1,7 @@
+📈 XU030 motor yönü · 2022-12-22 → 2026-12-11 · 989 gün · koşulsuz ort. 1g 0.10% 5g 0.51% 10g 1.03%
+  (fazla getiri = yönde tutulsa kazanılan − koşulsuz endeks; SAT için işaret ters)
+  AL'a dönüş (bildirim)  1g +0.01% (n126, ✗✓✓, plasebo %50) · 5g -0.22% (n89, ✗✗✗, plasebo %31) · 10g -0.44% (n63, ✓✗✗, plasebo %27)
+  SAT'a dönüş (bildirim) 1g -0.05% (n84, ✗✓✗, plasebo %38) · 5g +0.00% (n55, ✗✓✓, plasebo %52) · 10g +0.03% (n40, ✓✗✓, plasebo %47)
+  AL'da her gün          1g +0.06% (n376, ✓✓✓, plasebo %75) · 5g -0.04% (n117, ✓✓✗, plasebo %45) · 10g -0.46% (n70, ✓✗✗, plasebo %24)
+  SAT'ta her gün         1g -0.12% (n190, ✗✓✗, plasebo %19) · 5g -0.08% (n65, ✗✗✓, plasebo %44) · 10g -0.15% (n43, ✗✗✓, plasebo %44)
+Kenar: üç dönem ✓✓✓ ve plasebo ≥ %95 ve fazla > 0. Yoksa mesajda "ölçüldü, kenar yok".

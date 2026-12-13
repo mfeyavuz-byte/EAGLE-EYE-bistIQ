@@ -1,0 +1,176 @@
+📐 HMM (seçim dönemi): sakin ort 0.220% σ 1.10% · çalkantı ort -0.445% σ 2.92% · kalış 25 / 4 gün
+🔭 566 hisse · 2017-01-02 → 2026-09-11 (sonrası kapalı) · evren haftalık TL hacmi ilk 200 · seçim ≤ 2022-12-31 · sınama sonrası · fark = olay − aynı yıl rastgele gün (XU100'e göre, %0,2 maliyet)
+
+── 1g · en iyi (sınama farkına göre)
+Motor AL RSI ≥ 63, HMM çalkantı            seçim +0.61 (633)  sınama +0.52 (557)  yıl+ %67  plasebo 100  küme 98.6 (91)  ≈
+Motor AL RSI ≥ 63, HMM sakin               seçim +0.32 (7425)  sınama +0.37 (4153)  yıl+ %90  plasebo 100  küme 100 (721)  ✓
+Motor AL, XU100 HMM çalkantı               seçim +0.32 (2468)  sınama +0.31 (2638)  yıl+ %89  plasebo 100  küme 99.8 (122)  ✓
+Motor AL trend, HMM çalkantı               seçim +0.35 (1675)  sınama +0.31 (1862)  yıl+ %89  plasebo 100  küme 98.9 (120)  ✓
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim +0.14 (4319)  sınama +0.26 (3250)  yıl+ %78  plasebo 100  küme 99.8 (170)  ✓
+Motor AL trend, HMM sakin                  seçim +0.13 (16865)  sınama +0.24 (11340)  yıl+ %80  plasebo 100  küme 100 (790)  ✓
+Motor AL (karşılaştırma)                   seçim +0.11 (26005)  sınama +0.19 (18794)  yıl+ %90  plasebo 100  küme 100 (913)  ✓
+Motor AL, XU100 HMM sakin                  seçim +0.09 (23537)  sınama +0.17 (16156)  yıl+ %80  plasebo 100  küme 100 (791)  ✓
+Motor dip AL, HMM çalkantı                 seçim +0.25 (469)  sınama +0.05 (355)  yıl+ %56  plasebo 62.1  küme 59.9 (67)  ≈
+Motor dip AL, HMM sakin                    seçim -0.19 (2802)  sınama -0.11 (2115)  yıl+ %33  plasebo 5  küme 6.6 (522)  ≈ kaçın
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim +0.14 (4319)  sınama +0.26 (3250)  yıl+ %78  plasebo 100  küme 99.8 (170)  ✓
+Motor AL trend, HMM sakin                  seçim +0.13 (16865)  sınama +0.24 (11340)  yıl+ %80  plasebo 100  küme 100 (790)  ✓
+Motor AL (karşılaştırma)                   seçim +0.11 (26005)  sınama +0.19 (18794)  yıl+ %90  plasebo 100  küme 100 (913)  ✓
+Motor AL, XU100 HMM sakin                  seçim +0.09 (23537)  sınama +0.17 (16156)  yıl+ %80  plasebo 100  küme 100 (791)  ✓
+Motor dip AL, HMM çalkantı                 seçim +0.25 (469)  sınama +0.05 (355)  yıl+ %56  plasebo 62.1  küme 59.9 (67)  ≈
+Motor dip AL, HMM sakin                    seçim -0.19 (2802)  sınama -0.11 (2115)  yıl+ %33  plasebo 5  küme 6.6 (522)  ≈ kaçın
+
+── 5g · en iyi (sınama farkına göre)
+Motor dip AL, HMM çalkantı                 seçim +1.09 (436)  sınama +1.47 (355)  yıl+ %67  plasebo 100  küme 94.7 (42)  ≈
+Motor AL RSI ≥ 63, HMM çalkantı            seçim +1.29 (630)  sınama +0.94 (555)  yıl+ %88  plasebo 99.8  küme 91.9 (47)  ✓ → ≈ (küme)
+Motor AL, XU100 HMM çalkantı               seçim +0.80 (2423)  sınama +0.78 (2628)  yıl+ %89  plasebo 100  küme 99.1 (55)  ✓
+Motor AL RSI ≥ 63, HMM sakin               seçim +0.80 (7322)  sınama +0.74 (4135)  yıl+ %90  plasebo 100  küme 99.9 (176)  ✓
+Motor AL trend, HMM çalkantı               seçim +0.73 (1669)  sınama +0.64 (1853)  yıl+ %78  plasebo 100  küme 98.3 (55)  ✓
+Motor AL trend, HMM sakin                  seçim +0.32 (16647)  sınama +0.38 (11262)  yıl+ %90  plasebo 100  küme 99.5 (180)  ✓
+Motor AL (karşılaştırma)                   seçim +0.21 (25572)  sınama +0.26 (18652)  yıl+ %90  plasebo 100  küme 98.1 (184)  ✓
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim +0.26 (4272)  sınama +0.22 (3246)  yıl+ %67  plasebo 94.9  küme 81.1 (65)  ≈
+Motor AL, XU100 HMM sakin                  seçim +0.15 (23149)  sınama +0.17 (16024)  yıl+ %90  plasebo 99.8  küme 90.3 (180)  ✓ → ≈ (küme)
+Motor dip AL, HMM sakin                    seçim -0.53 (2709)  sınama -0.80 (2088)  yıl+ %11  plasebo 0  küme 0 (156)  ✓ kaçın
+Motor AL trend, HMM çalkantı               seçim +0.73 (1669)  sınama +0.64 (1853)  yıl+ %78  plasebo 100  küme 98.3 (55)  ✓
+Motor AL trend, HMM sakin                  seçim +0.32 (16647)  sınama +0.38 (11262)  yıl+ %90  plasebo 100  küme 99.5 (180)  ✓
+Motor AL (karşılaştırma)                   seçim +0.21 (25572)  sınama +0.26 (18652)  yıl+ %90  plasebo 100  küme 98.1 (184)  ✓
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim +0.26 (4272)  sınama +0.22 (3246)  yıl+ %67  plasebo 94.9  küme 81.1 (65)  ≈
+Motor AL, XU100 HMM sakin                  seçim +0.15 (23149)  sınama +0.17 (16024)  yıl+ %90  plasebo 99.8  küme 90.3 (180)  ✓ → ≈ (küme)
+Motor dip AL, HMM sakin                    seçim -0.53 (2709)  sınama -0.80 (2088)  yıl+ %11  plasebo 0  küme 0 (156)  ✓ kaçın
+
+── 20g · en iyi (sınama farkına göre)
+Motor dip AL, HMM çalkantı                 seçim +2.09 (459)  sınama +3.38 (353)  yıl+ %56  plasebo 100  küme 99.5 (25)  ≈
+Motor AL RSI ≥ 63, HMM çalkantı            seçim +1.78 (617)  sınama +2.24 (556)  yıl+ %75  plasebo 99.9  küme 96.2 (26)  ✓
+Motor AL RSI ≥ 63, HMM sakin               seçim +1.59 (7325)  sınama +1.92 (4064)  yıl+ %80  plasebo 100  küme 99.8 (46)  ✓
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim -0.10 (4243)  sınama +1.53 (3230)  yıl+ %67  plasebo 100  küme 99.1 (31)  ✗
+Motor AL, XU100 HMM çalkantı               seçim +1.27 (2399)  sınama +1.30 (2632)  yıl+ %56  plasebo 100  küme 94.5 (26)  ≈
+Motor AL trend, HMM çalkantı               seçim +1.17 (1631)  sınama +1.10 (1859)  yıl+ %63  plasebo 99.8  küme 86.7 (26)  ≈
+Motor AL trend, HMM sakin                  seçim +0.79 (16623)  sınama +0.58 (11020)  yıl+ %80  plasebo 100  küme 83.5 (46)  ✓ → ≈ (küme)
+Motor AL (karşılaştırma)                   seçim +0.52 (25551)  sınama +0.32 (18262)  yıl+ %90  plasebo 99.7  küme 75.4 (46)  ✓ → ≈ (küme)
+Motor AL, XU100 HMM sakin                  seçim +0.45 (23152)  sınama +0.16 (15630)  yıl+ %70  plasebo 89.5  küme 58.4 (46)  ≈
+Motor dip AL, HMM sakin                    seçim -1.25 (2724)  sınama -1.66 (2001)  yıl+ %22  plasebo 0  küme 0.7 (45)  ✓ kaçın
+Motor AL, XU100 HMM çalkantı               seçim +1.27 (2399)  sınama +1.30 (2632)  yıl+ %56  plasebo 100  küme 94.5 (26)  ≈
+Motor AL trend, HMM çalkantı               seçim +1.17 (1631)  sınama +1.10 (1859)  yıl+ %63  plasebo 99.8  küme 86.7 (26)  ≈
+Motor AL trend, HMM sakin                  seçim +0.79 (16623)  sınama +0.58 (11020)  yıl+ %80  plasebo 100  küme 83.5 (46)  ✓ → ≈ (küme)
+Motor AL (karşılaştırma)                   seçim +0.52 (25551)  sınama +0.32 (18262)  yıl+ %90  plasebo 99.7  küme 75.4 (46)  ✓ → ≈ (küme)
+Motor AL, XU100 HMM sakin                  seçim +0.45 (23152)  sınama +0.16 (15630)  yıl+ %70  plasebo 89.5  küme 58.4 (46)  ≈
+Motor dip AL, HMM sakin                    seçim -1.25 (2724)  sınama -1.66 (2001)  yıl+ %22  plasebo 0  küme 0.7 (45)  ✓ kaçın
+
+── 60g · en iyi (sınama farkına göre)
+Motor AL RSI ≥ 63, HMM çalkantı            seçim +5.88 (608)  sınama +5.72 (553)  yıl+ %86  plasebo 100  küme 90.9 (13)  ✓ → ≈ (küme)
+Motor AL RSI ≥ 63, HMM sakin               seçim +1.40 (7255)  sınama +3.75 (3957)  yıl+ %80  plasebo 100  küme 97.6 (15)  ✓
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL seçim +0.59 (4242)  sınama +2.27 (3151)  yıl+ %89  plasebo 100  küme 92 (13)  ✓ → ≈ (küme)
+Motor AL trend, HMM çalkantı               seçim +4.67 (1623)  sınama +2.09 (1850)  yıl+ %67  plasebo 99.3  küme 69.2 (13)  ≈
+Motor AL, XU100 HMM çalkantı               seçim +3.87 (2391)  sınama +1.44 (2617)  yıl+ %56  plasebo 98  küme 67.4 (13)  ≈
+Motor AL trend, HMM sakin                  seçim +0.98 (16513)  sınama +1.17 (10466)  yıl+ %70  plasebo 100  küme 81.5 (15)  ✓ → ≈ (küme)
+Motor AL (karşılaştırma)                   seçim +0.71 (25391)  sınama +0.86 (17344)  yıl+ %90  plasebo 100  küme 75.2 (15)  ✓ → ≈ (küme)
+Motor AL, XU100 HMM sakin                  seçim +0.38 (23000)  sınama +0.76 (14727)  yıl+ %80  plasebo 99.8  küme 74.7 (15)  ✓ → ≈ (küme)
+Motor dip AL, HMM çalkantı                 seçim +1.38 (463)  sınama +0.69 (348)  yıl+ %44  plasebo 64.4  küme 63.2 (13)  ≈
+Motor dip AL, HMM sakin                    seçim -4.21 (2701)  sınama -1.18 (1776)  yıl+ %11  plasebo 5.5  küme 24.5 (15)  ≈ kaçın
+Motor AL, XU100 HMM çalkantı               seçim +3.87 (2391)  sınama +1.44 (2617)  yıl+ %56  plasebo 98  küme 67.4 (13)  ≈
+Motor AL trend, HMM sakin                  seçim +0.98 (16513)  sınama +1.17 (10466)  yıl+ %70  plasebo 100  küme 81.5 (15)  ✓ → ≈ (küme)
+Motor AL (karşılaştırma)                   seçim +0.71 (25391)  sınama +0.86 (17344)  yıl+ %90  plasebo 100  küme 75.2 (15)  ✓ → ≈ (küme)
+Motor AL, XU100 HMM sakin                  seçim +0.38 (23000)  sınama +0.76 (14727)  yıl+ %80  plasebo 99.8  küme 74.7 (15)  ✓ → ≈ (küme)
+Motor dip AL, HMM çalkantı                 seçim +1.38 (463)  sınama +0.69 (348)  yıl+ %44  plasebo 64.4  küme 63.2 (13)  ≈
+Motor dip AL, HMM sakin                    seçim -4.21 (2701)  sınama -1.18 (1776)  yıl+ %11  plasebo 5.5  küme 24.5 (15)  ≈ kaçın
+
+── 2018 ayı (tepe → dip) 2018-01-29 → 2018-08-16 · XU100 %-27.9 · rastgele gün 20g -0.19 60g -1.77
+Motor AL RSI ≥ 63, HMM sakin               20g +1.89 (350)  60g -1.77 (341)
+Motor AL trend, HMM sakin                  20g +0.17 (1116)  60g -1.97 (1100)
+Motor AL, XU100 HMM sakin                  20g -0.12 (2114)  60g -1.09 (2092)
+Motor AL (karşılaştırma)                   20g -0.16 (2210)  60g -1.27 (2211)
+Motor AL trend, HMM çalkantı               20g -0.39 (27)  60g -3.75 (47)
+Motor dip AL, HMM sakin                    20g -0.59 (696)  60g -0.51 (694)
+Motor AL, XU100 HMM çalkantı               20g -0.95 (96)  60g -4.38 (119)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g -1.74 (285)  60g -1.11 (269)
+Motor dip AL, HMM sakin                    20g -0.59 (696)  60g -0.51 (694)
+Motor AL, XU100 HMM çalkantı               20g -0.95 (96)  60g -4.38 (119)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g -1.74 (285)  60g -1.11 (269)
+Motor dip AL, HMM çalkantı                 20g -1.74 (57)  60g -6.34 (55)
+
+── 2018 dip sonrası dönüş 2018-08-02 → 2018-11-16 · XU100 %-1 · rastgele gün 20g -0.02 60g +0.79
+Motor AL RSI ≥ 63, HMM sakin               20g +3.10 (164)  60g -5.01 (165)
+Motor AL, XU100 HMM sakin                  20g +1.73 (778)  60g -3.37 (754)
+Motor AL (karşılaştırma)                   20g +1.62 (835)  60g -3.51 (811)
+Motor dip AL, HMM çalkantı                 20g +0.96 (44)  60g -5.85 (44)
+Motor AL, XU100 HMM çalkantı               20g +0.19 (57)  60g -5.46 (57)
+Motor AL trend, HMM sakin                  20g -0.62 (265)  60g -12.39 (259)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g -0.72 (111)  60g -4.93 (116)
+Motor dip AL, HMM sakin                    20g -0.90 (343)  60g -4.35 (330)
+Motor AL, XU100 HMM çalkantı               20g +0.19 (57)  60g -5.46 (57)
+Motor AL trend, HMM sakin                  20g -0.62 (265)  60g -12.39 (259)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g -0.72 (111)  60g -4.93 (116)
+Motor dip AL, HMM sakin                    20g -0.90 (343)  60g -4.35 (330)
+
+── 2020 dip sonrası dönüş 2020-03-09 → 2020-06-22 · XU100 %11.3 · rastgele gün 20g +9.25 60g +24.27
+Motor AL trend, HMM çalkantı               20g +17.76 (49)  60g +34.02 (49)
+Motor AL, XU100 HMM çalkantı               20g +11.09 (191)  60g +16.88 (191)
+Motor dip AL, HMM çalkantı                 20g +9.75 (123)  60g +13.30 (123)
+Motor dip AL, HMM sakin                    20g +6.18 (77)  60g +2.08 (77)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g +5.67 (328)  60g +6.89 (328)
+Motor AL (karşılaştırma)                   20g -0.12 (1634)  60g -1.30 (1634)
+Motor AL, XU100 HMM sakin                  20g -1.60 (1443)  60g -3.71 (1443)
+Motor AL trend, HMM sakin                  20g -1.62 (1145)  60g -3.79 (1145)
+Motor AL (karşılaştırma)                   20g -0.12 (1634)  60g -1.30 (1634)
+Motor AL, XU100 HMM sakin                  20g -1.60 (1443)  60g -3.71 (1443)
+Motor AL trend, HMM sakin                  20g -1.62 (1145)  60g -3.79 (1145)
+Motor AL RSI ≥ 63, HMM sakin               20g -1.66 (441)  60g -4.77 (441)
+
+── 2022 boğası 2022-01-03 → 2022-12-30 · XU100 %185.9 · rastgele gün 20g -0.10 60g +0.02
+Motor AL RSI ≥ 63, HMM sakin               20g +1.58 (1978)  60g +0.68 (1976)
+Motor AL RSI ≥ 63, HMM çalkantı            20g +1.36 (315)  60g +3.74 (314)
+Motor AL trend, HMM çalkantı               20g +1.28 (777)  60g +4.77 (776)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL 20g +0.89 (1673)  60g +0.16 (1670)
+Motor AL trend, HMM sakin                  20g +0.87 (4324)  60g +1.28 (4313)
+Motor AL, XU100 HMM çalkantı               20g +0.84 (915)  60g +3.88 (914)
+Motor AL (karşılaştırma)                   20g +0.68 (5996)  60g +1.32 (5984)
+Motor AL, XU100 HMM sakin                  20g +0.65 (5081)  60g +0.85 (5070)
+Motor AL (karşılaştırma)                   20g +0.68 (5996)  60g +1.32 (5984)
+Motor AL, XU100 HMM sakin                  20g +0.65 (5081)  60g +0.85 (5070)
+Motor dip AL, HMM çalkantı                 20g -1.46 (37)  60g -8.62 (37)
+Motor dip AL, HMM sakin                    20g -2.89 (192)  60g -7.90 (192)
+
+── 2018 dibinden 60 gün en hızlı dönenler (2018-08-16 → 2018-11-16) · 199 hisse, en iyi 20 ort. XU100'e göre +%78.8
+Motor AL trend, HMM sakin                  kaldıraç 1.71  (kazananlarda 6/20, tümünde 35/199)
+Motor AL RSI ≥ 63, HMM sakin               kaldıraç 1.42  (kazananlarda 4/20, tümünde 28/199)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL kaldıraç 1.08  (kazananlarda 10/20, tümünde 92/199)
+Motor AL (karşılaştırma)                   kaldıraç 1.04  (kazananlarda 15/20, tümünde 144/199)
+Motor AL, XU100 HMM sakin                  kaldıraç 0.99  (kazananlarda 13/20, tümünde 130/199)
+Motor dip AL, HMM sakin                    kaldıraç 0.91  (kazananlarda 8/20, tümünde 87/199)
+Motor AL, XU100 HMM çalkantı               kaldıraç 0.85  (kazananlarda 4/20, tümünde 47/199)
+Motor dip AL, HMM çalkantı                 kaldıraç 0.79  (kazananlarda 3/20, tümünde 38/199)
+Motor AL, XU100 HMM sakin                  kaldıraç 0.99  (kazananlarda 13/20, tümünde 130/199)
+Motor dip AL, HMM sakin                    kaldıraç 0.91  (kazananlarda 8/20, tümünde 87/199)
+Motor AL, XU100 HMM çalkantı               kaldıraç 0.85  (kazananlarda 4/20, tümünde 47/199)
+Motor dip AL, HMM çalkantı                 kaldıraç 0.79  (kazananlarda 3/20, tümünde 38/199)
+
+── 2020 dibinden 60 gün en hızlı dönenler (2020-03-23 → 2020-06-22) · 168 hisse, en iyi 17 ort. XU100'e göre +%150.9
+Motor AL trend, HMM çalkantı               kaldıraç 1.19  (kazananlarda 6/17, tümünde 50/168)
+Motor AL, XU100 HMM çalkantı               kaldıraç 1.06  (kazananlarda 14/17, tümünde 130/168)
+Motor dip AL, HMM çalkantı                 kaldıraç 0.95  (kazananlarda 8/17, tümünde 83/168)
+Motor AL (karşılaştırma)                   kaldıraç 0.91  (kazananlarda 14/17, tümünde 152/168)
+Motor AL trend, HMM sakin                  kaldıraç 0.71  (kazananlarda 2/17, tümünde 28/168)
+Motor AL, XU100 HMM sakin                  kaldıraç 0.36  (kazananlarda 3/17, tümünde 82/168)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL kaldıraç 0.36  (kazananlarda 3/17, tümünde 82/168)
+Motor dip AL, HMM sakin                    kaldıraç 0.18  (kazananlarda 1/17, tümünde 56/168)
+Motor AL trend, HMM sakin                  kaldıraç 0.71  (kazananlarda 2/17, tümünde 28/168)
+Motor AL, XU100 HMM sakin                  kaldıraç 0.36  (kazananlarda 3/17, tümünde 82/168)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL kaldıraç 0.36  (kazananlarda 3/17, tümünde 82/168)
+Motor dip AL, HMM sakin                    kaldıraç 0.18  (kazananlarda 1/17, tümünde 56/168)
+
+── 2022'nin en iyi %10'u (2022-01-03 → 2022-12-30) · 198 hisse, en iyi 20 ort. XU100'e göre +%379.5
+Motor AL RSI ≥ 63, HMM çalkantı            kaldıraç 1.1  (kazananlarda 8/20, tümünde 72/198)
+Motor AL RSI ≥ 63, HMM sakin               kaldıraç 0.96  (kazananlarda 10/20, tümünde 103/198)
+HMM çalkantıdan sakine geçti (5 gün içinde), motor AL kaldıraç 0.9  (kazananlarda 10/20, tümünde 110/198)
+Motor AL (karşılaştırma)                   kaldıraç 0.83  (kazananlarda 13/20, tümünde 156/198)
+Motor AL, XU100 HMM sakin                  kaldıraç 0.81  (kazananlarda 12/20, tümünde 146/198)
+Motor AL, XU100 HMM çalkantı               kaldıraç 0.81  (kazananlarda 12/20, tümünde 147/198)
+Motor AL trend, HMM çalkantı               kaldıraç 0.69  (kazananlarda 5/20, tümünde 72/198)
+Motor dip AL, HMM çalkantı                 kaldıraç 0.62  (kazananlarda 3/20, tümünde 48/198)
+Motor AL trend, HMM çalkantı               kaldıraç 0.69  (kazananlarda 5/20, tümünde 72/198)
+Motor dip AL, HMM çalkantı                 kaldıraç 0.62  (kazananlarda 3/20, tümünde 48/198)
+Motor AL trend, HMM sakin                  kaldıraç 0.59  (kazananlarda 5/20, tümünde 84/198)
+Motor dip AL, HMM sakin                    kaldıraç 0  (kazananlarda 0/20, tümünde 31/198)
+
+── XU100 sonraki getiri, HMM durumuna göre (gün sayısı)
+sakin     seçim 20g +2.76 60g +8.10 (1382) · sınama 20g +2.09 60g +7.27 (774)
+çalkantı  seçim 20g +3.84 60g +14.08 (119) · sınama 20g +5.39 60g +14.93 (126)

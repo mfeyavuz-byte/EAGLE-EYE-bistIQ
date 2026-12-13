@@ -1,0 +1,133 @@
+🔭 566 hisse · 2017-01-02 → 2026-09-11 (sonrası kapalı) · evren haftalık TL hacmi ilk 200 · seçim ≤ 2022-12-31 · sınama sonrası · fark = olay − aynı yıl rastgele gün (XU100'e göre, %0,2 maliyet)
+
+── 1g · en iyi (sınama farkına göre)
+↳ gün yükselişle kapandı                   seçim +0.29 (273)  sınama +0.53 (125)  yıl+ %71  plasebo 96.9  küme 82.2 (107)  ✓ → ≈ (küme)
+Stage-2 trende yeni giriş                  seçim -0.03 (3521)  sınama +0.18 (2903)  yıl+ %50  plasebo 99.9  küme 99.2 (805)  ✗
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.03 (16000)  sınama +0.10 (9912)  yıl+ %80  plasebo 99.9  küme 98.4 (894)  ✓
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim -0.68 (706)  sınama -0.58 (367)  yıl+ %11  plasebo 0  küme 3.2 (278)  ✓ kaçın
+↳ SMA200 üstünde                           seçim -0.70 (544)  sınama -0.98 (270)  yıl+ %0  plasebo 0  küme 0.2 (214)  ✓ kaçın
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.65 (359)  sınama -1.35 (229)  yıl+ %13  plasebo 0  küme 0 (197)  ✓ kaçın
+↳ gün yükselişle kapandı                   seçim +0.29 (273)  sınama +0.53 (125)  yıl+ %71  plasebo 96.9  küme 82.2 (107)  ✓ → ≈ (küme)
+Stage-2 trende yeni giriş                  seçim -0.03 (3521)  sınama +0.18 (2903)  yıl+ %50  plasebo 99.9  küme 99.2 (805)  ✗
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.03 (16000)  sınama +0.10 (9912)  yıl+ %80  plasebo 99.9  küme 98.4 (894)  ✓
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim -0.68 (706)  sınama -0.58 (367)  yıl+ %11  plasebo 0  küme 3.2 (278)  ✓ kaçın
+↳ SMA200 üstünde                           seçim -0.70 (544)  sınama -0.98 (270)  yıl+ %0  plasebo 0  küme 0.2 (214)  ✓ kaçın
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.65 (359)  sınama -1.35 (229)  yıl+ %13  plasebo 0  küme 0 (197)  ✓ kaçın
+
+── 5g · en iyi (sınama farkına göre)
+↳ gün yükselişle kapandı                   seçim -0.38 (268)  sınama +1.38 (124)  yıl+ %43  plasebo 97.9  küme 80.5 (79)  ✗
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.32 (15814)  sınama +0.30 (9879)  yıl+ %100  plasebo 100  küme 97.4 (184)  ✓
+Stage-2 trende yeni giriş                  seçim -0.16 (3466)  sınama +0.12 (2891)  yıl+ %60  plasebo 80.8  küme 71.6 (184)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim -1.13 (691)  sınama -1.35 (361)  yıl+ %11  plasebo 0  küme 4.4 (141)  ✓ kaçın
+↳ SMA200 üstünde                           seçim -0.62 (533)  sınama -2.05 (265)  yıl+ %11  plasebo 0  küme 0.6 (120)  ✓ kaçın
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.98 (350)  sınama -2.98 (224)  yıl+ %0  plasebo 0  küme 0 (118)  ✓ kaçın
+↳ gün yükselişle kapandı                   seçim -0.38 (268)  sınama +1.38 (124)  yıl+ %43  plasebo 97.9  küme 80.5 (79)  ✗
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.32 (15814)  sınama +0.30 (9879)  yıl+ %100  plasebo 100  küme 97.4 (184)  ✓
+Stage-2 trende yeni giriş                  seçim -0.16 (3466)  sınama +0.12 (2891)  yıl+ %60  plasebo 80.8  küme 71.6 (184)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim -1.13 (691)  sınama -1.35 (361)  yıl+ %11  plasebo 0  küme 4.4 (141)  ✓ kaçın
+↳ SMA200 üstünde                           seçim -0.62 (533)  sınama -2.05 (265)  yıl+ %11  plasebo 0  küme 0.6 (120)  ✓ kaçın
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.98 (350)  sınama -2.98 (224)  yıl+ %0  plasebo 0  küme 0 (118)  ✓ kaçın
+
+── 20g · en iyi (sınama farkına göre)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.91 (15817)  sınama +1.06 (9728)  yıl+ %80  plasebo 100  küme 97.3 (46)  ✓
+Stage-2 trende yeni giriş                  seçim +0.24 (3455)  sınama -0.69 (2845)  yıl+ %30  plasebo 1.1  küme 15.3 (45)  ✗
+↳ gün yükselişle kapandı                   seçim +2.63 (262)  sınama -0.88 (119)  yıl+ %43  plasebo 27.2  küme 29.3 (39)  ✗
+↳ SMA200 üstünde                           seçim +1.34 (531)  sınama -3.07 (256)  yıl+ %33  plasebo 0.1  küme 0.4 (46)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim +0.37 (684)  sınama -3.50 (351)  yıl+ %11  plasebo 0  küme 0.3 (46)  ✗
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.89 (351)  sınama -4.84 (219)  yıl+ %14  plasebo 0  küme 0.3 (44)  ✓ kaçın
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +0.91 (15817)  sınama +1.06 (9728)  yıl+ %80  plasebo 100  küme 97.3 (46)  ✓
+Stage-2 trende yeni giriş                  seçim +0.24 (3455)  sınama -0.69 (2845)  yıl+ %30  plasebo 1.1  küme 15.3 (45)  ✗
+↳ gün yükselişle kapandı                   seçim +2.63 (262)  sınama -0.88 (119)  yıl+ %43  plasebo 27.2  küme 29.3 (39)  ✗
+↳ SMA200 üstünde                           seçim +1.34 (531)  sınama -3.07 (256)  yıl+ %33  plasebo 0.1  küme 0.4 (46)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim +0.37 (684)  sınama -3.50 (351)  yıl+ %11  plasebo 0  küme 0.3 (46)  ✗
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -1.89 (351)  sınama -4.84 (219)  yıl+ %14  plasebo 0  küme 0.3 (44)  ✓ kaçın
+
+── 60g · en iyi (sınama farkına göre)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +1.59 (15590)  sınama +1.96 (9323)  yıl+ %70  plasebo 100  küme 87.6 (15)  ✓ → ≈ (küme)
+Stage-2 trende yeni giriş                  seçim +1.59 (3459)  sınama -0.68 (2700)  yıl+ %50  plasebo 14.2  küme 32.7 (15)  ✗
+↳ gün yükselişle kapandı                   seçim +4.31 (260)  sınama -0.71 (113)  yıl+ %43  plasebo 40.7  küme 39 (14)  ✗
+↳ SMA200 üstünde                           seçim +3.73 (520)  sınama -3.96 (248)  yıl+ %38  plasebo 2.9  küme 19.4 (15)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim +1.50 (677)  sınama -5.28 (340)  yıl+ %22  plasebo 0.1  küme 7.5 (15)  ✗
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -2.43 (344)  sınama -7.26 (215)  yıl+ %14  plasebo 0  küme 1.7 (15)  ✓ kaçın
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) seçim +1.59 (15590)  sınama +1.96 (9323)  yıl+ %70  plasebo 100  küme 87.6 (15)  ✓ → ≈ (küme)
+Stage-2 trende yeni giriş                  seçim +1.59 (3459)  sınama -0.68 (2700)  yıl+ %50  plasebo 14.2  küme 32.7 (15)  ✗
+↳ gün yükselişle kapandı                   seçim +4.31 (260)  sınama -0.71 (113)  yıl+ %43  plasebo 40.7  küme 39 (14)  ✗
+↳ SMA200 üstünde                           seçim +3.73 (520)  sınama -3.96 (248)  yıl+ %38  plasebo 2.9  küme 19.4 (15)  ✗
+Olay boşluğu ≥ %4 + hacim ≥ 3×             seçim +1.50 (677)  sınama -5.28 (340)  yıl+ %22  plasebo 0.1  küme 7.5 (15)  ✗
+↳ gün düşüşle kapandı (boşluk satıldı)     seçim -2.43 (344)  sınama -7.26 (215)  yıl+ %14  plasebo 0  küme 1.7 (15)  ✓ kaçın
+
+── 2018 ayı (tepe → dip) 2018-01-29 → 2018-08-16 · XU100 %-27.9 · rastgele gün 20g -0.19 60g -1.77
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g +0.04 (828)  60g -1.16 (782)
+Stage-2 trende yeni giriş                  20g -0.68 (280)  60g +0.52 (286)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -6.21 (73)  60g -8.17 (74)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -6.64 (32)  60g -6.61 (30)
+↳ gün yükselişle kapandı                   20g -8.11 (29)  60g -12.69 (31)
+↳ SMA200 üstünde                           20g -9.52 (32)  60g -7.83 (31)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -6.21 (73)  60g -8.17 (74)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -6.64 (32)  60g -6.61 (30)
+↳ gün yükselişle kapandı                   20g -8.11 (29)  60g -12.69 (31)
+↳ SMA200 üstünde                           20g -9.52 (32)  60g -7.83 (31)
+
+── 2018 dip sonrası dönüş 2018-08-02 → 2018-11-16 · XU100 %-1 · rastgele gün 20g -0.02 60g +0.79
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g +8.70 (47)  60g +3.88 (45)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g -0.70 (197)  60g -14.05 (201)
+Stage-2 trende yeni giriş                  20g -0.75 (72)  60g -15.08 (71)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g +8.70 (47)  60g +3.88 (45)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g -0.70 (197)  60g -14.05 (201)
+Stage-2 trende yeni giriş                  20g -0.75 (72)  60g -15.08 (71)
+
+── 2020 dip sonrası dönüş 2020-03-09 → 2020-06-22 · XU100 %11.3 · rastgele gün 20g +9.25 60g +24.27
+Stage-2 trende yeni giriş                  20g +2.80 (184)  60g +4.70 (184)
+↳ gün yükselişle kapandı                   20g -0.10 (34)  60g +34.19 (34)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g -0.32 (584)  60g -0.55 (584)
+↳ SMA200 üstünde                           20g -3.00 (73)  60g +34.06 (73)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -3.47 (88)  60g +27.28 (88)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -6.10 (41)  60g +13.87 (41)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g -0.32 (584)  60g -0.55 (584)
+↳ SMA200 üstünde                           20g -3.00 (73)  60g +34.06 (73)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -3.47 (88)  60g +27.28 (88)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -6.10 (41)  60g +13.87 (41)
+
+── 2022 boğası 2022-01-03 → 2022-12-30 · XU100 %185.9 · rastgele gün 20g -0.10 60g +0.02
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) 20g +1.13 (5067)  60g +2.22 (5054)
+Stage-2 trende yeni giriş                  20g +0.94 (779)  60g +2.49 (779)
+↳ gün yükselişle kapandı                   20g -1.41 (31)  60g -0.52 (31)
+↳ SMA200 üstünde                           20g -2.13 (60)  60g -1.41 (60)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -2.98 (63)  60g -2.30 (63)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -3.04 (29)  60g -1.65 (29)
+↳ gün yükselişle kapandı                   20g -1.41 (31)  60g -0.52 (31)
+↳ SMA200 üstünde                           20g -2.13 (60)  60g -1.41 (60)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             20g -2.98 (63)  60g -2.30 (63)
+↳ gün düşüşle kapandı (boşluk satıldı)     20g -3.04 (29)  60g -1.65 (29)
+
+── 2018 dibinden 60 gün en hızlı dönenler (2018-08-16 → 2018-11-16) · 199 hisse, en iyi 20 ort. XU100'e göre +%78.8
+↳ SMA200 üstünde                           kaldıraç 2.49  (kazananlarda 2/20, tümünde 8/199)
+↳ gün düşüşle kapandı (boşluk satıldı)     kaldıraç 1.99  (kazananlarda 2/20, tümünde 10/199)
+Stage-2 trende yeni giriş                  kaldıraç 1.87  (kazananlarda 3/20, tümünde 16/199)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 1.49  (kazananlarda 3/20, tümünde 20/199)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.3  (kazananlarda 3/20, tümünde 23/199)
+↳ gün yükselişle kapandı                   kaldıraç 1.11  (kazananlarda 1/20, tümünde 9/199)
+Stage-2 trende yeni giriş                  kaldıraç 1.87  (kazananlarda 3/20, tümünde 16/199)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 1.49  (kazananlarda 3/20, tümünde 20/199)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.3  (kazananlarda 3/20, tümünde 23/199)
+↳ gün yükselişle kapandı                   kaldıraç 1.11  (kazananlarda 1/20, tümünde 9/199)
+
+── 2020 dibinden 60 gün en hızlı dönenler (2020-03-23 → 2020-06-22) · 168 hisse, en iyi 17 ort. XU100'e göre +%150.9
+↳ gün yükselişle kapandı                   kaldıraç 2.47  (kazananlarda 3/17, tümünde 12/168)
+↳ gün düşüşle kapandı (boşluk satıldı)     kaldıraç 1.74  (kazananlarda 3/17, tümünde 17/168)
+↳ SMA200 üstünde                           kaldıraç 1.56  (kazananlarda 3/17, tümünde 19/168)
+Stage-2 trende yeni giriş                  kaldıraç 1.29  (kazananlarda 6/17, tümünde 46/168)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 1.19  (kazananlarda 3/17, tümünde 25/168)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.15  (kazananlarda 8/17, tümünde 69/168)
+↳ SMA200 üstünde                           kaldıraç 1.56  (kazananlarda 3/17, tümünde 19/168)
+Stage-2 trende yeni giriş                  kaldıraç 1.29  (kazananlarda 6/17, tümünde 46/168)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 1.19  (kazananlarda 3/17, tümünde 25/168)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.15  (kazananlarda 8/17, tümünde 69/168)
+
+── 2022'nin en iyi %10'u (2022-01-03 → 2022-12-30) · 198 hisse, en iyi 20 ort. XU100'e göre +%379.5
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 2.2  (kazananlarda 2/20, tümünde 9/198)
+Stage-2 trende yeni giriş                  kaldıraç 1.12  (kazananlarda 8/20, tümünde 71/198)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.11  (kazananlarda 9/20, tümünde 80/198)
+Olay boşluğu ≥ %4 + hacim ≥ 3×             kaldıraç 2.2  (kazananlarda 2/20, tümünde 9/198)
+Stage-2 trende yeni giriş                  kaldıraç 1.12  (kazananlarda 8/20, tümünde 71/198)
+Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor) kaldıraç 1.11  (kazananlarda 9/20, tümünde 80/198)

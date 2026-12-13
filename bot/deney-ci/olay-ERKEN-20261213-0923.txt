@@ -1,0 +1,52 @@
+Evren: XTUMY yaklaşığı 509 hisse (piyasa değeri ilk 100 hariç) · XTUMY 729 gün (2024-01-12 → 2026-12-11)
+XTUMY tepe 2026-08-28 (78545) → dip 2026-11-02 (35818) · -54.4%  · 507 hisse verisi
+
+DÜŞÜŞ ÖNCESİ (tepe 2026-08-28 · en çok düşen üçte bir: 170 hisse, -54.9% ve daha kötü · ayırt = isabet − en az düşenlerde çıkma, puan):
+  Supertrend aşağı dönüşü                                    ayırt +25 · isabet % 45 · yanlış % 21 · taban % 26 · kaldıraç 1.71 · önde -7 g · 10g +0.91% (1.05 / 1.47 / 0.18) ✓ kenar
+  MACD sıfır üstünde ayı kesişimi                            ayırt +13 · isabet % 39 · yanlış % 26 · taban % 34 · kaldıraç 1.16 · önde -4 g · 10g +0.27% (0.47 / 0.29 / -0.01) 
+  Göreli güç kırılımı (endekse oranı 20 gün ortalamasının al ayırt +8 · isabet % 76 · yanlış % 67 · taban % 57 · kaldıraç 1.33 · önde -2 g · 10g +0.66% (0.52 / 0.98 / 0.46) ✓ kenar
+  Dağıtım günleri (15 günde ≥4 hacimli düşüş)                ayırt +6 · isabet % 29 · yanlış % 24 · taban % 13 · kaldıraç 2.25 · önde -6 g · 10g +0.78% (2.21 / 2.46 / -1.17) 
+  RSI negatif uyumsuzluk (fiyat zirvede, RSI daha düşük)     ayırt +5 · isabet % 15 · yanlış % 10 · taban % 17 · kaldıraç 0.89 · önde 3 g · 10g -0.51% (-0.28 / -0.16 / -1.74) 
+  MFI 80 altına dönüş                                        ayırt +5 · isabet % 28 · yanlış % 23 · taban % 23 · kaldıraç 1.18 · önde -2 g · 10g +0.65% (0.6 / 0.93 / 0.34) ✓ kenar
+  Hacimsiz zirve (5 gün hacim < 50 gün ortalamanın %70'i)    ayırt +3 · isabet % 15 · yanlış % 11 · taban %  9 · kaldıraç 1.60 · önde 3 g · 10g -1.94% (-3.58 / -1.25 / -1.53) 
+  Akıllı para çıkışı (zirveye yakın, CMF20 < −0,05)          ayırt +2 · isabet % 12 · yanlış % 11 · taban % 15 · kaldıraç 0.84 · önde 5 g · 10g +0.1% (0.21 / -0.02 / 0.15) 
+  Çift tepe boyun kırılımı                                   ayırt +0 · isabet % 14 · yanlış % 14 · taban %  7 · kaldıraç 1.82 · önde -8 g · 10g +0.35% (2.07 / 0.85 / -1.25) 
+  MA20 aşağı kırılımı                                        ayırt -1 · isabet % 81 · yanlış % 82 · taban % 63 · kaldıraç 1.30 · önde -3 g · 10g +0.71% (0.97 / 0.6 / 0.59) ✓ kenar
+  Ölüm kesişimi (MA50 < MA200, gecikmeli)                    ayırt -1 · isabet % 12 · yanlış % 13 · taban %  4 · kaldıraç 3.47 · önde -11 g · 10g +0.45% (0 / 1.21 / -0.12) 
+  Trend yorgunluğu (ADX>30'dan düşüyor, fiyat hâlâ yukarıda) ayırt -6 · isabet % 17 · yanlış % 23 · taban % 20 · kaldıraç 0.86 · önde -1 g · 10g +1% (0.68 / 0.13 / 1.85) ✓ kenar
+  Bollinger üst bant reddi                                   ayırt -7 · isabet % 54 · yanlış % 61 · taban % 47 · kaldıraç 1.13 · önde -1 g · 10g +0.46% (0.59 / 0.44 / 0.33) ✓ kenar
+  OBV uyumsuzluğu (fiyat zirvede, hacim akışı geride)        ayırt -13 · isabet % 50 · yanlış % 63 · taban % 50 · kaldıraç 1.00 · önde 3 g · 10g -0.25% (-0.44 / -0.07 / -0.23) 
+
+YÜKSELİŞ ÖNCESİ (dip 2026-11-02 · en çok yükselen üçte bir: 169 hisse, +30.5% ve üstü):
+  Supertrend yukarı dönüşü                                   ayırt +48 · isabet % 73 · yanlış % 25 · taban % 23 · kaldıraç 3.14 · önde -5 g · 10g -1.01% (-0.67 / -1.02 / -1.32) 
+  RSI pozitif uyumsuzluk                                     ayırt +0 · isabet % 72 · yanlış % 72 · taban % 19 · kaldıraç 3.85 · önde 9 g · 10g -0.52% (-1.52 / -1.11 / 0.23) 
+  Sıkışma yukarı çözülmesi                                   ayırt -2 · isabet %  1 · yanlış %  3 · taban % 15 · kaldıraç 0.08 · önde 7 g · 10g +0.13% (0.35 / -0.37 / 0.69) 
+  Akıllı para girişi (dibe yakın, CMF20 > +0,05)             ayırt -6 · isabet % 18 · yanlış % 24 · taban %  6 · kaldıraç 2.83 · önde 10 g · 10g -0.49% (0.45 / -0.85 / -0.73) 
+  OBV pozitif uyumsuzluk (dipte birikim)                     ayırt -8 · isabet % 88 · yanlış % 95 · taban % 67 · kaldıraç 1.30 · önde 9 g · 10g -0.9% (-1.53 / -1.15 / -0.21) 
+  MACD sıfır altında boğa kesişimi                           ayırt -12 · isabet % 80 · yanlış % 92 · taban % 39 · kaldıraç 2.05 · önde -2 g · 10g -1.31% (-1.14 / -1.56 / -1.25) 
+
+Piyasa geneli · Genişlik uyumsuzluğu: endeks zirvede, MA50 üstü hisse oranı 15 günde ≥10 puan düştü: 2 yılda 26 gün · tepeden önceki 20 günde: yok · tetik sonrası 20 gün XTUMY ort. 2.04%
+
+PİYASA GENELİ ALARM (günlük tetik oranı ≥ 2 × 2 yıllık ortalama · 20 gün sonra XTUMY · isabet = beklenen yönde):
+  ▼ Dağıtım günleri (15 günde ≥4 hacimli düşüş)            ort. %6.01 · 5 alarm · isabet %80 · 20g XTUMY -12.12% · olay yakını: 2026-10-05, 2026-10-26
+  ▲ OBV pozitif uyumsuzluk (dipte birikim)                 ort. %19.03 · 11 alarm · isabet %73 · 20g XTUMY -0.32% · olay yakını: 2026-07-31, 2026-10-21
+  ▲ MACD sıfır altında boğa kesişimi                       ort. %2.78 · 19 alarm · isabet %72 · 20g XTUMY +0.33% · olay yakını: 2026-08-06, 2026-09-08, 2026-10-02, 2026-11-03
+  ▲ Supertrend yukarı dönüşü                               ort. %1.52 · 17 alarm · isabet %65 · 20g XTUMY +3.59% · olay yakını: 2026-08-07, 2026-11-04
+  ▲ Sıkışma yukarı çözülmesi                               ort. %0.94 · 18 alarm · isabet %61 · 20g XTUMY +3.01% · olay yakını: 2026-08-10
+  ▲ Akıllı para girişi (dibe yakın, CMF20 > +0,05)         ort. %1.8 · 11 alarm · isabet %60 · 20g XTUMY -7.44% · olay yakını: 2026-08-28, 2026-10-14, 2026-10-30
+  ▲ RSI pozitif uyumsuzluk                                 ort. %3.36 · 14 alarm · isabet %50 · 20g XTUMY -3.54% · olay yakını: 2026-08-18, 2026-09-02, 2026-10-13, 2026-10-28
+  ▼ Trend yorgunluğu (ADX>30'dan düşüyor, fiyat hâlâ yukar ort. %4.42 · 10 alarm · isabet %44 · 20g XTUMY -0.04% · olay yakını: 2026-10-07, 2026-11-04
+  ▼ Akıllı para çıkışı (zirveye yakın, CMF20 < −0,05)      ort. %2.9 · 11 alarm · isabet %36 · 20g XTUMY +2.4% · olay yakını: yok
+  ▼ Supertrend aşağı dönüşü                                ort. %1.64 · 18 alarm · isabet %35 · 20g XTUMY -1.49% · olay yakını: 2026-08-31, 2026-10-21
+  ▼ MFI 80 altına dönüş                                    ort. %1.64 · 13 alarm · isabet %33 · 20g XTUMY +3.35% · olay yakını: yok
+  ▼ RSI negatif uyumsuzluk (fiyat zirvede, RSI daha düşük) ort. %2.2 · 10 alarm · isabet %30 · 20g XTUMY +3.24% · olay yakını: yok
+  ▼ Göreli güç kırılımı (endekse oranı 20 gün ortalamasını ort. %5.21 · 7 alarm · isabet %29 · 20g XTUMY +3.05% · olay yakını: yok
+  ▼ Hacimsiz zirve (5 gün hacim < 50 gün ortalamanın %70'i ort. %1.22 · 16 alarm · isabet %27 · 20g XTUMY +3.71% · olay yakını: 2026-08-24
+  ▼ MACD sıfır üstünde ayı kesişimi                        ort. %2.11 · 15 alarm · isabet %27 · 20g XTUMY +0.86% · olay yakını: 2026-09-01
+  ▼ Ölüm kesişimi (MA50 < MA200, gecikmeli)                ort. %0.28 · 20 alarm · isabet %25 · 20g XTUMY -2.1% · olay yakını: 2026-08-10, 2026-08-26, 2026-10-13, 2026-11-02
+  ▼ OBV uyumsuzluğu (fiyat zirvede, hacim akışı geride)    ort. %8.56 · 10 alarm · isabet %20 · 20g XTUMY +4.61% · olay yakını: yok
+  ▼ MA20 aşağı kırılımı                                    ort. %5.5 · 20 alarm · isabet %20 · 20g XTUMY +2.18% · olay yakını: 2026-08-31
+  ▼ Bollinger üst bant reddi                               ort. %4.21 · 18 alarm · isabet %18 · 20g XTUMY +1.86% · olay yakını: 2026-08-25
+  ▼ Çift tepe boyun kırılımı                               ort. %0.59 · 23 alarm · isabet %9 · 20g XTUMY +0.87% · olay yakını: 2026-08-31
+
+bot/erken-uyari.json yazıldı.

@@ -1,0 +1,19 @@
+# Vur-kaç fikirleri · ölçüm 2026-12-13 (`node tools/vurkac.mjs`)
+
+Veri: simülatör önbelleği, 2024-12-11 → 2026-12-11, 383 hisse. Evren: 20 günlük ortalama işlem ≥ 20 M₺ ve yükseliş eğilimi (dünkü kapanış > MA50, MA20 > MA50).
+Net = işlem başı getiri − %0,10 kayma (gidiş-dönüş) − gece tutulduysa faiz (%39/yıl). Taban = aynı işlem tipi rastgele günde. Plasebo = fikrin neti, aynı sayıda rastgele işlemin yüzde kaçından iyi.
+Kenar şartı: net > 0 · 3 dönem aynı yönde (✓✓✓) · plasebo ≥ %95.
+
+| Fikir | İşlem | Net/işlem | İsabet | Taban | 3 dönem | Plasebo | Sonuç |
+|---|---|---|---|---|---|---|---|
+| Gece primi: kapanışta al, ertesi açılışta sat (yükselen likit hisse) | 45038 (89.5/gün) | %-0,02 (medyan %+0,03) | %64 | %-0,02 | ✓✗✗ | %0 | ✗ kenar yok |
+| Güçlü kapanış: +%2…+%9,5 (tavan hariç), günün tepesine yakın, hacim 1,5× → kapanışta al, açılışta sat | 1101 (2.2/gün) | %+0,06 (medyan %+0,09) | %64 | %-0,02 | ✓✗✓ | %90 | ✗ kenar yok |
+| Zayıf kapanış tepkisi: −%2 ve altı, günün dibine yakın → kapanışta al, açılışta sat | 7822 (15.6/gün) | %-0,51 (medyan %-0,02) | %58 | %-0,02 | ✗✗✗ | %0 | ✗ kenar yok |
+| Boşluk dolumu: −%2…−%9,5 aşağı açılış (saatlikle teyitli) → açılışta al, kapanışta sat | 1665 (3.3/gün) | %+0,94 (medyan %+0,38) | %53 | %-0,18 | ✓✓✓ | %100 | **✓ kenar** |
+| Boşluk dolumu, sert: −%3…−%9,5 aşağı açılış | 1065 (2.1/gün) | %+1,12 (medyan %+0,49) | %53 | %-0,18 | ✓✓✓ | %100 | **✓ kenar** |
+| Boşluk dolumu, sığ (kontrol): −%1,5…−%2 aşağı açılış | 658 (1.3/gün) | %+0,43 (medyan %-0,10) | %48 | %-0,18 | ✓✓✓ | %100 | **✓ kenar** |
+| Gün içi dip limiti: açılış − 0,5 ATR'ye limit, dolarsa kapanışta sat | 17833 (35.5/gün) | %-0,18 (medyan %-0,26) | %43 | %-0,18 | ✓✗✗ | %20 | ✗ kenar yok |
+| İlk saat dönüşü: ilk saatte açılışın %1,5 altı → al, kapanışta sat | 7553 (15.0/gün) | %-0,14 (medyan %-0,43) | %42 | %-0,20 | ✓✗✗ | %100 | ✗ kenar yok |
+| İlk saat kırılımı (ORB): ilk saatin tepesi aşılınca al, kapanışta sat | 22338 (44.4/gün) | %-0,21 (medyan %-0,28) | %41 | %-0,20 | ✗✗✗ | %0 | ✗ kenar yok |
+
+[["GECE",-0.021,"✓✗✗",0,false],["GECE_GUCLU",0.062,"✓✗✓",90.10000000000001,false],["GECE_ZAYIF",-0.513,"✗✗✗",0,false],["BOSLUK",0.942,"✓✓✓",100,true],["BOSLUK_3",1.118,"✓✓✓",100,true],["BOSLUK_SIG",0.429,"✓✓✓",100,true],["GUNICI_DIP",-0.176,"✓✗✗",19.7,false],["ILK_SAAT_DONUS",-0.138,"✓✗✗",100,false],["ILK_SAAT_KIRILIM",-0.215,"✗✗✗",0,false]]
