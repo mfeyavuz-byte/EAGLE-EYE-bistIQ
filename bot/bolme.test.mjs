@@ -11,6 +11,6 @@ for (const m of BOT_MODULLER) {
   const s = readFileSync(new URL(`./${m}.mjs`, import.meta.url), "utf8");
   const ust = [...s.matchAll(/from "\.\/([a-z]+)\.mjs"/g)].map(x => x[1]).filter(x => KAT.includes(x) && KAT.indexOf(x) >= KAT.indexOf(m));
   ok(!ust.length, `bölme: ${m}.mjs yalnız alt katmanlardan içe aktarır${ust.length ? " (✗ " + ust.join(",") + ")" : ""}`);
-  ok(statSync(new URL(`./${m}.mjs`, import.meta.url)).size <= (m === "run" ? 330000 : 80000), `bölme: ${m}.mjs boyut sınırında`);
+  ok(statSync(new URL(`./${m}.mjs`, import.meta.url)).size <= (m === "run" ? 80000 : 80000), `bölme: ${m}.mjs boyut sınırında`);
 }
 console.log(fail ? `✗ ${fail} hata` : "✓ bölme testleri geçti"); process.exit(fail ? 1 : 0);
