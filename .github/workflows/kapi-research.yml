@@ -1,0 +1,34 @@
+name: Canlı kural kapısı (haftalık yeniden ölçüm)
+
+# 2026-12-13 (abd-bot düzeni, kullanıcı onayı): her canlı bayrağın kapalı hâli bugünkü canlı tabanla yeniden ölçülür (tools/kapi-olc.mjs → tools/deney.mjs).
+# Sonuç: ana gist eagle_kapi.json (bot/kural.mjs okur; kanıt düşen kural canlıdan kendiliğinden çıkar) + tam metin rapor (tools/olc-kos.mjs, bot/btrapor.mjs).
+# Telegram'a gitmez. Ölçüm ya da yazma hatası iş akışını kırmızı yapar.
+on:
+  schedule:
+    - cron: "0 9 * * 0"   # Pazar ~12:00 İstanbul (haftalık backtest 06:00 UTC'den sonra)
+  workflow_dispatch:
+
+jobs:
+  kapi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # Simülasyon verisi: haftalık backtest'in önbelleğinden yalnız OKUNUR (anahtar sim-<gün>); yoksa deney veriyi kendisi çeker
+      - uses: actions/cache/restore@v4
+        with:
+          path: .simcache/sim.json
+          key: sim-kapi-${{ github.run_id }}
+          restore-keys: sim-
+      - name: Ölçüm + rapor
+        env:
+          GH_GIST_TOKEN: ${{ secrets.GH_GIST_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+        run: |
+          set -o pipefail
+          mkdir -p .simcache
+          node tools/olc-kos.mjs --ad "Canlı kural kapısı" --mod "12 ay saatlik gün içi, iki yol, kapalı dönem 3 ay" --evren "PIT (gün gün ilk 200)" -- node tools/kapi-olc.mjs --cache=.simcache/sim.json --json=kapi.json | tee out.txt
+          { echo '```'; sed -n '/^SONUÇ/,$p' out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
