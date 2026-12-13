@@ -1,10 +1,10 @@
 {
-  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3: canlı bayrakların kapalı hâlleri yeni kapıdan (işlem eşleşmesi + dairesel plasebo + seri) bir kez geçer; kayıt bot/deney-ci/deney-*.json → node tools/coklu-kapi.mjs.",
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3 koşusu 76d759b'de başladı; B6–B8: olay GOLGE = taban işlemleri gölge çıkış / stop yeri / hedefle (bot/golge.mjs).",
   "tg": true,
   "isler": [
     {
-      "tur": "deney",
-      "sen": "RR0,SKER0,KP0,SOG1,GEC0,SEK0"
+      "tur": "olay",
+      "sen": "GOLGE"
     }
   ]
 }

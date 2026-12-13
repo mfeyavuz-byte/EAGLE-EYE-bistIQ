@@ -87,7 +87,7 @@ jobs:
             console.log(L.map(x => x.tur + " " + x.sen + (x.tur === "islem" ? " " + x.bas + "→" + x.bitis : "")).join("\n"));
             fs.appendFileSync(E.GITHUB_OUTPUT, "liste=" + JSON.stringify(L) + "\ntg=" + (J.tg === true)
               + "\nv2017=" + var_(x => ["yillik", "islem", "olc"].includes(x.tur)) + "\nmotor=" + var_(x => x.tur === "olc")
-              + "\nsim=" + var_(x => x.tur === "deney" || ["VURKAC", "FAKTOR"].includes(x.sen)) + "\nsim2y=" + var_(x => ["KIRILIM", "SPEK"].includes(x.sen)) + "\n");
+              + "\nsim=" + var_(x => x.tur === "deney" || ["VURKAC", "FAKTOR", "GOLGE"].includes(x.sen)) + "\nsim2y=" + var_(x => ["KIRILIM", "SPEK"].includes(x.sen)) + "\n");
           '
 
   # Veri bir kez çekilir ya da hesaplanır, önbelleğe yazılır (2017 verisi · motor sinyalleri · 12 ay saatlik sim · 2 yıl sim).
@@ -209,7 +209,7 @@ jobs:
           path: ~/.cache/eagle-2017-motor.json
           key: ${{ env.KMOT }}
           fail-on-cache-miss: true
-      - if: matrix.is.tur == 'deney' || matrix.is.sen == 'VURKAC' || matrix.is.sen == 'FAKTOR'
+      - if: matrix.is.tur == 'deney' || matrix.is.sen == 'VURKAC' || matrix.is.sen == 'FAKTOR' || matrix.is.sen == 'GOLGE'
         uses: actions/cache/restore@v4
         with:
           path: .simcache/sim.json
@@ -236,6 +236,7 @@ jobs:
                     node --max-old-space-size=6144 tools/genis-olc.mjs $F | tee $O ;;
             olay)   case "$SEN" in
                       KIRILIM) node tools/kirilim-olc.mjs | tee $O ;;
+                      GOLGE)   node --max-old-space-size=6144 bot/portfolio-sim.mjs 12ay --saatlik --gunici --sen=B --cache=.simcache/sim.json --golge=out/$ID.json | tee $O ;;
                       SPEK)    node tools/spek-olc.mjs | tee $O ;;
                       VURKAC)  node --max-old-space-size=6144 tools/vurkac.mjs | tee $O ;;
                       FAKTOR)  node --max-old-space-size=6144 tools/faktor.mjs | tee $O ;;
