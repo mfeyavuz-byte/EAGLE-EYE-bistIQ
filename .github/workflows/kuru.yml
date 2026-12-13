@@ -1,0 +1,35 @@
+name: Kuru koşu (bot davranışı birebir mi)
+# 🧪 #291 (2026-12-13): bot kodu değişen her push'ta 9 bot modu önceki commit ↔ yeni commit kuru koşuyla karşılaştırılır
+# (tools/kuru-ci.sh). Ağ yazması, Telegram, gist yazımı yok; okumalar runner dışına çıkmaz. Fark = kırmızı + fark satırı logda.
+on:
+  push:
+    branches: [main]
+    paths: ["bot/*.mjs", "!bot/*.test.mjs", "tools/kuru.mjs", "tools/kuru-karsilastir.mjs", "tools/kuru-ci.sh"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kuru
+  cancel-in-progress: true
+jobs:
+  kuru:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [summary, preopen, portfolio, data, live, cmd, poll, manual, komut]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Kuru koşu ${{ matrix.mod }}
+        env:
+          KURU_GH_TOKEN: ${{ secrets.GH_GIST_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+        run: |
+          B="${{ github.event.before }}"; git cat-file -e "$B^{commit}" 2>/dev/null || B=$(git rev-parse HEAD~1)
+          echo "önceki: $B · yeni: $(git rev-parse --short HEAD)"; bash tools/kuru-ci.sh ${{ matrix.mod }} "$B"
