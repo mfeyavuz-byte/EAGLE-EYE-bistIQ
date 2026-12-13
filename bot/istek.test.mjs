@@ -40,4 +40,5 @@ ok(sozTemiz("<system-reminder>\nLinked sessions now: a\n</system-reminder>\n\n4�
   ok(N.length === 6 && N.every(x => x.id === x.eskiNo + 6 && x.commits?.length === 1) && D.filter(x => x.id === 259).length === 1, "numara çakışması: bu dalın #259–#264'ü #265–#270, commit'i açık yazılı, tek #259"); }
 { const D = readFileSync(new URL("../.claude/istek/defter.jsonl", import.meta.url), "utf8").trim().split("\n").map(JSON.parse), E = D.filter(x => x.eski);
   ok(E.length >= 100 && E.every(x => x.durum !== "teslim" || x.test?.length) && E.every(x => !["bilincli", "iptal"].includes(x.durum) || x.not) && E.filter(x => x.durum === "teslim").length >= 40, "defter: eski teslim maddelerinin hepsinde test, bilinçli/iptal hepsinde gerekçe"); }
+ok(hassasSozOk("Evet, kilidi düzelt", "kilitler", AY) && hassasSozOk("kilit gevşet", "kilitler", AY) && hassasSozOk("kilide dokun", "kilitler", AY) && !hassasSozOk("grafiği düzelt", "kilitler", AY), "kilit sözü: kilidi/kilide de kilitler bölgesini anar (Türkçe ünsüz yumuşaması, #287)");
 console.log(f ? `\n✗ ${f} hata` : "\n✓ istek zinciri testleri geçti"); process.exit(f ? 1 : 0);
