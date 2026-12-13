@@ -2429,6 +2429,66 @@
    "denemeSay": 93,
    "kapi": "çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %7 < %95",
    "sonuc": "≈ normal · getiri +37.85% (B +35.27) ✓ · test %40 +8.70% (B +8.70) ✓  | ters · getiri +33.95% (B +30.30) ✓ · test %40 +8.71% (B +8.40) ✓ "
+  },
+  {
+   "ad": "mum: çekiç (ham)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort -0.43%, plasebo 49, n 3429) · 10g ✗ (ort -0.54%, plasebo 58, n 3411)"
+  },
+  {
+   "ad": "mum: çekiç (düşüş sonrası)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort -0.46%, plasebo 46, n 1705) · 10g ✗ (ort -0.41%, plasebo 70, n 1699)"
+  },
+  {
+   "ad": "mum: kayan yıldız (ham)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort 0.18%, plasebo 72, n 8617) · 10g ✗ (ort 0.53%, plasebo 78, n 8595)"
+  },
+  {
+   "ad": "mum: kayan yıldız (yükseliş sonrası)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort -0.16%, plasebo 22, n 4177) · 10g ✗ (ort 0.10%, plasebo 40, n 4172)"
+  },
+  {
+   "ad": "mum: sabah yıldızı (ham)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort -0.11%, plasebo 89, n 16268) · 10g ✗ (ort -0.17%, plasebo 89, n 16240)"
+  },
+  {
+   "ad": "mum: sabah yıldızı (düşüş sonrası)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort -0.26%, plasebo 70, n 9550) · 10g ✗ (ort -0.33%, plasebo 73, n 9528)"
+  },
+  {
+   "ad": "mum: akşam yıldızı (ham)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort 0.21%, plasebo 79, n 13613) · 10g ✗ (ort 0.37%, plasebo 62, n 13559)"
+  },
+  {
+   "ad": "mum: akşam yıldızı (yükseliş sonrası)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort 0.16%, plasebo 71, n 8579) · 10g ✗ (ort 0.23%, plasebo 56, n 8541)"
+  },
+  {
+   "ad": "mum: üç beyaz asker (ham)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort 0.08%, plasebo 97, n 19000) · 10g ✗ (ort 0.07%, plasebo 95, n 18958)"
+  },
+  {
+   "ad": "mum: üç beyaz asker (düşüş sonrası)",
+   "kaynak": "tools/mum-olc.mjs",
+   "tarih": "2026-12-13",
+   "sonuc": "✗ kenar yok · 5g ✗ (ort 0.03%, plasebo 96, n 6123) · 10g ✗ (ort 0.08%, plasebo 96, n 6098)"
   }
  ]
 }
