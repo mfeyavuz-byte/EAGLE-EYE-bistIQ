@@ -236,7 +236,7 @@ jobs:
                     node --max-old-space-size=6144 tools/genis-olc.mjs $F | tee $O ;;
             olay)   case "$SEN" in
                       KIRILIM) node tools/kirilim-olc.mjs | tee $O ;;
-                      GOLGE)   node --max-old-space-size=6144 bot/portfolio-sim.mjs 12ay --saatlik --gunici --sen=B --cache=.simcache/sim.json --golge=out/$ID.json | tee $O ;;
+                      GOLGE)   node --max-old-space-size=6144 bot/portfolio-sim.mjs 12ay --saatlik --gunici --sen=B --cache=.simcache/sim.json --golge=out/$ID.json --riskg=out/$ID-risk.json | tee $O ;;
                       SPEK)    node tools/spek-olc.mjs | tee $O ;;
                       VURKAC)  node --max-old-space-size=6144 tools/vurkac.mjs | tee $O ;;
                       FAKTOR)  node --max-old-space-size=6144 tools/faktor.mjs | tee $O ;;

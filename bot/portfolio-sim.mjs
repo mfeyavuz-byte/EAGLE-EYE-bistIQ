@@ -381,6 +381,9 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
 /* 👤 --golge=dosya (B6–B8, 2026-12-13): ilk senaryonun (taban) işlemleri gerçek değişmeden başka çıkış / stop / hedefle yeniden kapatılır (bot/golge.mjs) */
 { const GF = (ARGS.find(a => a.startsWith("--golge=")) || "").slice(8); if (GF) { const { golgeTablo, golgeMetni } = await import("./golge.mjs"), r0 = res[0], G = golgeTablo(mergeTrades(r0.st.trades, r0.st.pos), s => D[s], istDay);
   console.log("\n" + golgeMetni(G)); writeFileSync(GF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...G }) + "\n"); } }
+/* 🛡 --riskg=dosya (D13/D15/D16, 2026-12-13): taban işlemlerinde GARCH boyut gölgesi, kaldıraçsız devre kesici, Kelly ↔ alt sınır (bot/risk-golge.mjs) */
+{ const RF = (ARGS.find(a => a.startsWith("--riskg=")) || "").slice(8); if (RF) { const { riskGolgeSim, riskGolgeMetni } = await import("./risk-golge.mjs"), r0 = res[0], Z = riskGolgeSim(mergeTrades(r0.st.trades, r0.st.pos), s => D[s], istDay);
+  console.log("\n" + riskGolgeMetni(Z)); writeFileSync(RF, JSON.stringify({ from: days[0], to: days.at(-1), sen: r0.id, ...Z }) + "\n"); } }
 /* 🎓 --egitim=dosya (C9–C11, 2026-12-13): taban işlemlerine giriş anı etiketleri (önceki kapanışa kadar veri) + kesit faktörleri + meta → eğitim/doğrulama/son test karnesi (bot/egitim.mjs) */
 { const EF = (ARGS.find(a => a.startsWith("--egitim=")) || "").slice(8); if (EF) { const { girisEtiket, kesitFaktor, egitimKarne, egitimMetni } = await import("./egitim.mjs"), r0 = res[0], S = [], KF = new Map();
   const ix = a => { const m = new Map(); (a || []).forEach((x, i) => m.set(istDay(x.ts), i)); return m; }, IX = new Map(), ixOf = s => IX.get(s) || (IX.set(s, ix(D[s])), IX.get(s)), XI = ix(IDX0);
