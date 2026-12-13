@@ -6,3 +6,6 @@ node_modules/
 .simcache/
 .claude/istek/paket.local.md
 .claude/istek/soz.local.jsonl
+
+# 🧾 yerel ölçüm raporları (tools/olc-kos.mjs; CI raporları gist'te)
+rapor/
