@@ -120,7 +120,15 @@
     "avgR": -0.15
    },
    "deney": "2026-12-12 tools/deney.mjs --sen=SEK · 9,0 ay (2025-12-12 → 2026-09-11) gün içi · ≈ dört ölçüt ✓, kapı ✗ (p=0,23, BH ✗, deflated Sharpe %7) · ilk ölçüm (kararlılık için ikinci ölçüm yok) · 9 yıl yıllık kapı sonucu bekleniyor (bot/yillik-2017-yil3-A.json); ✗ çıkarsa kapatma önerilir",
-   "not": "deney ort. R vermedi → beklenti avgR yok; geri alma: 20 pozisyonda canlı ort. R < −0,15"
+   "not": "deney ort. R vermedi → beklenti avgR yok; geri alma: 20 pozisyonda canlı ort. R < −0,15",
+   "kanit": "ℹ kanıt zayıf (kullanıcı 2026-12-13 'evet, söyle': açık kalsın, kapatma ölçütü önceden yazılı)",
+   "karar": {
+    "olcum": "SEK0 (sekPri:0) ↔ B, 9 yıl, CI (deney.yml), işlem bazında eşleştirilmiş fark",
+    "kanitli": "SEK açık > kapalı, p < 0,05 ve 3/3 dönem → ✅ kanıtlı",
+    "kapat": "SEK0 3 dönemin ≥ 2'sinde daha iyi → SEK kapanır + kullanıcıya bildirim",
+    "arada": "diğer her sonuç → ℹ kanıt zayıf kalır",
+    "geriAl": "mevcut geri alma ölçütü korunur"
+   }
   }
  ],
  "kapali": []

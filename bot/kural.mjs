@@ -4,7 +4,7 @@
 // Sonuç ana gist'te eagle_kapi.json. Bot bu dosyaya göre canlı cfg'yi kurar; ölçülemeyen ya da belirsiz kanıt canlı kuralı DÜŞÜRMEZ (yalnız olumlu ters kanıt düşürür).
 export const KAPI = { FILE: "eagle_kapi.json", V: 1, ESKI: 21 };   // gün: bundan eski kapı sonucu bilgi sayılmaz (canlı onaylı kalır)
 // canlı bayrak (bayraklar.json "sen") → kapalı hâlinin simülatör senaryosu (bot/portfolio-sim.mjs SCEN)
-export const TERS = { RR3: "RR0", SKER: "SKER0", KP: "KP0", SOG0: "SOG1", GG0: "GEC0" };
+export const TERS = { RR3: "RR0", SKER: "SKER0", KP: "KP0", SOG0: "SOG1", GG0: "GEC0", SEK: "SEK0" };
 export const kanitOf = sonuc => { const k = String(sonuc || "").trim()[0]; return k === "✓" ? "dustu" : k === "✗" ? "tutuyor" : k === "≈" ? "belirsiz" : "olculemedi"; };
 export const KANIT_AD = { tutuyor: "✅ kanıt tutuyor", belirsiz: "≈ belirsiz", dustu: "⛔ kanıt düştü", olculemedi: "⚠ ölçülemedi", olculmuyor: "ℹ️ ölçülmüyor (motor değişikliği)" };
 // kural defterine bu koşuda eklenen kayıtlardan kapı dosyası: her canlı bayrak için kapalı hâlinin sonucu
@@ -22,7 +22,10 @@ export const kapiMetni = K => ["SONUÇ (canlı kural kapısı: bayrağın kapal�
 // Kullanıcının sohbette açıkça onayladığı bayraklar (tarih · söz · istek). Listede OLMAYAN yeni bayrak bayraklar.json'a girse de 🔔 ONAY BEKLER → /kural SEN ac.
 // Hepsi /kural SEN kapat ile düşer; haftalık kapıda kanıt düşerse (kapalı hâli ✓) kendiliğinden canlıdan çıkar, kanıt dönerse geri girer. Listeye ekleme = kullanıcı kararı.
 export const ONAYLI = { RR3: "2026-12-07 'canlıya al' (#134)", SKER: "2026-12-07 '1 evet' (#142)", KP: "2026-12-08 '1-2-3 yap' (#157)", S1: "2026-12-08 'devamı canlıya al'",
-  SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'" };
+  SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'",
+  SEK: "2026-12-13 01:53 'SEK sonucu gayet iyi canlıya al' + 2026-12-13 'evet, söyle' (açık kalsın, ℹ kanıt zayıf)" };
+// ℹ KANIT ZAYIF: kullanıcı onaylı, ölçüm kapısını geçmemiş (kapatılmaz, canlı izlenir; karar kuralı bayraklar.json kaydında)
+export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)" };
 const obj = x => (x && typeof x === "object" ? x : null), gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
 // kapı sonucu taze mi (KAPI.ESKI gün) · eskiyse bilgi sayılmaz
 export const kapiTaze = (kapi, now = new Date()) => !!obj(kapi)?.d && gun(kapi.d, now.toISOString().slice(0, 10)) <= KAPI.ESKI;
@@ -48,5 +51,5 @@ export function bayrakKomut(st, B, kod, ne) { const s = bayrakKodu(B, kod); if (
   return kapat ? `⛔ ${s} kapatıldı: Eagle Trader uygulamaz, haftalık kapı ölçmeye devam eder · geri açmak: /kural ${s} ac` : `✅ ${s} onaylandı: haftalık kapıda kanıt sürdükçe canlı (kanıt düşerse kendiliğinden çıkar)`; }
 const DA = { canli: "✅", bekliyor: "🔔", kapali: "⛔", dustu: "↩️" };
 export const kuralListe = (st, B, kapi, now = new Date()) => ["🚦 CANLI BAYRAKLAR (✅ canlı · 🔔 onayın bekleniyor · ↩️ kapıda kanıt düştü · ⛔ kapalı)",
-  ...bayrakDurumlar(B, kapi, st, now).map(x => `${DA[x.durum]} ${x.sen} (${x.bayrak}) · ${KANIT_AD[x.kanit] || x.kanit}${x.onay ? ` · onay ${x.onay}` : ""}`),
+  ...bayrakDurumlar(B, kapi, st, now).map(x => `${DA[x.durum]} ${x.sen} (${x.bayrak}) · ${KANIT_AD[x.kanit] || x.kanit}${ZAYIF[x.sen] ? ` · ℹ kanıt zayıf: ${ZAYIF[x.sen]}` : ""}${x.onay ? ` · onay ${x.onay}` : ""}`),
   kapiTaze(kapi, now) ? `kapı ${obj(kapi).d} · commit ${obj(kapi).sha || "?"}` : "kapı sonucu yok ya da eski (21 günden eski): onaylı kurallar canlı kalır"].join("\n");

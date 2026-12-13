@@ -24,6 +24,8 @@ ok(/process\.exit\(1\)/.test(T) && /eagle_kapi|KAPI\.FILE/.test(T) && !/bayrakla
   ok(m1.length === 2 && /CANLI KURAL DÜŞTÜ: KP/.test(m1.join()) && /YENI/.test(m1.join()) && !m2.length && m3.length === 1 && /KP yeniden canlı/.test(m3[0]), "bildirim: düştü / onay bekliyor / geri döndü yalnız durum değişince, bir kez");
   const s2 = {}; ok(/kapatıldı/.test(bayrakKomut(s2, BB, "kp", "kapat")) && s2.bayrakOff.includes("KP") && /onaylandı/.test(bayrakKomut(s2, BB, "KP", "ac")) && !s2.bayrakOff.length && bayrakKomut(s2, BB, "XYZ", "ac") === null, "/kural SEN ac|kapat yalnız bayrak kodlarında (etiket kodları etiket karnesine kalır)");
   ok(/↩️ KP/.test(kuralListe({}, BB, kapi, now)) && /🔔 YENI/.test(kuralListe({}, BB, kapi, now)), "/kural listesi: canlı · onay bekliyor · kanıt düştü"); }
+{ const S = B.find(b => b.sen === "SEK");
+  ok(!S || (S.karar?.kapat && S.karar?.kanitli && /kanıt zayıf/.test(S.kanit || "") && TERS.SEK === "SEK0" && /kanıt zayıf/.test(kuralListe({}, { acik: [S] }, null))), "SEK: onaylı + ℹ kanıt zayıf, kapatma ölçütü bayrak kaydında önceden yazılı, kapıda SEK0 ile ölçülür"); }
 { const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
   ok(/let LIVE_FLAGS = canliFlags\(BAYR\)/.test(R) && /LIVE_FLAGS = canliFlags\(BAYR, _kapi, await gistGet\(PAPER_FILE, null\)\)/.test(R) && /kuralBildir\(st, BAYR, _kapi\)/.test(R) && /bayrakKomut\(st, BAYR, kod, ne\)/.test(R) && /filter\(b => b\.bayrak in LIVE_FLAGS\)/.test(R), "run.mjs: canlı cfg kapı + onaydan, açılış bildirimi yalnız canlı bayrağa, /kural bayrak dalı"); }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ canlı kural kapısı testleri geçti"); process.exit(f ? 1 : 0);

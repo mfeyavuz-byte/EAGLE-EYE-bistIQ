@@ -1569,3 +1569,5 @@ Baseline `[[measurement-baseline]]` 2026-06-22 kaydedildi (sinyal backtest %50 i
 - 2026-12-13 (#256 Gemini denetimi): avgR kökü piramit eklemesinin riski R paydasında yoktu → düzeltildi + test · FK 9 yıl ve ORB/TTM ikinci ölçüm "geçersiz ölçüm" işaretli · SKER0 geçişi hazır (onay bekliyor) · run.mjs ✗ deney dalları budandı (TICK, ESB, E200, MOMK, Z52) → 324.9 KB. (#257) SEK sekPri=20 canlı (kullanıcı onayı, ilk ölçüm ≈, 9 yıl bekleniyor). (#258) uzun deneyler GitHub Actions `deney.yml`'de (Mac'te koşu yok).
 
 - 2026-12-13: 2026-12-13: denetim düzeltmeleri + SEK canlı + bulut deney
+
+- 2026-12-13: SEK (#264): onaylı, ℹ kanıt zayıf, kapatma ölçütü önceden yazılı
