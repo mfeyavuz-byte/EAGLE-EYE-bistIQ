@@ -28,4 +28,11 @@ ok(/process\.exit\(1\)/.test(T) && /eagle_kapi|KAPI\.FILE/.test(T) && !/bayrakla
   ok(!S || (S.karar?.kapat && S.karar?.kanitli && /kanıt zayıf/.test(S.kanit || "") && TERS.SEK === "SEK0" && /kanıt zayıf/.test(kuralListe({}, { acik: [S] }, null))), "SEK: onaylı + ℹ kanıt zayıf, kapatma ölçütü bayrak kaydında önceden yazılı, kapıda SEK0 ile ölçülür"); }
 { const R = readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
   ok(/let LIVE_FLAGS = canliFlags\(BAYR\)/.test(R) && /LIVE_FLAGS = canliFlags\(BAYR, _kapi, await gistGet\(PAPER_FILE, null\)\)/.test(R) && /kuralBildir\(st, BAYR, _kapi\)/.test(R) && /bayrakKomut\(st, BAYR, kod, ne\)/.test(R) && /filter\(b => b\.bayrak in LIVE_FLAGS\)/.test(R), "run.mjs: canlı cfg kapı + onaydan, açılış bildirimi yalnız canlı bayrağa, /kural bayrak dalı"); }
+{ const BB = { acik: [{ sen: "RR3", bayrak: "minRR", deger: 3 }, { sen: "KP", bayrak: "entryClose" }, { sen: "SKER", bayrak: "scoreEr" }] }, now = new Date("2026-12-14T09:00:00Z");
+  const K = kapiDosya(BB.acik, [{ ad: "sim: RR0", sonuc: "✗ x" }, { ad: "sim: KP0", sonuc: "≈ x" }, { ad: "sim: SKER0", sonuc: "⊘ x" }], { d: "2026-12-13" }), D = bayrakDurumlar(BB, K, null, now), z = s => D.find(x => x.sen === s);
+  ok(!z("RR3").zayif && z("KP").zayif && z("SKER").zayif && D.every(x => x.durum === "canli") && !bayrakDurumlar(BB, null, null, now).find(x => x.sen === "KP").zayif && /ℹ kanıt zayıf/.test(kuralListe({}, BB, K, now)),
+    "A3: kapıyı geçemeyen canlı bayrak KAPANMAZ, ℹ kanıt zayıf etiketi alır (≈ / ⊘); kanıtı tutan etiketsiz; kapı yokken yalnız sabit not"); }
+{ const T = JSON.parse(readFileSync(new URL("./deney-baslat.json", import.meta.url), "utf8")), j = T.isler.find(x => x.tur === "deney");
+  ok(j && ["RR0", "SKER0", "KP0", "SOG1", "GEC0", "SEK0"].every(s => j.sen.split(",").includes(s)) && /--kayit=out\/\$ID\.json/.test(readFileSync(new URL("../.github/workflows/deney.yml", import.meta.url), "utf8")),
+    "A3: canlı bayrakların kapalı hâlleri bulutta bir kez yeni kapıdan geçer, kayıt bot/deney-ci'ye (coklu-kapi okur)"); }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ canlı kural kapısı testleri geçti"); process.exit(f ? 1 : 0);

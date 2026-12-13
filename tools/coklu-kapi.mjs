@@ -3,7 +3,7 @@
 //   DSR: günlük fark serisi kayıtlı denemelerde (deney.mjs, 2026-12-13 sonrası) deneme sayısı = havuzun tamamı
 //   PBO (CSCV): aynı pencerede serisi olan ≥ 2 deneme → "en iyi seçilen deneme testte medyanın altında" olasılığı
 // Canlı bayrak kararını DEĞİŞTİRMEZ; sonuç bot/coklu-kapi.json + ekran. Kullanım: node tools/coklu-kapi.mjs [--json=dosya] [--yazma]
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { bh, Q, pbo, PBO_ESIK, DSR_ESIK } from "../bot/kapi.mjs";
 import { farkDSR } from "../bot/qt.mjs";
 import { TERS, ONAYLI } from "../bot/kural.mjs";
@@ -25,7 +25,10 @@ export const canliKanit = (C, sen) => { const a = C.satir.find(s => s.ad === "si
   return { sen, deneme: a || null, kapali: t || null, bh: !!a?.bh, dsr: a?.dsr ?? a?.dsrEski ?? null }; };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const K = JSON.parse(readFileSync(new URL("bot/kural-defteri.json", R), "utf8")).kurallar, C = cokluKapi(K);
+  /* CI deney kayıtları (deney.yml tur=deney, --kayit): bot/deney-ci/deney-*.json, kural defterinden sonra (aynı ad → en yeni) */
+  const CI = new URL("bot/deney-ci/", R), ci = existsSync(CI) ? readdirSync(CI).filter(f => /^deney-.*\.json$/.test(f)).sort().flatMap(f => { try { return JSON.parse(readFileSync(new URL(f, CI), "utf8")).kurallar || []; } catch { return []; } }) : [];
+  const K = [...JSON.parse(readFileSync(new URL("bot/kural-defteri.json", R), "utf8")).kurallar, ...ci], C = cokluKapi(K);
+  if (ci.length) console.log(`(bulut deney kaydı ${ci.length} · bot/deney-ci/)`);
   console.log(`ÇOKLU DENEME KAPISI · ${C.m} sonuçlu deneme (kural defteri, aynı ad → son ölçüm) · BH q=${C.q}`);
   console.log(`  BH'den geçen: ${C.bhGecen.length}/${C.m}${C.bhGecen.length ? " → " + C.bhGecen.join(", ") : " (hiçbiri: tek tek 'iyi' görünenler deneme sayısıyla açıklanabilir)"}`);
   console.log(`  DSR (deneme sayısı ${C.m}): günlük fark serisi kayıtlı ${C.seriliDeneme} deneme${C.seriliDeneme ? "" : " · eski kayıtlarda seri yok → deney yeniden koşunca hesaplanır"}`);

@@ -33,7 +33,9 @@ export const kapiTaze = (kapi, now = new Date()) => !!obj(kapi)?.d && gun(kapi.d
 export function bayrakDurumlar(B, kapi, st, now = new Date()) { const K = kapiTaze(kapi, now) ? obj(kapi).kurallar || {} : {}, S = obj(st) || {}, on = new Set(S.bayrakOn || []), off = new Set(S.bayrakOff || []);
   return (obj(B)?.acik || []).map(b => { const kanit = K[b.sen]?.kanit || (TERS[b.sen] ? "olculemedi" : "olculmuyor");
     const durum = off.has(b.sen) ? "kapali" : !(b.sen in ONAYLI) && !on.has(b.sen) ? "bekliyor" : kanit === "dustu" ? "dustu" : "canli";
-    return { sen: b.sen, bayrak: b.bayrak, deger: b.deger ?? true, durum, kanit, onay: ONAYLI[b.sen] || (on.has(b.sen) ? "/kural ac" : null), sonuc: K[b.sen]?.sonuc || null }; }); }
+    /* ℹ KANIT ZAYIF (A3, 2026-12-13): canlı ama taze kapıda kapalı hâli tabanı açıkça kaybetmiyor (≈ / ölçülemedi / geçersiz) → kapanmaz, etiketlenir, karne izler; karar kullanıcının */
+    const zayif = durum === "canli" && (!!ZAYIF[b.sen] || (kapiTaze(kapi, now) && kanit !== "tutuyor"));
+    return { sen: b.sen, bayrak: b.bayrak, deger: b.deger ?? true, durum, kanit, zayif, onay: ONAYLI[b.sen] || (on.has(b.sen) ? "/kural ac" : null), sonuc: K[b.sen]?.sonuc || null }; }); }
 export const canliFlags = (B, kapi = null, st = null, now = new Date()) => Object.fromEntries(bayrakDurumlar(B, kapi, st, now).filter(x => x.durum === "canli").map(x => [x.bayrak, x.deger]));
 // durum değişince bir kez bildir (düştü / geri döndü / onay bekliyor) · ilk koşuda yalnız bekliyor + düştü
 export function kuralBildir(st, B, kapi, now = new Date()) { const D = bayrakDurumlar(B, kapi, st, now), eski = st.bayrakDurum || {}, out = [];
@@ -51,5 +53,5 @@ export function bayrakKomut(st, B, kod, ne) { const s = bayrakKodu(B, kod); if (
   return kapat ? `⛔ ${s} kapatıldı: Eagle Trader uygulamaz, haftalık kapı ölçmeye devam eder · geri açmak: /kural ${s} ac` : `✅ ${s} onaylandı: haftalık kapıda kanıt sürdükçe canlı (kanıt düşerse kendiliğinden çıkar)`; }
 const DA = { canli: "✅", bekliyor: "🔔", kapali: "⛔", dustu: "↩️" };
 export const kuralListe = (st, B, kapi, now = new Date()) => ["🚦 CANLI BAYRAKLAR (✅ canlı · 🔔 onayın bekleniyor · ↩️ kapıda kanıt düştü · ⛔ kapalı)",
-  ...bayrakDurumlar(B, kapi, st, now).map(x => `${DA[x.durum]} ${x.sen} (${x.bayrak}) · ${KANIT_AD[x.kanit] || x.kanit}${ZAYIF[x.sen] ? ` · ℹ kanıt zayıf: ${ZAYIF[x.sen]}` : ""}${x.onay ? ` · onay ${x.onay}` : ""}`),
+  ...bayrakDurumlar(B, kapi, st, now).map(x => `${DA[x.durum]} ${x.sen} (${x.bayrak}) · ${KANIT_AD[x.kanit] || x.kanit}${x.zayif ? ` · ℹ kanıt zayıf${ZAYIF[x.sen] ? ": " + ZAYIF[x.sen] : " (kapalı hâli tabanı açıkça kaybetmiyor; kapanmaz, karne izler)"}` : ""}${x.onay ? ` · onay ${x.onay}` : ""}`),
   kapiTaze(kapi, now) ? `kapı ${obj(kapi).d} · commit ${obj(kapi).sha || "?"}` : "kapı sonucu yok ya da eski (21 günden eski): onaylı kurallar canlı kalır"].join("\n");
