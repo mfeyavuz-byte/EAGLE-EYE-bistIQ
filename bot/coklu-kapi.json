@@ -1,0 +1,1207 @@
+{
+ "tarih": "2026-12-13",
+ "m": 133,
+ "q": 0.1,
+ "bhGecen": [],
+ "seriliDeneme": 0,
+ "pbo": {},
+ "satir": [
+  {
+   "ad": "sim: WH",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@kok",
+   "pencere": "2025-12-08→2026-09-07 gün içi",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: SC",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: RC",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: CA",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BE1",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BE0",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BC",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: RR3",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: CD5",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LH",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BP10",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ST",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: SKER",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: KP",
+   "pencere": "2025-12-08→2026-09-04 gün içi",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: XRR",
+   "pencere": "2025-12-08→2026-09-08 gün içi",
+   "p": 0.61,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: XSK",
+   "pencere": "2025-12-08→2026-09-08 gün içi",
+   "p": 0.36,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: UZ5",
+   "pencere": "2025-12-08→2026-09-04 kapanış",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: UZ8",
+   "pencere": "2025-12-08→2026-12-04 gün içi",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ORB",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: TTM",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: OT",
+   "pencere": "2025-12-08→2026-09-04 gün içi",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "sim: S1",
+   "pencere": "2025-12-08→2026-09-07 gün içi",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: XKP@kp",
+   "pencere": "2025-12-08→2026-09-08 gün içi",
+   "p": 0.99,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@s1",
+   "pencere": "2025-12-08→2026-09-08 gün içi",
+   "p": 0.97,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@s1b",
+   "pencere": "2025-12-08→2026-09-08 gün içi",
+   "p": 0.95,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@sgdef",
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@sg15",
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@buz",
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: B@buzlid",
+   "pencere": "2025-12-09→2026-09-09 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LG",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.85,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LGA",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.57,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LG1",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.8,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LG7",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.86,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BD",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.07,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BD3",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.87,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BD5",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.84,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BDY",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.19,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: BDY5",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.2,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: GG0",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.24,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: SOG0",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.44,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: RR2",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.74,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: RR0",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.51,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok)",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.01,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "sim: AC",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.95,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "VİOP XU030 motor yönü (AL/SAT dönüşü, her gün)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "Vur-kaç 9 fikir (hisse düzeyi, gün içi)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "y"
+  },
+  {
+   "ad": "Boşluk dolumu Eagle Trader (portföy BD/BDY/BDY5)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "XU100 dağıtım günü (IBD)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: GG70",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.44,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "Faktör: Momentum 12-1 ilk 10",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "Faktör: Momentum 12-1 son 10 (kaçın)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "Faktör: Momentum 6-1 ilk 10",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "Faktör: Momentum 6-1 son 10 (kaçın)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "Faktör: 52 hafta zirveye yakın ilk 10",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "Faktör: 52 hafta zirveye yakın son 10 (kaçın)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "Faktör: Düşük oynaklık ilk 10",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "Faktör: Düşük oynaklık son 10 (kaçın)",
+   "pencere": null,
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: FK",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.39,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: FKAC",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.95,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: SKER0",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.36,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: BMN",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.85,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: EK",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.77,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: EK2",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.81,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: AX7",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: AX5",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ADR2",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: EMU",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.75,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: RS80",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.78,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: LOD",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.89,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: SWS",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.83,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: KAD8",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.11,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: KAD21",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.28,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "olay: Momentum +%2…7,5, hacim ≥2×",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: Günlük ≥ +%7,5 (tavana yakın)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "olay: ↳ +%7,5…9,5 (dolabilir)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: ↳ ≥ +%9,5 (tavan, kapanışta dolmayabilir)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "olay: HA yeşile döndü + MACD yukarı kesti",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: UT Bot AL (1, 10, HA)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: EMA bulutu yeşile döndü (8 > 21)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: 200 EMA yukarı geri kazanım",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: 200 EMA altında (5 günde bir)",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: KIRILIM",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: ONAY",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: KONS",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: BASARISIZ",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "olay: HMA GERI",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "olay: HMA DESTEK",
+   "pencere": "2024-12-09→2026-12-07 (2 yıl önbellek)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: KIR",
+   "pencere": "2025-12-11→2026-09-11 gün içi",
+   "p": 0.14,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: KIRK",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.58,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: HMA",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.77,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: DPN",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.16,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: KEL",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.64,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0045,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: KEL2",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.7,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.002,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: HMK",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: HMD",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.17,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0411,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: Z52",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: E200A",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: E200B",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.23,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0294,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: MOMK",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.33,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0157,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: RSI63",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: SOG0",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "yıllık: RR2",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "yıllık: RR0",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "yıllık: BMN",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✓"
+  },
+  {
+   "ad": "yıllık: FK",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: DPN",
+   "pencere": "2017→2026 yıllık (taban B, --off=rsi)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: DK",
+   "pencere": "2017→2026 yıllık (taban B, --off=rsi)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "yıllık: KAD8",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "trend: Alçalan trend çizgisi kırılımı",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "trend: ↳ hacim ≥ 1,5 × 20g ort.",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "trend: ↳ kapanış SMA200 üstünde",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "trend: ↳ kapanış SMA200 altında",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "trend: ↳ motor AL aynı gün",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "trend: ↳ RSI ≥ 55 (güçlü kırılım)",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "sim: TICK",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.67,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0004,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ESB",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.95,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ESB2",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 1,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: HMD",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: GEC0",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: E200B",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: Z52",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: MOMK",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: SKER0",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: SOG1",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "yıllık: HEP0",
+   "pencere": "2017→2026 yıllık (taban B)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "olay2: Olay boşluğu ≥ %4 + hacim ≥ 3×",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "olay2: ↳ gün yükselişle kapandı",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "olay2: ↳ gün düşüşle kapandı (boşluk satıldı)",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "olay2: ↳ SMA200 üstünde",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "olay2: Stage-2 trend (fiyat > SMA50 > SMA150 > SMA200, SMA200 yükseliyor)",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "olay2: Stage-2 trende yeni giriş",
+   "pencere": "2017-01-02→2026-09-11 (seçim ≤ 2022-12-31)",
+   "p": null,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": null,
+   "sonuc": "1"
+  },
+  {
+   "ad": "sim: SEK",
+   "pencere": "2025-12-12→2026-09-11 gün içi",
+   "p": 0.23,
+   "bh": false,
+   "dsr": null,
+   "dsrEski": 0.0668,
+   "sonuc": "≈"
+  }
+ ]
+}

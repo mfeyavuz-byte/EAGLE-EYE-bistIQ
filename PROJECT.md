@@ -349,3 +349,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: İşlem eşleşmesi (#276): değişen işlem 0 → geçersiz
 
 - 2026-12-13: Dairesel plasebo (#277)
+
+- 2026-12-13: Çoklu deneme kapısı (#278): 0/133 BH

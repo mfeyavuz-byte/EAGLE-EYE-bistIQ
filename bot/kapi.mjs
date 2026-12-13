@@ -38,6 +38,19 @@ export function kapiKarar(karar, { bhOk, iki, dsr = null, isl = null }) {
   return n.length ? { karar: "≈", neden: n.join(" · ") } : { karar: "✓", neden: "" };
 }
 
+/* 🎯 PBO (CSCV, A2 2026-12-13; Bailey–Borwein–López de Prado): M = gözlem (gün) × deneme performans matrisi. Gözlemler S eşit bloğa bölünür; her C(S, S/2)
+   bölünmede eğitimde en iyi denemenin testteki sırası medyanın altındaysa aşırı uyum sayılır. PBO = bu oran (≥ 0,5 → seçim şanstan farksız). */
+export const PBO_ESIK = 0.5;
+export function pbo(M, S = 8) {
+  const T = M.length, N = M[0]?.length || 0; if (N < 2 || T < S * 2) return null;
+  const B = Array.from({ length: S }, (_, k) => M.slice(Math.floor(k * T / S), Math.floor((k + 1) * T / S))), ort = R => Array.from({ length: N }, (_, j) => R.reduce((a, r) => a + r[j], 0) / R.length);
+  let kotu = 0, top = 0;
+  const gez = (bas, sec) => { if (sec.length === S / 2) { const e = ort(sec.flatMap(k => B[k])), t = ort(B.filter((_, k) => !sec.includes(k)).flat()), en = e.indexOf(Math.max(...e));
+      top++; if (t.filter(v => v < t[en]).length / (N - 1) < 0.5) kotu++; return; }
+    for (let k = bas; k < S; k++) gez(k + 1, [...sec, k]); };
+  gez(0, []); return top ? +(kotu / top).toFixed(3) : null;
+}
+
 /* 📅 YILLIK TUTARLILIK (#248, denetim aksiyonu 3; Codex 2026-12-13: bu bir WALK-FORWARD DEĞİLDİR, aynı sabit kural her yıl ayrı sınanır, parametre geçmişe göre yeniden seçilmez). portfolio-sim --yillik çıktısı:
    her yıl 500.000₺'den, faiz hariç işlem kârı. ✓: tabanı en az minYil/10 yılda geçer VE toplamı tabandan büyük VE en kötü düşüşü taban + 3 puanı aşmaz.
    ✗: tabanı ≤ 4 yılda geçer YA DA toplamı küçük. Arası ≈. Kapı yalnız sıkılaştırır: 12 aylık deney ✓ olsa da yıllık ✗ canlıya önerilmez. */
