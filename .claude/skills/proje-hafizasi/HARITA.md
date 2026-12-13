@@ -4,13 +4,13 @@ Ayrıntı: `AYRINTI.md` (grep ile) · eski günlük: `arsiv/proje-gunluk-2026.md
 ## Canlı akış
 `.github/workflows/trade.yml` (cron her saat :17) → `bot/gate.mjs` (seans/tatil bekler) → `EAGLE_MODE=loop node bot/run.mjs` (~15 dk tarama) · arada `poll` (30 sn, Telegram komutu) ve `live` (5 dk canlı fiyat) · 18:40 `summary` · Pzt 08:00 `portfolio` · push sonrası `data`. Yazılan her şey gist'e (yalnız bot yazar); uygulama/site gist'ten OKUR.
 
-## bot/run.mjs (317 KB, BÖLÜNMEZ — karar 2026-12-11; yeni iş ayrı `bot/*.mjs`, run.mjs'e yalnız çağrı; check ≤ 330 KB)
-- `main` 2372 (mod dalları) · `scanOne` 356 (tek hisse sinyali) · `buildScanMsg` 290 · `sendTG` 106
-- Eagle Trader: `runPaper` 942 (cfg, risk, giriş/çıkış; simülatör de bunu çağırır) · `LIVE_FLAGS` ← `bot/bayraklar.json`
-- Rejim `marketContext` 1482 · `ideaFor` 1521 · `paCore` 1656 · `shortCore` 1752 · `xiInd` 688 (XU030 5 dk)
-- Telegram komutları `handleCommands` 1314 · gün sonu `daySummary` 2024 / `runSummaryMode` 2092 · açılış öncesi `runPreopenMode` 2338
-- Veri yazımı: `histSave` 819 · `liveSave` 626 · `m15Save` 659 · `ohlcSave` 608 · `mcpCacheBuild` 572 · `gistGet` 316
-(satır no kayar: `grep -n "function ad" bot/run.mjs`)
+## bot/ katmanları (run.mjs 2026-12-13 bölündü; alt katman üstü içe aktarmaz, her modül ≤ 80 KB, `bot/bolme.test.mjs`)
+- `ileti` sendTG · gistGet/gistPut · siteSave · push → `analiz` paCore · shortCore · ideaFor · marketContext · mum formasyonları · tema
+- `tara` scanOne · scanAll · buildScanMsg · VIX → `trader` runPaper (Eagle Trader; simülatör de çağırır) · perf/karne · pozisyon uyarıları
+- `kayit` histSave · liveSave · m15Save · ohlcSave · mcpCacheBuild → `ozet` daySummary · runSummaryMode · runPreopenMode · weekReport
+- `komut` handleCommands + HELP → `run` (58 KB) yalnız giriş + EAGLE_MODE dalları; tüm adları yeniden dışa verir (testler/sim `./run.mjs`'ten alır)
+- Modüller arası `let` yalnız ayarlayıcıyla (setTgKomut, setM15, setEg…). Metin testleri `bot/kaynak.mjs` botKaynak() ile tüm modülleri okur. Davranış sınaması: `tools/kuru.mjs` (kuru koşu)
+(yer: `grep -n "function ad" bot/*.mjs`)
 
 ## bot/ modülleri
 motor `engine.mjs` (= uygulama motoru, `tools/motor-esitle.mjs`) · veri `data.mjs` (Yahoo) · kapı/tatil `gate.mjs` + `tatil.json` · ölçüm kapısı `kapi.mjs` · kâr atfı `atif.mjs` · gölge etiket `etiket.mjs` · erken uyarı `erken-uyari.mjs` · swing/KAD8 `swing.mjs` · kantitatif `qt.mjs` · ölçüm kaydı `olcum-meta.mjs` · meta-etiket `meta.mjs` · sağlık `saglik.mjs` · şifre `seal.mjs` · push `webpush.mjs` · LLM `llm.mjs` · MCP `mcp.mjs` · haber `news.mjs`/`news-impact.mjs` · model portföy `model-portfolio.mjs` · 15/5 dk mum `m15.mjs`

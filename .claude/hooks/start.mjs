@@ -15,4 +15,4 @@ try { const { execSync } = await import("node:child_process"), R = new URL("../.
 if (bek.length) console.log(`⏳ ${bek.length} karar bekliyor (BEKLEYEN.md): ${bek.join(" · ")}`);
 if (tat) console.log(tat);
 /* 2026-12-08: tarihli hatırlatma — BEKLEYEN satırı "12 ARALIK HATIRLAT" 2026-12-12 ve sonrasında öne çıkar (kullanıcı: "12 aralıkta hatırlat") */
-if (new Date().toISOString().slice(0, 10) >= "2026-12-12" && bek.some(l => l.includes("12 ARALIK HATIRLAT"))) console.log("🔔 BUGÜN SOR: 12 Aralık hatırlatması → ORB + TTM yeniden ölçüm (4c) · run.mjs bölme (4d)");
+if (new Date().toISOString().slice(0, 10) >= "2026-12-12" && bek.some(l => l.includes("12 ARALIK HATIRLAT"))) console.log("🔔 BUGÜN SOR: 12 Aralık hatırlatması → ORB + TTM yeniden ölçüm (4c) (run.mjs bölme 4d 2026-12-13 yapıldı)");
