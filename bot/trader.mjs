@@ -380,6 +380,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
       const pyrSl = (ps.atr && ps.atr > 0) ? 2 * ps.atr : cur * 0.03;
       let addQ = Math.floor(equity * 0.01 * (bearRegime ? 0.5 : 1) * 0.5 / pyrSl);   // yarım tranş, aynı risk paritesi
       if (addQ * cur > st.cash) addQ = Math.floor(st.cash / cur);
+      if (cfg.pyrCap) addQ = Math.min(addQ, Math.floor(ps.lot * cfg.pyrCap));   /* deney PYR1 (#304): ekleme ≤ ilk lot × pyrCap (nakit azken 46 lot + 49.722 lot ekleme kuyruğu) */
       if (addQ > 0) {
         const nl = ps.lot + addQ;
         ps.entry = +(((ps.entry * ps.lot) + (cur * addQ)) / nl).toFixed(2);   // ağırlıklı ortalama giriş
@@ -437,6 +438,8 @@ Açmak için: /kural ${k} ac`); }
   if (cfg.caSkip) _atla("ca", s => !s.ca);
   if (cfg.minRR) _atla("RR<" + cfg.minRR, s => s.mpB || (s.rr || 0) >= cfg.minRR);
   if (cfg.dipPanik) _atla("dip panik dışı", s => !s.dip || !!mkt.xuPanik);
+  if (cfg.kesTop) _atla("kesitsel dışı", s => s.mpB || s.dip || s.kes);   /* deney KES15 (#304): dip olmayan AL yalnız BIST evreninde 52H yakınlık + 12-1 momentum bileşik sırasında ilk %15 (simülatör s.kes'i önceki günün verisiyle verir) */
+  if (cfg.stg2) _atla("Stage-2 dışı", s => s.mpB || s.dip || s.st2);   /* deney STG2 (#304): dip olmayan AL yalnız Stage-2 bağlamında (fiyat > SMA50 > SMA150 > SMA200, SMA200 20 g yükselen; önceki gün) */
   if (cfg.hmm === "dip") _atla("dip HMM sakin", s => !s.dip || mkt.xuHmm > 0.5);   /* deney HMD · budandı #256 (✗): TICK, ESB, E200, MOMK, Z52 */
    /* 📐 deney HMD: dip kurulumu yalnız XU100 HMM çalkantıdayken */   /* 🌊 deney DPN: dip kurulumu yalnız XU100 panikteyken (bot/swing.mjs xuPanik) */
   if (cfg.orbReq && !nearClose) candidates = candidates.filter(s => s.orb === 1);   /* deney ORB: gün içi giriş yalnız açılış aralığı kırılımında */

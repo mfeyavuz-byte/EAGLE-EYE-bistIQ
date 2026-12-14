@@ -13,7 +13,7 @@ let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, g = () =
   const K = [{ ad: "sim: A", sonuc: "✓ x", p: 0.001, pencere: "P", seri: seri(0.003) }, { ad: "sim: B", sonuc: "✗ x", p: 0.6, pencere: "P", seri: seri(0) },
     ...Array.from({ length: 20 }, (_, i) => ({ ad: "eski " + i, sonuc: "≈ y" })), { ad: "sim: A", sonuc: "✓ yeni", p: 0.002, pencere: "P", seri: seri(0.003) }, { ad: "sonuçsuz" }];
   const C = cokluKapi(K);
-  ok(C.m === 22 && C.bhGecen.join() === "sim: A" && C.seriliDeneme === 2 && C.pbo.P?.n === 2 && C.satir.find(x => x.ad === "sim: A").sonuc === "✓", "havuz: aynı ad → son ölçüm, sonuçsuz hariç, p'si olmayan m'ye girer, BH tek havuzda, serili denemeler PBO'ya");
+  ok(C.m === 22 && C.mP === 2 && C.mPyok === 20 && C.satir.find(x => x.ad === "eski 0").aile === "pYok" && C.bhGecen.join() === "sim: A" && C.seriliDeneme === 2 && C.pbo.P?.n === 2 && C.satir.find(x => x.ad === "sim: A").sonuc === "✓", "havuz: aynı ad → son ölçüm, sonuçsuz hariç, p'si olmayan ayrı aile (BH'ye girmez, DSR m'sine girer), BH p'li ailede, serili denemeler PBO'ya");
   const c = canliKanit({ satir: [{ ad: "sim: KP", p: 0.3, bh: false, dsr: null, dsrEski: 0.1, sonuc: "≈" }, { ad: "sim: KP0", sonuc: "✗" }] }, "KP");
   ok(c.deneme && !c.bh && c.dsr === 0.1 && c.kapali.sonuc === "✗", "canlı bayrak kanıtı: kendi denemesi + kapalı hâl denemesi"); }
 

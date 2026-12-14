@@ -95,6 +95,14 @@ for (const day of days) {
   { const t_ = Date.parse(day + "T12:00:00Z"), wk = new Date(t_ - ((new Date(t_).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     if (wk !== _mpWk) { _mpWk = wk; try { const M = buildModels(Object.fromEntries(Object.entries(sd).map(([k, a]) => [k, a.slice(0, -1)])), ir.slice(0, -1)); _mpSet = new Set((M.monthly || []).map(x => x.sym)); } catch { _mpSet = new Set(); } }
     for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) g.inMP = _mpSet.has(g.sym);  _mpDay = [..._mpSet]; }
+  /* 🧭 #304 KES15 / STG2: önceki günün kapanışıyla (ileriye bakış yok) evrende kesitsel sıra (52H yakınlık + 12-1 momentum yüzdelik ortalaması, ilk %15) ve Stage-2 bağlamı */
+  { const sma = (c, n, e) => { if (e < n) return null; let t = 0; for (let i = e - n; i < e; i++) t += c[i]; return t / n; }, F = [];
+    for (const [k, a0] of Object.entries(sd)) { const a = a0.slice(0, -1), c = a.map(x => x.close), n = c.length; if (n < 253) continue;
+      const p52 = c[n - 1] / Math.max(...a.slice(-252).map(x => x.high)), m121 = c[n - 22] / c[n - 253] - 1, s50 = sma(c, 50, n), s150 = sma(c, 150, n), s200 = sma(c, 200, n), s200o = sma(c, 200, n - 20);
+      F.push({ k, p52, m121, st2: c[n - 1] > s50 && s50 > s150 && s150 > s200 && s200 > s200o }); }
+    const pr = key => { const v = F.map(f => f[key]).sort((x, y) => x - y); return f => v.findIndex(x => x >= f[key]) / Math.max(1, v.length - 1); }, P1 = pr("p52"), P2 = pr("m121");
+    const R = F.map(f => [f.k, (P1(f) + P2(f)) / 2]).sort((x, y) => y[1] - x[1]), KES = new Set(R.slice(0, Math.ceil(R.length * 0.15)).map(x => x[0])), ST2 = new Set(F.filter(f => f.st2).map(f => f.k));
+    for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) { g.kes = KES.has(g.sym); g.st2 = ST2.has(g.sym); } }
   DAY[day] = { mp: _mpDay, intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL" && !s.gec).length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
@@ -202,6 +210,14 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["SOG1", "Bayrak kanıtı: soğuma geri (coolOff kapalı)", true, { coolOff: false }],
   ["HEP0", "Bayrak kanıtı: tüm trade bayrakları kapalı (minRR, SKER, KP, soğuma kaldırma, geç giriş, sektör sıralaması)", true, { minRR: 0, scoreEr: false, entryClose: false, coolOff: false, gecAl: false, sekPri: 0 }],
   ["GEC", "Geç giriş (RSI ≥ 63) AL'i yalnız Eagle alır", true, { gecAl: true }],
+  /* 🧪 #304 (kullanıcı 2026-12-14 "1 hariç diğerlerine katılıyorum … hisse tarafında en iyi al sonuçlarını verirken sadeleştirmek"): denetim değerlendirmesi deney paketi */
+  ["PYR1", "Piramit eklemesi ≤ ilk lot (1×)", true, { pyrCap: 1 }],
+  ["KES15", "Dip olmayan AL yalnız kesitsel ilk %15 (52H yakınlık + 12-1 momentum, önceki gün)", true, { kesTop: 0.15 }],
+  ["STG2", "Dip olmayan AL yalnız Stage-2 bağlamında (önceki gün)", true, { stg2: true }],
+  ["POS8", "En çok 8 pozisyon (taban 5; savunmada 2 + 3)", true, { posAdd: 3 }],
+  ["POS12", "En çok 12 pozisyon (taban 5; savunmada 2 + 7)", true, { posAdd: 7 }],
+  ["ABL0", "Sadeleştirme: işlem değiştirmeyen puan eklemeleri kapalı (SEK + SKER)", true, { sekPri: 0, scoreEr: false }],
+  ["ABL1", "Sadeleştirme karşıtı: tüm puan eklemeleri açık (SEK + SKER + MPT 20 + RSI63 önceliği)", true, { sekPri: 20, scoreEr: true, mpPri: 20, rsiPri: 63 }],
   ["MPB", "Model portföy işlem alır: haftanın aylık model üyesi sinyal yokken de aday (kurulum model, stop 2 ATR, hedef 2R, en çok 2 poz; rejim kapısı geçerli)", true, { mpBuy: 2 }],
   ["MPT", "Model portföy → Eagle Trader: haftanın aylık model portföyü (Stage-2) üyesi aday +20 puan (sinyal silmez)", true, { mpPri: 20 }],
   ["MPT2", "Model portföy güçlü öncelik: üye aday +100 puan (önce o alınır)", true, { mpPri: 100 }],
