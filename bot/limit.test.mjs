@@ -4,7 +4,7 @@ import { botKaynak } from "./kaynak.mjs";   // run.mjs bölündü (2026-12-13): 
 import { runPaper } from "./run.mjs";
 import { durum } from "../tools/kararlilik.mjs";
 let fail = 0; const ok = (c, m) => { console.log((c ? "  ✓ " : "  ✗ ") + m); if (!c) fail++; };
-const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, confidence: 80, target1: price * 1.12, stopLoss: price * 0.94, dip: 0, htf: "YUKARI", rs: 3, rr: 3, atr: price * 0.02, avgVol: 1e7, rets20: [0.01, -0.01], er: 0.5, ...x });
+const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, st2: x.st2 ?? true, confidence: 80, target1: price * 1.12, stopLoss: price * 0.94, dip: 0, htf: "YUKARI", rs: 3, rr: 3, atr: price * 0.02, avgVol: 1e7, rets20: [0.01, -0.01], er: 0.5, ...x });
 const S0 = () => ({ cash: 500000, start: 500000, pos: {}, trades: [], dayKey: null, dayStart: 500000, startDate: "2026-01-05", xuStart: 10000, equityLog: [], pend: {} });
 const cfg = { limitIlk: { atr: 0, gun: 4 }, entryClose: true, minRR: 0, caSkip: false };
 { // gün 1: 11:00 AL 100 → kapanışta 104 (kaçtı) → piyasadan alınmaz, 100'e limit · gün 2: 99 → limitten dolar

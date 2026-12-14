@@ -24,9 +24,10 @@ export const kapiMetni = K => ["SONUÇ (canlı kural kapısı: bayrağın kapal�
 export const ONAYLI = { RR3: "2026-12-07 'canlıya al' (#134)", SKER: "2026-12-07 '1 evet' (#142)", KP: "2026-12-08 '1-2-3 yap' (#157)", S1: "2026-12-08 'devamı canlıya al'",
   SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'",
   SEK: "2026-12-13 01:53 'SEK sonucu gayet iyi canlıya al' + 2026-12-13 'evet, söyle' (açık kalsın, ℹ kanıt zayıf)",
-  GARCH: "2026-12-14 'beklerken GARCH canlıya alınsın kapının amk' (kapı ✗ deflated Sharpe %45 bilerek, ℹ kanıt zayıf, #301)" };
+  GARCH: "2026-12-14 'beklerken GARCH canlıya alınsın kapının amk' (kapı ✗ deflated Sharpe %45 bilerek, ℹ kanıt zayıf, #301)",
+  STG2: "2026-12-15 'stg2yi hisse tara ve traderda canlıya al' (#304 kapı ✗, 9 yıl 4/10 bilerek, ℹ kanıt zayıf, #308)" };
 // ℹ KANIT ZAYIF: kullanıcı onaylı, ölçüm kapısını geçmemiş (kapatılmaz, canlı izlenir; karar kuralı bayraklar.json kaydında)
-export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)" };
+export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)", STG2: "12 ay ≈ (p 0,53, BH ✗, DSR %0,8) · 9 yıl 4/10, faiz hariç toplam tabanın altında · ilk ölçüm" };
 const obj = x => (x && typeof x === "object" ? x : null), gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
 // kapı sonucu taze mi (KAPI.ESKI gün) · eskiyse bilgi sayılmaz
 export const kapiTaze = (kapi, now = new Date()) => !!obj(kapi)?.d && gun(kapi.d, now.toISOString().slice(0, 10)) <= KAPI.ESKI;

@@ -6,7 +6,7 @@ let fail = 0;
 const ok = (c, m) => { if (c) console.log("  ✓ " + m); else { console.log("  ✗ " + m); fail++; } };
 const today = new Date().toISOString().slice(0, 10);
 const old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, confidence: 75, target1: x.tp ?? null, stopLoss: x.sl ?? null, dip: x.dip ?? 0, htf: x.htf ?? "YUKARI", rs: x.rs ?? 3, rr: x.rr ?? 3,   /* 2026-12-07: canlı minRR=3 (RR3) → test adayları eşikte */ atr: x.atr ?? null, avgVol: x.avgVol ?? 1e6, secStrong: false });
+const sig = (sym, signal, price, x = {}) => ({ sym, signal, price, st2: x.st2 ?? true, confidence: 75, target1: x.tp ?? null, stopLoss: x.sl ?? null, dip: x.dip ?? 0, htf: x.htf ?? "YUKARI", rs: x.rs ?? 3, rr: x.rr ?? 3,   /* 2026-12-07: canlı minRR=3 (RR3) → test adayları eşikte */ atr: x.atr ?? null, avgVol: x.avgVol ?? 1e6, secStrong: false });
 
 // ---------- SENARYO 1: normal rejim — kapama + zaman-stopu + pyramiding + açma ----------
 console.log("SENARYO 1 (normal rejim):");
@@ -117,7 +117,7 @@ console.log("SENARYO 6 (zayıflama çıkışı):");
   ok(!st.pos.LOWRR && !!st.pos.HIRR, "RR3: R:R 2 alınmadı, R:R 3,2 alındı");
 }
 { const tday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), st0 = () => ({ cash: 500000, start: 500000, pos: {}, trades: [], dayKey: tday, dayStart: 500000, startDate: tday, xuStart: 14000, equityLog: [] });
-  const g = { sym: "GECX", signal: "AL", price: 30, confidence: 80, sl: 28, stopLoss: 28, tp: 40, target1: 40, atr: 1, rr: 5, dip: 0, htf: "YUKARI", avgVol: 5e6, gec: true };
+  const g = { sym: "GECX", signal: "AL", price: 30, confidence: 80, sl: 28, stopLoss: 28, tp: 40, target1: 40, atr: 1, rr: 5, dip: 0, htf: "YUKARI", avgVol: 5e6, gec: true, st2: true };
   const a = await runPaper([g], 14000, false, { state: st0(), forceTrading: true, cfg: { gecAl: false } }), b = await runPaper([g], 14000, false, { state: st0(), forceTrading: true, cfg: { gecAl: true } });
   ok(!a.pos.GECX && !!b.pos.GECX, `geç giriş AL'i (RSI ≥ 63): Eagle yalnız gecAl açıkken alır (kapalı ${!!a.pos.GECX}, açık ${!!b.pos.GECX})`); }
 

@@ -80,10 +80,16 @@ function ttmOf(d) { const n = d.length; if (n < 45) return undefined;
   const sq = i => { const c = d.slice(i - 19, i + 1), m = c.reduce((a, b) => a + b.close, 0) / 20, sd = Math.sqrt(c.reduce((a, b) => a + (b.close - m) ** 2, 0) / 20); let tr = 0;
     for (let k = i - 19; k <= i; k++) tr += Math.max(d[k].high - d[k].low, Math.abs(d[k].high - d[k - 1].close), Math.abs(d[k].low - d[k - 1].close)); return { on: 2 * sd < 1.5 * tr / 20, m }; };
   const L = sq(n - 1); if (L.on) return "on"; for (let k = 2; k <= 4; k++) if (sq(n - k).on) return d[n - 1].close > L.m ? "fired" : "down"; return undefined; }
+/* 📈 STG2 (#308, canlı; deney #304 ≈, kullanıcı onayı 2026-12-15): Stage-2 bağlamı ÖNCEKİ GÜNÜN kapanışıyla (son mum hariç, simülatörle birebir):
+   kapanış > SMA50 > SMA150 > SMA200 ve SMA200 20 gün öncekinden yüksek; ≥ 253 mum yoksa false. Eagle Trader cfg.stg2 ile dip olmayan AL'i yalnız st2'de alır */
+export function stage2(rows) { const c = (rows || []).slice(0, -1).map(x => x.close), n = c.length; if (n < 253) return false;
+  const sma = (k, e) => { let t = 0; for (let i = e - k; i < e; i++) t += c[i]; return t / k; }, s50 = sma(50, n), s150 = sma(150, n), s200 = sma(200, n);
+  return c[n - 1] > s50 && s50 > s150 && s150 > s200 && s200 > sma(200, n - 20); }
 async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // SİNYAL = GÜNLÜK mum (çok-günlük pozisyon için doğru tf; MA50/MA200/ADX geçerli).
   const daily = await io.fetchDaily(sym);
   if (daily.length < 60) return null;                                  // yeterli geçmiş yoksa atla
+  const _st2 = stage2(daily);
   const ed = enrichData(daily);
   const last = ed[ed.length - 1];
   if (!last) return null;
@@ -123,7 +129,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
       let h = 10; for (let j = 10; j < n - 8; j++) if (w[j].low < w[h].low) h = j;
       const lo = (a, b) => Math.min(...w.slice(a, b).map(x => x.low)), head = w[h].low, ls = lo(0, h - 4), rsh = lo(h + 5, n), neck = Math.max(...w.slice(h, n).map(x => x.high));
       if (ls > head * 1.03 && rsh > head * 1.03 && neck / head < 1.35 && last.close > neck && (last.volume || 0) / sessFrac(last.ts) > avgVol * 1.3) {
-        const base = { sym, signal: "AL", confidence: Math.max(70, k?.final === "AL" ? k.confidence : 0), price: last.close, dip: 0, tobo: 1, atr: (last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout: 1, boTarget: +(neck + (neck - head)).toFixed(2),
+        const base = { sym, st2: _st2, signal: "AL", confidence: Math.max(70, k?.final === "AL" ? k.confidence : 0), price: last.close, dip: 0, tobo: 1, atr: (last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout: 1, boTarget: +(neck + (neck - head)).toFixed(2),
           stopLoss: +rsh.toFixed(2), target1: +(neck + (neck - head)).toFixed(2), mod: "TOBO", adx: Math.round(k?.adx || 0), htf: k?.higherTrend, ret60: +ret60.toFixed(1), aboveMa50 };
         base.rr = last.close > rsh ? +((base.target1 - last.close) / (last.close - rsh)).toFixed(2) : 0;
         return base;
@@ -143,7 +149,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // 🧠 Endeks Tara "hisse kartı"ndan bota taşınan bilgi (2026-12-06, kullanıcı): klasik pivot (önceki günün Y/D/K) + olası bölünme/bedelsiz boşluğu (son 5 günde ±%30 kapanış sıçraması: veri düzeltilmemiş olabilir, sinyal yanıltıcı). Yalnız BİLGİ; karar mantığı değişmez.
   const _pd = daily[daily.length - 2], _P = _pd ? (_pd.high + _pd.low + _pd.close) / 3 : 0, pv = _P > 0 ? { p: +_P.toFixed(2), r1: +(2 * _P - _pd.low).toFixed(2), s1: +(2 * _P - _pd.high).toFixed(2) } : null;
   const ca = daily.slice(-6).some((b, i, a) => i && a[i - 1].close > 0 && Math.abs(b.close / a[i - 1].close - 1) > 0.3);
-  return { sym, ..._sw, gec: _gec || undefined, pv, orb, ttm, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
+  return { sym, ..._sw, st2: _st2, gec: _gec || undefined, pv, orb, ttm, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
            stopLoss: k.stopLoss, target1: k.target1, mod: k.mod, hint: k.entryHint, adx: Math.round(k.adx || 0), htf: k.higherTrend, ret60: +ret60.toFixed(1), aboveMa50, ..._tierIn, rr: (k.target1 && k.stopLoss && last.close > k.stopLoss) ? +((k.target1 - last.close) / (last.close - k.stopLoss)).toFixed(2) : 0 };
 }
 async function scanAll(io) {   // io verilmezse canlı Yahoo (scanOne varsayılanı)

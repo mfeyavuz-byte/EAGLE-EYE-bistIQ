@@ -372,3 +372,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-13: GARCH boyutlama deneyi (#294)
 
 - 2026-12-14: 2026-12-14 (#304): denetim deney paketi CI'da (deney + yıllık), coklu-kapi aileler, temettü düzeltmesi doğrulandı (mekanik hata yok; bedelsizde 2/142 Yahoo hatası), ön kayıt tools/DENEY-ON-KAYIT-2026-12-14.md
+
+- 2026-12-15: #308 STG2 canlı (kullanıcı onayı, kapı ✗ / 9 yıl 4/10 bilerek, ℹ kanıt zayıf): tara.mjs stage2() önceki günün kapanışıyla Stage-2 etiketi (st2, simülatörle aynı tanım) · bayraklar.json stg2 · Eagle Trader dip olmayan AL yalnız Stage-2 · geri alma 20 poz ort. R < −0,17
