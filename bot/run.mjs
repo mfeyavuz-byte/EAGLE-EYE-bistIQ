@@ -9,7 +9,8 @@ import EWJ from "./erken-uyari.json" with { type: "json" };
 import { fetchRange, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpRows } from "./mcp.mjs";
-import { grokXSentiment, geminiAdvise, grokEnabled, geminiEnabled, grokLastError } from "./llm.mjs";
+import { geminiAdvise, geminiEnabled } from "./llm.mjs";
+import { paketKur, koru, istem, sablon, GUVENLI, ESLESTI, VERI_YAS_DK } from "./kanit.mjs";   // 🛡 #305 kanıta dayalı AI koruması
 import { positionScan } from "./position-scan.mjs";
 import { fetchNews } from "./news.mjs";
 import syms from "./symbols.json" with { type: "json" };
@@ -23,7 +24,7 @@ import { EWC, _BOS, _PX, _Z52, _eg, _macroNote, _staleNote, _vix, _vixNote, buil
 import { LIVE_FLAGS, PANEL_URL, PAPER_FILE, benchObj, myEval, perfReport, qMsg, quickAlerts, runPaper, setMenuApp, setupPauses, setupStats } from "./trader.mjs";
 import { WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
 import { _newIdeas, assetLine, assetSig, flushQ, hMark, ideasAdd, ideasLoad, macroToday, runPreopenMode, runSummaryMode, shortTermMsg, themeLine, watchEval, x30Ayi } from "./ozet.mjs";
-import { grokLine, handleCommands, istekOzet, watchMsg } from "./komut.mjs";
+import { handleCommands, istekOzet, watchMsg } from "./komut.mjs";
 const NEWS_ARCH  = "eagle_news_scores.json";   // günlük haber puanı arşivi (ölçüm için)
 function xu30Gate(st, dir, now = Date.now()) {   // true = şimdi bildir (durumu günceller)
   if (dir === "NÖTR" || dir === (st.xu30Sent || (st.xu30Dir !== "NÖTR" ? st.xu30Dir : null))) { st.xu30Pend = null; return false; }
@@ -95,31 +96,36 @@ async function fundRefresh(force = false) {
 async function silentCheck(st) { const h = st?.health || {}, now = Date.now(); if (!isTradingHours() || !h.scan || now - h.scan < 35 * 6e4 || (st.silentAt && now - st.silentAt < 2 * 3600e3)) return false;
   st.silentAt = now; await sendTG(`🩺 SİSTEM UYARISI · ${fmtTime()}\nSon tarama ${Math.round((now - h.scan) / 6e4)} dk önce — tarama döngüsü durmuş olabilir (GitHub Actions). Canlı fiyat ve komutlar çalışıyor; zincir kendini yeniden başlatmayı dener.`); return true; }
 // Telegram bot kullanıcı adı (uygulamadaki tek dokunuş bağlantısı t.me/<bot>?start=... için) — günde bir
-async function aiDaily(st, signals, bearRegime) {
-  if (!(geminiEnabled() || grokEnabled()) || st.lastLlmDay === st.dayKey) return null;
-  st.lastLlmDay = st.dayKey;   // başarısız olsa da bugün tekrar deneme (Grok+Gemini en fazla 1/gün)
-  const top = signals.filter(s => s.signal === "AL").slice(0, 5);
-  let g = null, gLine = "";
-  if (grokEnabled() && top[0]) {
-    g = await grokXSentiment(top[0].sym);
-    gLine = g ? grokLine(top[0].sym, g) : `🐦 Grok/X (${top[0].sym}): alınamadı — ${grokLastError() || "bilinmeyen hata"} (/aitest ile kontrol et)`;
-  }
-  let advice = null;
-  if (geminiEnabled()) {
-    const ctx = `Borsa İstanbul AI TRADER günlük durum. Kısa (en çok 5 cümle), Türkçe, nesnel yorum yap: öne çıkanlar, riskler, rejim.\n`
-      + `Rejim: ${bearRegime ? "DÜŞÜŞ (savunma)" : "NORMAL"}.\n`
-      + `Açık pozisyonlar: ${Object.entries(st.pos).map(([s, p]) => `${s} ${p.lot}@${p.entry}`).join(", ") || "yok"}.\n`
-      + `En güçlü AL adayları: ${top.map(s => `${s.sym}(puan ${s.confidence}/100, R:R ${s.rr || "?"}${s.analyst ? ", analist " + s.analyst : ""})`).join(", ") || "yok"}.\n`
-      + `Kurulum performansı: ${Object.entries(setupStats(st.trades)).map(([k, v]) => `${k} ${v.w}/${v.n}`).join(", ") || "veri yok"}.`
-      + (g ? `\nX (Twitter) duyarlılığı — Grok, ${top[0].sym}: ${g.label} (${g.score}) — ${g.ozet}${g.uyari ? " · uyarı: " + g.uyari : ""}` : "");
-    advice = await geminiAdvise(ctx);
-  }
-  const parts = [];
-  if (advice) parts.push(advice); else if (geminiEnabled()) parts.push("Gemini yorumu alınamadı (/aitest ile kontrol et).");
-  if (gLine) parts.push(gLine);
-  if (!advice && !gLine) return null;   // Gemini kapalı/başarısız + Grok çağrılmadı (AL adayı yok) → mesaj yok
-  const tag = [advice && "Gemini", g && "Grok"].filter(Boolean).join("+");
-  return `🦾 GÜNLÜK AI YORUM${tag ? ` (${tag})` : ""}\n` + parts.join("\n\n") + "\n\n⚠ Yalnız yorum — AI TRADER kararlarına girmez.";
+// 🛡 #305 KANITA DAYALI AI: Gemini yalnız uygulamanın doğruladığı KANIT PAKETİNDEN açıklar (bot/kanit.mjs); her iddia kanıt kimliğine bağlı,
+// sayı/sembol/tarih eşleşmezse ya da veri eksik/bayat/çelişkiliyse "veri doğrulanamadı" güvenli yanıtı (AI'a tekrar sorulmaz, neden günlükte).
+// Grok/X: okuduğu X gönderileri uygulamaca doğrulanamaz → kanıt paketine girmez, günlük yorumda kullanılmaz (çağrı da yapılmaz).
+// Kanıt öğeleri: XU100 son mum günü + son fiyat zamanı (veri yaşı), rejim, en güçlü 5 AL adayı (sinyal/güven/R:R/fiyat), açık pozisyonlar.
+function bistKanit(st, top, bearRegime, v, simdi) {
+  const L = [], t = v.xuT, kay = "tarama motoru (Yahoo verisi)", kag = "Eagle Trader kağıt hesap";
+  const k = (id, sembol, alan, deger, birim, kaynak, ts, etiket) => L.push({ id, sembol, piyasa: "BIST", alan, deger, birim, kaynak, ts, guncel: ts, ...(etiket ? { etiket } : {}) });
+  k("xu100.son_gun", "XU100", "son_mum_gunu", v.xuGun, "", "Yahoo XU100 günlük", t, "son mum");
+  k("rejim", "XU100", "rejim", bearRegime ? "DÜŞÜŞ" : "NORMAL", "", "motor rejimi (XU100 / MA200)", t);
+  for (const s of top) { const i = s.sym.toLowerCase();
+    k(i + ".sinyal", s.sym, "sinyal", s.signal, "", kay, t);
+    k(i + ".guven", s.sym, "guven", s.confidence, "/100", kay, t, "güven");
+    if (Number.isFinite(s.rr)) k(i + ".rr", s.sym, "rr", s.rr, "", kay, t, "R:R");
+    k(i + ".fiyat", s.sym, "fiyat", s.price, " TL", kay, t); }
+  for (const [s, p] of Object.entries(st.pos || {})) { const i = "poz." + s.toLowerCase();
+    k(i + ".lot", s, "pozisyon_lot", p.lot, " lot", kag, simdi, "pozisyon");
+    k(i + ".giris", s, "pozisyon_giris", p.entry, " TL", kag, simdi, "giriş"); }
+  return L;
+}
+async function aiDaily(st, signals, bearRegime, veri = {}) {
+  if (!geminiEnabled() || st.lastLlmDay === st.dayKey) return null;
+  st.lastLlmDay = st.dayKey;   // başarısız olsa da bugün tekrar deneme (en fazla 1/gün; doğrulama düşerse de tekrar sorulmaz)
+  const simdi = Date.now(), top = signals.filter(s => s.signal === "AL").slice(0, 5), TZ = "Europe/Istanbul";
+  const pk = paketKur(bistKanit(st, top, bearRegime, veri, simdi), { simdi, maxYasMs: veri.maxYasMs, bayat: veri.bayat, piyasa: "BIST" });
+  const tag = " (Gemini)", bas = `🦾 GÜNLÜK AI YORUM${tag}\n`, son = "\n\n⚠ Yalnız yorum — AI TRADER kararlarına girmez.";
+  if (!pk.ok) { koru("Gemini günlük", null, pk); return bas + GUVENLI + "\nNeden: " + pk.hatalar[0] + son; }   // veri doğrulanmadı → AI'a hiç sorulmaz
+  const ham = await geminiAdvise(istem(pk.paket, "Borsa İstanbul AI TRADER günlük durumu: öne çıkanları, riskleri ve rejimi en çok 5 kısa iddiayla, Türkçe ve nesnel açıkla.", TZ));
+  const v = koru("Gemini günlük", ham, pk, { tz: TZ }), kanit = "📋 Kanıt (uygulama verisi):\n" + sablon(pk.paket);
+  if (!v.ok) return bas + kanit + "\n\n" + GUVENLI + (ham ? "" : " Gemini yanıt vermedi (/aitest ile kontrol et).") + son;
+  return bas + kanit + `\n\n🧠 ${ESLESTI}:\n` + v.iddialar.map(c => "• " + c.metin).join("\n") + son;
 }
 
 // ---------- Telegram komutları (/durum /pozisyonlar) ----------
@@ -309,7 +315,7 @@ async function main() {
   // 45 dk'dan eskiyse veri bayat → AI TRADER işlem yapmaz, yeni AL bildirimi gitmez, raporda ⛔ satırı (2026-11-28 "bot bugünü görmüyordu" dersi).
   {
     const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }), hm = istHM(), xl = idxRows.at(-1), age = idxRows.t ? (Date.now() - idxRows.t) / 60000 : null;
-    if (isTradingHours() && hm >= 620 && hm <= closeMin(todayIst) && (!xl || istDayOf(xl.ts) !== todayIst || (age != null && age > 45)))
+    if (isTradingHours() && hm >= 620 && hm <= closeMin(todayIst) && (!xl || istDayOf(xl.ts) !== todayIst || (age != null && age > VERI_YAS_DK)))
       setStaleNote(`⛔ VERİ BAYAT: XU100 son veri ${!xl ? "yok" : istDayOf(xl.ts) !== todayIst ? istDayOf(xl.ts) + " tarihli (bugün değil — tatil ya da Yahoo sorunu)" : Math.round(age) + " dk önce"} → bu taramada AI TRADER işlem yapmadı, yeni AL bildirimi gönderilmedi.`);
     await vixLoad();
     const mc_ = macroToday(todayIst); if (mc_.length) setMacroNote("📅 Bugün: " + mc_.join(" · ") + " — açıklama saatine yakın kırılımlara temkinli yaklaş (sahte kırılım riski).");
@@ -490,8 +496,11 @@ async function main() {
       await sendTG(m2); sent++; await sleep(400);
       // Günde 1 kez performans özeti (beklenti/drawdown/Sharpe/kurulum)
       if (st.lastPerfDay !== st.dayKey && (st.trades || []).length) { await sendTG(perfReport(st)); sent++; st.lastPerfDay = st.dayKey; await sleep(400); }
-      // GÜNLÜK AI YORUM — Gemini sentezi + Grok/X duyarlılığı (günde 1; maliyet tavanı)
-      const ai = await aiDaily(st, signals, bearRegime);
+      // GÜNLÜK AI YORUM — Gemini, yalnız doğrulanmış kanıt paketiyle (günde 1; maliyet tavanı). Veri yaşı sınırı yalnız CANLI VERİ DENETİMİ
+      // penceresinde tanımlı (seans içi 10:20 → kapanış, VERI_YAS_DK); dışında kural yok → null → AI yorumu gösterilmez (#305).
+      const _gun = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }), _hm = istHM(), _xl = idxRows.at(-1);
+      const ai = await aiDaily(st, signals, bearRegime, { bayat: _staleNote || null, xuT: idxRows.t ?? null, xuGun: _xl ? istDayOf(_xl.ts) : null,
+        maxYasMs: isTradingHours() && _hm >= 620 && _hm <= closeMin(_gun) ? VERI_YAS_DK * 6e4 : null });
       if (ai) { await sendTG(ai); sent++; await sleep(400); }
       // raporu kaydet: bu saati işaretle, saatlik birikimi sıfırla
       // POZİSYON TARAMA (1-2 ay · Stage-2) — SADECE BİLGİ, AI TRADER'a/işlemlere ETKİSİ YOK; günde 1

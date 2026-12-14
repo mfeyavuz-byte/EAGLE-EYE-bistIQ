@@ -6,7 +6,8 @@ import BAYR from "./bayraklar.json" with { type: "json" };
 import { fetchDaily, fetchRange, fetchSpark, yahooHeadlines } from "./data.mjs";
 import { ETIKET, etiketKarne, karneSatir } from "./etiket.mjs";
 import { bayrakKomut, kuralListe } from "./kural.mjs";
-import { grokEnabled, grokLastError, grokXSentiment, llmDiag } from "./llm.mjs";
+import { llmDiag } from "./llm.mjs";
+import { GUVENLI, kayit } from "./kanit.mjs";   // 🛡 #305
 import { anSummary, mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
 import { parseSub, sendPush, vapidKeys } from "./webpush.mjs";
 import { readFileSync as _rfs } from "node:fs";
@@ -31,7 +32,6 @@ async function mcpStock(sym, px) {
 const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli): RSI ${x.rsi} · Bollinger %${x.bbp ?? "?"} · EMA9/21 ${x.tr > 0 ? "yukarı" : "aşağı"}${x.ev ? ` · son dönüş: ${x.ev.k} ${x.ev.dir > 0 ? "↑" : "↓"} ${x.ev.ago ? x.ev.ago + " dk önce" : "şimdi"}` : " · son 1 saatte dönüş yok"}`
   + ` · Elliott (5 dk): ${x.ew ? `${x.ew.d > 0 ? "↑" : "↓"} ${x.ew.why}` : "formasyon yok"}` + (S && S.length ? `\n   ölçüm (60 gün): ${S.some(r => r.ok) ? "tutarlı kural: " + S.filter(r => r.ok).map(r => `${r.k} ${r.dk} dk %${r.hit}`).join(", ") : `isabet %${Math.min(...S.map(r => r.hit))}–${Math.max(...S.map(r => r.hit))} → kenar yok, işlem sinyali değil (bilgi)`}` : "");
 // 🩺 SİSTEM SAĞLIĞI (ABD tarafından): son tarama / canlı fiyat / komut / gün sonu zamanları (st.health) → site kartı; seansta tarama 35 dk susarsa uyarı (2 saatte en çok 1)
-const grokLine = (sym, g) => `🐦 Grok/X (${sym}): ${g.label} (${g.score >= 0 ? "+" : ""}${g.score})${g.posts != null ? ` · ${g.posts} X gönderisi okundu` : ""}\n${g.ozet}${g.uyari ? "\n⚠ " + g.uyari : ""}`;
 // GÜNLÜK AI YORUM (günde 1). Grok sonucu ARTIK MESAJDA AYRI SATIR. Eskiden: (a) GEMINI anahtarı yoksa Grok hiç çağrılmıyordu,
 // (b) Grok yalnız Gemini'nin girdisiydi → Gemini başarısızsa parası ödenen Grok sonucu çöpe gidiyordu, (c) hatalar hiç görünmüyordu.
 // Dönüş: Telegram mesaj metni | null.
@@ -196,16 +196,10 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       else { const x = await ideaFor(sym, ctx.signals || [], !!ctx.bearRegime, st), mc = await mcpStock(sym, x.c).catch(() => ""); await sendTG(`🔎 HİSSE ÖNERİSİ · ${fmtTime()}\n\n${x.text}${(() => { const g = (ctx.signals || []).find(z => z.sym === sym); return g && g.pv ? `\n   pivot ${g.pv.p} · direnç ${g.pv.r1} · destek ${g.pv.s1}${g.ca ? " · ⚠ son günlerde %30+ sıçrama: bölünme/bedelsiz olabilir, sinyale temkinli bak" : ""}${g.ew ? "\n   🚨 Supertrend bugün aşağı döndü (Eylül 2026 çöküşünde en çok düşenleri önden ayıran işaret)" : ""}` : ""; })()}${mc ? "\n   " + mc : ""}\n\nKural: yalnız botun kalite filtrelerini geçen sinyal AL/SAT; diğerleri BEKLE + tetik seviyesi.\n⚠ Yatırım tavsiyesi değildir.`); }
       replied++; await sleep(300);
     } else if (txt.startsWith("/yorum")) {
-      // Grok + X (Twitter) duyarlılığı — istek üzerine: /yorum ASELS
+      // 🛡 #305: Grok/X yorumu kanıt paketine bağlanamaz (okunan X gönderileri uygulamaca doğrulanamaz) → güvenli yanıt, Grok çağrılmaz (ücret yok)
       const sym = (raw.split(/\s+/)[1] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (!sym) await sendTG("Kullanım: /yorum SEMBOL  (örn. /yorum ASELS)");
-      else if (!grokEnabled()) await sendTG(`🐦 ${sym}: Grok/X yorumu için XAI_API_KEY secret'ı gerekli.`);
-      else {
-        await sendTG(`🐦 ${sym} için X gönderileri Grok ile inceleniyor…`);
-        const g = await grokXSentiment(sym);
-        if (!g) await sendTG(`🐦 ${sym}: Grok/X yorumu alınamadı — ${grokLastError() || "geçici sorun"}`);
-        else await sendTG(grokLine(sym, g));
-      }
+      else { kayit("/yorum " + sym, "X gönderileri doğrulanamaz (kanıt paketi kurulamaz)"); await sendTG(`🐦 ${sym}: ${GUVENLI}\nNeden: Grok'un okuduğu X gönderileri uygulama tarafından doğrulanamıyor. Hisse verisi için /hisse ${sym}.`); }
       replied++; await sleep(300);
     } else if (txt.startsWith("/")) {   // bilinmeyen komut → sessiz kalma, yardımı gönder
       await sendTG(`❓ "${raw.split(/\s+/)[0]}" komutunu tanımıyorum.\n\n` + HELP); replied++; await sleep(300);
@@ -253,4 +247,4 @@ const HELP = "🦾 KOMUTLAR\n/durum — AI TRADER anlık\n/performans — işlem
 // 🌅 AÇILIŞ ÖNCESİ RAPOR (2026-12-08, kullanıcı: "yeni bot açılıştan önce rapor iletsin" + "Açılış yönü tahmini ve yeni al'lar gelsin"): işlem günü 09:45 TEK mesaj; tarama/işlem yok.
 // Açılış yönü ÖLÇÜLDÜ (bot/acilis-olc.mjs, 2 yıl saatlik ES=F): S&P vadeli BIST kapanışından (15:00 UTC) beri ≤ −%0,3 → açılış %60 aşağı (taban %33), 3 dönemin üçünde de, plasebo %100.
 
-export { HELP, grokLine, handleCommands, mcpStock, modelStatus, myKarne, watchMsg, xiLine };
+export { HELP, handleCommands, mcpStock, modelStatus, myKarne, watchMsg, xiLine };
