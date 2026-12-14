@@ -1,0 +1,16 @@
+4 koşu paralel (taban + MPB · normal + ters yol)…
+
+DENEY · 8,9 ay (2025-12-15 → 2026-09-11, 271 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-15 → 2026-09-11 (kapalı dönem 2026-09-13 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 19.3 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+MPB: Model portföy işlem alır: haftanın aylık model üyesi sinyal yokken de aday (kurulum model, stop 2 ATR, hedef 2R, en çok 2 poz; rejim kapısı geçerli)
+  normal │ getiri +37.70% (B +37.46) ✓ │ test %40 +10.13% (B +9.34) ✓ │ DD %4.3 (B %3.3) ✓ │ net −146₺/poz (B −323₺) ✓ │ B'yi geçme olasılığı: tüm %62 · test %68 │ plasebo 36. yüzdelik · dairesel 35.6. (B 56.2.)
+  normal │ işlem: 159/164 değişti (yalnız taban 18 · yalnız aday 73 · çıkış/boyut 68) · fark +14.438₺ (ort. +91₺) · p=0.3573 · plasebo %64.3 · dönem −3.980₺ / +10.120₺ / +8.298₺ (2/3)
+  ters   │ getiri +26.74% (B +35.32) ✗ │ test %40 +4.90% (B +9.21) ✗ │ DD %5.1 (B %3.2) ✗ │ net −390₺/poz (B −411₺) ✓ │ B'yi geçme olasılığı: tüm %17 · test %11 │ plasebo 1. yüzdelik · dairesel 29.5. (B 50.7.)
+  ters   │ işlem: 189/191 değişti (yalnız taban 16 · yalnız aday 99 · çıkış/boyut 74) · fark −24.532₺ (ort. −130₺) · p=0.8156 · plasebo %18.4 · dönem +5.329₺ / −8.790₺ / −21.071₺ (1/3)
+  KAPI: p=0.38 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe %0.7 (94 deneme, şans eşiği SR0 0.185, günlük fark SR 0.003, PSR>0 %51.4) ✗ · kararlılık ✗
+  KARAR: ✗ tabanı geçmedi → kapalı kalır
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
