@@ -1,0 +1,16 @@
+4 koşu paralel (taban + STG2 · normal + ters yol)…
+
+DENEY · 8,9 ay (2025-12-15 → 2026-09-11, 271 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-15 → 2026-09-11 (kapalı dönem 2026-09-13 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 30.5 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+STG2: Dip olmayan AL yalnız Stage-2 bağlamında (önceki gün)
+  normal │ getiri +44.77% (B +43.51) ✓ │ test %40 +12.25% (B +10.48) ✓ │ DD %1.6 (B %3.4) ✓ │ net +316₺/poz (B −79₺) ✓ │ B'yi geçme olasılığı: tüm %47 · test %63 │ plasebo 38. yüzdelik · dairesel 53.4. (B 47.9.)
+  normal │ işlem: 95/97 değişti (yalnız taban 54 · yalnız aday 6 · çıkış/boyut 35) · fark −605₺ (ort. −6₺) · p=0.5042 · plasebo %49.6 · dönem −529₺ / −13.340₺ / +13.264₺ (1/3)
+  ters   │ getiri +44.41% (B +41.30) ✓ │ test %40 +11.94% (B +10.28) ✓ │ DD %1.6 (B %3.3) ✓ │ net +306₺/poz (B −168₺) ✓ │ B'yi geçme olasılığı: tüm %59 · test %65 │ plasebo 39. yüzdelik · dairesel 58.9. (B 37.7.)
+  ters   │ işlem: 97/98 değişti (yalnız taban 55 · yalnız aday 6 · çıkış/boyut 36) · fark +8.230₺ (ort. +85₺) · p=0.4253 · plasebo %57.5 · dönem −641₺ / −4.155₺ / +13.026₺ (1/3)
+  KAPI: p=0.53 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe %0.8 (94 deneme, şans eşiği SR0 0.185, günlük fark SR 0.009, PSR>0 %54.8) ✗ · kararlılık ≈ · ⏸ çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %1 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)
+  KARAR: ≈ dört ölçütü geçti ama kapıdan geçmedi (çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %1 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)) → kapalı kalır; kullanıcıya sor
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
