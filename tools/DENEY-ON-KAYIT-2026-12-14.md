@@ -57,3 +57,23 @@ Kullanıcı: "1 hariç diğerlerine katılıyorum" · "sadeleştirme önerilerin
 | # | Deney | Hipotez | Önceden eşik |
 |---|---|---|---|
 | 11 | VİOP kurulum derinleştirme | VİOP kârı tek kurulumdan geliyor | kurulum başına katkı + plasebo; katkının ≥ %70'i tek kurulumsa yoğunlaşma notu |
+
+## G0 · Sonuç (#306, CI f72c69f, 2026-12-14 · sonuç ön kayıttan SONRA görüldü)
+Kullanıcı kararları (2026-12-14): 1 ana gelir **VİOP + hisse** (faiz değil) · 2 aday havuzu deneylerine geçilsin · 3 PBO hesaplansın · 4 temettü/bedelsiz doğrulansın · 5 önce gerçek avgR görülsün.
+- **avgR (KAD8 yıllık, 2017-01-02 → 2026-09-11):** düzeltilmiş paydayla yıl avgR'leri B −0,10…+0,31, KAD8 −0,20…+0,45 → eşik |avgR| < 2 ✓. 46,84 aykırısı #256 `trader.mjs` `risk0` hatasıydı, gitti. KAD8 yıllık kapı ≈ (6/10, toplam 220 vs 160, ama DD %10,7 > 6,4 + 3).
+- **PBO** (`tools/coklu-kapi.mjs`, 15 serili deneme × 184 gün, 2025-12-15 → 2026-09-11): **0,386** (< eşik ✓: seçim şanstan ayırt edilebilir sınırda). DSR havuzu 158 deneme.
+- **Temettü/bedelsiz:** ✓ önceden yapıldı (β −0,09, hata yok; bedelsizde 2/142 Yahoo hatası).
+
+| Deney | 12 ay (normal · ters) | net ₺/poz (B −79) | Kapı | 9 yıl yıllık |
+|---|---|---|---|---|
+| PYR1 | +43,53 / +41,32 (B 43,51 / 41,30) | −75 | ≈ p 0,48 | ✗ 4/10 |
+| KES15 | +42,26 / +42,17 | +171 · DD %1,5 | ✗ p 0,63 | ✗ 3/10, toplam 102 vs 160 |
+| STG2 | +44,77 / +44,41 | +316 · DD %1,6 | ≈ 4 ölçüt ✓, BH/DSR ✗ | ✗ 4/10, toplam 128 (faiz dahil 548 vs 524) |
+| DPN | +42,21 / +38,97 | −146 | ✗ | ✗ 4/10 |
+| GEC0 | +39,24 / +39,49 | +106 | ✗ (S2 hipotezi desteklendi: RSI ≥ 63 AL'leri çıkarmak kötüleştiriyor) | — |
+| ABL0 | +39,59 / +37,87 | −227 | ✗ | ✗ 5/10 |
+| ABL1 | +43,08 / +39,55 | −77 | ✗ | ✗ 3/10 |
+| POS8 | +38,63 / +37,02 | −261 | ✗ | ✓ 6/10 (DD %8,3) |
+| POS12 | POS8 ile birebir aynı (çıkarım: 12 ayda 8 üstü bağlayıcı olmuyor; `trader.mjs:399` posAdd doğru uygulanıyor) | −261 | ✗ | ≈ 5/10 (DD %10) |
+
+**Okuma:** BH ile hiçbiri geçmedi. ABL0/ABL1 "çıkarılabilir" eşiğini geçmedi (değişen işlem 81–84 ≥ 5) → puan önceliği eklemeleri işlem değiştiriyor, ama yönü eksi. STG2 ve KES15 12 ayda poz başı neti B'nin üstüne taşıyor (+316 / +171 vs −79) ve DD'yi yarıya indiriyor, 9 yılda hisse getirisini düşürüyor → **seçicilik/risk kazancı var, getiri kazancı yok** (karar 1 "hisse ana gelir" ile çelişiyor; kullanıcıya sorulacak). Canlı bayrak değişmedi.

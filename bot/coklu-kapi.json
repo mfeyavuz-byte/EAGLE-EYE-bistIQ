@@ -1,18 +1,18 @@
 {
- "tarih": "2026-12-13",
- "m": 150,
- "mP": 66,
+ "tarih": "2026-12-14",
+ "m": 158,
+ "mP": 74,
  "mPyok": 84,
  "q": 0.1,
  "bhGecen": [
   "sim: GARCH"
  ],
- "seriliDeneme": 6,
+ "seriliDeneme": 15,
  "pbo": {
   "2025-12-15→2026-09-11 gün içi": {
-   "n": 6,
+   "n": 15,
    "gun": 184,
-   "pbo": 0.143
+   "pbo": 0.386
   }
  },
  "satir": [
@@ -929,12 +929,12 @@
   {
    "ad": "sim: DPN",
    "aile": "p",
-   "pencere": "2025-12-12→2026-09-11 gün içi",
-   "p": 0.16,
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.68,
    "bh": false,
-   "dsr": null,
+   "dsr": 0.0011,
    "dsrEski": null,
-   "sonuc": "≈"
+   "sonuc": "✗"
   },
   {
    "ad": "sim: KEL",
@@ -1447,12 +1447,32 @@
    "sonuc": "✗"
   },
   {
+   "ad": "sim: ABL0",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.86,
+   "bh": false,
+   "dsr": 0,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: ABL1",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.62,
+   "bh": false,
+   "dsr": 0.002,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
    "ad": "sim: GARCH",
    "aile": "p",
    "pencere": "2025-12-15→2026-09-11 gün içi",
    "p": 0.0005,
    "bh": true,
-   "dsr": 0.39,
+   "dsr": 0.3833,
    "dsrEski": null,
    "sonuc": "≈"
   },
@@ -1460,9 +1480,19 @@
    "ad": "sim: GEC0",
    "aile": "p",
    "pencere": "2025-12-15→2026-09-11 gün içi",
-   "p": 0.6,
+   "p": 0.73,
    "bh": false,
-   "dsr": 0.0019,
+   "dsr": 0.0004,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: KES15",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.63,
+   "bh": false,
+   "dsr": 0.0021,
    "dsrEski": null,
    "sonuc": "✗"
   },
@@ -1473,6 +1503,16 @@
    "p": 0.94,
    "bh": false,
    "dsr": 0.0003,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: MPB",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.38,
+   "bh": false,
+   "dsr": 0.004,
    "dsrEski": null,
    "sonuc": "✗"
   },
@@ -1497,6 +1537,36 @@
    "sonuc": "⊘"
   },
   {
+   "ad": "sim: POS12",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.94,
+   "bh": false,
+   "dsr": 0,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: POS8",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.94,
+   "bh": false,
+   "dsr": 0,
+   "dsrEski": null,
+   "sonuc": "✗"
+  },
+  {
+   "ad": "sim: PYR1",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.48,
+   "bh": false,
+   "dsr": 0.004,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
    "ad": "sim: SEK0",
    "aile": "p",
    "pencere": "2025-12-15→2026-09-11 gün içi",
@@ -1512,7 +1582,17 @@
    "pencere": "2025-12-15→2026-09-11 gün içi",
    "p": 0.24,
    "bh": false,
-   "dsr": 0.0344,
+   "dsr": 0.0331,
+   "dsrEski": null,
+   "sonuc": "≈"
+  },
+  {
+   "ad": "sim: STG2",
+   "aile": "p",
+   "pencere": "2025-12-15→2026-09-11 gün içi",
+   "p": 0.53,
+   "bh": false,
+   "dsr": 0.0051,
    "dsrEski": null,
    "sonuc": "≈"
   }
