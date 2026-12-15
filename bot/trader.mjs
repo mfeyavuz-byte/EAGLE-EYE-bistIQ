@@ -414,7 +414,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   if (cfg.mpBuy) { const nM = Object.values(st.pos).filter(p => p.setup === "model").length;   /* 📊 MPB deneyi (#300, yalnız simülatör): model portföy üyesi sinyalsiz aday */
     candidates.push(...signals.filter(s => s.signal === "MP" && s.mpB && !st.pos[s.sym] && s.price > 0).slice(0, Math.max(0, cfg.mpBuy - nM)).map(s => ({ ...s, signal: "AL" }))); }
   /* 📒 ATLANAN SİNYAL KARNESİ (4a, 2026-12-08, Tendler/ABD S4): süzgecin elediği AL adayı günde bir kez kaydedilir (giriş, 2 ATR stop, 2R hedef) → tools/karne.mjs 10 gün sonrasını ölçer: hangi süzgeç fırsat kaçırıyor. Karar etkisiz. */
-  const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
+  const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); cfg.huni?.(why, out.length, candidates.length); /* 🔻 #309: yalnız simülatör sayacı, canlıda yok */ if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
       for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2) }); }
       st.atla = st.atla.slice(-400); } candidates = candidates.filter(f); };
   _atla("soğuma", s => !disabled.has(setupOf(s)));
@@ -464,6 +464,7 @@ Açmak için: /kural ${k} ac`); }
   candidates = candidates
     .map(s => ({ ...s, _score: (cfg.sekPri && s.secStrong ? cfg.sekPri : 0) + (cfg.mpPri && s.inMP ? cfg.mpPri : 0) + (cfg.metaW ? metaP(cfg.metaW, s) * 100 : 0) + (cfg.rsiPri && !s.dip && s.rsi >= cfg.rsiPri ? 100 : 0) + (s._ek || []).filter(k => _ekC.has(k) && ETIKET[k].yon > 0).length * 10 + (cfg.scoreEr ? (s.er || 0) * 40 : (s.confidence || 0) + (cfg.noRrUp ? 0 : upside(s) * 0.6 + (s.rr || 0) * 3)) + (cfg.rsCap ? Math.max(-30, Math.min(30, s.rs || 0)) : (s.rs || 0)) * 0.8 + (s.secStrong ? 5 : 0) + (s.dip ? s.dip * 2.5 : 0) + (s.ret60 || 0) * 0.3 + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.breakout || 0) * 15 }))   // güven+potansiyel+R:R+göreli güç+sektör+dip(backtest:en iyi kenar)
     .sort((a, b) => b._score - a._score);
+  cfg.huni?.("=kalan", candidates.length);
   st.aday = st.aday || {}; st.aday[today] = candidates.slice(0, 5).map(c => [c.sym, Math.round(c._score)]);   // uzlastir: günün ilk 5 adayı (son tarama), 90 gün
   for (const d of Object.keys(st.aday).sort().slice(0, -90)) delete st.aday[d];
   if (fills.length) candidates = [...fills.filter(f => !disabled.has(setupOf(f))), ...candidates.filter(c => !fills.some(f => f.sym === c.sym))];

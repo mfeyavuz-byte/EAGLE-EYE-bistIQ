@@ -11,7 +11,7 @@ test("MPT: model portföy üyesi aday puanı (yalnız deney, canlı bayrak kapal
 test("MPB: model üyesi sinyalsiz aday (yalnız simülatör cfg.mpBuy; B etkilenmez)", () => {
   const T = readFileSync(new URL("./trader.mjs", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8");
   assert.match(T, /function setupOf\(s\) \{ return s\.mpB \? "model"/); assert.match(T, /if \(cfg\.mpBuy\) \{ const nM =/); assert.match(T, /s => s\.mpB \|\| \(s\.rr \|\| 0\) >= cfg\.minRR/);
-  assert.match(P, /if \(cfg\.mpBuy && last\) for \(const s of DD\[day\]\.mp/); assert.match(P, /\["MPB", "Model portföy işlem alır/);
+  assert.match(P, /if \(cfg\.mpBuy && last\) for \(const s of \(cfg\.mpL === "p52" \? DD\[day\]\.p52 : DD\[day\]\.mp\)/);   /* #309: P52 listesi yalnız mpL ile, varsayılan model listesi aynı */ assert.match(P, /\["MPB", "Model portföy işlem alır/);
 });
 test("GARCH canlı bayrak (#301): onaylı, canlıda önceki 250 kapanış, simülatör B taşır, GARCH0 kapalı hâli", async () => {
   const T = readFileSync(new URL("./trader.mjs", import.meta.url), "utf8"), P = readFileSync(new URL("./portfolio-sim.mjs", import.meta.url), "utf8"), { ONAYLI, TERS } = await import("./kural.mjs"), { LIVE_FLAGS } = await import("./trader.mjs");

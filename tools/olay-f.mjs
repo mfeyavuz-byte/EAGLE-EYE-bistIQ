@@ -2,7 +2,7 @@
 //   node tools/olay-f.mjs [--veri=dosya] [--olaylar] [--saatlik] [--json=dosya]
 //   --olaylar: Yahoo bölünme + temettü günleri (events=div,split, veri indirme) · --saatlik: Yahoo 60 dk → kapanış seansı ↔ son işlem (son 2 yıl)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { olayOlc, olayMetni } from "../bot/olay-f.mjs";
+import { olayOlc, olayMetni, temettuOncesi, temettuMetni } from "../bot/olay-f.mjs";
 const A = process.argv.slice(2), arg = k => (A.find(a => a.startsWith(`--${k}=`)) || "").slice(k.length + 3), H = process.env.HOME + "/.cache/";
 if (!process.env.CI && !A.includes("--hizli")) { console.error("Ağır ölçüm yalnız bulutta (deney.yml olay OLAYF). Mac'te: --hizli"); process.exit(2); }
 const V = arg("veri") || (A.includes("--hizli") ? H + "eagle-sim-2y.json" : H + "eagle-2017.json"); if (!existsSync(V)) { console.error("veri yok: " + V); process.exit(2); }
@@ -16,6 +16,7 @@ if (A.includes("--saatlik")) { let n = 0; await havuz(S, async s => { const r = 
   const son = new Map(); t.forEach((x, i) => { const d = new Date(x * 1000 + 3 * 3600e3); if (c[i] > 0 && d.getUTCHours() <= 17) son.set(gun(x * 1000), c[i]); });
   const M = new Map(); for (const b of C.D[s] || []) { const d = gun(b.ts), v = son.get(d); if (v > 0 && b.close > 0) M.set(d, b.close / v - 1); } (ek[s] ||= {}).kapanisSeansi = M; }); console.log(`saatlik: ${n}/${S.length} hisse`); }
 const R = olayOlc(C, gun, { ek, bas: arg("bas") || "2017-01-01" });
+if (A.includes("--olaylar")) { R.temettuOncesi = temettuOncesi(C, gun, ek, { bas: arg("bas") || "2017-01-01" }); }
 R.notlar = ["Endeks giriş/çıkış ve bilanço tarihi geçmişi: ücretsiz kaynak doğrulanmadı → ölçülmedi", "Evren: önbellekteki hisseler (bugün işlem görenler; borsadan çıkanlar eksik olabilir)"];
-console.log(olayMetni(R) + "\n" + R.notlar.map(x => "ℹ " + x).join("\n"));
+console.log(olayMetni(R) + (R.temettuOncesi ? "\n" + temettuMetni(R.temettuOncesi) : "") + "\n" + R.notlar.map(x => "ℹ " + x).join("\n"));
 writeFileSync(arg("json") || new URL("../bot/olay-f.json", import.meta.url), JSON.stringify({ tarih: new Date().toISOString().slice(0, 10), ...R }, null, 1) + "\n");

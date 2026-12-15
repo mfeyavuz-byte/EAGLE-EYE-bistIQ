@@ -6,11 +6,12 @@
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { fetchRange } from "../bot/data.mjs";
-const C5 = homedir() + "/.cache/eagle-faktor-5y.json", SIM = homedir() + "/.cache/eagle-sim.json";
+const YIL = (process.argv.find(a => a.startsWith("--y=")) || "--y=" + (process.env.CI ? "10y" : "5y")).slice(4);   /* 🧪 #309: bulutta 10 yıl (52H sepetinin ikinci, daha uzun ölçümü); Mac'te eski 5 yıl */
+const C5 = homedir() + `/.cache/eagle-faktor-${YIL}.json`, SIM = homedir() + "/.cache/eagle-sim.json";
 let V = existsSync(C5) && (Date.now() - statSync(C5).mtimeMs) / 864e5 < 7 ? JSON.parse(readFileSync(C5, "utf8")) : null;
-if (!V) { const syms = Object.keys(JSON.parse(readFileSync(SIM, "utf8")).D); V = { XU100: await fetchRange("XU100", "1d", "5y"), D: {} }; let k = 0;
-  for (let i = 0; i < syms.length; i += 6) await Promise.all(syms.slice(i, i + 6).map(async s => { const r = await fetchRange(s, "1d", "5y").catch(() => []); if (r?.length > 260) V.D[s] = r.map(b => [b.ts, b.close, b.volume || 0]); k++; }));
-  writeFileSync(C5, JSON.stringify(V)); console.log(`veri: ${Object.keys(V.D).length}/${syms.length} hisse, 5 yıl`); }
+if (!V) { const syms = Object.keys(JSON.parse(readFileSync(SIM, "utf8")).D); V = { XU100: await fetchRange("XU100", "1d", YIL), D: {} }; let k = 0;
+  for (let i = 0; i < syms.length; i += 6) await Promise.all(syms.slice(i, i + 6).map(async s => { const r = await fetchRange(s, "1d", YIL).catch(() => []); if (r?.length > 260) V.D[s] = r.map(b => [b.ts, b.close, b.volume || 0]); k++; }));
+  writeFileSync(C5, JSON.stringify(V)); console.log(`veri: ${Object.keys(V.D).length}/${syms.length} hisse, ${YIL}`); }
 const day = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10), X = V.XU100.filter(b => b.close > 0), T = X.map(b => day(b.ts)), N = T.length;
 /* ✂️ Yahoo'da kaydı olmayan bedelsiz/bölünme (28 olay, ör. ADEL ×0,09): BIST günlük fiyat sınırı ±%10–20 → tek günde ×0,78 altı / ×1,25 üstü yalnız sermaye işlemidir; öncesi bu oranla geriye düzeltilir */
 for (const a of Object.values(V.D)) for (let i = a.length - 1; i > 0; i--) { const r = a[i][1] / a[i - 1][1]; if (r < 0.78 || r > 1.25) for (let j = 0; j < i; j++) a[j] = [a[j][0], a[j][1] * r, a[j][2] / r]; }
@@ -34,14 +35,14 @@ function kos(sec) { let eq = 1, eqx = 1, eqc = 1, prev = new Set(); const fz = [
 let seed = 13; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pl = []; for (let r = 0; r < 1000; r++) pl.push(kos(u => { const a = [...u], o = []; while (o.length < 10 && a.length) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o; }).eq);
 const yil = reb.length * REB / 252, cagr = e => (Math.pow(e, 1 / yil) - 1) * 100, f = n => (n >= 0 ? "+" : "") + n.toFixed(1);
-console.log(`🧭 FAKTÖR · ${T[START]} → ${T[reb.at(-1) + REB]} · ${reb.length} ay · evren ${S.length} hisse (en likit 150) · yıllık: XU100 %${f(cagr(kos(u => u.slice(0, 1)).eqx))} · nakit %39 sabit %${f(cagr(Math.pow(1 + cash, reb.length)))} · rastgele 10 hisse (plasebo ortancası) %${f(cagr([...pl].sort((a, b) => a - b)[500]))}`);
+console.log(`🧭 FAKTÖR · ${T[START]} → ${T[reb.at(-1) + REB]} · ${reb.length} ay · evren ${S.length} hisse (en likit 150) · yıllık: XU100 %${f(cagr(kos(u => u.slice(0, 1)).eqx))} · nakit %39 sabit${YIL === "5y" ? "" : " (2023 öncesi için gerçek değil)"} %${f(cagr(Math.pow(1 + cash, reb.length)))} · rastgele 10 hisse (plasebo ortancası) %${f(cagr([...pl].sort((a, b) => a - b)[500]))}`);
 const sonuc = [];
 for (const [ad, fn] of Object.entries(F)) for (const [yon, uc] of [["ilk 10", 1], ["son 10 (kaçın)", -1]]) {
   const R = kos((u, t) => u.map(s => [s, fn(P[s], t)]).filter(x => isFinite(x[1])).sort((a, b) => uc * (b[1] - a[1])).slice(0, 10).map(x => x[0]));
   const t3 = [0, 1, 2].map(p => { const w = R.fz.filter((_, k) => Math.floor(k * 3 / R.fz.length) === p); return w.reduce((x, y) => x + y, 0) / w.length; }), ay = R.fz.filter(x => x > 0).length / R.fz.length * 100;
   const pc = pl.filter(e => e < R.eq).length / 10, kenar = uc > 0 ? R.eq > R.eqx && t3.every(x => x > 0) && pc >= 95 : R.eq < R.eqx && t3.every(x => x < 0) && pc <= 5;
   const l = `${ad} · ${yon}: yıllık %${f(cagr(R.eq))} (XU100 %${f(cagr(R.eqx))}) · XU100'ü geçen ay %${ay.toFixed(0)} · 3 dönem ${t3.map(x => x > 0 ? "✓" : "✗").join("")} · plasebo %${pc}${kenar ? " → KENAR" : ""}`;
-  console.log("  " + l); sonuc.push({ ad: `Faktör: ${ad} ${yon}`, kenar, l }); }
+  console.log("  " + l); sonuc.push({ ad: `Faktör: ${ad} ${yon}${YIL === "5y" ? "" : " (" + YIL + ")"}`, kenar, l }); }
 if (process.argv.includes("--kaydet")) { const p = new URL("../bot/kural-defteri.json", import.meta.url), K = JSON.parse(readFileSync(p, "utf8"));
   for (const x of sonuc) { K.kurallar = K.kurallar.filter(k => k.ad !== x.ad); K.kurallar.push({ ad: x.ad, kaynak: "tools/faktor.mjs", tarih: new Date().toISOString().slice(0, 10), sonuc: (x.kenar ? "✓ kenar · " : "✗ kenar yok · ") + x.l }); }
   writeFileSync(p, JSON.stringify(K, null, 1)); console.log("kural defterine yazıldı"); }

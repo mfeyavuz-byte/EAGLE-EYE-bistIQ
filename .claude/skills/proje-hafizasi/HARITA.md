@@ -30,3 +30,4 @@ Ağır koşular BULUTTA: `.github/workflows/deney.yml` (tur yillik/deney/islem; 
 
 ## Kilitler
 `.claude/hooks/kilit.mjs` (yazı tipi, simge/logo, robot emojisi yasak, paralel oturum) · `dis-kod.mjs` (dış kod/kurulum sor) · hassas bölge `.claude/istek/ayar.json` (`--hassas` yalnız açık istekle).
+- 🧪 Ölçüm paketi #309 (yalnız simülatör/araç, canlı içe aktarmaz): `bot/olcum-suz.mjs` süzgeç, huni, giriş anı · `bot/viop-dokum.mjs` VİOP dökümü · `tools/viop-baz.mjs` teorik ↔ gerçek kontrat · eşikler `tools/DENEY-ON-KAYIT-2026-12-15.md`

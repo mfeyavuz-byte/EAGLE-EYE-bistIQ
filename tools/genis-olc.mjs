@@ -10,6 +10,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ema } from "../bot/swing.mjs";
 import { kirilimTara } from "../bot/kirilim.mjs";
+import { vcp, gucluSektor, vetoVar } from "../bot/olcum-suz.mjs";   /* 🧪 #309 */
+import { sectorOf } from "../bot/analiz.mjs";
 if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const C = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017.json", "utf8")), MO = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017-motor.json", "utf8"));
 const H = [1, 5, 20, 60], HN = ["1g", "5g", "20g", "60g"], COST = 0.2, SECIM = "2022-12-31", SON = "2026-09-11", YAZ = process.argv.includes("--yaz");
@@ -49,11 +51,11 @@ function hazir(s, a) {
 }
 const G = Object.entries(C.D).filter(([s, a]) => a && a.length > 300).map(([s, a]) => hazir(s, a)), IX = new Map(G.map(g => [g.s, new Map(g.d.map((d, i) => [d, i]))]));
 /* geçmişe göre evren: her hafta (önceki gün itibarıyla) 20 gün TL hacmi ilk 200 · kesitsel sıralar (3 ay momentum, IBD RS) yalnız evren içinde */
-const UNI = new Map(), RK = new Map(); { let wk = null, set = new Set();
+const UNI = new Map(), RK = new Map(), SK = new Map(), SEC = new Map(G.map(g => [g.s, sectorOf(g.s)])); { let wk = null, set = new Set();
   for (const d of XD) { const k = new Date(Date.parse(d) - ((new Date(d).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     if (k !== wk) { wk = k; set = new Set(G.map(g => { const i = IX.get(g.s).get(d) ?? -1; return [g.s, i > 0 ? g.tl20[i - 1] : null]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0])); }
     UNI.set(d, set); const r = [], q = []; for (const g of G) { if (!set.has(g.s)) continue; const i = IX.get(g.s).get(d); if (i == null) continue; if (g.r63[i] != null) r.push([g.s, g.r63[i]]); if (g.ibd[i] != null) q.push([g.s, g.ibd[i]]); }
-    const pr = L => { L.sort((a, b) => a[1] - b[1]); return new Map(L.map((x, k) => [x[0], (k + 1) / L.length * 100])); }; RK.set(d, { m: pr(r), ibd: pr(q) }); } }
+    const pr = L => { L.sort((a, b) => a[1] - b[1]); return new Map(L.map((x, k) => [x[0], (k + 1) / L.length * 100])); }; RK.set(d, { m: pr(r), ibd: pr(q) }); SK.set(d, gucluSektor(r, s => SEC.get(s))); } }
 /* XU100 panik: o gün kapanışı son 60 işlem gününün en yükseğinin ≥ %20 altında (yalnız geçmiş veri) */
 const PNK = new Map(); { const A = C.IDX.map(r => [gun(r.ts), r.close]); A.forEach(([d, c], i) => { let m = 0; for (let q = Math.max(0, i - 60); q <= i; q++) m = Math.max(m, A[q][1]); PNK.set(d, c <= 0.8 * m); }); }
 const PANIK = d => !!PNK.get(d);
@@ -131,6 +133,16 @@ const K = [
   ["UT Bot AL (1, 10, HA)", "Kurulum", (g, i) => g.ut[i]],
   ["HA yeşile döndü + MACD yukarı", "Kurulum", (g, i) => g.ha[i].c > g.ha[i].o && g.ha[i - 1].c <= g.ha[i - 1].o && (xU(g, i, g.mac, g.sig) || xU(g, i - 1, g.mac, g.sig))],
 ];
+/* 🧪 #309 ÖLÇÜM PAKETİ (2026-12-15, kullanıcı "Hepsini kur"): tanımlar sonuç görülmeden sabitlendi. Yalnız varsayılan (GENIS) koşuda. */
+const AD309 = new Set(), y309 = (ad, f, durum) => { AD309.add(ad); K.push([ad, "309", f, durum]); }, yAL = (g, i) => g.mf(i) === "A" && g.mf(i - 1) !== "A", trAL = (g, i) => yAL(g, i) && g.mm(i) === "T", yak = (g, i) => i > 252 && g.c[i] >= 0.95 * g.hh(252, i);
+const onay3 = (g, i) => [0, 1, 2].some(k => g.kir[i - k] === "ONAY"), dizi = (g, i) => g.c[i] > g.e21[i] && g.e21[i] > g.e50[i] && g.e50[i] > g.e200[i], sekOk = (g, i) => !!SEC.get(g.s) && !!SK.get(g.d[i])?.has(SEC.get(g.s)), SADEK = ["Motor AL trend (karşılaştırma)", "Motor AL dip (karşılaştırma)"];
+if (!["--hmm", "--trend", "--olay"].some(x => process.argv.includes(x))) {
+  y309("Motor AL trend (karşılaştırma)", trAL); y309("Motor AL dip (karşılaştırma)", (g, i) => yAL(g, i) && g.mm(i) === "D");
+  y309("VCP kırılımı", (g, i) => vcp(g, i)); y309("VCP kırılımı + 52H ≥ %95", (g, i) => yak(g, i) && vcp(g, i));
+  y309("3 ayın en güçlü 3 sektöründe", sekOk, 1); y309("Motor AL trend + güçlü sektör", (g, i) => trAL(g, i) && sekOk(g, i)); y309("Motor AL trend, sektörü bilinen ama zayıf", (g, i) => trAL(g, i) && !!SEC.get(g.s) && !sekOk(g, i));
+  y309("Motor AL trend, sade (52H ≥ %95 ya da retest onayı)", (g, i) => trAL(g, i) && (yak(g, i) || onay3(g, i))); y309("Motor AL trend, sade dışı", (g, i) => trAL(g, i) && !(yak(g, i) || onay3(g, i)));
+  y309("Tek momentum AL (dizilim + RSI 50'yi yukarı kesti)", (g, i) => dizi(g, i) && g.rsi[i] >= 50 && g.rsi[i - 1] < 50);
+  y309("Motor AL + son 5 günde satılan boşluk / açılan kilit", (g, i) => yAL(g, i) && vetoVar(g.a.slice(Math.max(0, i - 7), i + 1))); }
 /* 📉 --trend (2026-12-12 #248, denetim aksiyonu 6, Paket 3 eksiği): ALÇALAN TREND ÇİZGİSİ KIRILIMI. Ayrı çıktı (bot/trend-olc.json, TREND-OLCUM-TABLO.md, defterde "trend: ").
    Çizgi: kırılım gününden önce onaylanmış (±5 gün) son iki tepe, ikincisi daha alçak, aralarında ≥ 10 gün, ilki ≤ 150 gün önce. Kırılım: kapanış çizgiyi aşağıdan yukarı keser. */
 const TRMOD = process.argv.includes("--trend");
@@ -208,6 +220,17 @@ for (let k = 0; k < H.length; k++) { console.log(`\n── ${HN[k]} · en iyi (s
 for (const p of PSON) { console.log(`\n── ${p.ad} ${p.a} → ${p.b} · XU100 %${p.xu} · rastgele gün 20g ${f2(p.baz[2])} 60g ${f2(p.baz[3])}`); const R = p.R.filter(r => r.v[0].f != null).sort((a, b) => b.v[0].f - a.v[0].f);
   for (const r of [...R.slice(0, 8), ...R.slice(-4)]) console.log(`${r.ad.padEnd(42)} 20g ${f2(r.v[0].f)} (${r.v[0].n})  60g ${f2(r.v[1].f)} (${r.v[1].n})`); }
 for (const z of HZ) { console.log(`\n── ${z.ad} (${z.a} → ${z.b}) · ${z.N} hisse, en iyi ${z.NT} ort. XU100'e göre +%${z.ort}`); for (const r of [...z.L.slice(0, 8), ...z.L.slice(-4)]) console.log(`${r.ad.padEnd(42)} kaldıraç ${r.kald}  (kazananlarda ${r.kaz}/${z.NT}, tümünde ${r.tum}/${z.N})`); }
+/* 🧪 #309: paket tablosu (tüm vadeler) · batma sınırı · ertesi açılış girişi · sinyal ömrü */
+if (AD309.size) { const R9 = SON_.filter(r => AD309.has(r.ad)); console.log("\n══ #309 ÖLÇÜM PAKETİ (fark % · seçim / sınama · yıl+ · küme yüzdeliği · karar)");
+  for (const r of R9) { console.log(`${r.ad} (n ${r.n})`); for (const v of r.v) console.log(`    ${v.h.padEnd(4)} ${f2(v.sec.f)} / ${f2(v.sin.f)}  yıl+ %${v.pos}  plasebo ${v.pl ?? "-"}  küme ${v.kume ?? "-"}  ${v.karar2}`); }
+  const GM = new Map(G.map(g => [g.s, g])), ad_ = x => K.findIndex(k => k[0] === x), BK = [...SADEK, "Motor AL, RSI ≥ 63 (geç giriş)", "52 hafta zirve kırılımı", "VCP kırılımı"].filter(x => ad_(x) >= 0);
+  console.log("\n── Hayatta kalma sınırı: olayların yüzde kaçı borsadan çıkıp %100 kaybetseydi fark sıfırlanırdı (evrende çıkan hisse yok, gerçek oran bilinmiyor)");
+  for (const a of BK) { const L = EV[ad_(a)]; console.log(`${a.padEnd(42)} ` + [2, 3].map(k => { const f = farkOf(L, k).f; return `${HN[k]} fark ${f2(f)} → ${f > 0 ? "%" + (f / (100 + f) * 100).toFixed(2) : "zaten ≤ 0"}`; }).join(" · ")); }
+  console.log("\n── Giriş anı: kapanış ↔ ertesi açılış (aynı olay, aynı çıkış kapanışı; açılış yalnız tavan dışı)");
+  for (const a of BK) { const L = EV[ad_(a)], S = [2, 3].map(k => { const v = []; let tv = 0; for (const e of L) { const g = GM.get(e.s), n = e.i + 1; if (e.x[k] == null || !(g.o[n] > 0)) continue; if (g.o[n] / g.c[e.i] - 1 >= 0.095) { tv++; continue; } v.push((g.c[e.i + H[k]] / g.o[n] - g.c[e.i + H[k]] / g.c[e.i]) * 100); } return `${HN[k]} açılış girişi ${f2(ort(v))} puan (n ${v.length}, tavan açılış ${tv})`; }); console.log(`${a.padEnd(42)} ` + S.join(" · ")); }
+  const OH = [1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 60], TB = {}; for (const g of G) for (let i = 261 + (g.s.charCodeAt(0) % 5); i < g.n; i += 5) { const d = g.d[i]; if (d < "2017-01-01" || d > SON || !UNI.get(d)?.has(g.s)) continue; OH.forEach((h, k) => { const v = fz(g, i, h); if (v != null) { const z = ((TB[yil(d)] ||= OH.map(() => [0, 0]))[k]); z[0] += v; z[1]++; } }); }
+  console.log("\n── Sinyal ömrü: gün gün fark (aynı yıl rastgele güne göre, seçim / sınama)");
+  for (const a of BK) { const L = EV[ad_(a)], s = OH.map((h, k) => { const o = [[], []]; for (const e of L) { const v = fz(GM.get(e.s), e.i, h), b = TB[yil(e.d)]?.[k]; if (v != null && b?.[1]) o[e.d <= SECIM ? 0 : 1].push(v - b[0] / b[1]); } return `${h}g ${f2(ort(o[0]))}/${f2(ort(o[1]))}`; }); console.log(`${a}\n    ` + s.join(" · ")); } }
 /* 📐 --hmm: endeksin kendisi duruma göre (Eagle Trader savunma kararı buna dayanır): XU100 sonraki 20/60 gün getirisi, seçim / sınama */
 const XUH = HMMOD ? [0, 1].map(c => { const o = { durum: c ? "çalkantı" : "sakin" }; for (const [ad, f] of [["secim", d => d <= SECIM], ["sinama", d => d > SECIM && d <= SON]]) { const v20 = [], v60 = [];
     XD.forEach((d, i) => { if (!f(d) || !HMP.has(d) || CAL(d) !== !!c) return; if (XD[i + 20] && XD[i + 20] <= SON) v20.push((XM.get(XD[i + 20]) / XM.get(d) - 1) * 100); if (XD[i + 60] && XD[i + 60] <= SON) v60.push((XM.get(XD[i + 60]) / XM.get(d) - 1) * 100); });
