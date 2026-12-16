@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { kaydet, bekle } from "./btsave.mjs";
+const yanit = (status, ra) => ({ ok: status < 300, status, headers: new Map(ra ? [["retry-after", ra]] : []), json: async () => ({ message: "x" }) });
+const kos = async (dizi) => { let n = 0; const ms = [], L = []; const ok = await kaydet("{}", { T: "t", G: "g", al: async () => { const y = dizi[Math.min(n++, dizi.length - 1)]; if (y instanceof Error) throw y; return y; }, uyu: async m => { ms.push(m); }, log: s => L.push(s) }); return { ok, n, ms, L }; };
+test("403 sonra başarı: bekleyip yeniden dener, yazar", async () => { const r = await kos([yanit(403), yanit(200)]); assert.deepEqual([r.ok, r.n, r.ms], [true, 2, [60000]]); });
+test("ağ hatası ve 5xx de yeniden denenir", async () => { const r = await kos([new Error("ağ"), yanit(502), yanit(200)]); assert.deepEqual([r.ok, r.n], [true, 3]); });
+test("sürekli 403: 4 denemede durur, başarısız döner ve nedeni yazar", async () => { const r = await kos([yanit(403)]); assert.deepEqual([r.ok, r.n, r.ms.length], [false, 4, 3]); assert.match(r.L.at(-1), /403.*YAZILAMADI/); });
+test("kalıcı hata (401/404/422) beklemeden başarısız", async () => { for (const s of [401, 404, 422]) { const r = await kos([yanit(s)]); assert.deepEqual([r.ok, r.n], [false, 1]); } });
+test("bekleme: en az 1 dk, Retry-After'a uyar, tavan 5 dk", () => { assert.equal(bekle(1), 60000); assert.equal(bekle(1, "90"), 90000); assert.equal(bekle(3, "9999"), 300000); });
