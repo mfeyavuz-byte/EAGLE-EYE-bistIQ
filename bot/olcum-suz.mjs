@@ -4,11 +4,15 @@ import { OLAYLAR } from "./olay-f.mjs";
 import { kirilimTara } from "./kirilim.mjs";
 export const P309 = { KES: 0.15, VETO_GUN: 5, SEK_N: 3, SEK_MIN: 3, YAKIN: 0.95, ONAY_GUN: 3, SEPET: 10 };
 /* senaryo → gereken günlük etiket (yalnız istenen senaryoda hesaplanır) */
-export const SUZ_SEN = { KES52: ["k52"], P52: ["p52"], VETO: ["veto"], SEKR: ["sek3"], SADE: ["sade"] };
+export const SUZ_SEN = { KES52: ["k52"], P52: ["p52"], VETO: ["veto"], SEKR: ["sek3"], SADE: ["sade"], SOK: ["sok"], SOKD: ["sok"] };
 export const ustDilim = (F, key, oran) => new Set([...F].filter(f => isFinite(f[key])).sort((x, y) => y[key] - x[key]).slice(0, Math.ceil(F.length * oran)).map(f => f.k));
 /* son VETO_GUN mumda satılan açılış boşluğu ya da açılan tavan kilidi (tanımlar bot/olay-f.mjs) */
 const SATILAN = OLAYLAR["Açılış ≥ +%3, kapanış açılışın altında (boşluk satıldı)"], KILIT = OLAYLAR["Tavan kilidi açıldı (dün tavan, bugün tavanda açılıp −%2+)"];
 export function vetoVar(a, n = P309.VETO_GUN) { for (let j = Math.max(2, a.length - n); j < a.length; j++) if (SATILAN(a, j) || KILIT(a, j)) return true; return false; }
+/* 💥 hacimli sert düşüş (ABD #97 hunisinde işe yarayan süzgeç, eşikler ABD canlısından AYNEN): son 10 mumda hacmi ≥ 3× önceki 50 mum ortalaması olan günlerin mutlak en büyüğü ≤ −%5. a = mum dizisi, yalnız sonuna kadar bakar */
+export const SOKP = { GUN: 10, HACIM: 3, ORT: 50, ESIK: -0.05 };
+export function sokVar(a, P = SOKP) { const n = a.length; if (n < P.ORT + P.GUN + 1) return false; let v = 0, m = 0; for (let j = n - P.GUN - P.ORT; j < n - P.GUN; j++) v += a[j].volume || 0; v /= P.ORT; if (!(v > 0)) return false;
+  for (let j = n - P.GUN; j < n; j++) { const d = a[j].close / a[j - 1].close - 1; if ((a[j].volume || 0) >= P.HACIM * v && Math.abs(d) > Math.abs(m)) m = d; } return m <= P.ESIK; }
 /* en güçlü SEK_N sektör: üye hisselerin 63 günlük getiri ortalaması; SEK_MIN'den az üyesi olan sektör sayılmaz */
 export function gucluSektor(getiri, sektorOf, { n = P309.SEK_N, min = P309.SEK_MIN } = {}) { const M = {}; for (const [s, r] of getiri) { const k = sektorOf(s); if (k && isFinite(r)) (M[k] ||= []).push(r); }
   return new Set(Object.entries(M).filter(([, v]) => v.length >= min).map(([k, v]) => [k, v.reduce((x, y) => x + y, 0) / v.length]).sort((x, y) => y[1] - x[1]).slice(0, n).map(x => x[0])); }

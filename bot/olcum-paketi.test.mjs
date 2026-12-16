@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import { ok, equal, deepEqual } from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { vetoVar, gucluSektor, vcp, calOnsel, ustDilim, girisAni, huniMetni, SUZ_SEN, sadeGiris } from "./olcum-suz.mjs";
+import { vetoVar, gucluSektor, vcp, calOnsel, ustDilim, girisAni, huniMetni, SUZ_SEN, sadeGiris, sokVar } from "./olcum-suz.mjs";
 import { viopDokum, viopMetni } from "./viop-dokum.mjs";
 import { temettuOncesi } from "./olay-f.mjs";
 import { bazTablo } from "../tools/viop-baz.mjs";
@@ -39,3 +39,8 @@ test("ölçüm paketi 309: canlı bot paketi içe aktarmaz, sayaç varsayılan k
   for (const f of readdirSync(new URL(".", import.meta.url)).filter(f => f.endsWith(".mjs") && !f.endsWith(".test.mjs") && !["portfolio-sim.mjs", "olcum-suz.mjs", "viop-dokum.mjs"].includes(f))) ok(!/olcum-suz|viop-dokum/.test(oku("./" + f)), f + " ölçüm modülünü içe aktarmamalı");
   const t = oku("./trader.mjs"), s = oku("./portfolio-sim.mjs"); equal((t.match(/cfg\.huni/g) || []).length, (t.match(/cfg\.huni\?\.\(/g) || []).length, "sayaç yalnız isteğe bağlı çağrı"); ok(!/huni/.test(oku("./bayraklar.json")));
   for (const k of [...Object.keys(SUZ_SEN), "STG0", "CAL12"]) ok(s.includes(`["${k}", `), k + " SCEN'de"); const J = JSON.parse(oku("./deney-baslat.json")); ok(J.isler.length && J.isler.every(i => i.sen)); });
+
+test("hacimli sert düşüş: hacim + yön + pencere şartı, geleceğe bakmaz", () => {
+  const s = (j, c, v) => { const a = Array.from({ length: 80 }, (_, i) => bar(i, 10, 10.1, 9.9, 10)); for (let k = j; k < 80; k++) a[k] = bar(k, c, c + .1, c - .1, c); a[j].volume = v; return a; };
+  ok(sokVar(s(75, 9.3, 4e6)), "−%7, 4× hacim"); ok(!sokVar(s(75, 9.3, 2e6)), "hacimsiz"); ok(!sokVar(s(75, 9.7, 4e6)), "−%3"); ok(!sokVar(s(75, 10.7, 4e6)), "yükseliş"); ok(!sokVar(s(60, 9.3, 4e6)), "20 gün önce"); ok(!sokVar(s(75, 9.3, 4e6).slice(0, 75)), "olaydan önce bilinmez"); ok(!sokVar([]));
+  ok(SUZ_SEN.SOK[0] === "sok" && SUZ_SEN.SOKD[0] === "sok"); ok(!readFileSync(new URL("./trader.mjs", import.meta.url), "utf8").includes("sokVar"), "canlı motor kullanmaz"); });

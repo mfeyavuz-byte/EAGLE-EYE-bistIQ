@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { ema } from "../bot/swing.mjs";
 import { kirilimTara } from "../bot/kirilim.mjs";
-import { vcp, gucluSektor, vetoVar } from "../bot/olcum-suz.mjs";   /* 🧪 #309 */
+import { vcp, gucluSektor, vetoVar, sokVar } from "../bot/olcum-suz.mjs";   /* 🧪 #309 */
 import { sectorOf } from "../bot/analiz.mjs";
 if (!process.env.CI && !process.argv.includes("--tam")) { console.error("⛔ Ağır ölçüm: GitHub Actions deney.yml'de koşar (bot/deney-baslat.json düzenle + push). Mac'te zorla: --tam"); process.exit(1); }   // 💻 2026-12-13 Mac enerjisi: ağır ölçüm yalnız CI
 const C = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017.json", "utf8")), MO = JSON.parse(readFileSync(process.env.HOME + "/.cache/eagle-2017-motor.json", "utf8"));
@@ -142,7 +142,9 @@ if (!["--hmm", "--trend", "--olay"].some(x => process.argv.includes(x))) {
   y309("3 ayın en güçlü 3 sektöründe", sekOk, 1); y309("Motor AL trend + güçlü sektör", (g, i) => trAL(g, i) && sekOk(g, i)); y309("Motor AL trend, sektörü bilinen ama zayıf", (g, i) => trAL(g, i) && !!SEC.get(g.s) && !sekOk(g, i));
   y309("Motor AL trend, sade (52H ≥ %95 ya da retest onayı)", (g, i) => trAL(g, i) && (yak(g, i) || onay3(g, i))); y309("Motor AL trend, sade dışı", (g, i) => trAL(g, i) && !(yak(g, i) || onay3(g, i)));
   y309("Tek momentum AL (dizilim + RSI 50'yi yukarı kesti)", (g, i) => dizi(g, i) && g.rsi[i] >= 50 && g.rsi[i - 1] < 50);
-  y309("Motor AL + son 5 günde satılan boşluk / açılan kilit", (g, i) => yAL(g, i) && vetoVar(g.a.slice(Math.max(0, i - 7), i + 1))); }
+  y309("Motor AL + son 5 günde satılan boşluk / açılan kilit", (g, i) => yAL(g, i) && vetoVar(g.a.slice(Math.max(0, i - 7), i + 1)));
+  const sok = (g, i) => sokVar(g.a.slice(Math.max(0, i - 60), i + 1));   /* 💥 hacimli sert düşüş, ön kayıt tools/DENEY-ON-KAYIT-2026-12-17.md */
+  y309("Hacimli sert düşüş sonrası 10 gün", sok, 1); y309("Motor AL trend + hacimli sert düşüş", (g, i) => trAL(g, i) && sok(g, i)); y309("Motor AL trend, hacimli sert düşüş yok", (g, i) => trAL(g, i) && !sok(g, i)); y309("Motor AL dip + hacimli sert düşüş", (g, i) => yAL(g, i) && g.mm(i) === "D" && sok(g, i)); }
 /* 📉 --trend (2026-12-12 #248, denetim aksiyonu 6, Paket 3 eksiği): ALÇALAN TREND ÇİZGİSİ KIRILIMI. Ayrı çıktı (bot/trend-olc.json, TREND-OLCUM-TABLO.md, defterde "trend: ").
    Çizgi: kırılım gününden önce onaylanmış (±5 gün) son iki tepe, ikincisi daha alçak, aralarında ≥ 10 gün, ilki ≤ 150 gün önce. Kırılım: kapanış çizgiyi aşağıdan yukarı keser. */
 const TRMOD = process.argv.includes("--trend");
