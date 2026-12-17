@@ -5,6 +5,7 @@ import { enrichData, getHigherTrend, getSignals } from "./engine.mjs";
 import { erkenUyari } from "./erken-uyari.mjs";
 import { closeMin, isHoliday } from "./gate.mjs";
 import { mcpHealth } from "./mcp.mjs";
+import { SOK_NOT, sokVar } from "./sok.mjs";
 import { swingAlan } from "./swing.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import { z52Olcu } from "./zirve52.mjs";
@@ -49,10 +50,11 @@ const hvAt = (c, j, n = 20) => { if (j < n) return null; const r = []; for (let 
 function hvRank(d) { const c = (d || []).map(b => b.close).filter(x => x > 0), j = c.length - 1; if (j < 120) return null; const cur = hvAt(c, j), H = []; for (let k = Math.max(20, j - 251); k <= j; k++) { const h = hvAt(c, k); if (h != null) H.push(h); }
   return cur == null || H.length < 60 ? null : Math.round(H.filter(h => h <= cur).length / H.length * 100); }
 const hvNote = s => s.signal !== "AL" || s.hvr == null ? "" : s.hvr >= 80 ? ` · ⚠ oynaklık yıl içi %${s.hvr} dilimde (varant/opsiyon pahalı → spot/vadeli)` : s.hvr <= 20 ? ` · oynaklık düşük (%${s.hvr} dilim → varant görece ucuz)` : "";
+const sokNote = s => s.signal === "AL" && s.dip && s.sok ? ` · ⚠ ${SOK_NOT}` : "";   /* uyarı etiketi: karar etkisiz (kullanıcı 2026-12-17 "Evet, etiketle") */
 // Kontrat kodundan vade: F_THYAO1226 → 2026-12 ayının son iş günü
 const viopNote = s => { if (s.signal !== "AL" || !VIOPSET.has(s.sym)) return ""; const c = viopCodes(s.sym); return ` · 📑 VİOP: ${c[0]} (sonraki ${c.slice(1).map(x => x.slice(-4)).join(" · ")}; pay vadeli, kaldıraçlı)`; };
 // Endeks / değerli metal için teknik motor (likidite filtresi YOK — hisse değil): sinyal + güven + Elliott + trend
-const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}${hvNote(s)}`; };
+const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}${hvNote(s)}${sokNote(s)}`; };
 const SHOW = 5;   // mesajda taraf başına en güçlü 5 (tam liste: /tara)
 function buildScanMsg(signals, gErr = 0, newSet = null, full = false, gec = []) {   // newSet: bugün İLK KEZ AL olanlar → 🆕
   const _as = s => (s.confidence || 0) + (s.er || 0) * 8 + (s.preMom || 0) * 0.4 + (s.ret60 || 0) * 0.3;
@@ -149,7 +151,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // 🧠 Endeks Tara "hisse kartı"ndan bota taşınan bilgi (2026-12-06, kullanıcı): klasik pivot (önceki günün Y/D/K) + olası bölünme/bedelsiz boşluğu (son 5 günde ±%30 kapanış sıçraması: veri düzeltilmemiş olabilir, sinyal yanıltıcı). Yalnız BİLGİ; karar mantığı değişmez.
   const _pd = daily[daily.length - 2], _P = _pd ? (_pd.high + _pd.low + _pd.close) / 3 : 0, pv = _P > 0 ? { p: +_P.toFixed(2), r1: +(2 * _P - _pd.low).toFixed(2), s1: +(2 * _P - _pd.high).toFixed(2) } : null;
   const ca = daily.slice(-6).some((b, i, a) => i && a[i - 1].close > 0 && Math.abs(b.close / a[i - 1].close - 1) > 0.3);
-  return { sym, ..._sw, st2: _st2, gec: _gec || undefined, pv, orb, ttm, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
+  return { sym, ..._sw, st2: _st2, gec: _gec || undefined, pv, orb, ttm, m20: last.ma20 > 0 ? +(+last.ma20).toFixed(2) : undefined, ca: ca || undefined, ew: _ew && _ew.dusus.includes("stDonus") ? "stDonus" : undefined, k15,   /* hisse: Supertrend aşağı dönüşü (Eylül 2026 çöküşünde en çok düşenleri ayırdı, 2 yılda 3 dönem 10 gün kenarı) */ hvr: hvRank(daily), signal: k.final, confidence: k.confidence, price: last.close, dip: isDip ? (k.dipSignal.score || 0) : 0, sok: (isDip && sokVar(daily)) || undefined, atr: (last.atr && last.atr > 0) ? last.atr : null, avgVol: Math.round(avgVol), er: _er, preMom, rets20: _rs20, breakout, boTarget,
            stopLoss: k.stopLoss, target1: k.target1, mod: k.mod, hint: k.entryHint, adx: Math.round(k.adx || 0), htf: k.higherTrend, ret60: +ret60.toFixed(1), aboveMa50, ..._tierIn, rr: (k.target1 && k.stopLoss && last.close > k.stopLoss) ? +((k.target1 - last.close) / (last.close - k.stopLoss)).toFixed(2) : 0 };
 }
 async function scanAll(io) {   // io verilmezse canlı Yahoo (scanOne varsayılanı)
