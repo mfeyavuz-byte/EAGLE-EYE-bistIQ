@@ -1,0 +1,16 @@
+4 koşu paralel (taban + ONAY60 · normal + ters yol)…
+
+DENEY · 9,0 ay (2025-12-17 → 2026-09-17, 275 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-17 → 2026-09-17 (kapalı dönem 2026-09-17 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 33.6 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+ONAY60: Günlük AL yalnız saatlik karar da AL ise (Hisse Tara onayı, saatlik vekil; dip dahil)
+  normal │ getiri +44.48% (B +42.05) ✓ │ test %40 +11.26% (B +10.41) ✓ │ DD %3.5 (B %3.0) ✓ │ net +1.595₺/poz (B +345₺) ✓ │ B'yi geçme olasılığı: tüm %81 · test %86 │ plasebo 88. yüzdelik · dairesel 95.3. (B 56.1.)
+  normal │ işlem: 42/42 değişti (yalnız taban 25 · yalnız aday 0 · çıkış/boyut 17) · fark +5.429₺ (ort. +129₺) · p=0.2279 · plasebo %77.3 · dönem +4.871₺ / −3.857₺ / +4.415₺ (2/3)
+  ters   │ getiri +43.60% (B +41.22) ✓ │ test %40 +11.53% (B +10.19) ✓ │ DD %3.4 (B %3.0) ✓ │ net +1.536₺/poz (B +333₺) ✓ │ B'yi geçme olasılığı: tüm %79 · test %92 │ plasebo 88. yüzdelik · dairesel 98. (B 59.5.)
+  ters   │ işlem: 43/43 değişti (yalnız taban 26 · yalnız aday 0 · çıkış/boyut 17) · fark +6.141₺ (ort. +143₺) · p=0.2014 · plasebo %79.9 · dönem +3.110₺ / −3.798₺ / +6.829₺ (2/3)
+  KAPI: p=0.19 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe %2.9 (94 deneme, şans eşiği SR0 0.181, günlük fark SR 0.044, PSR>0 %72.9) ✗ · kararlılık ≈ · ⏸ çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %3 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)
+  KARAR: ≈ dört ölçütü geçti ama kapıdan geçmedi (çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %3 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)) → kapalı kalır; kullanıcıya sor
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
