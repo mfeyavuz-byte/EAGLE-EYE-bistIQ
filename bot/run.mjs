@@ -20,6 +20,7 @@ import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
 import { GIST_ID, GIST_TOKEN, READ_FAILED, TG_CHAT, TG_TOKEN, gistErr, gistGet, gistPut, pushAll, sendTG, siteSave, sleep } from "./ileti.mjs";
 import { CONC, earnDays, istDayOf, lv, marketContext, setMuted, shortTermC, tierOf } from "./analiz.mjs";
+import { nedenYok } from "./neden.mjs";
 import { EWC, _BOS, _PX, _Z52, _eg, _macroNote, _staleNote, _vix, _vixNote, buildScanMsg, fmtTime, isTradingHours, scanAll, setEg, setEgNote, setMacroNote, setStaleNote, sigLine, vixLoad } from "./tara.mjs";
 import { LIVE_FLAGS, PANEL_URL, PAPER_FILE, benchObj, myEval, perfReport, qMsg, quickAlerts, runPaper, setMenuApp, setupPauses, setupStats } from "./trader.mjs";
 import { WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
@@ -462,7 +463,7 @@ async function main() {
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), bos: Object.values(_BOS).sort((a, b) => a.g - b.g).slice(0, 12), z52: st ? z52Tick(st, _Z52, _PX, xuNow, istDay, isTradingHours() && istHour * 60 + istMin >= 1050) : undefined, gec: (_g => { if (_g.length) st.gecSon = { d: istDay, r: _g.map(x => ({ d: istDay, sym: x.sym, e: x.e, px: x.px, n: x.neden })) }; return _g; })(gecAL(st, signals)), eg: _eg?.zayif ? _eg : undefined },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
-        trader: st ? { nk: nakitKarsi(st) || undefined, closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
+        trader: st ? { nk: nakitKarsi(st) || undefined, closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), neden: nedenYok(st) || undefined, pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
     } catch (e) { console.error("Site verisi:", e.message); }
 
     // 2) AI TRADER durumu (saatlik): yeni pozisyon?, açık pozisyonlar + açılıştan beri K/Z
