@@ -536,15 +536,18 @@ Açmak için: /kural ${k} ac`); }
   // 📑 VİOP DEFTERİ (2026-12-01): güçlü AL (güven ≥80) alan pay vadeli hissede uzun vadeli kontrat. Risk işlem başına %0,5 (stop mesafesi × 100 pay),
   // teminat tek pozisyonda ≤ %15, toplam ≤ %30 sermaye, en çok 3 pozisyon; vadeli fiyat = spot × (1 + faiz × kalan gün) → faiz farkı (baz) maliyeti hesapta.
   // Kapanış: stop / hedef / SAT sinyali / vadeye ≤1 gün / zarar teminatın %50'si (teminat tamamlama yerine kapat). Hisse işlemlerinden ayrı defter.
-  for (const [sym, f] of Object.entries(st.fpos)) { const S = scanMap[sym]?.price || f.last; if (!(S > 0)) continue; f.last = S; const fp = futPx(S, f.exp, _base), pnl = f.side * (fp - f.e) * f.n * f.mult, dt = daysTo(f.exp, _base);
+  /* 🩹 2026-12-17: tarama yalnız AL/SAT satırı döndürür → sinyalsiz günde fiyat bayat kalıyor, stop/hedef denetlenmiyor, vade sonunda eski fiyattan kapanıyordu (9 yılda 611 işlemin 186'sı). Artık hisse pozisyonu gibi her taramada güncel fiyat; fiyat yoksa o tur işlem yok. */
+  for (const [sym, f] of Object.entries(st.fpos)) { const S = scanMap[sym]?.price ?? (_test ? null : await currentPrice(sym, scanMap).catch(() => null)); if (!(S > 0)) continue;
+    if (f.last > 0 && f.lastD && Date.parse(today) - Date.parse(f.lastD) <= 4 * 864e5 && (S < f.last * 0.7 || S > f.last * 1.4)) { const r = f.last / S; f.mult *= r; for (const k of ["e", "sl", "tp"]) if (f[k] > 0) f[k] = +(f[k] / r).toFixed(4); closed.push(`🔁 ${f.code} bölünme/bedelsiz düzeltmesi: çarpan ×${r.toFixed(2)}, fiyatlar ÷${r.toFixed(2)}`); }   /* Borsa da kontrat büyüklüğünü ayarlar → sahte stop yok */
+    f.last = S; f.lastD = today; const fp = futPx(S, f.exp, _base), pnl = f.side * (fp - f.e) * f.n * f.mult, dt = daysTo(f.exp, _base);
     const why = S <= f.sl ? "Zarar Durdur" : S >= f.tp ? "Hedef" : satSet.has(sym) ? "SAT sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -0.5 * f.margin ? "Teminatın %50'si kayıp" : null;
-    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), lot: f.n * f.mult, pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop" });
+    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop" });
       closed.push(`📑 ${f.code} ${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
   if (ddOK && !bearRegime) { const fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
     for (const sig of signals.filter(x => x.signal === "AL" && (x.confidence || 0) >= 80 && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
       if (Object.keys(st.fpos).length >= 3) break; const S = sig.price, l = lv(sig), code = viopCodes(sig.sym, new Date(_base))[0], x = viopExp(code), m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(l.stop < S)) continue;
       const n = Math.floor(equity * 0.005 / ((S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;
-      const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: 1, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S };
+      const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: 1, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S, lastD: today };
       opened.push(`📑 ${code} UZUN ${n} kontrat @ ~${fp} (dayanak ${S}) · teminat ${Math.round(mg).toLocaleString("tr-TR")}₺ (kontrat başı ${Math.round(m1).toLocaleString("tr-TR")}₺) · stop ${l.stop} · hedef ${l.tgt} · puan ${sig.confidence}`); } }
   } // seans (trading) bloğu sonu
 

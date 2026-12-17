@@ -335,7 +335,7 @@ async function simulate(cfg, intraday, mode, GUN = days) {   /* GUN: --yillik i�
         const IN = !last && GUNICI ? DD[day].intra?.find(x => x.k === k) : null;   /* gün içi giriş noktası */
         const sigs = last ? signals.map(s => ({ ...s })) : IN ? IN.signals.map(s => ({ ...s })) : [];
         /* gecAl kapalıyken runPaper geç giriş AL'ini scanMap'ten önce siler (run.mjs #245) → eldeki hisse fiyatsız kalıp currentPrice ağa çıkıyordu (GEC0 sızıntısı, 2026-12-13 #285): o sinyal yok sayılır, NÖTR fiyat satırı eklenir */
-        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {})]) if (!sigs.some(x => x.sym === s && !(x.gec && !cfg.gecAl))) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
+        for (const s of [...Object.keys(st.pos), ...Object.keys(st.pend || {}), ...Object.keys(st.ilkAL?.m || {}), ...Object.keys(st.fpos || {}) /* 2026-12-17: VİOP pozisyonu da her noktada fiyat alır */]) if (!sigs.some(x => x.sym === s && !(x.gec && !cfg.gecAl))) { const b = bar(s, day); if (b) sigs.push({ sym: s, signal: "NÖTR", confidence: 0, price: last ? b.close : ptPrice(s, day, b, k, N), ...(last ? held(s, day, mc) : {}) }); }
         /* 📊 MPB (#300): kapanışta model portföy üyesi, sinyali yoksa "MP" satırı (fiyat + 14g ATR + 20g hacim); trader cfg.mpBuy ile "model" kurulumu olarak aday yapar */
         if (cfg.suz) for (const s of sigs) if (s.signal === "AL" && (!s.dip || cfg.suzDip) && s.suz?.[cfg.suz] === false) { s.blackout = true; if (last) HN.suz++; }   /* #309: süzgeç dışı AL aday olmaz (trader blackout kapısı); eldeki pozisyon ve piramit kuralı aynı */
         if (cfg.mpBuy && last) for (const s of (cfg.mpL === "p52" ? DD[day].p52 : DD[day].mp) || []) { if (sigs.some(x => x.sym === s) || st.pos[s] || st.pend?.[s]) continue; const a = D[s] || [], j = upto(a, day); if (j < 21 || istDay(a[j].ts) !== day) continue;
@@ -445,7 +445,7 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
 let EK309 = null; if (ARGS.some(a => /^--(golge|islemler)=/.test(a))) { const r0 = res[0];
   const M0 = mergeTrades(r0.st.trades, r0.st.pos), GA = OS.girisAni(M0.map(m => ({ ...m, close: m.close || days.at(-1) })), s => D[s], istDay, (s, d) => HB[s]?.get(d));
   const { viopDokum, viopMetni } = await import("./viop-dokum.mjs"), kap = (s, d) => { const a = D[s] || [], j = upto(a, d); return j < 0 ? null : a[j].close; }, XK = d => { const j = upto(IDX, d); return j < 0 ? null : IDX[j].close; };
-  const VZ = viopDokum(r0.st.trades, { sinyal: (s, d) => [DAY[d]?.signals, ...(DAY[d]?.intra || []).map(z => z.signals)].map(L => L?.find(x => x.sym === s && x.signal === "AL")).find(Boolean), fiyat: kap, xu: XK, liste: d => (UNI.get(d) || []).filter(s => VIOPSET.has(s)) });
+  const VZ = viopDokum(r0.st.trades, { sinyal: (s, d) => [DAY[d]?.signals, ...(DAY[d]?.intra || []).map(z => z.signals)].map(L => L?.find(x => x.sym === s && x.signal === "AL")).find(Boolean), fiyat: kap, mum: (s, d) => bar(s, d), xu: XK, liste: d => (UNI.get(d) || []).filter(s => VIOPSET.has(s)) });
   console.log("\n" + OS.huniMetni(r0.huni) + "\n\n" + OS.girisMetni(GA) + "\n\n" + viopMetni(VZ));
   EK309 = { huni: r0.huni, girisAni: GA, viop: VZ }; }
 /* 👤 --golge=dosya (B6–B8, 2026-12-13): ilk senaryonun (taban) işlemleri gerçek değişmeden başka çıkış / stop / hedefle yeniden kapatılır (bot/golge.mjs) */

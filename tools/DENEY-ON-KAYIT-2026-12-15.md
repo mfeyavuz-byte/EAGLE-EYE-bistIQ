@@ -29,3 +29,26 @@ Dürüstlük notu: kod, 60 büyük hisselik küçük örneklemde (sektör harita
 | 17 | Sade giriş | deney + yillik SADE · olc GENIS (sade, tek momentum) | kapı · tek momentum 20/60 g farkı ≥ motor AL trend − 0,1 |
 
 Kurulmayanlar: **dip stopu 2 ATR** (canlı stop zaten 2 ATR, `trader.mjs` slDist; %41 gürültü "yapısal dip" varyantına ait) · **RSI ≥ 63 silmesi kapalı** (Eagle'da `gecAl` ile zaten canlı; karşıtı GEC0 #304'te ✗).
+
+## Sonuç (CI db5dcbf, 2026-12-17 · ön kayıttan SONRA görüldü)
+⚠ **VİOP bayat fiyat hatası (#312):** bu tablodaki bütün portföy koşuları hatalı VİOP kâr/zararını taşır (taban ve aday aynı hatayı taşır). 9 yıl taban: kayıtlı VİOP +5.929.617₺, 611 işlemin 186'sı gün aralığı dışında kapanmış, yalnız çıkış fiyatı düzeltilince −687.084₺ (atlanan stoplar hesapta yok). 9 yıllık "VİOP ana gelir" dayanağı geçersiz.
+
+| Deney | 12 ay saatlik (B +45,6 · DD %1,6 · +317₺) | 9 yıl yıllık (B +128,5 · DD %6,4) | Karar |
+|---|---|---|---|
+| STG0 | +38,3 · −253₺ ✗ | +160,5 · 6/10 ✓ | çelişkili: Stage-2 9 yılda katkı vermiyor |
+| RR0 | +24,7 · −316₺ ✗ | +185,7 · 5/10 ≈ · DD 8,5 | çelişkili |
+| RR2 | +21,6 · −348₺ ✗ | +186,4 · 6/10 ✓ · DD 8,5 | çelişkili |
+| KES52 | +45,9 · +469₺ ≈ p 0,40 | +78,3 · 2/10 ✗ | geçmedi |
+| P52 | +19,4 · −578₺ ✗ | +119,2 · 3/10 ✗ | geçmedi |
+| VETO | +45,2 · +318₺ ✗ | +135,6 · 4/10 ✗ · DD 4,4 | geçmedi |
+| SEKR | +48,6 · +1.048₺ ≈ p 0,16 | +76,0 · 2/10 ✗ | geçmedi |
+| SADE | +43,1 · +768₺ ✗ | +72,6 · 4/10 ✗ | geçmedi (olay düzeyinde 4 vadede ✓) |
+| CAL12 | +42,8 · +73₺ ✗ | — | geçmedi |
+
+- **Huni:** AL'lerin %82–87'sini R:R < 3 eliyor; günlerin %77–82'sinde aday kalmıyor. **R:R aynı pencere günlük** (2025-12-15 → 2026-09-11): B +41,0 · RR0 +26,6 · RR2 +27,7 → çelişki moddan değil dönemden.
+- **Giriş anı:** olayda ertesi açılış 20 g farkının yarısını siliyor (−0,39 puan), Eagle işlemlerinde −0,04 R. **Batma sınırı:** trend AL 20 g %0,75 → kırılgan.
+- **Olay:** sade giriş ✓ (20 g +2,0/+2,7) · VCP ✗ · tek momentum ✗ · sektör 60 g ✗ (zayıf sektör de ✓) · veto ✗. **Ömür:** trend AL farkı 60. güne kadar büyüyor → uzun tutma deneyi önerilir.
+- **Temettü öncesi:** n 1755, rastgele 15 güne fark +1,23, 3/3 dönem, plasebo %100 → ✓ eşik. Açık: ilan tarihi yok, mevsim ve tarih kümesi ayrıştırılmadı.
+- **52H aylık sepet 10 yıl:** yıllık +45,7 (XU100 +30,4), 3. dönem −, plasebo 94,8 → geçmedi (sınırda).
+- **VİOP seçimi:** plasebo 61,7 (9 yıl) · 83–89 (12 ay) → seçim kanıtsız.
+- **Yeniden ölçüm (#312, parametre aynı, yalnız hata düzeltmesi):** deney + yıllık STG0, RR2 · islem B 12 ay penceresi ve 2017.
