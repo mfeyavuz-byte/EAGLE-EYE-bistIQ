@@ -1,0 +1,16 @@
+4 koşu paralel (taban + KES52 · normal + ters yol)…
+
+DENEY · 9,0 ay (2025-12-16 → 2026-09-16, 275 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-16 → 2026-09-16 (kapalı dönem 2026-09-16 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 24.6 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+KES52: Dip olmayan AL yalnız 52H yakınlıkta kesitsel ilk %15 (momentum yok)
+  normal │ getiri +45.87% (B +45.57) ✓ │ test %40 +12.50% (B +11.96) ✓ │ DD %1.6 (B %1.6) ✓ │ net +469₺/poz (B +317₺) ✓ │ B'yi geçme olasılığı: tüm %60 · test %96 │ plasebo 36. yüzdelik · dairesel 41.9. (B 56.1.)
+  normal │ işlem: 37/43 değişti (yalnız taban 10 · yalnız aday 0 · çıkış/boyut 27) · fark +341₺ (ort. +9₺) · p=0.4648 · plasebo %53.5 · dönem −3.165₺ / +451₺ / +3.055₺ (2/3)
+  ters   │ getiri +45.58% (B +45.16) ✓ │ test %40 +12.18% (B +11.61) ✓ │ DD %1.6 (B %1.6) ✓ │ net +466₺/poz (B +307₺) ✓ │ B'yi geçme olasılığı: tüm %64 · test %97 │ plasebo 37. yüzdelik · dairesel 48.6. (B 59.5.)
+  ters   │ işlem: 37/43 değişti (yalnız taban 10 · yalnız aday 0 · çıkış/boyut 27) · fark +461₺ (ort. +12₺) · p=0.4688 · plasebo %53.1 · dönem −3.016₺ / +424₺ / +3.053₺ (2/3)
+  KAPI: p=0.4 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe %1.0 (94 deneme, şans eşiği SR0 0.188, günlük fark SR 0.014, PSR>0 %57.3) ✗ · kararlılık ≈ · ⏸ çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %1 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)
+  KARAR: ≈ dört ölçütü geçti ama kapıdan geçmedi (çoklu deneme (BH) düzeltmesinde geçmedi · deflated Sharpe %1 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)) → kapalı kalır; kullanıcıya sor
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.

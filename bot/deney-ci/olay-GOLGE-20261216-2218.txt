@@ -1,0 +1,76 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 383 farklı hisse
+Saatlik veri: 383/383 hisse
+Sinyaller yeniden üretiliyor: 248 işlem günü (2025-12-16 → 2026-12-11)…
+Doğrulama (son gün 2026-12-11): 87 sinyal (4 AL, 83 SAT) · XU100 10776 vs MA200 13255 · genişlik %6 · risk ölçeği 0.94 — canlı taramayla aynı olmalı
+
+SONUÇ — 2025-12-16 → 2026-12-11 (248 işlem günü · 61 gün düşüş rejimi) · başlangıç 500.000₺ · aynı dönem XU100 %-5.0
+  B NÖTR (XU100 korumalı, faizsiz): +45.97% · max DD %4.7 · ort. pozisyon oranı %11 · 3 dönem: +10.5% / +17.2% / +12.7%
+Sen. | Son değer   | Getiri  | Max DD | İşlem | İsabet | PF   | Beklenti/işlem | Açık poz | eğitim %60 / TEST %40
+  B  |    788.583₺ |  57.72% | % 1.6 |   138 | %  27  | 2.00 |           439₺ | 1 | 36.36% / 15.66%
+  B: BUGÜNKÜ KOD (taban: dip + zayıflama çıkışı)
+
+Çıkış sebebine göre (adet · toplam K/Z):
+  B: Vade sonu 104 (-2.080₺) · BE 36 (-11.401₺) · WEAK 10 (-421₺) · Hedef 8 (+40.820₺) · SIG 6 (+1.173₺) · SL 5 (-14.375₺) · TS 4 (+28.332₺) · TP-yarı 4 (+24.322₺) · ZAMAN 3 (+1.390₺) · SAT sinyali 1 (-3.666₺) · Zarar Durdur 1 (-3.501₺)
+
+Kuruluma göre (kazanan/adet · K/Z):
+  B: dip 6/39 (-7.544₺) · viop 35/114 (+31.573₺) · trend 9/29 (+36.564₺)
+
+Pozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) · plasebo (aynı gün, rastgele hisse, 1000 tekrar):
+  B: 64 poz · isabet %17 · PF 1.91 · ort. R 0.02 · ort. pozisyon 36.671₺ × 5.1 gün · işlem 453₺ − faiz engeli 320₺ = +134₺/poz · plasebo: strateji %0.62/poz, rastgele medyan %-0.24, %95 1.11 → 86. yüzdelik (şans dışı değil)
+      kurulum: dip 6/39 R -0.06 (-7.544₺) · trend 5/25 R 0.15 (36.564₺)
+
+ADAY HUNİSİ (kapanış taraması · 248 gün · gün başına ortalama · aynı aday yalnız ilk takıldığı süzgeçte sayılır)
+  AL adayı (elde olmayan)    17.9
+  − RR<3                    14.6  (%82)
+  − rejim                    2.7  (%15)
+  − Stage-2 dışı             0.3  (%1)
+  − ca                       0.0  (%0)
+  − bozuk seviye             0.0  (%0)
+  = süzgeçten geçen           0.3
+  → açılan hisse pozisyonu    0.3  (kalan fark: yer, sektör, korelasyon, lot sınırı)
+  hiç aday kalmayan gün: %77
+
+GİRİŞ ANI (aynı işlemler, çıkış aynı · giriş gününde kapananlar hariç)
+  kapanış (canlı)      n 33 · ort. R +0.17
+  ertesi açılış        fark -0.04 R · fiyat kapanışa göre +0.76%
+  ertesi gün ilk saat tepesi aşılınca   15/32 işlem dolar · fark -0.11 R (bu işlemlerin kapanış girişi +0.11 R) · hiç dolmayanların kapanış girişi +0.24 R
+  Not: 15 dk geçmişi 60 günle sınırlı → ilk saat kullanıldı.
+
+VİOP DÖKÜMÜ · 114 işlem · toplam +31.573₺ · isabet %31 · ort. 7.9 gün
+  aynı büyüklükte XU100 tutulsa +248₺ · vade farkı maliyeti −40.594₺ (toplamın içinde) · en iyi 3 işlem +18.288₺ (toplamın %58'i)
+  kurulum   trend 34/110 (+32.469₺) · karşı trend 1/4 (−896₺)
+  RSI       RSI ≥ 63 16/62 (+21.658₺) · RSI < 63 19/52 (+9.915₺)
+  trend     Stage-2 31/97 (+29.015₺) · Stage-2 dışı 4/17 (+2.558₺)
+  çıkış     Hedef 8/8 (+40.820₺) · Vade sonu 27/104 (−2.080₺) · Zarar Durdur 0/1 (−3.501₺) · SAT sinyali 0/1 (−3.666₺)
+  yıl       2026 31/98 (+34.556₺) · 2025 4/16 (−2.983₺)
+  hisse +   TUPRS 4/14 (+15.483₺) · SOKM 1/2 (+6.141₺) · TRMET 2/2 (+4.739₺) · VAKBN 2/4 (+4.387₺) · ASTOR 1/4 (+4.267₺) · SASA 1/1 (+2.685₺)
+  hisse −   KCHOL 1/6 (−5.448₺) · AEFES 0/1 (−3.501₺) · KRDMD 3/11 (−2.217₺) · ENKAI 1/4 (−1.621₺)
+  plasebo (114 işlem, stop/hedefsiz seçim): seçim −10.555₺ · rastgele medyan −33.118₺ → 83.1. yüzdelik (şans dışı değil)
+
+GÖLGE ÇIKIŞLAR (gerçek işlem değişmedi · 64 işlem · gerçek ort. R +0.02 · fark = kural − gerçek, aynı işlemler)
+  zaman  ort. R -0.02 · isabet %38 · fark -0.04 R · p=0.6497 · dönem -0.13 / +0.03 / -0.03 (1/3)
+  atr2   ort. R -0.09 · isabet %38 · fark -0.11 R · p=0.8676 · dönem -0.16 / +0.08 / -0.26 (1/3)
+  atr3   ort. R -0.23 · isabet %27 · fark -0.25 R · p=0.9875 · dönem -0.15 / -0.18 / -0.43 (0/3)
+  ha     ort. R +0.12 · isabet %42 · fark +0.10 R · p=0.1514 · dönem -0.06 / +0.24 / +0.12 (2/3)
+  ema    ort. R +0.02 · isabet %42 · fark +0.00 R · p=0.4713 · dönem +0.11 / -0.09 / -0.01 (1/3)
+  dip    ort. R +0.01 · isabet %30 · fark -0.01 R · p=0.5362 · dönem -0.03 / +0.01 / -0.01 (1/3)
+  kademe ort. R -0.08 · isabet %50 · fark -0.10 R · p=0.8221 · dönem -0.11 / +0.18 / -0.39 (1/3)
+STOP YERİ (10 gün içinde stop yeme · yiyenlerin gürültü payı = sonra kapanış girişi geçti)
+  ilk    mesafe %14.6 · stop yedi %28 · gürültü stopu %22
+  dip    mesafe %7.3 · stop yedi %56 · gürültü stopu %40
+  atr2   mesafe %14.7 · stop yedi %28 · gürültü stopu %22
+  atr3   mesafe %22.1 · stop yedi %17 · gürültü stopu %18
+HEDEF (aynı işlemler, ilk stop + 20 gün · fark = hedef − 2R)
+  r2      ort. R -0.11 · isabet %33
+  olcu    ort. R -0.09 · isabet %36 · fark +0.01 R · p=0.4388 · 1/3 dönem
+  fib1272 ort. R -0.20 · isabet %40 · fark -0.09 R · p=0.8291 · 1/3 dönem
+  fib1618 ort. R -0.11 · isabet %41 · fark -0.01 R · p=0.5362 · 1/3 dönem
+
+RİSK GÖLGESİ (taban işlemleri, gerçek değişmedi)
+  GARCH(1,1) boyutlama (hedef σ %3.35, çarpan [0,5 · 1,5], ort. 0.95): kâr +29.020₺ → +43.767₺ · en büyük düşüş −18.414₺ → −20.385₺
+  Devre kesici (kaldıraçsız, ağırlık min(%20, 1/açık), düşüş > %10 iken yarı): bileşik %13.16 → %9.35 · düşüş %17.61 → %14.97 · 28/147 gün kesik
+    yıl yıl: 2025 -0.16→-0.16 · 2026 13.35→9.52
+  Kelly (çeyreği canlıda kullanılırsa) ↔ alt sınır (Wilson %95): dip f* -0.08 → 0.00 (39) · trend f* 0.09 → 0.00 (25)
+
+Ağ sızıntısı (simülasyon sırasında dış istek): 0 ✓

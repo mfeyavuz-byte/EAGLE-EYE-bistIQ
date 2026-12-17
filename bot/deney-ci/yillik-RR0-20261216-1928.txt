@@ -1,0 +1,15 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 558 farklı hisse
+Sinyaller yeniden üretiliyor: 2421 işlem günü (2017-01-02 → 2026-09-11)…
+Doğrulama (son gün 2026-09-11): 26 sinyal (13 AL, 13 SAT) · XU100 14467.3 vs MA200 13434 · genişlik %68 · risk ölçeği 1.24 — canlı taramayla aynı olmalı
+  B: 2017 +0.98% (6) · 2018 +1.85% (35) · 2019 +7.29% (31) · 2020 +43.36% (84) · 2021 +6.01% (57) · 2022 +46.56% (63) · 2023 +2.15% (56) · 2024 +9.65% (49) · 2025 +0% (58) · 2026 +10.62% (41)
+  RR0: 2017 +5.74% (33) · 2018 +1.49% (136) · 2019 +24.88% (150) · 2020 +39.79% (240) · 2021 +33.84% (210) · 2022 +71.87% (188) · 2023 +7.97% (265) · 2024 +2.04% (224) · 2025 -1.94% (164) · 2026 +0.03% (185)
+
+FAİZ HARİÇ İŞLEM KÂRI, yıl yıl (her yıl 500.000₺'den) · taban B · sinyal: bugünkü motor
+Sen. │    2017    2018    2019    2020    2021    2022    2023    2024    2025    2026 │ toplam │ tabanı geçtiği yıl │ en kötü DD
+B    │   +0.98   +1.85   +7.29  +43.36   +6.01  +46.56   +2.15   +9.65      +0  +10.62 │ +128.5 │ - │ %6.4
+RR0  │   +5.74   +1.49  +24.88  +39.79  +33.84  +71.87   +7.97   +2.04   -1.94   +0.03 │ +185.7 │ 5/10 │ %8.5
+Ağ sızıntısı: 0 ✓
+YILLIK KAPI · out/yillik-RR0-20261216-1928.json · taban B · ✓ şartı: ≥ 6/10 yıl tabanı geçer + toplam büyük + düşüş ≤ taban + 3 puan
+  RR0    ≈  tabanı geçtiği yıl 5/10 · yıllık % toplamı 185.7 (taban 128.5) · bileşik %365.7 (taban %204.5) · faiz dahil toplam 555.3 (taban 548.3) · en kötü düşüş %8.5 (taban %6.4)
+  Not: "yıllık % toplamı" her yıl 500.000₺'den başlatılan faiz hariç işlem kârlarının toplamıdır, bileşik portföy getirisi değildir. Yıllık kapı walk-forward değildir. Pencere: 10 yıl (2017-01-02 → 2026-09-11, 3540 takvim günü) · eksik yıl: 2026: 173 gün · evren bugünkü sembol havuzundan; borsadan çıkan hisseler yok (hayatta kalma yanlılığı)

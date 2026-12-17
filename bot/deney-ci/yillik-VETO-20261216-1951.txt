@@ -1,0 +1,16 @@
+Veri çekiliyor…
+Evren: geçmişe göre (her hafta hacim ilk 200, 589 hisseden) · dönem boyunca 558 farklı hisse
+Sinyaller yeniden üretiliyor: 2421 işlem günü (2017-01-02 → 2026-09-11)…
+Doğrulama (son gün 2026-09-11): 26 sinyal (13 AL, 13 SAT) · XU100 14467.3 vs MA200 13434 · genişlik %68 · risk ölçeği 1.24 — canlı taramayla aynı olmalı
+  B: 2017 +0.98% (6) · 2018 +1.85% (35) · 2019 +7.29% (31) · 2020 +43.36% (84) · 2021 +6.01% (57) · 2022 +46.56% (63) · 2023 +2.15% (56) · 2024 +9.65% (49) · 2025 +0% (58) · 2026 +10.62% (41)
+  VETO: süzgeç yıl yıl elenen AL satırı (kapanış): 2017 157 · 2018 156 · 2019 276 · 2020 1039 · 2021 409 · 2022 616 · 2023 813 · 2024 496 · 2025 475 · 2026 369
+  VETO: 2017 +0.98% (5) · 2018 +1.13% (31) · 2019 +7.29% (31) · 2020 +48.79% (77) · 2021 +5.39% (53) · 2022 +48.31% (61) · 2023 +3.24% (49) · 2024 +8.69% (45) · 2025 +1.5% (55) · 2026 +10.3% (37)
+
+FAİZ HARİÇ İŞLEM KÂRI, yıl yıl (her yıl 500.000₺'den) · taban B · sinyal: bugünkü motor
+Sen. │    2017    2018    2019    2020    2021    2022    2023    2024    2025    2026 │ toplam │ tabanı geçtiği yıl │ en kötü DD
+B    │   +0.98   +1.85   +7.29  +43.36   +6.01  +46.56   +2.15   +9.65      +0  +10.62 │ +128.5 │ - │ %6.4
+VETO │   +0.98   +1.13   +7.29  +48.79   +5.39  +48.31   +3.24   +8.69    +1.5   +10.3 │ +135.6 │ 4/10 │ %4.4
+Ağ sızıntısı: 0 ✓
+YILLIK KAPI · out/yillik-VETO-20261216-1951.json · taban B · ✓ şartı: ≥ 6/10 yıl tabanı geçer + toplam büyük + düşüş ≤ taban + 3 puan
+  VETO   ✗  tabanı geçtiği yıl 4/10 · yıllık % toplamı 135.6 (taban 128.5) · bileşik %220.1 (taban %204.5) · faiz dahil toplam 557.7 (taban 548.3) · en kötü düşüş %4.4 (taban %6.4)
+  Not: "yıllık % toplamı" her yıl 500.000₺'den başlatılan faiz hariç işlem kârlarının toplamıdır, bileşik portföy getirisi değildir. Yıllık kapı walk-forward değildir. Pencere: 10 yıl (2017-01-02 → 2026-09-11, 3540 takvim günü) · eksik yıl: 2026: 173 gün · evren bugünkü sembol havuzundan; borsadan çıkan hisseler yok (hayatta kalma yanlılığı)
