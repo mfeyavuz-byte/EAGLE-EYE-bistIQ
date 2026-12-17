@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { getSignals, enrichData, getHigherTrend } from "./engine.mjs";
 import { plaseboGecti } from "./kapi.mjs";   /* 🚪 ortak plasebo eşiği (null → RED) */
 import { fetchRange, istDay } from "./data.mjs";
+import { gunIciKarar, gunSonu, onayFark, onayMetni } from "./onay15.mjs";   /* ⏱ gün içi onay, yalnız ölçüm */
 const arg = k => (process.argv.find(a => a.startsWith("--" + k + "=")) || "").split("=")[1];
 const N = +(arg("n") || 200), EVREN = arg("evren") || "pit", RJ = f => JSON.parse(readFileSync(new URL("./" + f, import.meta.url), "utf8")), EXJ = RJ("excluded.json");
 // 🧬 GEÇMİŞ EVREN (2026-12-06, hayatta kalma yanlılığı): her hafta o günkü 20 g TL hacmiyle ilk N (canlı kural) · eski: --evren=sabit (bugünkü listenin ilk N'i)
@@ -45,6 +46,7 @@ const eD = XD.slice(215), e1 = eD[Math.floor(eD.length / 3)], e2 = eD[Math.floor
 const M = { "MCP · aşırı satım (AL)": [acc(), acc()], "MCP · yükseliş momentumu (AL)": [acc(), acc()], "MCP · aşırı alım (SAT)": [acc(), acc()], "MCP · düşüş momentumu (SAT)": [acc(), acc()] };
 const E = { "Eagle · günlük AL": [acc(), acc()], "Eagle · günlük SAT": [acc(), acc()] }, H2 = [5, 10];
 // 🎯 PUAN → ÖLÇÜLMÜŞ İSABET (2026-12-06): "güven" adı "puan" oldu (olasılık değil, oyların karışımı). Puan dilimi başına 10 gün sonucu.
+const ALS = [];   /* ⏱ günlük AL örnekleri (puan ≥ 60) → saatlik onay */
 const PB = {}, pbKey = (f, c) => `${f} · puan ${c >= 90 ? "90+" : Math.floor(c / 10) * 10 + "-" + (Math.floor(c / 10) * 10 + 9)}`;
 for (const [sym, d] of daily) {
   const c = d.map(r => r.close), rs = rsiOf(c), e26 = ema(c, 26), m = ema(c, 12).map((v, i) => v - e26[i]), sg = ema(m, 9);
@@ -56,19 +58,31 @@ for (const [sym, d] of daily) {
     for (const [k, on, dir] of hits) if (on) H2.forEach((h, j) => { const f = fwd(d, i, h); if (f != null) put(M[k][j], day, t1, t2, dir * f); });
     if (i % 5 === 0 && i >= 210) { const w = d.slice(0, i + 1), g = getSignals(enrichData(w.slice(-300)), getHigherTrend(w), w);   // haftada bir örnek (hız)
       if (g && g.confidence >= 60 && (g.final === "AL" || g.final === "SAT")) H2.forEach((h, j) => { const f = fwd(d, i, h); if (f != null) put(E["Eagle · günlük " + g.final][j], day, e1, e2, (g.final === "AL" ? 1 : -1) * f); });
+      if (g && g.confidence >= 60 && g.final === "AL") ALS.push({ sym, day, i, dip: !!g.dipSignal });
       if (g && g.confidence >= 50 && (g.final === "AL" || g.final === "SAT")) { const f = fwd(d, i, 10), k = pbKey(g.final, g.confidence); if (f != null) put(PB[k] = PB[k] || acc(), day, e1, e2, (g.final === "AL" ? 1 : -1) * f); } } }
 }
 // ── Hisse Tara: 15 dk mum + günlük üst trend (uygulamayla aynı), son ~60 gün ──
 const T = { "Hisse Tara · AL": [acc(), acc()], "Hisse Tara · SAT": [acc(), acc()] }, H1 = [3, 5];
+const A15 = [];   /* ⏱ günlük AL + 15 dk kararı */
 const i15 = new Map((await pool([...daily.keys()].filter(s => EVREN !== "pit" || [...UNI.entries()].slice(-14).some(([, u]) => u.has(s))), async s => [s, await fetchRange(s, "15m", "60d")])).filter(x => x && x[1]?.length > 200));
 const dd = [...new Set([...i15.values()].flatMap(r => r.map(b => istDay(b.ts))))].sort(), u1 = dd[Math.floor(dd.length / 3)], u2 = dd[Math.floor(dd.length * 2 / 3)];
 for (const [s, R] of i15) { const d = daily.get(s), DI = new Map(d.map((r, k) => [istDay(r.ts), k]));
   for (const day of dd) { const k = DI.get(day); if (k == null || k < 210) continue; const end = R.findLastIndex(b => istDay(b.ts) === day); if (end < 120) continue;
     if (!inU(s, day)) continue;
     const w = d.slice(0, k + 1), g = getSignals(enrichData(R.slice(Math.max(0, end - 300), end + 1)), getHigherTrend(w), w);
+    { const g1 = getSignals(enrichData(w.slice(-300)), getHigherTrend(w), w); if (g && g1 && g1.final === "AL" && g1.confidence >= 60) A15.push({ sym: s, day, on: g.final === "AL", dip: !!g1.dipSignal, r: { 5: fwd(d, k, 5), 10: fwd(d, k, 10) } }); }
     if (g && g.confidence >= 50 && (g.final === "AL" || g.final === "SAT")) H1.forEach((h, j) => { const f = fwd(d, k, h); if (f != null) put(T["Hisse Tara · " + g.final][j], day, u1, u2, (g.final === "AL" ? 1 : -1) * f); }); } }
 
-const out = { t: Date.now(), evren: EVREN, hisse: daily.size, gun2y: days2.length, gun15: dd.length,
+// ── ⏱ Gün içi onay: günlük AL'i saatlik (2 yıl) ve 15 dk (60 gün) karar ayırıyor mu ──
+const SA = new Map((await pool([...new Set([...ALS, ...A15].map(x => x.sym))], async s => [s, await fetchRange(s, "60m", "2y")])).filter(x => x && x[1]?.length > 200));
+const s60 = x => { const d = daily.get(x.sym), k = d.findIndex(r => istDay(r.ts) === x.day); return SA.has(x.sym) ? gunIciKarar(SA.get(x.sym), d.slice(0, k + 1), gunSonu(x.day)) : null; };
+const A60 = ALS.map(x => { const f = s60(x), d = daily.get(x.sym); return { ...x, on: f == null ? null : f === "AL", r: { 5: fwd(d, x.i, 5), 10: fwd(d, x.i, 10) } }; });
+const UY = A15.map(x => { const f = s60(x); return f == null ? null : (f === "AL") === x.on; }).filter(x => x != null);
+const onay = { uyum: UY.length ? Math.round(UY.filter(Boolean).length / UY.length * 100) : null, uyumN: UY.length, veri60: A60.filter(x => x.on != null).length, aday60: A60.length,
+  r: [["15 dk", A15], ["saatlik", A60]].flatMap(([ad, L]) => [10, 5].flatMap(h => [{ ad, ...onayFark(L, h) }, { ad: ad + " · yalnız dip", ...onayFark(L.filter(x => x.dip), h) }])) };
+console.log(`\n⏱ Gün içi onay (günlük AL, puan ≥ 60) · saatlik ↔ 15 dk aynı karar %${onay.uyum} (${onay.uyumN}) · saatlik verisi olan ${onay.veri60}/${onay.aday60}`); for (const f of onay.r) console.log(onayMetni(f.ad, f));
+
+const out = { t: Date.now(), onay, evren: EVREN, hisse: daily.size, gun2y: days2.length, gun15: dd.length,
   gruplar: [{ k: "Hisse Tara", not: "15 dk mum + günlük üst trend, puan ≥ 50 · son " + dd.length + " işlem günü", r: Object.entries(T).flatMap(([n, a]) => a.map((x, j) => sum(n, x, H1[j]))) },
     { k: "MCP önerileri", not: "Borsa MCP önayar kuralları, günlük · son " + days2.length + " işlem günü", r: Object.entries(M).flatMap(([n, a]) => a.map((x, j) => sum(n, x, H2[j]))) },
     { k: "Puan → ölçülmüş isabet", not: "motorun günlük AL/SAT puanı dilimlere ayrıldı · 10 gün sonra XU100'e göre · puan olasılık değildir, isabet buradadır", r: Object.keys(PB).sort().map(k => sum(k, PB[k], 10)) },

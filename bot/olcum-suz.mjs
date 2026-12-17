@@ -4,7 +4,7 @@ import { OLAYLAR } from "./olay-f.mjs";
 import { kirilimTara } from "./kirilim.mjs";
 export const P309 = { KES: 0.15, VETO_GUN: 5, SEK_N: 3, SEK_MIN: 3, YAKIN: 0.95, ONAY_GUN: 3, SEPET: 10 };
 /* senaryo → gereken günlük etiket (yalnız istenen senaryoda hesaplanır) */
-export const SUZ_SEN = { KES52: ["k52"], P52: ["p52"], VETO: ["veto"], SEKR: ["sek3"], SADE: ["sade"], SOK: ["sok"], SOKD: ["sok"] };
+export const SUZ_SEN = { KES52: ["k52"], P52: ["p52"], VETO: ["veto"], SEKR: ["sek3"], SADE: ["sade"], SOK: ["sok"], SOKD: ["sok"], ONAY60: ["k60"] };
 export const ustDilim = (F, key, oran) => new Set([...F].filter(f => isFinite(f[key])).sort((x, y) => y[key] - x[key]).slice(0, Math.ceil(F.length * oran)).map(f => f.k));
 /* son VETO_GUN mumda satılan açılış boşluğu ya da açılan tavan kilidi (tanımlar bot/olay-f.mjs) */
 const SATILAN = OLAYLAR["Açılış ≥ +%3, kapanış açılışın altında (boşluk satıldı)"], KILIT = OLAYLAR["Tavan kilidi açıldı (dün tavan, bugün tavanda açılıp −%2+)"];
