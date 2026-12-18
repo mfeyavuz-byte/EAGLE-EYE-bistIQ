@@ -1,26 +1,14 @@
 {
-  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3 koşusu 76d759b'de başladı; B6–B8: olay GOLGE = taban işlemleri gölge çıkış / stop yeri / hedefle (bot/golge.mjs). C9–C11: islem B 2017→ = taban işlemleri + giriş anı etiket karnesi (eğitim/doğrulama/son test, bot/egitim.mjs). F21–F23: olay OLAYF = tavan serisi (kapanış + ertesi açılış girişi), açılış boşluğu, bedelsiz/temettü, kapanış seansı ↔ son işlem; 2017 önbelleği (tools/olay-f.mjs). (2026-12-13: bekleyen koşu yenisiyle iptal olduğu için üçü tek tetikte.) (13:39 koşusu: --egitim= kesimi + simülatör 300 işlem kesimi + USDTRY aylık → düzeltildi, islem B 2017 yeniden.) GARCH (2026-12-13, kullanıcı 'GARCH ile boyutlama deney'): 12 ay saatlik taban ↔ GARCH, kapı. MPT/MPT2 (2026-12-14, kullanıcı 'model portföy mantığını eagle trader'a aktar, gerekirse işlem alsın'): taban ↔ model portföy üyesine +20/+100 puan, kapı. MPB (2026-12-14, kullanıcı 'Evet, MPB kur'): model üyesi sinyalsiz aday, taban ↔ MPB, kapı. #304 (2026-12-14, kullanıcı '1 hariç diğerlerine katılıyorum … hisse tarafında en iyi al sonuçlarını verirken sadeleştirmek'): deney (12 ay saatlik, kapı) PYR1, KES15, STG2, DPN, GEC0, ABL0, ABL1 + yıllık (9 yıl, düzeltilmiş avgR) KAD8, PYR1, KES15, STG2, DPN, ABL0, ABL1. POS8/POS12 (G3-9 pozisyon sayısı, ön kayıt tools/DENEY-ON-KAYIT-2026-12-14.md). #309 (2026-12-15, kullanıcı 'Hepsini kur'): ölçüm paketi, taban artık Stage-2 süzgeçli (#308). deney: STG0 (Stage-2 kapalı), RR0, RR2, KES52, P52, VETO, SEKR, SADE, CAL12 · yillik: aynıları (CAL12 hariç) · islem B/RR0/RR2 2025-12-15→2026-09-11 = R:R günlük modda 12 ay penceresiyle aynı bitiş · islem B 2017 = 9 yıl VİOP dökümü + aday hunisi · olc GENIS = VCP, sektör, sade, tek momentum, batma sınırı, ertesi açılış, sinyal ömrü · olay GOLGE (huni, giriş anı, VİOP), FAKTOR (10 yıl), OLAYF (temettü öncesi). #312 (2026-12-17, kullanıcı 'Evet, düzelt'): VİOP bayat fiyat düzeltildi → taban, RR2, STG0 yeniden (parametre aynı).",
+  "not": "Bu dosya push edilince .github/workflows/deney.yml koşar (gh gerekmez). Türler: yillik/islem/deney (sen = senaryo), olc (GENIS,HMM,TREND,OLAY), olay (KIRILIM,SPEK,VURKAC,FAKTOR,XU30,ERKEN). tg=true → özet bir kez Telegram'a. SEK canlıda açık olduğu için SEK0 (kapalı hâli) ölçülür. 2026-12-13 A3 koşusu 76d759b'de başladı; B6–B8: olay GOLGE = taban işlemleri gölge çıkış / stop yeri / hedefle (bot/golge.mjs). C9–C11: islem B 2017→ = taban işlemleri + giriş anı etiket karnesi (eğitim/doğrulama/son test, bot/egitim.mjs). F21–F23: olay OLAYF = tavan serisi (kapanış + ertesi açılış girişi), açılış boşluğu, bedelsiz/temettü, kapanış seansı ↔ son işlem; 2017 önbelleği (tools/olay-f.mjs). (2026-12-13: bekleyen koşu yenisiyle iptal olduğu için üçü tek tetikte.) (13:39 koşusu: --egitim= kesimi + simülatör 300 işlem kesimi + USDTRY aylık → düzeltildi, islem B 2017 yeniden.) GARCH (2026-12-13, kullanıcı 'GARCH ile boyutlama deney'): 12 ay saatlik taban ↔ GARCH, kapı. MPT/MPT2 (2026-12-14, kullanıcı 'model portföy mantığını eagle trader'a aktar, gerekirse işlem alsın'): taban ↔ model portföy üyesine +20/+100 puan, kapı. MPB (2026-12-14, kullanıcı 'Evet, MPB kur'): model üyesi sinyalsiz aday, taban ↔ MPB, kapı. #304 (2026-12-14, kullanıcı '1 hariç diğerlerine katılıyorum … hisse tarafında en iyi al sonuçlarını verirken sadeleştirmek'): deney (12 ay saatlik, kapı) PYR1, KES15, STG2, DPN, GEC0, ABL0, ABL1 + yıllık (9 yıl, düzeltilmiş avgR) KAD8, PYR1, KES15, STG2, DPN, ABL0, ABL1. POS8/POS12 (G3-9 pozisyon sayısı, ön kayıt tools/DENEY-ON-KAYIT-2026-12-14.md). #309 (2026-12-15, kullanıcı 'Hepsini kur'): ölçüm paketi, taban artık Stage-2 süzgeçli (#308). deney: STG0 (Stage-2 kapalı), RR0, RR2, KES52, P52, VETO, SEKR, SADE, CAL12 · yillik: aynıları (CAL12 hariç) · islem B/RR0/RR2 2025-12-15→2026-09-11 = R:R günlük modda 12 ay penceresiyle aynı bitiş · islem B 2017 = 9 yıl VİOP dökümü + aday hunisi · olc GENIS = VCP, sektör, sade, tek momentum, batma sınırı, ertesi açılış, sinyal ömrü · olay GOLGE (huni, giriş anı, VİOP), FAKTOR (10 yıl), OLAYF (temettü öncesi). #312 (2026-12-17, kullanıcı 'Evet, düzelt'): VİOP bayat fiyat düzeltildi → taban, RR2, STG0 yeniden (parametre aynı). VİOP iyileştirme (2026-12-18): VTEM, VRSI, VVADE, VHEP; parametreler sonuçtan önce sabit, canlı kapalı.",
   "tg": true,
   "isler": [
     {
       "tur": "deney",
-      "sen": "STG0,RR2"
+      "sen": "VTEM,VRSI,VVADE,VHEP"
     },
     {
       "tur": "yillik",
-      "sen": "STG0,RR2"
-    },
-    {
-      "tur": "islem",
-      "sen": "B",
-      "bas": "2025-12-15",
-      "bitis": "2026-09-11"
-    },
-    {
-      "tur": "islem",
-      "sen": "B",
-      "bas": "2017-01-02",
-      "bitis": "2026-09-11"
+      "sen": "VTEM,VRSI,VVADE,VHEP"
     }
   ]
 }

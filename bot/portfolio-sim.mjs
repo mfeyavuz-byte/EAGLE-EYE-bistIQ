@@ -226,6 +226,10 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["KES15", "Dip olmayan AL yalnız kesitsel ilk %15 (52H yakınlık + 12-1 momentum, önceki gün)", true, { kesTop: 0.15 }],
   ["STG2", "Dip olmayan AL yalnız Stage-2 bağlamında (önceki gün)", true, { stg2: true }],
   /* 🧪 #309 (kullanıcı 2026-12-15 "Hepsini kur"): ölçüm paketi; süzgeçler aday siler, parametreler baştan sabit (bot/olcum-suz.mjs P309) */
+  ["VTEM", "VİOP: teminat kapanışı %50 yerine %90 (kendi stopu çalışsın)", true, { viopTem: 0.9 }],
+  ["VRSI", "VİOP: RSI ≥ 63 iken kontrat açılmaz (hisse aynı)", true, { viopRsi: 63 }],
+  ["VVADE", "VİOP: vadeye < 15 gün kala sonraki ayın kontratı", true, { viopVade: 15 }],
+  ["VHEP", "VİOP: VTEM + VRSI + VVADE birlikte", true, { viopTem: 0.9, viopRsi: 63, viopVade: 15 }],
   ["STG0", "Bayrak kanıtı: Stage-2 süzgeci kapalı (B stg2 taşır, #308)", true, { stg2: false }],
   ["KES52", "Dip olmayan AL yalnız 52H yakınlıkta kesitsel ilk %15 (momentum yok)", true, { suz: "k52" }],
   ["P52", "Aylık 52H sepeti: ayın en yakın 10 hissesi sinyalsiz aday (en çok 3 poz, stop 2 ATR, hedef 2R)", true, { mpBuy: 3, mpL: "p52" }],
