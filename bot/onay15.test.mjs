@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunIciKarar, gunSonu, onayFark } from "./onay15.mjs";
-import { SUZ_SEN } from "./olcum-suz.mjs";
+import { ONAYLI, ZAYIF, canliFlags } from "./kural.mjs";
+import { runPaper } from "./trader.mjs";
 import { tohum } from "./kapi.mjs";
 const oku = f => readFileSync(new URL(f, import.meta.url), "utf8"), gun = i => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
 const uret = (etki, r = tohum(5)) => Array.from({ length: 60 }, (_, d) => Array.from({ length: 20 }, () => { const on = r() < 0.4; return { day: gun(d), on, r: { 10: (r() - 0.5) * 6 + (on ? etki : 0) } }; })).flat();
@@ -15,5 +16,12 @@ test("gün içi onay: yalnız gün sonuna kadarki mumlar görülür, kısa veri 
   const r = tohum(9), mum = (n, t0, dt, e) => { let c = 100; return Array.from({ length: n }, (_, i) => { c *= 1 + e + (r() - 0.5) * 0.02; return { ts: t0 + i * dt, open: c, high: c * 1.01, low: c * 0.99, close: c, volume: 1e6 }; }); };
   const G = mum(260, 0, 864e5, 0.002), M = mum(400, 0, 36e5, 0.001), b = M[300].ts, once = gunIciKarar(M, G, b); ok(["AL", "SAT", "BEKLE"].includes(once) || typeof once === "string");
   equal(gunIciKarar(M.slice(0, 300).concat(M.slice(300).map(x => ({ ...x, close: 1, low: 1 }))), G, b), once, "sonraki mumlar kararı değiştirmez"); equal(gunIciKarar(M.slice(0, 100), G), null); equal(gunIciKarar(null, G), null); });
-test("gün içi onay: senaryo tanımlı, canlı motor okumaz, ön kayıt var", () => {
-  equal(SUZ_SEN.ONAY60[0], "k60"); ok(oku("./portfolio-sim.mjs").includes('["ONAY60", ')); for (const f of ["run", "trader", "tara"]) ok(!oku(`./${f}.mjs`).includes("onay15"), f); ok(oku("../tools/DENEY-ON-KAYIT-2026-12-17-ONAY.md").includes("GÖRÜLMEDEN")); });
+test("gün içi onay: ön kayıt, simülatör tabanı canlıyla aynı süzgeci taşır, kapalı hâli ölçülebilir", () => {
+  const P = oku("./portfolio-sim.mjs"); ok(P.includes('["ONAY0", ') && P.includes("onay15: false") && P.includes("g.k15 = f ?? undefined")); ok(oku("../tools/DENEY-ON-KAYIT-2026-12-17-ONAY.md").includes("GÖRÜLMEDEN")); });
+test("Hisse Tara onayı bayrağı: onaylı, kanıt zayıf etiketli, geri alma eşiği önceden yazılı, canlı", () => {
+  const B = JSON.parse(oku("./bayraklar.json")), r = B.acik.find(x => x.sen === "ONAY"); ok(r.bayrak === "onay15" && r.geriAl.n === 20 && r.geriAl.avgR === -0.31 && /kanıt zayıf/.test(r.kanit)); ok("ONAY" in ONAYLI && "ONAY" in ZAYIF); equal(canliFlags(B).onay15, true); });
+test("Hisse Tara onayı: 15 dk AL değilse alınmaz, AL ise ve veri yoksa alınır, dip dahil", async () => {
+  const s = (sym, k15, x = {}) => ({ sym, signal: "AL", price: 100, st2: true, k15, confidence: 80, target1: 130, stopLoss: 94, dip: 0, htf: "YUKARI", rs: 3, rr: 5, atr: 2, avgVol: 1e7, secStrong: false, ...x });
+  const al = async (sig, cfg = {}) => { const st = await runPaper([sig], 10000, false, { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: "2026-12-18", dayStart: 500000 }, forceTrading: true, today: "2026-12-18", cfg, isClose: true }, { breadth: 0.6 }); return Object.keys(st.pos).length; };
+  equal(await al(s("AAAA", "AL")), 1, "onaylı"); equal(await al(s("BBBB", "NÖTR")), 0, "onaysız"); equal(await al(s("CCCC", "SAT")), 0, "ters"); equal(await al(s("DDDD", undefined)), 1, "veri yok");
+  equal(await al(s("EEEE", "NÖTR", { dip: 60 })), 0, "dip onaysız"); equal(await al(s("BBBB", "NÖTR"), { onay15: false }), 1, "bayrak kapalı"); });

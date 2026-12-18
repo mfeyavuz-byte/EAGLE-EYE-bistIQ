@@ -252,6 +252,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const cfg = { beR: null, sigExitDip: true, failExit: false, weakExit: true, bearMode: "dip", short: false, shortRevOnly: false, avoidWeak: false,
     beCost: false, mergeStats: false, rmR: false, noRrUp: false, stopCard: false, waitHint: false, sigClose: true, rsCap: false, caSkip: true, stAvoid: false, buzYok: true,   /* 🧊 2026-12-10 kullanıcı "dipte soğusun ama buz tutmasın": ölçüm 12 ay = taban, kapalı dönem (Eylül–Aralık kilit) +8,37 / B +8,72 belirgin kötü değil */ scoreEr: false, entryClose: false, maxExt: 0,   /* 2026-12-06 ABD: sigClose + caSkip simülatörde tabanla birebir (simülatör zaten kapanışta çıkar, verisi düzeltilmiş) → canlı simülatöre eşitlendi · rsCap iki yolda tutmadı (+58,7 / +41,1) kapalı */   // 2026-12-06 DENEYLER (simülatörde ölçülür; canlıya ancak iki yolda da tabanı geçerse): başabaş = giriş + maliyet · yarım satış birleşik istatistik · risk çarpanı ort. R · skordan rr/upside çıkar · kart stopu/hedefi · motorun "bekle" uyarısına limit emir   // 2026-11-22 SAATLİK simülasyon: dip + zayıflama çıkışı iki yolda da eski kodu geçti; lider karışıktı → geri alındı
     ...LIVE_FLAGS, ...((_test && _test.cfg) || {}) };
+  const ayi = bearRegime && !cfg.savYok;   /* 🛡 SAVUNMA KALDIRILDI (#317, kullanıcı 2026-12-18 "botun savunmasını kaldır"): cfg.savYok açıkken XU100 < MA200 ve AL oranı < %40 hiçbir şeyi kısmaz (yalnız dip · en çok 2 poz · yarım risk · yarım ekleme · VİOP'ta yeni uzun yok). Geri getirme: /kural SAVYOK kapat */
   if (!cfg.gecAl) signals = signals.filter(s => !s.gec);   /* geç giriş (RSI ≥ 63) AL'i Eagle yalnız cfg.gecAl ile görür (#245) */
   const tag = [...new Set(["beCost", "mergeStats", "rmR", "noRrUp", "stopCard", "waitHint", "minRR", "scoreEr", ...Object.keys(LIVE_FLAGS)])].filter(k => cfg[k]).join(",") || undefined;   // açık deney bayrakları → pozisyon etiketi (karne bayrak bazlı izler) · 2026-12-08 fb: canlı bayraklar dosyadan (KP entryClose etiketsizdi → geri alma karnesi hep 0)
   const atClose = !_test || _test.isClose !== false;   // simülatör gün içi noktalarda false verir
@@ -378,7 +379,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     // PYRAMIDING: kazanan (+%4) + hâlâ AL sinyalli pozisyona BİR kez ekle (R:R edge'ini büyüt)
     if (st.pos[sym] && !ps.pyr && ps.setup !== "bosluk" && pct >= 0.04 && scanMap[sym]?.signal === "AL") {
       const pyrSl = (ps.atr && ps.atr > 0) ? 2 * ps.atr : cur * 0.03;
-      let addQ = Math.floor(equity * 0.01 * (bearRegime ? 0.5 : 1) * 0.5 / pyrSl);   // yarım tranş, aynı risk paritesi
+      let addQ = Math.floor(equity * 0.01 * (ayi ? 0.5 : 1) * 0.5 / pyrSl);   // yarım tranş, aynı risk paritesi
       if (addQ * cur > st.cash) addQ = Math.floor(st.cash / cur);
       if (cfg.pyrCap) addQ = Math.min(addQ, Math.floor(ps.lot * cfg.pyrCap));   /* deney PYR1 (#304): ekleme ≤ ilk lot × pyrCap (nakit azken 46 lot + 49.722 lot ekleme kuyruğu) */
       if (addQ > 0) {
@@ -393,7 +394,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
 
   // --- AÇMA: ATR-tabanlı risk + piyasa rejimi + kurulum öğrenme ---
   // Seçim: güven+potansiyel+R:R+RS+sektör+dip. Boyut: işlem başına SABİT %risk (lot = risk / ATR-stop mesafesi).
-  const defensive = (cfg.hmm === "savunma" && mkt.xuHmm > 0.5) || bearRegime || (mkt.breadth != null && mkt.breadth < 0.4);   // breadth proxy: AL oranı <%40 → savunma
+  const defensive = (cfg.hmm === "savunma" && mkt.xuHmm > 0.5) || ayi || (!cfg.savYok && mkt.breadth != null && mkt.breadth < 0.4);   // breadth proxy: AL oranı <%40 → savunma
   const _eq = (st.equityLog || []).map(e => e.eq), _eqMA = _eq.length >= 20 ? _eq.slice(-20).reduce((a, b) => a + b, 0) / 20 : null;
   const eqRisk = (_eqMA && _eq[_eq.length - 1] < _eqMA) ? 0.6 : 1; st.eqRisk = eqRisk;   // equity-curve de-risking: kendi MA20 altı → risk kıs
   const MAX_POS = (defensive ? 2 : 5) + (cfg.posAdd || 0);   // düşüş/zayıf-genişlik → az pozisyon · cfg.posAdd: simülatör deneyi
@@ -440,6 +441,7 @@ Açmak için: /kural ${k} ac`); }
   if (cfg.dipPanik) _atla("dip panik dışı", s => !s.dip || !!mkt.xuPanik);
   if (cfg.kesTop) _atla("kesitsel dışı", s => s.mpB || s.dip || s.kes);   /* deney KES15 (#304): dip olmayan AL yalnız BIST evreninde 52H yakınlık + 12-1 momentum bileşik sırasında ilk %15 (simülatör s.kes'i önceki günün verisiyle verir) */
   if (cfg.stg2) _atla("Stage-2 dışı", s => s.mpB || s.dip || s.st2);   /* deney STG2 (#304): dip olmayan AL yalnız Stage-2 bağlamında (fiyat > SMA50 > SMA150 > SMA200, SMA200 20 g yükselen; önceki gün) */
+  if (cfg.onay15) _atla("Hisse Tara onayı yok", s => s.mpB || s.k15 == null || s.k15 === "AL");   /* ⏱ ONAY (#316, kullanıcı 2026-12-18 "hisse tara onayını ekle"): günlük AL yalnız Hisse Tara'nın 15 dk kararı da AL ise alınır (dip dahil) · 15 dk verisi yoksa süzgeç uygulanmaz (ölçümle aynı) */
   if (cfg.hmm === "dip") _atla("dip HMM sakin", s => !s.dip || mkt.xuHmm > 0.5);   /* deney HMD · budandı #256 (✗): TICK, ESB, E200, MOMK, Z52 */
    /* 📐 deney HMD: dip kurulumu yalnız XU100 HMM çalkantıdayken */   /* 🌊 deney DPN: dip kurulumu yalnız XU100 panikteyken (bot/swing.mjs xuPanik) */
   if (cfg.orbReq && !nearClose) candidates = candidates.filter(s => s.orb === 1);   /* deney ORB: gün içi giriş yalnız açılış aralığı kırılımında */
@@ -543,7 +545,7 @@ Açmak için: /kural ${k} ac`); }
     const why = S <= f.sl ? "Zarar Durdur" : S >= f.tp ? "Hedef" : satSet.has(sym) ? "SAT sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -0.5 * f.margin ? "Teminatın %50'si kayıp" : null;
     if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop" });
       closed.push(`📑 ${f.code} ${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
-  if (ddOK && !bearRegime) { const fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
+  if (ddOK && !ayi) { const fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
     for (const sig of signals.filter(x => x.signal === "AL" && (x.confidence || 0) >= 80 && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
       if (Object.keys(st.fpos).length >= 3) break; const S = sig.price, l = lv(sig), code = viopCodes(sig.sym, new Date(_base))[0], x = viopExp(code), m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(l.stop < S)) continue;
       const n = Math.floor(equity * 0.005 / ((S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;

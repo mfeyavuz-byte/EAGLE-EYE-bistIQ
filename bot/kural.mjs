@@ -25,9 +25,11 @@ export const ONAYLI = { RR3: "2026-12-07 'canlıya al' (#134)", SKER: "2026-12-0
   SOG0: "2026-12-12 'ben sana soğumayı kaldır diyorum'", GG0: "2026-12-12 'önerini yapabilirsin'",
   SEK: "2026-12-13 01:53 'SEK sonucu gayet iyi canlıya al' + 2026-12-13 'evet, söyle' (açık kalsın, ℹ kanıt zayıf)",
   GARCH: "2026-12-14 'beklerken GARCH canlıya alınsın kapının amk' (kapı ✗ deflated Sharpe %45 bilerek, ℹ kanıt zayıf, #301)",
-  STG2: "2026-12-15 'stg2yi hisse tara ve traderda canlıya al' (#304 kapı ✗, 9 yıl 4/10 bilerek, ℹ kanıt zayıf, #308)" };
+  STG2: "2026-12-15 'stg2yi hisse tara ve traderda canlıya al' (#304 kapı ✗, 9 yıl 4/10 bilerek, ℹ kanıt zayıf, #308)",
+  ONAY: "2026-12-18 'hisse tara onayını ekle' (#315 ölçümü hisse bazında ✗, portföy kapısı ✗ bilerek, ℹ kanıt zayıf, #316)",
+  SAVYOK: "2026-12-18 'botun savunmasını kaldır' (bütün hâli ölçülmeden, kullanıcı kararı, ℹ kanıt zayıf, #317)" };
 // ℹ KANIT ZAYIF: kullanıcı onaylı, ölçüm kapısını geçmemiş (kapatılmaz, canlı izlenir; karar kuralı bayraklar.json kaydında)
-export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)", STG2: "12 ay ≈ (p 0,53, BH ✗, DSR %0,8) · 9 yıl 4/10, faiz hariç toplam tabanın altında · ilk ölçüm" };
+export const ZAYIF = { SEK: "12 ay kapı ✗ (p 0,23, BH ✗, DSR %7) · 9 yıl ölçümü geçersiz (B canlı sekPri taşıyordu)", STG2: "12 ay ≈ (p 0,53, BH ✗, DSR %0,8) · 9 yıl 4/10, faiz hariç toplam tabanın altında · ilk ölçüm", ONAY: "hisse bazında ✗ (10 g: 15 dk −0,64, saatlik 2 yıl −0,56 puan) · 12 ay portföy ≈ (p 0,19, DSR %3) · ilk ölçüm", SAVYOK: "beş etkinin birlikte kaldırılması ölçülmedi · yalnız kurulum kısıtının kaldırılması (BMN, 2026-12-11) 12 ayda ✗" };
 const obj = x => (x && typeof x === "object" ? x : null), gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
 // kapı sonucu taze mi (KAPI.ESKI gün) · eskiyse bilgi sayılmaz
 export const kapiTaze = (kapi, now = new Date()) => !!obj(kapi)?.d && gun(kapi.d, now.toISOString().slice(0, 10)) <= KAPI.ESKI;

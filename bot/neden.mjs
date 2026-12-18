@@ -1,5 +1,5 @@
 /* 🔎 NEDEN İŞLEM YOK (kullanıcı 2026-12-17): son tarama gününde elenen AL adayları, gerçek karar kaydından (st.atla: aday günde bir kez, ilk takıldığı süzgeçle). Yalnız yazı. O gün işlem açıldıysa null */
-const NEDEN = { "rejim": "aday dip alımı değil (savunmada yalnız dip alınır)", "soğuma": "adayın kurulumu soğumada", "bozuk seviye": "adayın fiyat verisi bozuk", "Stage-2 dışı": "aday uzun vadeli yükselişte değil", "ca": "adayda bölünme/bedelsiz boşluğu var", "etiket": "aday olumsuz etiketli", "faiz": "adayın beklenen kazancı faizin altında", "uzama": "aday ortalamasından çok uzak" };
+const NEDEN = { "rejim": "aday dip alımı değil (savunmada yalnız dip alınır)", "soğuma": "adayın kurulumu soğumada", "bozuk seviye": "adayın fiyat verisi bozuk", "Stage-2 dışı": "aday uzun vadeli yükselişte değil", "ca": "adayda bölünme/bedelsiz boşluğu var", "etiket": "aday olumsuz etiketli", "faiz": "adayın beklenen kazancı faizin altında", "uzama": "aday ortalamasından çok uzak", "Hisse Tara onayı yok": "adayda Hisse Tara (15 dk) AL demiyor" };
 export function nedenYok(st, now = Date.now()) {
   const ist = t => new Date(t + 3 * 3600e3).toISOString(), t0 = st?.lastScan?.t; if (!t0) return null;
   const gun = ist(t0).slice(0, 10), bugun = ist(now).slice(0, 10) === gun, erken = bugun && ist(t0).slice(11, 16) < "17:30";

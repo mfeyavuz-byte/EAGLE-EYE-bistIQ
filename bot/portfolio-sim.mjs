@@ -75,7 +75,7 @@ const SUZ = new Set((ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).spli
 console.log(`Sinyaller yeniden üretiliyor: ${days.length} işlem günü (${days[0]} → ${days.at(-1)})…`);
 async function buildDays(opts) {
 const DAY = {}; let _mpWk = null, _mpSet = new Set(), _mpDay = [];   /* 📊 #299 model portföy (aylık Stage-2) haftalık üyeliği: Pazartesi 08:00 gibi ÖNCEKİ günün verisiyle */
-const ONAYN = { al: 0, degil: 0, yok: 0 };   /* ⏱ ONAY60: saatlik veri yoksa süzgeç uygulanmaz, sayısı yazılır */
+const ONAYN = { al: 0, degil: 0, yok: 0 }, ONLY0 = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",");   /* ⏱ canlı onay15'in simülatör karşılığı: 15 dk geçmişi yok → saatlik karar; yalnız --saatlik ve kapanış taramasında, veri yoksa canlıdaki gibi süzgeç uygulanmaz */
 for (const day of days) {
   { const u = UNI.get(day) || SYM0; syms.length = 0; syms.push(...u); }   // o haftanın evreni (scanAll ve kısa vade aynı listeyi kullanır)
   const io = { gecTut: true, opts: { ...opts, off: { ...OFF, ...SOFF() } },
@@ -107,14 +107,15 @@ for (const day of days) {
     const R = F.map(f => [f.k, (P1(f) + P2(f)) / 2]).sort((x, y) => y[1] - x[1]), KES = new Set(R.slice(0, Math.ceil(R.length * 0.15)).map(x => x[0])), ST2 = new Set(F.filter(f => f.st2).map(f => f.k));
     for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) { g.kes = KES.has(g.sym); g.st2 = ST2.has(g.sym); }
     /* 🧪 #309 süzgeç etiketleri: kesitsel sıralar ÖNCEKİ günün verisiyle; veto kapanış taramasında bugünün mumunu da görür (giriş kapanışta, olay ölçümüyle aynı), gün içi noktalarda görmez */
+    if (HOURLY) for (const g of mc.signals) if (g.signal === "AL") { const f = gunIciKarar(HR[g.sym], sd[g.sym], gunSonu(day)); ONAYN[f == null ? "yok" : f === "AL" ? "al" : "degil"]++; g.k15 = f ?? undefined; }
     if (SUZ.size) { const pm = new Map(F.map(f => [f.k, f.p52])), K52 = SUZ.has("k52") ? OS.ustDilim(F, "p52", OS.P309.KES) : null;
       if (SUZ.has("p52") && _p52Ay !== day.slice(0, 7)) { _p52Ay = day.slice(0, 7); _p52 = [...F].sort((x, y) => y.p52 - x.p52).slice(0, OS.P309.SEPET).map(f => f.k); }
       const GS = SUZ.has("sek3") ? OS.gucluSektor(F.map(f => { const a = sd[f.k], n = a.length - 1; return [f.k, n > 64 ? a[n - 1].close / a[n - 64].close - 1 : NaN]; }), SEKOF) : null;
       for (const [L_, kap] of [[mc.signals, true], ...intra.map(z => [z.signals, false])]) for (const g of L_) { if (g.signal !== "AL") continue; const a = sd[g.sym] || [], once = a.slice(0, -1); g.suz = {};
-        if (K52) g.suz.k52 = K52.has(g.sym); if (SUZ.has("veto")) g.suz.veto = !OS.vetoVar(kap ? a : once); if (SUZ.has("sok")) g.suz.sok = !OS.sokVar(kap ? a : once); if (SUZ.has("k60") && kap) { const f = gunIciKarar(HR[g.sym], a, gunSonu(day)); ONAYN[f == null ? "yok" : f === "AL" ? "al" : "degil"]++; if (f != null) g.suz.k60 = f === "AL"; } if (GS) g.suz.sek3 = GS.has(SEKOF(g.sym)); if (SUZ.has("sade")) g.suz.sade = OS.sadeGiris(pm.get(g.sym) ?? 0, once); } } }
+        if (K52) g.suz.k52 = K52.has(g.sym); if (SUZ.has("veto")) g.suz.veto = !OS.vetoVar(kap ? a : once); if (SUZ.has("sok")) g.suz.sok = !OS.sokVar(kap ? a : once); if (GS) g.suz.sek3 = GS.has(SEKOF(g.sym)); if (SUZ.has("sade")) g.suz.sade = OS.sadeGiris(pm.get(g.sym) ?? 0, once); } } }
   DAY[day] = { mp: _mpDay, p52: _p52, intra, short: shortCore(sd, ir.slice(-2)), signals: mc.signals, mc, xuNow, nAL: sig.filter(s => s.signal === "AL" && !s.gec).length, nSAT: sig.filter(s => s.signal === "SAT").length };
 }
-if (SUZ.has("k60")) { const t = ONAYN.al + ONAYN.degil + ONAYN.yok; console.log(`⏱ ONAY60: kapanış AL satırı ${t} · saatlik AL ${ONAYN.al} · değil ${ONAYN.degil} · saatlik veri yok ${ONAYN.yok}`); if (!t || ONAYN.yok > t * 0.2) { console.error("✗ ONAY60 ölçülemedi: saatlik veri eksik (" + ONAYN.yok + "/" + t + ")"); process.exit(1); } }
+if (HOURLY) { const t = ONAYN.al + ONAYN.degil + ONAYN.yok; console.log(`⏱ Hisse Tara onayı (saatlik vekil): kapanış AL satırı ${t} · onaylı ${ONAYN.al} · onaysız ${ONAYN.degil} · saatlik veri yok ${ONAYN.yok}`); if (ONLY0.some(x => /^ONAY/.test(x)) && (!t || ONAYN.yok > t * 0.2)) { console.error("✗ ONAY ölçülemedi: saatlik veri eksik (" + ONAYN.yok + "/" + t + ")"); process.exit(1); } }
 // genişlik patlaması: AL oranı ≤%10'dan 10 gün içinde ≥%40'a → 20 gün düşüş rejimini kaldır (DENEY)
 let on = -1; days.forEach((d, i) => { const b = DAY[d].mc.breadth; if (b >= 0.4 && days.slice(Math.max(0, i - 10), i).some(x => DAY[x].mc.breadth <= 0.1)) on = i; DAY[d].thrust = on >= 0 && i - on < 20; });
 return DAY;
@@ -182,7 +183,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["SOG0", "Soğuma kapalı (son 10 işlemi zararlı kurulum 30 gün durmaz)", true, { coolOff: true }],
   ["RR2", "R:R eşiği 2 (canlı 3)", true, { minRR: 2 }],
   ["RR0", "R:R eşiği yok (RR3 ikinci ölçüm)", true, { minRR: 0 }],
-  ["BMN", "Düşüş rejiminde kurulum kısıtı yok (yalnız 2 poz, yarım risk)", true, { bearMode: "none", buzYok: false }],
+  ["BMN", "Düşüş rejiminde kurulum kısıtı yok (yalnız 2 poz, yarım risk)", true, { savYok: false, bearMode: "none", buzYok: false }],
   ["AC", "Soğuma kapalı + R:R 2", true, { coolOff: true, minRR: 2 }],
   ["FK", "Faiz kapısı: beklenen kazanç 7 günlük nakit faizini geçmiyorsa girilmez", true, { faizKapi: { gun: 7 } }],
   ["FKAC", "Faiz kapısı + soğuma kapalı + R:R 2", true, { faizKapi: { gun: 7 }, coolOff: true, minRR: 2 }],
@@ -202,8 +203,8 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["UZ5", "Uzama: MA20'den %5'ten uzak AL'e girme (dip muaf)", true, { maxExt: 5 }],
   ["UZ8", "Uzama: MA20'den %8'den uzak AL'e girme (dip muaf)", true, { maxExt: 8 }],
   ["BP10", "Sosnoff: tek pozisyon ≤ %10 (taban %30)", true, { maxCost: 0.10 }],
-  ["F", "düşüş rejiminde HİÇ alım yok", true, { bearMode: "none" }],
-  ["G", "düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)", true, { bearMode: "leader" }],
+  ["F", "düşüş rejiminde HİÇ alım yok", true, { savYok: false, bearMode: "none" }],
+  ["G", "düşüş rejiminde yalnız LİDER (RS≥5, MA50 üstü)", true, { savYok: false, bearMode: "leader" }],
   ["H", "+ başarısız kırılım çıkışı (3 gün içinde girişin %1 altı)", true, { failExit: true }],
   ["I", "zayıflama çıkışı KAPALI (2026-11-22 öncesi kod)", true, { weakExit: false }],
   ["J", "+ TOBO kurulumu", true, {}, "tobo"],
@@ -211,7 +212,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["DPN", "Dip kurulumu yalnız XU100 panikteyken (60 g zirvesinden ≥ %20 aşağı)", true, { dipPanik: true }],
   ["KEL", "Çeyrek Kelly (kurulum p, b; yalnız küçültür, f* ≤ 0 → giriş yok)", true, { kelly: 1 }],
   ["KEL2", "Çeyrek Kelly, tavan 2× taban risk (kanıtlı kuruluma büyütür)", true, { kelly: 2 }],
-  ["HMK", "XU100 HMM çalkantıdayken savunma (qtmath prompt'u)", true, { hmm: "savunma" }],
+  ["HMK", "XU100 HMM çalkantıdayken savunma (qtmath prompt'u)", true, { savYok: false, hmm: "savunma" }],
   ["HMD", "Dip kurulumu yalnız XU100 HMM çalkantıdayken", true, { hmm: "dip" }],
   ["GEC0", "Geç giriş AL'i Eagle'da da yok (eski davranış)", true, { gecAl: false }],
   ["GARCH", "GARCH(1,1) oynaklık boyutlama (hedef σ %3, çarpan 0,5–1,5)", true, { garch: 0.03 }],
@@ -230,7 +231,10 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["P52", "Aylık 52H sepeti: ayın en yakın 10 hissesi sinyalsiz aday (en çok 3 poz, stop 2 ATR, hedef 2R)", true, { mpBuy: 3, mpL: "p52" }],
   ["VETO", "Son 5 günde satılan boşluk ya da açılan tavan kilidi → giriş yok (dip dahil)", true, { suz: "veto", suzDip: true }],
   ["SOK", "Son 10 günde hacimli sert düşüş (≥ 3× hacim, ≤ −%5) → dip olmayan AL yok (ABD süzgeci)", true, { suz: "sok" }],
-  ["ONAY60", "Günlük AL yalnız saatlik karar da AL ise (Hisse Tara onayı, saatlik vekil; dip dahil)", true, { suz: "k60", suzDip: true }],
+  ["SAVYOK", "Savunma yok (canlı bayrak #317: yalnız dip, 2 poz, yarım risk ve VİOP yasağı kalktı)", true, { savYok: true }],
+  ["SAVVAR", "Bayrak kanıtı: savunma açık (B savYok taşır, #317)", true, { savYok: false }],
+  ["ONAY", "Günlük AL yalnız Hisse Tara kararı da AL ise (saatlik vekil; dip dahil, #315'teki ONAY60)", true, { onay15: true }],
+  ["ONAY0", "Bayrak kanıtı: Hisse Tara onayı kapalı (B onay15 taşır, #316)", true, { onay15: false }],
   ["SOKD", "Hacimli sert düşüş süzgeci dip AL'de de geçerli", true, { suz: "sok", suzDip: true }],
   ["SEKR", "Dip olmayan AL yalnız 3 ayın en güçlü 3 sektöründe (sektörü bilinen hisseler)", true, { suz: "sek3" }],
   ["SADE", "Sade giriş: 52H ≥ %95 ya da retest onayı; dip yalnız XU100 panikteyken", true, { suz: "sade", dipPanik: true }],
@@ -250,7 +254,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["RSI63", "Motor AL + RSI ≥ 63 adayı öne (9 yıl ✓ 60g)", true, { rsiPri: 63 }],
   ["DK", "DPN + KAD8 birlikte", true, { dipPanik: true, kad: "e8" }],
   ["KAD8", "Kademeli %25 (+%5,5, stop girişe) + %25 (+%12), kalan EMA8 kapanışında çıkar", true, { kad: "e8" }],
-  ["K", "+ genişlik patlaması → savunmadan erken çıkış", true, {}, "thrust"],
+  ["K", "+ genişlik patlaması → savunmadan erken çıkış", true, { savYok: false }, "thrust"],
   ["S1", "+ KISA VADE: dönüş günü + güçlü kapanış (≤3 poz, 3 gün)", true, { short: true }],
   ["S2", "+ KISA VADE: yalnız endeks dönüş günü", true, { short: true, shortRevOnly: true }],
   ["S3", "+ gün ≤−%4 düşeni alma", true, { avoidWeak: true }],

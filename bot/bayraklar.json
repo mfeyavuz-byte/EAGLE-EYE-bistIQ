@@ -183,6 +183,60 @@
     "arada": "ℹ kanıt zayıf kalır",
     "geriAl": "20 poz ort. R < −0,17"
    }
+  },
+  {
+   "bayrak": "onay15",
+   "deger": true,
+   "sen": "ONAY",
+   "acilis": "2026-12-18",
+   "onay": "kullanıcı 2026-12-18 \"hisse tara onayını dip alımları ile birlikte savunmayı kaldırınca canlıya al\" (#315 sonucunu bilerek: hisse bazında ✗, portföy kapısı ✗; #316)",
+   "beklenti": {
+    "getiri": "+44,48% / +43,60% (taban +42,05 / +41,22)",
+    "dd": "%3,5 / %3,4 (taban %3,0)",
+    "netPoz": "+1.595₺ / +1.536₺ (taban +345 / +333)",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-17 CI #315 (saatlik vekil) · 2025-12-17 → 2026-09-17: ≈ dört ölçüt ✓, p=0,19, BH ✗, deflated Sharpe %3, 2/3 dönem · hisse bazında 10 günde onaylılar onaysızlardan kötü (15 dk −0,64, saatlik 2 yıl −0,56 puan) · ilk ölçüm",
+   "not": "Günlük AL yalnız Hisse Tara'nın 15 dk kararı (bot/tara.mjs k15) da AL ise alınır; dip AL dahil, model portföy (mpB) hariç. 15 dk verisi yoksa süzgeç uygulanmaz. Eldeki pozisyon ve çıkış etkilenmez. Dip AL'lerin çoğu bu onayı almıyor (15 dk 5/34). Geri alma: 20 pozisyonda canlı ort. R < −0,31.",
+   "kanit": "ℹ kanıt zayıf (hisse bazında ✗, kapı ✗, kullanıcı onayıyla açık)",
+   "karar": {
+    "olcum": "B (onay15 canlı) ↔ ONAY0, CI (deney.yml, saatlik vekil)",
+    "kanitli": "ONAY açık > kapalı, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "ONAY0 3 dönemin ≥ 2sinde daha iyi → kapatma kullanıcıya önerilir",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,31"
+   }
+  },
+  {
+   "bayrak": "savYok",
+   "deger": true,
+   "sen": "SAVYOK",
+   "acilis": "2026-12-18",
+   "onay": "kullanıcı 2026-12-18 \"botun savunmasını kaldır\" (#317)",
+   "beklenti": {
+    "getiri": "ölçülmedi (beş etkinin birlikte kaldırılması)",
+    "dd": "ölçülmedi",
+    "netPoz": "ölçülmedi",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "Bütün hâli ölçülmeden, kullanıcı kararıyla açıldı. Yakın ölçüm: BMN (yalnız kurulum kısıtı yok, 2 poz ve yarım risk duruyor) 2026-12-11 12 ay ✗ +35,7 ↔ taban +37,8",
+   "not": "Savunma = XU100 < MA200 ya da AL oranı < %40. Kaldırılan etkiler: yalnız dip AL · en çok 2 pozisyon (artık 5) · yarım risk (artık %1) · yarım ekleme · VİOP'ta yeni uzun yok. Kalan korumalar: RR ≥ 3, Stage-2, endeksten zayıf AL elemesi, günlük −%3 freni, oynaklık ve değer eğrisi lot ölçeği, stop ve çıkışlar.",
+   "kanit": "ℹ kanıt zayıf (bütün hâli ölçülmedi, kullanıcı kararıyla açık)",
+   "karar": {
+    "olcum": "B (savYok canlı) ↔ SAVVAR (savunma açık), CI (deney.yml)",
+    "kanitli": "SAVYOK > SAVVAR, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural SAVYOK kapat)",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
+   }
   }
  ],
  "kapali": []
