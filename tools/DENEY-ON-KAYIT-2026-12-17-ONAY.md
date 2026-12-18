@@ -16,3 +16,15 @@ Kullanıcı: "Evet, ölç". Yalnız ölçüm: canlı bayrak ve canlı davranış
 - Yalnız dip AL ve 5 gün ayrıca yazılır, karar vermez. 10 günde onaylı grup XU100'ün gerisindeyse "kazandırır" denmez, en fazla "daha az kaybettirir" denir.
 - Üç yeni deneme sayılır. Tanım sonuçtan sonra değişirse yeni ad + yeni deneme. Canlıya alma yalnız kullanıcı onayıyla.
 - Hisse olayında üst trend günlük (src-backtest tanımı), canlıda haftalık; portföy ölçümü canlı kodu aynen kullanır.
+
+## SONUÇ (2026-12-18, CI: Haftalık Backtest d8afe11 + deney ONAY60) · ✗ kapalı kalır
+| Ölçüm | Onaylı | Onaysız | Fark (10 g) | Dönemler | Plasebo | Hüküm |
+|---|---|---|---|---|---|---|
+| A · 15 dk, 60 gün | 237 → −%1,63 | 269 → −%0,99 | **−0,64** | −2,30 / −0,97 / +1,11 | %19 | ✗ |
+| B · saatlik, 2 yıl | 1.262 → −%1,37 | 1.262 → −%0,81 | **−0,56** | −0,08 / −1,21 / −0,38 | %12 | ✗ |
+| C · portföy, 12 ay | +%44,5 | taban +%42,1 | +2,4 puan | 2/3 dönem | p 0,19 · DSR %3 | ≈ kapıdan geçmedi |
+
+- Saatlik ↔ 15 dk aynı karar %71 (640) → B ve C geçerli vekil (eşik %70).
+- 5 günde de aynı yön: 15 dk −0,77, saatlik −0,16.
+- Onay neredeyse hiç dip AL'e gelmiyor (15 dk 5/34, saatlik 2/36). C'deki küçük iyileşme bu yüzden büyük olasılıkla dip alımlarının elenmesinden geliyor (çıkarım; 25 işlem yalnız tabanda). Dip ayrımı karar vermez, örnek küçük.
+- Hüküm: 15 dk onayı hisse seçimini iyileştirmiyor, tersine onaylılar daha kötü. Canlıya alınmaz. Canlı davranış değişmedi.
