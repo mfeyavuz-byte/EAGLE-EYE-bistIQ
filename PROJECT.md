@@ -383,3 +383,4 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-20: VTEM canlı (#320): VİOP uzun pozisyonda teminat kapanışı %90 (kısa %50 kalır), kapatma /kural VTEM kapat
 
 - 2026-12-20: #321 ORBG/TTMG deney senaryoları; canlı motor değişmez
+- 2026-12-20: #319 ölçüm sonucu (CI 50609385580, 21c0a8f, VTEM'siz, 8,9 ay, faiz dahil getiri, normal / ters yol): yeni taban +%46,30 / +%44,56, düşüş %2,5 · Stage-2 açık olsaydı +%37,66 / +%37,78, düşüş %1,6–1,7 (p 0,87; son %40'ta Stage-2 önde: 10,19 ↔ 9,00) · VİOP kısa kapalı +%44,66 / +%43,17, düşüş %3,9–4,0 (p 0,41) · fren %3 ↔ %2: 54 işlemin hiçbiri değişmedi, geçersiz ölçüm · hiçbiri istatistik kanıt değil
