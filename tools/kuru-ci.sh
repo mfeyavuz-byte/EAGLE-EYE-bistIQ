@@ -14,4 +14,5 @@ kos() {   # $1=kaydet|oynat $2=dizin $3=etiket
     KURU_DOSYA=$T/oku.json KURU_CIKTI=$T/$3.json EAGLE_MODE=$EM EAGLE_CACHE_DIR=$T/kc GH_GIST_TOKEN=kuru GIST_ID="$GIST_ID" TG_TOKEN=kuru TG_CHAT=0 \
     timeout 1500 node --import ./tools/kuru.mjs bot/run.mjs > $T/$3.log 2>&1 ); echo "$3 ($1, $2) çıkış=$? · $(wc -l < $T/$3.log) log satırı"; }
 kos kaydet a A; kos oynat a A2; kos oynat b B
-node $H/tools/kuru-karsilastir.mjs $T/A2.json $T/B.json | tail -12 | cut -c1-600
+# 📝 #333 BEYANLI FARK: yeni commit mesajında "KURU-FARK: komut,manual" (ya da "KURU-FARK: hepsi") → o modlardaki fark bilinçli sayılır (log'da ⚠, iş yeşil)
+KURU_BEYAN="$(git -C $H log -1 --format=%B | grep -oE 'KURU-FARK: *[a-z,]+' | head -1 | sed 's/KURU-FARK: *//')" KURU_MOD=$M node $H/tools/kuru-karsilastir.mjs $T/A2.json $T/B.json | tail -12 | cut -c1-600

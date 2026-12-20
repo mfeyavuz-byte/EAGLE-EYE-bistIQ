@@ -22,4 +22,6 @@ kume("dosya", A.yaz.filter(y => y.t === "fs"), B.yaz.filter(y => y.t === "fs"));
 kume("log", A.log, B.log);
 const ag = A.yaz.filter(y => y.t !== "fs").length;
 console.log(fark ? `✗ ${fark} fark (${A.mod})` : `✓ aynı (${A.mod}): ${ag} ağ yazması, ${A.yaz.length - ag} dosya yazması, ${A.log.length} log satırı`);
-process.exit(fark ? 1 : 0);
+const beyan = (process.env.KURU_BEYAN || "").split(",").filter(Boolean), beyanli = fark && (beyan.includes("hepsi") || beyan.includes(process.env.KURU_MOD) || beyan.includes(A.mod));
+if (beyanli) console.log(`⚠ beyanlı fark (commit: KURU-FARK: ${beyan.join(",")}) — bilinçli değişiklik, kırmızı sayılmaz`);
+process.exit(fark && !beyanli ? 1 : 0);
