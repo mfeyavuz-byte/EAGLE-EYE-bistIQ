@@ -3,6 +3,7 @@
 //   --olaylar: Yahoo bölünme + temettü günleri (events=div,split, veri indirme) · --saatlik: Yahoo 60 dk → kapanış seansı ↔ son işlem (son 2 yıl)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { olayOlc, olayMetni, temettuOncesi, temettuMetni } from "../bot/olay-f.mjs";
+import { abcOlc, abcMetni } from "./abc-olc.mjs";
 const A = process.argv.slice(2), arg = k => (A.find(a => a.startsWith(`--${k}=`)) || "").slice(k.length + 3), H = process.env.HOME + "/.cache/";
 if (!process.env.CI && !A.includes("--hizli")) { console.error("Ağır ölçüm yalnız bulutta (deney.yml olay OLAYF). Mac'te: --hizli"); process.exit(2); }
 const V = arg("veri") || (A.includes("--hizli") ? H + "eagle-sim-2y.json" : H + "eagle-2017.json"); if (!existsSync(V)) { console.error("veri yok: " + V); process.exit(2); }
@@ -19,4 +20,5 @@ const R = olayOlc(C, gun, { ek, bas: arg("bas") || "2017-01-01" });
 if (A.includes("--olaylar")) { R.temettuOncesi = temettuOncesi(C, gun, ek, { bas: arg("bas") || "2017-01-01" }); }
 R.notlar = ["Endeks giriş/çıkış ve bilanço tarihi geçmişi: ücretsiz kaynak doğrulanmadı → ölçülmedi", "Evren: önbellekteki hisseler (bugün işlem görenler; borsadan çıkanlar eksik olabilir)"];
 console.log(olayMetni(R) + (R.temettuOncesi ? "\n" + temettuMetni(R.temettuOncesi) : "") + "\n" + R.notlar.map(x => "ℹ " + x).join("\n"));
+if (A.includes("--abc") || /eagle-2017/.test(V)) { R.abc = abcOlc(C, gun); console.log(abcMetni(R.abc)); }   /* 📐 Elliott ABC (OLCUM-ABC.md): 2017 verisi varsa her koşuda */
 writeFileSync(arg("json") || new URL("../bot/olay-f.json", import.meta.url), JSON.stringify({ tarih: new Date().toISOString().slice(0, 10), ...R }, null, 1) + "\n");
