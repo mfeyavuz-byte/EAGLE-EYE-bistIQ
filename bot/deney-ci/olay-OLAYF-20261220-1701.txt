@@ -1,0 +1,38 @@
+olay takvimi: 586/586 hisse
+saatlik: 586/586 hisse
+📅 BIST olay ölçümü (F21–F23) · 586 hisse · 2017-01-02 → 2026-12-11 · dönem sınırları 2020-04-21, 2023-08-21 · kapanışta giriş, XU100'e göre fazla getiri %, maliyet %0.2 düşülmüş
+olay                                                         n     1g      5g     10g   10g FARK   fark dönem (1|2|3)               plasebo  karar
+Tavan 1. gün (tavanda kapanış)                             21678  +1.71   +2.23   +2.79    +2.38   +3.51(3384) | +3.21(9056) | +1.45(9238) %100    ✓
+Tavan 1. gün (tavanda kapanış) ↳ ertesi açılış             21678  -0.76   -0.32   +0.20    -0.22   +1.97(3384) | +0.20(9056) | -1.13(9238) %  0    ≈ kaçın
+Tavan 2. gün                                                4917  +2.64   +4.61   +6.11    +5.70   +10.79(462) | +6.24(2363) | +4.31(2092) %100    ✓
+Tavan 2. gün ↳ ertesi açılış                                4917  -1.48   +0.26   +1.60    +1.19   +5.28(462) | +1.56(2363) | +0.22(2092) %100    ✓
+Tavan 3.+ gün                                               3729  +3.92  +10.10  +12.89   +12.43   +12.77(287) | +15.55(2009) | +8.43(1433) %100    ✓
+Tavan 3.+ gün ↳ ertesi açılış                               3729  -1.57   +4.03   +6.55    +6.09   +5.54(287) | +8.53(2009) | +3.22(1433) %100    ✓
+Tavana değip döndü (kapanış tepeden −%2+)                  18701  -0.49   -0.29   +0.22    -0.34   +0.41(7689) | -0.48(4779) | -0.93(6233) %  0    ≈ kaçın
+Tavan kilidi açıldı (dün tavan, bugün tavanda açılıp −%2+)   809  -1.77   -1.53   -1.06    -1.58   -2.56(118) | -1.68(409) | -0.56(282) %  0    ✓ kaçın
+Açılış boşluğu ≥ +%3 (açılış seansı dengesizliği)          43130  +0.38   +1.60   +2.68    +2.12   +1.82(12625) | +3.50(16377) | +1.17(14128) %100    ✓
+Açılış boşluğu ≤ −%3                                       30101  -0.51   -1.03   -0.32    -0.80   +2.11(8132) | -1.62(10342) | -1.83(11627) %  0    ≈ kaçın
+Açılış ≥ +%3, kapanış açılışın altında (boşluk satıldı)    22184  -0.70   -0.63   -0.14    -0.67   +0.00(6730) | -0.57(7692) | -1.04(7762) %  0    ✓ kaçın
+Bedelsiz / bölünme günü                                      503  -0.71   -2.34   -2.86    -3.17   -4.92(83) | -4.41(168) | -1.60(252) %  0    ✓ kaçın
+Temettü hak kullanım günü                                   1770  -0.24   -0.56   -0.50    -0.98   -1.14(463) | -1.03(630) | -0.56(677) %  0    ✓ kaçın
+Kapanış seansı ≥ +%1 son işlemin üstünde                   14263  -0.54   -1.06   -1.45    -1.15   -(0) | -(0) | -1.17(14263)     %  0    ≈ kaçın
+Kapanış seansı ≤ −%1 son işlemin altında                   16454  -0.20   -0.10   +0.02    +0.32   -(0) | -(0) | +0.30(16454)     %100    ≈
+💸 Temettü öncesi koşu (hak gününden 16 gün önce al, bir gün önce sat · XU100'e göre, maliyet sonrası) n 1755 · ort. +1.84% · rastgele 15 güne fark +1.23 · dönem +0.47(446) | +1.95(629) | +0.86(680) · isabet %53 · plasebo %100 · ✓
+ℹ Endeks giriş/çıkış ve bilanço tarihi geçmişi: ücretsiz kaynak doğrulanmadı → ölçülmedi
+ℹ Evren: önbellekteki hisseler (bugün işlem görenler; borsadan çıkanlar eksik olabilir)
+
+📐 ELLIOTT ABC · 2017-01-02 → 2026-12-11 · 586 hisse verisi · dönem başları 2017-01-02 / 2020-04-21 / 2023-08-21 · veri hatası çıkarılan 18 (ön kayıt: OLCUM-ABC.md)
+BIST: ✗ GEÇMEDİ · 616 olay · 10g +0.66 (5g +0.40, 20g +1.66, medyan −1.36, isabet %45)
+   dönemler +1.29 (135) / +0.92 (224) / +0.10 (257) · rastgele −0.24 · plasebo %95.9 · p 0.042
+   trenddeki hisselere göre +0.46 · ertesi açılış girişi −0.14 · 2021-06 öncesi +1.83 (211), sonrası +0.05 (405)
+   stop/hedef (20g): 615 işlem · ort %+2.37 · +0.29R · isabet %47
+   yıllar 2017 −1.80 (21) · 2018 −1.91 (35) · 2019 +2.45 (57) · 2020 +6.79 (66) · 2021 −4.31 (48) · 2022 +1.45 (82) · 2023 +0.04 (87) · 2024 −0.84 (70) · 2025 −0.02 (84) · 2026 +1.03 (66)
+ABD: ✗ GEÇMEDİ · 2076 olay · 10g −0.06 (5g −0.13, 20g −0.38, medyan −1.55, isabet %42)
+   dönemler +1.98 (634) / −0.37 (720) / −1.53 (722) · rastgele −0.14 · plasebo %60.2 · p 0.399
+   trenddeki hisselere göre +0.21 · ertesi açılış girişi −0.65 · 2021-06 öncesi +1.26 (892), sonrası −1.05 (1184)
+   stop/hedef (20g): 2074 işlem · ort %+1.14 · +0.11R · isabet %48
+   yıllar 2017 +3.45 (115) · 2018 +0.21 (197) · 2019 −0.94 (165) · 2020 +3.12 (264) · 2021 −0.76 (234) · 2022 +0.28 (175) · 2023 −0.17 (318) · 2024 −2.52 (186) · 2025 −1.37 (234) · 2026 −1.35 (188)
+BIST çakışan (bilgi): bilgi · 16 olay · 10g +1.01 (5g +1.57, 20g +3.56, medyan +0.69, isabet %50)
+   dönemler +14.78 (4) / +0.69 (8) / −12.10 (4) · rastgele −0.13 · plasebo %69.8 · p 0.303
+   trenddeki hisselere göre +0.97 · ertesi açılış girişi −0.19 · 2021-06 öncesi +13.55 (5), sonrası −4.69 (11)
+   yıllar 2018 +14.78 (4) · 2021 +4.04 (2) · 2023 −0.43 (6) · 2024 −16.96 (2) · 2025 −20.91 (1) · 2026 +6.44 (1)
