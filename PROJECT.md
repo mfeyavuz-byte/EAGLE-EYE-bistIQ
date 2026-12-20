@@ -389,4 +389,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 
 - 2026-12-20: #324 .claude/hooks/klasor-kilidi.mjs (ABD ile birebir aynı)
 
+- 2026-12-20 · #331 denetim kusurları: hisse ekranı 15 dk mumla çalışır → `last.ma200` orada hep boş; MA200 kutusu/yazısı günlük 200 kapanıştan (`_gun200`, `_maYazi`). Yeni açılan sembolün fiyatı sonraki tazelemeyi beklemez (`_acFiyat`). Arama kutusu telefonda alt satırda (`.sy-hd`).
 - 2026-12-20: #330 ABC tespiti canlı taramada (bot/abc.mjs → scan.abc → bot.html s-abc); son 10 işlem günü, yalnız gösterim, Eagle Trader okumaz
