@@ -18,8 +18,6 @@
   },
   "ew": {
    "kaynak": "bot/engine.mjs Elliott kuralları · 5 yıl / 3 dönem ölçümü (2026-11-28)",
-   "abc10": 1.3,
-   "abc10_2y": 2.5,
    "w5_3": 0.8,
    "w5_10": 2.4,
    "itki20": -3.4,
@@ -143,6 +141,11 @@
    "n0": 36.2,
    "n1": 20.7,
    "n2": -34
+  },
+  "abc": {
+   "kaynak": "OLCUM-ABC.md · 2017→2026 ölçümü (2026-12-20)",
+   "g10": 0.66,
+   "g10_2021": 0.05
   }
  },
  "metin": [
@@ -172,10 +175,10 @@
   },
   {
    "dosya": "bot/run.mjs",
-   "kalip": "10g {0} (5 yılda 3 dönemde de +) · son 2 yıl {1}",
+   "kalip": "10g {0} (2017→2026, 3 dönemde de +) · 2021 ortasından beri {1}, kanıt zayıf",
    "sayilar": [
-    "ew.abc10",
-    "ew.abc10_2y"
+    "abc.g10",
+    "abc.g10_2021"
    ]
   },
   {
@@ -421,10 +424,10 @@
   },
   {
    "dosya": "standalone/bot.html",
-   "kalip": "Elliott kuralları, 5 yıl / 3 dönemde ölçüldü · 5. dalga 10g {0} · zigzag ABC 10g {1} · 3. dalga 20g {2} · üçgen yukarı karışık · SAT: itki bitti 20g {3} · üçgen aşağı 20g {4}",
+   "kalip": "Elliott kuralları, 5 yıl / 3 dönemde ölçüldü · 5. dalga 10g {0} · zigzag ABC 10g {1} (2017→2026, kanıt zayıf) · 3. dalga 20g {2} · üçgen yukarı karışık · SAT: itki bitti 20g {3} · üçgen aşağı 20g {4}",
    "sayilar": [
     "ew.w5_10",
-    "ew.abc10",
+    "abc.g10",
     "ew.w3_20",
     "ew.itki20",
     "ew.tria20"

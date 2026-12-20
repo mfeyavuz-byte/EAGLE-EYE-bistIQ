@@ -182,7 +182,7 @@ function paCore(a) {
   // ZİGZAG ABC (Elliott eğitimi "zigzag düzeltme": B, A'nın %38.2–78.6'sı kadar geri alır; %6'da ayrıca C = 0.618–1.618 × A)
   { const P = Z10.filter(p => p.at <= j); if (P.length >= 4) { const [x0, x1, x2, x3] = P.slice(-4);
     if (x0.t === "H" && up && x2.p < x0.p && x3.p < x1.p && xu(x2.p)) { const rB = (x2.p - x1.p) / (x0.p - x1.p);
-      if (rB >= 0.382 && rB <= 0.786) out.al.push({ k: "ABC", why: "Elliott zigzag ABC bitti (yükselen trend, 10 gün)", m: "10g +%1.3 (5 yılda 3 dönemde de +) · son 2 yıl +%2.5", ...lvl(x3.p * 0.99) }); } } }
+      if (rB >= 0.382 && rB <= 0.786) out.al.push({ k: "ABC", why: "Elliott zigzag ABC bitti (yükselen trend, 10 gün)", m: "10g +%0.7 (2017→2026, 3 dönemde de +) · 2021 ortasından beri +%0.05, kanıt zayıf", ...lvl(x3.p * 0.99) }); } } }
   { const P = Z10.filter(p => p.at <= j);
     // 5. DALGA (%10): l0<h1, l2>l0, h3>h1, 3. dalga > 1. dalga, 4. dalga 1. dalgaya GİRMEDİ, 4. dalga 3'ün %23.6–50'si → 4. dalga dibi bugün onaylandı
     if (P.length >= 5) { const [l0, h1, l2, h3, l4] = P.slice(-5);

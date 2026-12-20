@@ -8,6 +8,7 @@ const up = Array.from({ length: 140 }, (_, i) => 60 + i * 0.65), yol = [...up, .
 const X = bistOlay(a);
 ok(X.al.length >= 1 && a[X.al[0].j].close > 138 && a[X.al[0].j - 1].close <= 138 * 1.002, "ABC ölçümü: BIST tanımı B tepesi kırılınca tetiklenir");
 ok(paCore(a.slice(0, X.al[0].j + 1)).al.some(x => x.k === "ABC"), "ABC ölçümü: BIST olayı canlı paCore ile aynı gün");
+{ const m = paCore(a.slice(0, X.al[0].j + 1)).al.find(x => x.k === "ABC").m; ok(/\+%0\.7/.test(m) && /2017/.test(m) && !/%1\.3|%2\.5/.test(m), "ABC mesajı: yeni ölçüm yazılı, eski oran yok"); }
 const al2 = bistOlay(a.slice(0, X.al[0].j + 1)).al; ok(al2.length >= 1 && al2[0].j === X.al[0].j, "ABC ölçümü: BIST olayı gelecek mumu kullanmaz");
 const tam = abdOlay(a); ok(tam.length >= 1 && tam.every(e => e.stop < a[e.j].close), "ABC ölçümü: ABD tanımı olay bulur, stop altta");
 ok(tam.every(e => abdOlay(a.slice(0, e.j + 1)).some(y => y.j === e.j && Math.abs(y.stop - e.stop) < 1e-9)), "ABC ölçümü: ABD olayı gelecek mumu kullanmaz");
