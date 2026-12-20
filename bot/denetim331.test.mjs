@@ -20,5 +20,6 @@ test("denetim kusurları: açılan sembolün fiyatı canlı dosyadan, yoksa gün
 });
 test("denetim kusurları: sayfa kalıbı", () => {
   assert.ok(A.includes(".sy-hd{grid-template-columns:minmax(0,1fr)!important}") && A.includes('className:"sy-hd"'), "arama kutusu telefonda alt satırda");
+  assert.ok(!A.includes("L({...h})") && !/[^\w$.]L\(h\)/.test(A), "toplu tazeleme açılan sembolün fiyatını silmez");
   assert.ok(A.includes('name:"BIST 100 Endeksi"')); assert.ok(!A.includes("Kontrat ayın son iş günü 18:15") && !A.includes("Hisseye dokun: kontrat grafiği"));
 });
