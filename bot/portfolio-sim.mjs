@@ -198,6 +198,8 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["ORB", "Gün içi giriş yalnız açılış aralığı (ilk saat) kırılımında", true, { orbReq: true }],
   ["TTM", "Gün içi giriş yalnız TTM sıkışma/çıkışta", true, { ttmReq: true }],
   ["OT", "Gün içi giriş ORB VE TTM", true, { orbReq: true, ttmReq: true }],
+  ["ORBG", "Gün içi giriş açık, yalnız açılış aralığı kırılımında (KP kapalı)", true, { entryClose: false, orbReq: true }],
+  ["TTMG", "Gün içi giriş açık, yalnız TTM sıkışma/çıkışta (KP kapalı)", true, { entryClose: false, ttmReq: true }],
   ["XRR", "RR3 KAPALI (değer ölçümü: R:R süzgeci olmasa)", true, { minRR: 0 }],
   ["XSK", "SKER KAPALI (değer ölçümü: eski puan sıralaması)", true, { scoreEr: false }],
   ["UZ5", "Uzama: MA20'den %5'ten uzak AL'e girme (dip muaf)", true, { maxExt: 5 }],

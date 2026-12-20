@@ -145,8 +145,8 @@
 - [x] WH yeni tabanda yeniden ölçüldü → geçmedi (BEKLEYEN)
 - [x] Kural defterine taban kimliği (canlı bayraklar + commit) eklendi (tools/deney.mjs)
 - [x] BEKLEYEN: etiket kapısı · eski src/ · run.mjs bölme · sabah hacim ölçeği · Ocak uzlaştırma hatırlatması
-- [ ] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · erken-olc --tepe/--dip (bilgi katmanı)
-- [ ] run.mjs bölme: onay bekliyor
+- [x] Güven kalibrasyonu + faiz üstü/Sharpe/Sortino (/performans) · atlanan sinyal karnesi · erken-olc --tepe/--dip (bilgi katmanı) · ✅ aşağıda 4a olarak yapıldı
+- [x] run.mjs bölme: onay bekliyor · ✅ #286 ile yapıldı
 - [x] Etiket kapısı onaylı akışa çevrildi (kullanıcı: "Onayımla olsun"): kanıt → Telegram önerisi → /kural KOD ac · test 12 ✓
 - [x] SKER canlı · WH kapatıldı · sabah hacim açık · eski kaynak arsiv/ (kullanıcı kararları 2026-12-07)
 - [x] Puan denetimi: AL puanı hiçbir dilimde kenarsız (5 yıl), yüksek puan = uzamış giriş; ayrıntı ONERILER.md
@@ -177,17 +177,17 @@
 - [x] Yeni AL yalnız önceki gün AL değilse · "XU030 düşüş rejiminde" uyarısı (yalnız XU030 < MA200 iken)
 - [x] CCOLA 2006 yarılanması (bot/bolunme.json) · bölünme kanıtı artık GÜNLÜK veriden (INFO/KLRHO/LYDHO yanlış pozitifi düzeltildi, 148 gerçek seride bot = uygulama)
 - [x] 4a: güven kalibrasyonu · /performans faiz üstü + Sharpe/Sortino · atlanan sinyal karnesi · erken-olc --tepe/--dip
-- [ ] 4b: S1 RR3+SKER+KP tabanında ölç → sor
+- [x] 4b: S1 RR3+SKER+KP tabanında ölç → sor · ✅ ölçüldü → #163 ile canlı
 - [x] Geliştirme 1: bildirim türlerini rejime göre ölçme (bildirim-olc) · 2: live.mjs "çıktı yazıldı mı" · 4: veri-kaynaklari bölünme notu
 - [x] 12 Aralık hatırlat (BEKLEYEN + açılış kancası): ORB+TTM yeniden ölçüm (4c) · run.mjs bölme (4d)
-- [ ] Soru 3 (CI önbelleği) cevaplandı, onay bekliyor
+- [x] Soru 3 (CI önbelleği) cevaplandı, onay bekliyor · ✅ kullanıcı 2026-12-08 onay verdi
 
 ## 16. istek (2026-12-08)
 - [x] 🐻 kalksın (Yeni AL mesajı yalnız "XU030 düşüş rejiminde")
 - [x] Bölünme yeniden çekmesi yalnız bolunme.json'daki hisselere (tüm geçmiş dosyaları baştan çekilmez)
 - [x] CI önbelleği (yalnız haftalık backtest)
 - [x] KV mesajına "XU030 düşüş rejiminde" satırı (yalnız rejim sürerken)
-- [ ] Pivot diverjans motoru (S1) yazıldı (bot/pivot-div.mjs + test) ve ayrı kopyada ölçüldü: ≈ (getiri +41,80 / B +38,16, net +881 / +484₺; test %40 ✗, plasebo 63/46) → KARAR SENDE, canlı değil
+- [x] Pivot diverjans motoru (S1) yazıldı (bot/pivot-div.mjs + test) ve ayrı kopyada ölçüldü: ≈ (getiri +41,80 / B +38,16, net +881 / +484₺; test %40 ✗, plasebo 63/46) → KARAR SENDE, canlı değil · ✅ kullanıcı "devamı canlıya al" dedi → #163 ile canlı
 - [x] Öneri 1: plasebo yoksa RED (src-backtest)
 - [x] Öneri 2: --alolc tohumlu + düşüş rejimi dönemlere bölünmüş + kayma bilgi sütunu
 - [x] Öneri 3: PROJECT.md başlığı bugüne

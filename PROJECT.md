@@ -381,3 +381,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-18: #319 (kullanıcı kararı): Stage-2 süzgeci kaldırıldı (stg2 → kapali) · günlük zarar freni %3 → %2 (gunFren) · VİOP kısa açık (viopKisa: günlük SAT ≥ 80) · Hisse Tara onayı VİOP'ta da (uzun 15 dk AL, kısa 15 dk SAT) · hata: toplam teminat %30 sınırı aynı taramada birden çok açılışta işlemiyordu, düzeltildi · simülatör kapalı hâlleri STG2, FREN3, VKISA0
 
 - 2026-12-20: VTEM canlı (#320): VİOP uzun pozisyonda teminat kapanışı %90 (kısa %50 kalır), kapatma /kural VTEM kapat
+
+- 2026-12-20: #321 ORBG/TTMG deney senaryoları; canlı motor değişmez
