@@ -226,7 +226,7 @@ function perfReport(st, b = null) {
   const ss = setupStats(st.trades);
   if (Object.keys(ss).length) m += "\n🧪 Kurulum: " + Object.entries(ss).map(([k, v]) => `${k} ${v.w}/${v.n} (${v.pnl >= 0 ? "+" : ""}${Math.round(v.pnl)}₺)`).join(" · ");
   if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (%${CASH_RATE * 100}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
-  const fp_ = Object.values(st.fpos || {}); if (fp_.length) m += "\n📑 VİOP: " + fp_.map(f => `${f.code} ${f.n} kontrat (teminat ${Math.round(f.margin).toLocaleString("tr-TR")}₺)`).join(" · ");
+  const fp_ = Object.values(st.fpos || {}); if (fp_.length) m += "\n📑 VİOP: " + fp_.map(f => `${f.code} ${f.side < 0 ? "kısa" : "uzun"} ${f.n} kontrat (teminat ${Math.round(f.margin).toLocaleString("tr-TR")}₺)`).join(" · ");
   const bl = benchLine(st); if (bl) m += "\n" + bl;
   return m;
 }
@@ -288,7 +288,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   // günlük yedek (bozulursa geri yükle). BEKLENİR: ana kayıtla aynı anda gist'e iki PATCH gitmesin (çakışma = işlem kaybı).
   if (st.lastBackupDay !== today && !_test) { const _bk = JSON.stringify(st); st.lastBackupDay = today; await gistPut({ "feybot_paper_backup.json": { content: _bk } }); }
   const scanMap = Object.fromEntries(signals.map(s => [s.sym, s]));
-  const satSet = new Set(signals.filter(s => s.signal === "SAT").map(s => s.sym));
+  const satSet = new Set(signals.filter(s => s.signal === "SAT").map(s => s.sym)), alSet = new Set(signals.filter(s => s.signal === "AL").map(s => s.sym));
   const opened = [], closed = [];
   // Taramada çıkmayan pozisyon → son bilinen fiyat (p.last); eskiden giriş fiyatı kullanılıyordu (boyut/fren hesabı sapıyordu)
   const _pf = s => (scanMap[s]?.price) || st.pos[s]?.last || st.fpos?.[s]?.last || 0;
@@ -401,7 +401,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   const RISK_PCT = (cfg.risk || 0.01) * (defensive ? (cfg.defMult || 0.5) : 1) * (mkt.volScale || 1) * eqRisk * (cfg.lossHalf && (st.trades || []).slice(0, 3).length === 3 && st.trades.slice(0, 3).every(t => t.pnl < 0) ? 0.5 : 1);   /* cfg.lossHalf: Tendler sarı bölge, 3 ardışık zarar → yarım risk */   // cfg.risk/defMult: "daha fazla risk" deneyi (2026-12-06)   // %1 risk × vol × equity-curve
   const MAXCOST = cfg.maxCost || 0.30;   /* cfg.maxCost: Sosnoff alım gücü tavanı deneyi */                               // tek pozisyon en fazla portföyün %30'u
   const upside = s => (s.target1 && s.price) ? (s.target1 - s.price) / s.price * 100 : 0;
-  const ddOK = !st.dayStart || (equity - st.dayStart) / st.dayStart > -0.03;
+  const ddOK = !st.dayStart || (equity - st.dayStart) / st.dayStart > -(cfg.gunFren || 0.03);   /* 🛑 günlük zarar freni: o gün değer bu kadar düşerse YENİ giriş yok (hisse + VİOP), eldeki pozisyon kapanmaz · canlı %2 (#319, kullanıcı 2026-12-18) */
   const disabled = cfg.coolOff ? new Set() : disabledSetups(st.trades, today, cfg.mergeStats ? st.pos : null); for (const k of cfg.wfkSkip || []) disabled.add(k);   /* WFK deneyi: geçmiş yıllarda kaybettiren kurulum */   /* cfg.coolOff: soğuma kapalı deneyi (SOG0, 2026-12-11 kullanıcı "sanal trader işlem yapmaya başlamalı") */
   // ⏳ BEKLEYEN LİMİT EMİRLER (cfg.waitHint): motor "GERİ ÇEKİLME / TEPKİ BEKLE" dediyse piyasadan alınmaz, giriş − 0,5 ATR'ye limit konur;
   // fiyat limite inerse limitten dolar · SAT sinyali gelirse ya da 4 takvim günü (~2-3 iş günü) içinde dolmazsa iptal. Dip kurulumu beklemez (hızlı dönüşü kaçırmasın).
@@ -542,15 +542,18 @@ Açmak için: /kural ${k} ac`); }
   for (const [sym, f] of Object.entries(st.fpos)) { const S = scanMap[sym]?.price ?? (_test ? null : await currentPrice(sym, scanMap).catch(() => null)); if (!(S > 0)) continue;
     if (f.last > 0 && f.lastD && Date.parse(today) - Date.parse(f.lastD) <= 4 * 864e5 && (S < f.last * 0.7 || S > f.last * 1.4)) { const r = f.last / S; f.mult *= r; for (const k of ["e", "sl", "tp"]) if (f[k] > 0) f[k] = +(f[k] / r).toFixed(4); closed.push(`🔁 ${f.code} bölünme/bedelsiz düzeltmesi: çarpan ×${r.toFixed(2)}, fiyatlar ÷${r.toFixed(2)}`); }   /* Borsa da kontrat büyüklüğünü ayarlar → sahte stop yok */
     f.last = S; f.lastD = today; const fp = futPx(S, f.exp, _base), pnl = f.side * (fp - f.e) * f.n * f.mult, dt = daysTo(f.exp, _base);
-    const why = S <= f.sl ? "Zarar Durdur" : S >= f.tp ? "Hedef" : satSet.has(sym) ? "SAT sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -(cfg.viopTem || 0.5) * f.margin ? "Teminatın %50'si kayıp" : null;
-    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop" });
-      closed.push(`📑 ${f.code} ${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
-  if (ddOK && !ayi) { const fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
-    for (const sig of signals.filter(x => x.signal === "AL" && (x.confidence || 0) >= 80 && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0 && !(cfg.viopRsi && x.rsi >= cfg.viopRsi)).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
-      if (Object.keys(st.fpos).length >= 3) break; const S = sig.price, l = lv(sig), _vk = viopCodes(sig.sym, new Date(_base)), code = cfg.viopVade && daysTo(viopExp(_vk[0])?.exp, _base) < cfg.viopVade ? _vk[1] : _vk[0], x = viopExp(code)   /* viopTem/viopRsi/viopVade: yalnız deney, varsayılan kapalı */, m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(l.stop < S)) continue;
-      const n = Math.floor(equity * 0.005 / ((S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;
-      const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: 1, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S, lastD: today };
-      opened.push(`📑 ${code} UZUN ${n} kontrat @ ~${fp} (dayanak ${S}) · teminat ${Math.round(mg).toLocaleString("tr-TR")}₺ (kontrat başı ${Math.round(m1).toLocaleString("tr-TR")}₺) · stop ${l.stop} · hedef ${l.tgt} · puan ${sig.confidence}`); } }
+    const why = (f.side < 0 ? S >= f.sl : S <= f.sl) ? "Zarar Durdur" : (f.side < 0 ? S <= f.tp : S >= f.tp) ? "Hedef" : f.side < 0 ? (alSet.has(sym) ? "AL sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -(cfg.viopTem || 0.5) * f.margin ? "Teminatın %50'si kayıp" : null) : satSet.has(sym) ? "SAT sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -(cfg.viopTem || 0.5) * f.margin ? "Teminatın %50'si kayıp" : null;
+    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop", yon: f.side });
+      closed.push(`📑 ${f.code} ${f.side < 0 ? "KISA " : ""}${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
+  if (ddOK && !ayi) { let fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
+    /* 🔻 VİOP KISA (#319, kullanıcı 2026-12-18 "viop short da açabilir"): günlük SAT, puan ≥ 80 → kısa pay vadeli; stop üstte, hedef altta (lv), AL sinyalinde kapanır; teminat ve adet sınırları uzunla ortak · aynı gün kapanan kısa yeniden açılmaz
+       ⏱ Hisse Tara onayı VİOP'ta da geçerli: uzun için 15 dk AL, kısa için 15 dk SAT; 15 dk verisi yoksa uygulanmaz */
+    const yonu = x => x.signal === "AL" ? 1 : x.signal === "SAT" && cfg.viopKisa ? -1 : 0, taraOk = x => !cfg.onay15 || x.k15 == null || x.k15 === x.signal;
+    for (const sig of signals.filter(x => yonu(x) && taraOk(x) && (x.confidence || 0) >= 80 && !(yonu(x) < 0 && st.trades.some(t => t.fut && t.yon < 0 && t.sym === x.sym && t.close === today)) && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0 && !(cfg.viopRsi && yonu(x) > 0 && x.rsi >= cfg.viopRsi)).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
+      if (Object.keys(st.fpos).length >= 3) break; const yon = yonu(sig), S = sig.price, l = lv(sig), _vk = viopCodes(sig.sym, new Date(_base)), code = cfg.viopVade && daysTo(viopExp(_vk[0])?.exp, _base) < cfg.viopVade ? _vk[1] : _vk[0], x = viopExp(code)   /* viopTem/viopRsi/viopVade: yalnız deney, varsayılan kapalı */, m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(yon > 0 ? l.stop < S : l.stop > S && l.tgt < S)) continue;
+      const n = Math.floor(equity * 0.005 / (Math.abs(S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;
+      const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; fm += mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: yon, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S, lastD: today };
+      opened.push(`📑 ${code} ${yon > 0 ? "UZUN" : "KISA"} ${n} kontrat @ ~${fp} (dayanak ${S}) · teminat ${Math.round(mg).toLocaleString("tr-TR")}₺ (kontrat başı ${Math.round(m1).toLocaleString("tr-TR")}₺) · stop ${l.stop} · hedef ${l.tgt} · puan ${sig.confidence}`); } }
   } // seans (trading) bloğu sonu
 
   // Günlük equity logu (performans/analitik) — İŞLEM GÜNÜ başına 1 nokta. Seans dışı (hafta sonu elle çalıştırma) nokta

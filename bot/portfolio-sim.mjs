@@ -91,7 +91,7 @@ for (const day of days) {
     const io2 = { gecTut: true, opts: io.opts, fetchWeekly: io.fetchWeekly, intraToday: s => HB[s]?.get(day)?.slice(0, h + 1), fetchDaily: async s => { const a = D[s] || []; let j = upto(a, day); if (j >= 0 && istDay(a[j].ts) === day) j--; const P = j < 0 ? [] : a.slice(0, j + 1), hs = HB[s]?.get(day);
       if (!hs || hs.length <= h) return P; const q = hs.slice(0, h + 1); return [...P, { ts: q[0].ts, date: "", open: q[0].open, high: Math.max(...q.map(b => b.high)), low: Math.min(...q.map(b => b.low)), close: q.at(-1).close, volume: q.reduce((x, b) => x + (b.volume || 0), 0) }]; } };
     const s2 = await scanAll(io2); setSimNow(null);
-    const m2 = marketContext(s2, ir.slice(0, -1), ir.at(-2)?.close ?? xuNow, OFF); intra.push({ k, signals: m2.signals, mc: m2 }); }
+    const m2 = marketContext(s2, ir.slice(0, -1), ir.at(-2)?.close ?? xuNow, OFF); intra.push({ k, son: ref[h].ts + 3600e3, signals: m2.signals, mc: m2 }); }
   const sig = await scanAll(io);
   const mc = marketContext(sig, ir, xuNow, OFF);
   const sd = {}; for (const s of syms) { const a = D[s] || [], j = upto(a, day); if (j >= 21) sd[s] = a.slice(j - 300 < 0 ? 0 : j - 300, j + 1); }   // 300 gün: 52h zirve/trend (≥261), Elliott (≥130), kısa trend (≥70) — eskiden 41 gündü → bu kurulumlar simülasyonda HİÇ oluşmuyordu
@@ -107,7 +107,7 @@ for (const day of days) {
     const R = F.map(f => [f.k, (P1(f) + P2(f)) / 2]).sort((x, y) => y[1] - x[1]), KES = new Set(R.slice(0, Math.ceil(R.length * 0.15)).map(x => x[0])), ST2 = new Set(F.filter(f => f.st2).map(f => f.k));
     for (const x of [mc.signals, ...intra.map(z => z.signals)]) for (const g of x) { g.kes = KES.has(g.sym); g.st2 = ST2.has(g.sym); }
     /* 🧪 #309 süzgeç etiketleri: kesitsel sıralar ÖNCEKİ günün verisiyle; veto kapanış taramasında bugünün mumunu da görür (giriş kapanışta, olay ölçümüyle aynı), gün içi noktalarda görmez */
-    if (HOURLY) for (const g of mc.signals) if (g.signal === "AL") { const f = gunIciKarar(HR[g.sym], sd[g.sym], gunSonu(day)); ONAYN[f == null ? "yok" : f === "AL" ? "al" : "degil"]++; g.k15 = f ?? undefined; }
+    if (HOURLY) for (const [L_, son, kap] of [[mc.signals, gunSonu(day), true], ...intra.map(z => [z.signals, z.son, false])]) for (const g of L_) if (g.signal === "AL" || (g.signal === "SAT" && VIOPSET.has(g.sym) && (g.confidence || 0) >= 80)) { const a = sd[g.sym] || [], f = gunIciKarar(HR[g.sym], kap ? a : a.slice(0, -1), son); if (kap && g.signal === "AL") ONAYN[f == null ? "yok" : f === "AL" ? "al" : "degil"]++; g.k15 = f ?? undefined; }
     if (SUZ.size) { const pm = new Map(F.map(f => [f.k, f.p52])), K52 = SUZ.has("k52") ? OS.ustDilim(F, "p52", OS.P309.KES) : null;
       if (SUZ.has("p52") && _p52Ay !== day.slice(0, 7)) { _p52Ay = day.slice(0, 7); _p52 = [...F].sort((x, y) => y.p52 - x.p52).slice(0, OS.P309.SEPET).map(f => f.k); }
       const GS = SUZ.has("sek3") ? OS.gucluSektor(F.map(f => { const a = sd[f.k], n = a.length - 1; return [f.k, n > 64 ? a[n - 1].close / a[n - 64].close - 1 : NaN]; }), SEKOF) : null;
@@ -230,11 +230,15 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["VRSI", "VİOP: RSI ≥ 63 iken kontrat açılmaz (hisse aynı)", true, { viopRsi: 63 }],
   ["VVADE", "VİOP: vadeye < 15 gün kala sonraki ayın kontratı", true, { viopVade: 15 }],
   ["VHEP", "VİOP: VTEM + VRSI + VVADE birlikte", true, { viopTem: 0.9, viopRsi: 63, viopVade: 15 }],
-  ["STG0", "Bayrak kanıtı: Stage-2 süzgeci kapalı (B stg2 taşır, #308)", true, { stg2: false }],
+  ["STG0", "Stage-2 süzgeci kapalı (2026-12-18'den beri B ile aynı, #319; ölçüm: STG2)", true, { stg2: false }],
   ["KES52", "Dip olmayan AL yalnız 52H yakınlıkta kesitsel ilk %15 (momentum yok)", true, { suz: "k52" }],
   ["P52", "Aylık 52H sepeti: ayın en yakın 10 hissesi sinyalsiz aday (en çok 3 poz, stop 2 ATR, hedef 2R)", true, { mpBuy: 3, mpL: "p52" }],
   ["VETO", "Son 5 günde satılan boşluk ya da açılan tavan kilidi → giriş yok (dip dahil)", true, { suz: "veto", suzDip: true }],
   ["SOK", "Son 10 günde hacimli sert düşüş (≥ 3× hacim, ≤ −%5) → dip olmayan AL yok (ABD süzgeci)", true, { suz: "sok" }],
+  ["FREN2", "Günlük zarar freni %2 (canlı bayrak #319)", true, { gunFren: 0.02 }],
+  ["FREN3", "Bayrak kanıtı: günlük zarar freni %3 (B %2 taşır, #319)", true, { gunFren: 0.03 }],
+  ["VKISA", "VİOP kısa açık (canlı bayrak #319)", true, { viopKisa: true }],
+  ["VKISA0", "Bayrak kanıtı: VİOP yalnız uzun (B viopKisa taşır, #319)", true, { viopKisa: false }],
   ["SAVYOK", "Savunma yok (canlı bayrak #317: yalnız dip, 2 poz, yarım risk ve VİOP yasağı kalktı)", true, { savYok: true }],
   ["SAVVAR", "Bayrak kanıtı: savunma açık (B savYok taşır, #317)", true, { savYok: false }],
   ["ONAY", "Günlük AL yalnız Hisse Tara kararı da AL ise (saatlik vekil; dip dahil, #315'teki ONAY60)", true, { onay15: true }],
@@ -283,7 +287,7 @@ const ONLY = (ARGS.find(a => a.startsWith("--sen=")) || "").slice(6).split(",").
 /* 🧪 2026-12-13 (SEK ölçüm hatası): B canlı bayrakları (bot/bayraklar.json) taşır → bayrağı canlıdaki değeriyle açan senaryo B ile özdeştir, ölçüm değildir.
    Sessizce "✗ 0/10 yıl" yazmak yerine dur; canlı bayrak kapalı hâliyle ölçülür (ör. SEK0, HEP0). */
 { const LF = Object.fromEntries((JSON.parse((await import("node:fs")).readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8")).acik || []).map(b => [b.bayrak, b.deger ?? true]));
-  const ayni = SCEN.filter(([id, , , cfg]) => id !== "B" && ONLY.includes(id) && cfg && Object.keys(cfg).length && Object.entries(cfg).every(([k, v]) => LF[k] === v)).map(x => x[0]);
+  const ayni = SCEN.filter(([id, , , cfg]) => id !== "B" && ONLY.includes(id) && cfg && Object.keys(cfg).length && Object.entries(cfg).every(([k, v]) => (LF[k] ?? false) === v)).map(x => x[0]);
   if (ayni.length) { console.error(`✗ ${ayni.join(",")} canlı bayrakla aynı (bot/bayraklar.json) → B ile özdeş, ölçüm değil. Kapalı hâliyle ölçün (ör. SEK0).`); process.exit(1); } }
 const pathPrice = (b, k, N) => {
   if (N === 1) return b.close;
@@ -456,7 +460,8 @@ for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStat
 let EK309 = null; if (ARGS.some(a => /^--(golge|islemler)=/.test(a))) { const r0 = res[0];
   const M0 = mergeTrades(r0.st.trades, r0.st.pos), GA = OS.girisAni(M0.map(m => ({ ...m, close: m.close || days.at(-1) })), s => D[s], istDay, (s, d) => HB[s]?.get(d));
   const { viopDokum, viopMetni } = await import("./viop-dokum.mjs"), kap = (s, d) => { const a = D[s] || [], j = upto(a, d); return j < 0 ? null : a[j].close; }, XK = d => { const j = upto(IDX, d); return j < 0 ? null : IDX[j].close; };
-  const VZ = viopDokum(r0.st.trades, { sinyal: (s, d) => [DAY[d]?.signals, ...(DAY[d]?.intra || []).map(z => z.signals)].map(L => L?.find(x => x.sym === s && x.signal === "AL")).find(Boolean), fiyat: kap, mum: (s, d) => bar(s, d), xu: XK, liste: d => (UNI.get(d) || []).filter(s => VIOPSET.has(s)) });
+  const KS = r0.st.trades.filter(t => t.fut && t.yon < 0); console.log(`\nVİOP KISA · ${KS.length} işlem · toplam ${KS.reduce((a, t) => a + t.pnl, 0)}₺ · kazanan ${KS.filter(t => t.pnl > 0).length}`);
+  const VZ = viopDokum(r0.st.trades.filter(t => !(t.yon < 0)), { sinyal: (s, d) => [DAY[d]?.signals, ...(DAY[d]?.intra || []).map(z => z.signals)].map(L => L?.find(x => x.sym === s && x.signal === "AL")).find(Boolean), fiyat: kap, mum: (s, d) => bar(s, d), xu: XK, liste: d => (UNI.get(d) || []).filter(s => VIOPSET.has(s)) });
   console.log("\n" + OS.huniMetni(r0.huni) + "\n\n" + OS.girisMetni(GA) + "\n\n" + viopMetni(VZ));
   EK309 = { huni: r0.huni, girisAni: GA, viop: VZ }; }
 /* 👤 --golge=dosya (B6–B8, 2026-12-13): ilk senaryonun (taban) işlemleri gerçek değişmeden başka çıkış / stop / hedefle yeniden kapatılır (bot/golge.mjs) */
