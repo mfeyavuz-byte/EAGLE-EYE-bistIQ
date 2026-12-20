@@ -24,3 +24,17 @@ Eşik sonuçtan sonra değişirse yeni deneme sayılır. Canlıda bir şey yaln�
 - BIST tanımı 2021-06 → 2026-11 verisiyle seçildi (o ölçüm: 10 gün +%1,26). Temiz sınav 2017 → 2021-05 arasıdır; ayrı satırda gösterilir.
 - Evren bugün işlem gören hisseler: borsadan çıkanlar yok, sonuç biraz iyimser.
 - ABD'deki opsiyon sonucuyla kıyaslanmaz: burada hisse getirisi ölçülür.
+
+## SONUÇ · 2026-12-20 · koşu 50653842849 (`bot/deney-ci/olay-OLAYF-20261220-1701.txt`)
+Veri 2017-01-02 → 2026-12-11. Fazla getiri XU100'e göre, maliyet düşülmüş, 10 gün.
+
+| Tanım | Karar | Olay | 10 gün | Dönemler | Plasebo | p |
+|---|---|---|---|---|---|---|
+| BIST | geçmedi (kıl payı) | 616 | +%0,66 | +1,29 / +0,92 / +0,10 | %95,9 | 0,042 |
+| ABD | geçmedi | 2.076 | −%0,06 | +1,98 / −0,37 / −1,53 | %60,2 | 0,399 |
+
+- BIST tanımı olay sayısı, üç dönem ve plasebo şartlarını geçti; BH düzeltmesini geçmedi (iki denemede en küçük p için sınır 0,025).
+- BIST tanımı 2021-06 öncesi +%1,83 (211 olay), sonrası +%0,05 (405 olay). Canlı mesajdaki "10g +%1.3" ve "son 2 yıl +%2.5" bu evrende doğrulanmadı (2025 −%0,02, 2026 +%1,03).
+- Medyan −%1,36, isabet %45: ortalamayı az sayıda büyük kazanç taşıyor. 2020 tek başına +%6,79.
+- Stop/hedef +%2,37, +0,29R (615 işlem): endekse göre değil, ham getiri. Rastgele girişle kıyaslanmadı, kanıt sayılmaz.
+- "Ertesi açılış" satırında endeks olay günü kapanışından başlar, hisse ertesi açılıştan: fark biraz aleyhe ölçülür.

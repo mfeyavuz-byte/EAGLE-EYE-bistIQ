@@ -1,11 +1,11 @@
 # Denendi listesi (otomatik: `node tools/denendi.mjs`, 2026-12-20)
 
-Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlenmez.
+Kaynak: bot/kural-defteri.json (218 kayıt) + bot/bayraklar.json. Elle düzenlenmez.
 
 ## Vade özeti
 | Vade | Kenar var | Karışık | Kenar yok | Kenarı olanlar |
 |---|---|---|---|---|
-| Diğer (eski kayıt) | 4 | 27 | 12 | olay: Günlük ≥ +%7,5 (tavana yakın) · olay: ↳ ≥ +%9,5 (tavan, kapanışta dolmayabilir) · yıllık: SOG0 · yıllık: BMN |
+| Diğer (eski kayıt) | 4 | 27 | 14 | olay: Günlük ≥ +%7,5 (tavana yakın) · olay: ↳ ≥ +%9,5 (tavan, kapanışta dolmayabilir) · yıllık: SOG0 · yıllık: BMN |
 | Kısa (1–5 gün) | 0 | 0 | 13 | - |
 | Orta (Eagle Trader) | 2 | 16 | 61 | OT · SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok) |
 | Uzun (aylık) | 3 | 0 | 5 | Momentum 12-1 son 10 (kaçın) · 52 hafta zirveye yakın ilk 10 · 52 hafta zirveye yakın son 10 (kaçın) |
@@ -79,7 +79,7 @@ Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **olay2: Stage-2 trende yeni giriş** · 2026-12-12 · tools/genis-olc.mjs: 1g ✗ (-0.03/0.18) · 5g ✗ (-0.16/0.12) · 20g ✗ (0.24/-0.69) · 60g ✗ (1.59/-0.68)
 - **sim: SEK** · 2026-12-12 · tools/deney.mjs: ≈ normal · getiri +37.85% (B +35.27) ✓ · test %40 +8.70% (B +8.70) ✓ | ters · getiri +33.95% (B +30.30) ✓ · test %40 +8.71% (B +8.40) ✓
 
-## Denendi, kenar yok (91)
+## Denendi, kenar yok (93)
 - **sim: WH** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +48.17% (B +51.61) ✗ · test %40 +15.99% (B +15.66) ✓ | ters · getiri +48.60% (B +48.18) ✓ · test %40 +15.75% (B +15.75) ✗
 - **sim: SC** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +45.44% (B +45.44) ✗ · test %40 +13.38% (B +13.38) ✗ | ters · getiri +41.65% (B +41.65) ✗ · test %40 +15.95% (B +15.95) ✗
 - **sim: RC** · 2026-12-06 · tools/deney.mjs: ✗ normal · getiri +58.70% (B +45.44) ✓ · test %40 +15.28% (B +13.38) ✓ | ters · getiri +41.07% (B +41.65) ✗ · test %40 +15.88% (B +15.95) ✗
@@ -171,6 +171,8 @@ Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **mum: akşam yıldızı (yükseliş sonrası)** · 2026-12-13 · tools/mum-olc.mjs: ✗ kenar yok · 5g ✗ (ort 0.16%, plasebo 71, n 8579) · 10g ✗ (ort 0.23%, plasebo 56, n 8541)
 - **mum: üç beyaz asker (ham)** · 2026-12-13 · tools/mum-olc.mjs: ✗ kenar yok · 5g ✗ (ort 0.08%, plasebo 97, n 19000) · 10g ✗ (ort 0.07%, plasebo 95, n 18958)
 - **mum: üç beyaz asker (düşüş sonrası)** · 2026-12-13 · tools/mum-olc.mjs: ✗ kenar yok · 5g ✗ (ort 0.03%, plasebo 96, n 6123) · 10g ✗ (ort 0.08%, plasebo 96, n 6098)
+- **Elliott ABC (BIST tanımı, 2017→2026)** · 2026-12-20 · tools/abc-olc.mjs: ✗ GEÇMEDİ (kıl payı) · 616 olay · 10g +0,66 · dönemler +1,29 / +0,92 / +0,10 · plasebo %95,9, iki deneme düzeltmesinden geçmedi (p 0,042 > 0,025) · 2021-06 sonrası +0,05
+- **Elliott ABC (ABD tanımı, 2017→2026)** · 2026-12-20 · tools/abc-olc.mjs: ✗ GEÇMEDİ · 2.076 olay · 10g −0,06 · dönemler +1,98 / −0,37 / −1,53 · plasebo %60
 
 ## Eski kayıt, sonuç yazılmamış (54)
 - **200 HMA kırılımı / geri çekilme (haftalık)** · 2026-06…12 · PROJECT.md / kod notları
