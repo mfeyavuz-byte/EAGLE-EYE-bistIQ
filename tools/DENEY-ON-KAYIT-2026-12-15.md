@@ -52,3 +52,15 @@ Kurulmayanlar: **dip stopu 2 ATR** (canlı stop zaten 2 ATR, `trader.mjs` slDist
 - **52H aylık sepet 10 yıl:** yıllık +45,7 (XU100 +30,4), 3. dönem −, plasebo 94,8 → geçmedi (sınırda).
 - **VİOP seçimi:** plasebo 61,7 (9 yıl) · 83–89 (12 ay) → seçim kanıtsız.
 - **Yeniden ölçüm (#312, parametre aynı, yalnız hata düzeltmesi):** deney + yıllık STG0, RR2 · islem B 12 ay penceresi ve 2017.
+
+## Yeniden ölçüm (#312, VİOP bayat fiyat düzeltildikten sonra · CI e9df43f, 2026-12-18)
+- **VİOP, 2017 → 2026-09-11:** 902 işlem, −1.308.043₺, isabet %44; çıkışların hepsi gün aralığında; vade farkı −3,79 M₺; seçim plasebosu 58. 12 ay penceresi: 82 işlem, +2.332₺ (hatalı hâli +41.185₺). Kullanıcı kararı (2026-12-18): VİOP açık kalır.
+- **RR2:** 12 ay ✗ (+26,3 ↔ B +42,1) · 9 yıl ✓ (+85,8 ↔ +23,8, 6/10) → çelişki sürüyor. **STG0:** 12 ay ✗ (+37,8) · 9 yıl ≈ (+54,6, DD 9,4).
+
+## VİOP iyileştirme (#318 · CI 43af3f9, 2026-12-18; taban #317 sonrası: savunma yok)
+| Deney | 12 ay saatlik (B +43,8 · DD %3,5) | 9 yıl (B +18,4 · DD %6,3) | Karar |
+|---|---|---|---|
+| VTEM teminat %90 | +46,2 · test ✓ · DD ✓ · net/poz −8₺ · p 0,12 ≈ | +31,1 · 7/10 ✓ | en iyi aday; çoklu deneme ve DSR ✗ |
+| VRSI (RSI ≥ 63 yok) | +46,5 · test ✗ · p 0,26 ≈ | +25,1 · 5/10 ≈ | geçmedi |
+| VVADE (< 15 gün → sonraki ay) | +40,5 ✗ | +15,5 · 4/10 ✗ | geçmedi |
+| VHEP (üçü) | +43,8 · test ✗ ≈ | +15,1 · 4/10 ✗ | geçmedi |
