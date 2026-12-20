@@ -2,7 +2,7 @@
 // 📋 İSTEK ZİNCİRİ — ORTAK KOD (BIST + ABD birebir aynı; repoya özgü: .claude/istek/ayar.json). Her iş kullanıcının SÖZÜNE bağlı; "yapıldı" = makine kanıtı + KULLANICI onayı.
 //  ekle --ozet "…" --kabul "…" [--test "test metni"] [--canli dosya.json:yol] [--kapsam yol|klasör/] [--hassas] [--soz son|ISO] [--soz-proje /yol/başka-proje] [--commit HASH]   (söz tam metni yerel dosyaya)
 //  dogrula N [--test|--canli|--kapsam …] [--hassas] · durum N acik|teslim|bilincli|kullanicida|iptal [--not "…"] · teslim N   (eski adlar: ekle-dogrula, kapat, ac)
-//  onay N           → yalnız konuşma kaydında teslimden sonra kullanıcının "#N tamam/onay" mesajı varsa (model kendi onaylayamaz)
+//  onay N [--soz-proje /yol/başka-proje] → yalnız konuşma kaydında teslimden sonra kullanıcının "#N tamam/onay" mesajı varsa (model kendi onaylayamaz)
 //  kontrol "N,M"    → yayinla.sh: bağlanmamış mesaj yok · kabul + doğrulama yolu · KAPSAM (dışı → DISI="gerekçe") · HASSAS bölge yalnız sözü o bölgeyi anan istekle
 //  rapor [--hepsi] [--test] [--yaz] [--bu "N"] [--json] · denetim [bugün|dün|YYYY-MM-DD|son N|zincir] · esle ISO N|soru|once · goster N
 //  paket [N,M]      → dış denetim dosyası (söz + kabul + değişiklik + kanıt) → Codex/Gemini · aktar → IS-LISTESI ✓ maddeleri "doğrulanmamış" olarak deftere · tur → Stop kancası
@@ -32,7 +32,7 @@ function mesajlar(sinceMs = 0, onlyLatest = false, P = PROJ, dosya = null) {   /
     let t; if (q && d.attachment?.type === "queued_command") { const p = d.attachment.prompt; t = Array.isArray(p) ? p.filter(x => x?.type === "text").map(x => x.text).join(" ") : String(p || ""); }   /* ara mesaj liste içerikli gelebilir ([object Object] değil, #293) */
     else { if (d.type !== "user" || d.isMeta) continue; const c = d.message?.content; t = typeof c === "string" ? c : Array.isArray(c) ? c.filter(x => x?.type === "text").map(x => x.text).join(" ") : ""; }
     t = sozTemiz(t);   /* uygulamanın başa eklediği bağlı oturum notu kullanıcı sözünü gizlemesin */
-    if (!d.timestamp || !t || t.startsWith("<") && !t.startsWith("<pasted_content") || t.startsWith("This session is being continued") || t === "Try again") continue;
+    if (!d.timestamp || !t || t.startsWith("<") && !t.startsWith("<pasted_content") || t.startsWith("This session is being continued") || t.startsWith("Another Claude session sent a message") || t === "Try again") continue;
     const kisa = t.replace(/<pasted_content[^>]*>\s*([^]{0,80})[^]*?<\/pasted_content[^>]*>/g, (_, a) => `[YAPIŞTIRMA: ${a.replace(/\s+/g, " ")}…]`).replace(/\s+/g, " ");
     if (Date.parse(d.timestamp) >= sinceMs) out.set(d.timestamp, { ts: d.timestamp, t: kisa, tam: t }); }
   return [...out.values()].sort((a, b) => a.ts.localeCompare(b.ts));
@@ -73,7 +73,9 @@ if (cmd === "ekle") {
   x.durum = d; if (d === "teslim") x.tt = new Date().toISOString(); if (opt("--not")[0]) x.not = opt("--not")[0]; save(L); console.log(`#${x.id} → ${DURUM[d]}`);
 } else if (cmd === "onay") {
   const L = defter(), x = get(L, A[1]); if (x.durum !== "teslim") { console.error(`❌ #${x.id} teslim edilmedi (${DURUM[x.durum]})`); process.exit(1); }
-  const m = mesajlar(Date.parse(x.tt || x.t) - 6e4).find(m => m.ts > (x.tt || "") && onayMesaji(m.t, x.id));
+  /* --soz-proje: kullanıcı onayı başka projenin oturumunda yazdıysa (kullanıcı 2026-12-20 "Evet, görsün"); yine yalnız kullanıcının kendi mesajı */
+  const sp = opt("--soz-proje")[0], SP = sp ? process.env.HOME + "/.claude/projects/" + sp.replace(/\/$/, "").replace(/[^A-Za-z0-9]/g, "-") + "/" : PROJ;
+  const m = mesajlar(Date.parse(x.tt || x.t) - 6e4, false, SP).find(m => m.ts > (x.tt || "") && onayMesaji(m.t, x.id));
   if (!m) { console.error(`❌ #${x.id}: teslimden sonra kullanıcının onay mesajı yok ("#${x.id} tamam" gibi). Model onaylayamaz.`); process.exit(1); }
   x.durum = "onay"; x.oz = m.ts; save(L); console.log(`#${x.id} ✅ onaylandı (kullanıcı ${m.ts.slice(0, 16)}: "${m.t.slice(0, 60)}")`);
 } else if (cmd === "kontrol") {
