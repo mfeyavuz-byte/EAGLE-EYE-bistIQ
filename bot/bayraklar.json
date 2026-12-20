@@ -158,33 +158,6 @@
    }
   },
   {
-   "bayrak": "stg2",
-   "deger": true,
-   "sen": "STG2",
-   "acilis": "2026-12-15",
-   "onay": "kullanıcı 2026-12-15 \"stg2yi hisse tara ve traderda canlıya al\" (#304 sonucunu, kapı ✗ ve 9 yıl 4/10 bilerek, #308)",
-   "beklenti": {
-    "getiri": "+44,77% / +44,41% (taban +43,51 / +41,30)",
-    "dd": "%1,6 (taban %3,4)",
-    "netPoz": "+316₺ (taban −79₺)",
-    "avgR": 0.078
-   },
-   "geriAl": {
-    "n": 20,
-    "avgR": -0.17
-   },
-   "deney": "2026-12-14 CI #304 · deney 2025-12-15 → 2026-09-11 gün içi: ≈ dört ölçüt ✓, p=0,53, BH ✗, deflated Sharpe %0,8 · 9 yıl: 4/10 yıl tabanın üstünde, faiz hariç toplam 128,5 ↔ 160,5, faiz dahil 548 ↔ 524 · ilk ölçüm (kararlılık yok)",
-   "not": "Dip olmayan AL yalnız Stage-2 bağlamında: önceki günün kapanışı > SMA50 > SMA150 > SMA200, SMA200 20 gün öncekinden yüksek (bot/tara.mjs stage2, simülatörle aynı). Dip AL ve model portföy (mpB) etkilenmez. Beklenti avgR = 9 yıl yıllık ortalama (taban 0,062). Geri alma: 20 pozisyonda canlı ort. R < −0,17 (beklenti − 0,25).",
-   "kanit": "ℹ kanıt zayıf (kapı ✗, yıllık ✗, kullanıcı onayıyla açık)",
-   "karar": {
-    "olcum": "B (stg2 canlı) ↔ STG2 kapalı, CI (deney.yml)",
-    "kanitli": "STG2 açık > kapalı, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
-    "kapat": "kapalı hâl 3 dönemin ≥ 2sinde daha iyi → kapanır + bildirim",
-    "arada": "ℹ kanıt zayıf kalır",
-    "geriAl": "20 poz ort. R < −0,17"
-   }
-  },
-  {
    "bayrak": "onay15",
    "deger": true,
    "sen": "ONAY",
@@ -239,6 +212,60 @@
    }
   },
   {
+   "bayrak": "gunFren",
+   "deger": 0.02,
+   "sen": "FREN2",
+   "acilis": "2026-12-18",
+   "onay": "kullanıcı 2026-12-18 \"günlük freni -2 yap\" (#319)",
+   "beklenti": {
+    "getiri": "ölçülmedi",
+    "dd": "ölçülmedi",
+    "netPoz": "ölçülmedi",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "Ölçülmeden, kullanıcı kararıyla açıldı",
+   "not": "Hesap değeri gün başına göre %2 düşerse o gün yeni hisse ve VİOP girişi yok (önce %3). Eldeki pozisyon kapanmaz, stop ve çıkışlar aynı.",
+   "kanit": "ℹ kanıt zayıf (ölçülmeden, kullanıcı kararıyla açık)",
+   "karar": {
+    "olcum": "B (%2) ↔ FREN3 (%3), CI (deney.yml)",
+    "kanitli": "FREN2 > FREN3, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural FREN2 kapat)",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
+   }
+  },
+  {
+   "bayrak": "viopKisa",
+   "deger": true,
+   "sen": "VKISA",
+   "acilis": "2026-12-18",
+   "onay": "kullanıcı 2026-12-18 \"viop short da açabilir. bunda bir engel yok\" (#319)",
+   "beklenti": {
+    "getiri": "ölçülmedi",
+    "dd": "ölçülmedi",
+    "netPoz": "ölçülmedi",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "Portföyde ölçülmeden, kullanıcı kararıyla açıldı. Yakın ölçüm: günlük SAT verilen hisseler 10 günde XU100'ün 2,28 puan gerisinde (haftalık ölçüm 2026-12-17, 3273 sinyal, plasebo %100)",
+   "not": "Günlük SAT (puan ≥ 80) + Hisse Tara 15 dk SAT → kısa pay vadeli. Stop 2 ATR üstte (en çok %8), hedef 4 ATR altta; AL sinyali, vade sonu ya da teminatın %50'si kayıpta kapanır. Uzunla ortak sınırlar: en çok 3 kontrat pozisyonu, tek teminat ≤ %15, toplam ≤ %30, işlem başı risk %0,5. Geri alma karnesi yalnız hisse işlemlerini sayar; VİOP ayrıca raporlanır.",
+   "kanit": "ℹ kanıt zayıf (ölçülmeden, kullanıcı kararıyla açık)",
+   "karar": {
+    "olcum": "B (viopKisa canlı) ↔ VKISA0, CI (deney.yml)",
+    "kanitli": "VKISA > VKISA0, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural VKISA kapat)",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
+   }
+  },
+  {
    "bayrak": "viopTem",
    "deger": 0.9,
    "sen": "VTEM",
@@ -256,7 +283,7 @@
     "avgR": -0.31
    },
    "deney": "2026-12-18 CI #318 · 12 ay saatlik ≈ (p=0,12, BH ✗, deflated Sharpe %6) · 9 yıl yıllık ✓ 7/10, faiz hariç toplam +31,1 ↔ +18,4, düşüş %6,4 ↔ %6,3 · ilk ölçüm (kararlılık yok)",
-   "not": "VİOP pozisyonu teminatın %50'si yerine %90'ı kaybolunca kapanır; stop, hedef, SAT ve vade sonu aynı. Geri alma VİOP işlemleriyle ölçülür: 20 kapanan işlemde ort. (K/Z ÷ stop riski) < −0,31.",
+   "not": "VİOP UZUN pozisyonu teminatın %50'si yerine %90'ı kaybolunca kapanır (ölçüm yalnız uzunla yapıldı; kısa %50'de kalır). Stop, hedef, SAT ve vade sonu aynı. Geri alma uzun VİOP işlemleriyle ölçülür: 20 kapanan işlemde ort. (K/Z ÷ stop riski) < −0,31.",
    "kanit": "ℹ kanıt zayıf (12 ay kapı ✗, 9 yıl ✓, ilk ölçüm; kullanıcı onayıyla açık)",
    "karar": {
     "olcum": "B (viopTem canlı) ↔ VTEM0, CI (deney.yml)",
@@ -267,5 +294,35 @@
    }
   }
  ],
- "kapali": []
+ "kapali": [
+  {
+   "bayrak": "stg2",
+   "deger": true,
+   "sen": "STG2",
+   "acilis": "2026-12-15",
+   "onay": "kullanıcı 2026-12-15 \"stg2yi hisse tara ve traderda canlıya al\" (#304 sonucunu, kapı ✗ ve 9 yıl 4/10 bilerek, #308)",
+   "beklenti": {
+    "getiri": "+44,77% / +44,41% (taban +43,51 / +41,30)",
+    "dd": "%1,6 (taban %3,4)",
+    "netPoz": "+316₺ (taban −79₺)",
+    "avgR": 0.078
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.17
+   },
+   "deney": "2026-12-14 CI #304 · deney 2025-12-15 → 2026-09-11 gün içi: ≈ dört ölçüt ✓, p=0,53, BH ✗, deflated Sharpe %0,8 · 9 yıl: 4/10 yıl tabanın üstünde, faiz hariç toplam 128,5 ↔ 160,5, faiz dahil 548 ↔ 524 · ilk ölçüm (kararlılık yok)",
+   "not": "Dip olmayan AL yalnız Stage-2 bağlamında: önceki günün kapanışı > SMA50 > SMA150 > SMA200, SMA200 20 gün öncekinden yüksek (bot/tara.mjs stage2, simülatörle aynı). Dip AL ve model portföy (mpB) etkilenmez. Beklenti avgR = 9 yıl yıllık ortalama (taban 0,062). Geri alma: 20 pozisyonda canlı ort. R < −0,17 (beklenti − 0,25).",
+   "kanit": "ℹ kanıt zayıf (kapı ✗, yıllık ✗, kullanıcı onayıyla açık)",
+   "karar": {
+    "olcum": "B (stg2 canlı) ↔ STG2 kapalı, CI (deney.yml)",
+    "kanitli": "STG2 açık > kapalı, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "kapalı hâl 3 dönemin ≥ 2sinde daha iyi → kapanır + bildirim",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,17"
+   },
+   "kapanis": "2026-12-18",
+   "kapatma": "kullanıcı 2026-12-18 \"Dip olmayan hisse uzun vadeli yükselişte olmalı (Stage-2). bunu da kaldır.\" (#319)"
+  }
+ ]
 }
