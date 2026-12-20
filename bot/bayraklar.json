@@ -213,10 +213,10 @@
   },
   {
    "bayrak": "gunFren",
-   "deger": 0.02,
-   "sen": "FREN2",
-   "acilis": "2026-12-18",
-   "onay": "kullanıcı 2026-12-18 \"günlük freni -2 yap\" (#319)",
+   "deger": 0.01,
+   "sen": "FREN1",
+   "acilis": "2026-12-20",
+   "onay": "kullanıcı 2026-12-20 \"%1 (evet 2 değil) günlük fren canlıya al. hemen\" (#332; önce %2, #319)",
    "beklenti": {
     "getiri": "ölçülmedi",
     "dd": "ölçülmedi",
@@ -227,13 +227,13 @@
     "n": 20,
     "avgR": -0.31
    },
-   "deney": "Ölçülmeden, kullanıcı kararıyla açıldı",
-   "not": "Hesap değeri gün başına göre %2 düşerse o gün yeni hisse ve VİOP girişi yok (önce %3). Eldeki pozisyon kapanmaz, stop ve çıkışlar aynı.",
+   "deney": "Ölçülmeden, kullanıcı kararıyla açıldı (12 ayda %2 ile %3 arasında hiçbir işlem değişmemişti)",
+   "not": "Hesap değeri gün başına göre %1 düşerse o gün yeni hisse ve VİOP girişi yok (önce %2, ondan önce %3). Eldeki pozisyon kapanmaz, stop ve çıkışlar aynı.",
    "kanit": "ℹ kanıt zayıf (ölçülmeden, kullanıcı kararıyla açık)",
    "karar": {
-    "olcum": "B (%2) ↔ FREN3 (%3), CI (deney.yml)",
-    "kanitli": "FREN2 > FREN3, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
-    "kapat": "yalnız kullanıcı kararıyla (/kural FREN2 kapat)",
+    "olcum": "B (%1) ↔ FREN2 (%2), CI (deney.yml)",
+    "kanitli": "FREN1 > FREN2, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural FREN1 kapat)",
     "arada": "ℹ kanıt zayıf kalır",
     "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
    }

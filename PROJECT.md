@@ -2,7 +2,7 @@
 
 Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek dosya, Claude API analizi) kaydıdır, uygulanmaz.
 
-- **Ne:** BIST botu (Telegram + Eagle Trader kağıt hesap) · uygulama (PWA) · bot sinyalleri sitesi. Son büyük adımlar: `bot/kanit.mjs` (#305), `vf.json` gerçek kontrat fiyatları (#297), `ONAY` (#316), `SAVYOK` (#317), `FREN2` + `VKISA` + Stage-2 kapalı (#319), `VTEM` (#320), ORB/TTM kalıcı kapalı (#321), `TERS` 12 canlı bayrağa genişletildi + VİOP kısa `vR` + `karneStats` 52h çift sayım düzeltmesi + `otopsi`/`karar`/`ghlimit` + `npm test`.
+- **Ne:** BIST botu (Telegram + Eagle Trader kağıt hesap) · uygulama (PWA) · bot sinyalleri sitesi. Son büyük adımlar: `bot/kanit.mjs` (#305), `vf.json` gerçek kontrat fiyatları (#297), `ONAY` (#316), `SAVYOK` (#317), `FREN2` (→ `FREN1` %1, #332) + `VKISA` + Stage-2 kapalı (#319), `VTEM` (#320), ORB/TTM kalıcı kapalı (#321), `TERS` 12 canlı bayrağa genişletildi + VİOP kısa `vR` + `karneStats` 52h çift sayım düzeltmesi + `otopsi`/`karar`/`ghlimit` + `npm test`.
 - **Bot:** `bot/run.mjs` (GitHub Actions `trade.yml`, seans içi ~15 dk tarama, gün sonu 18:40) · veri `bot/data.mjs` (Yahoo ana kaynak) · motor `bot/engine.mjs` (uygulamadaki motorla aynı, `tools/motor-esitle.mjs`).
 - **Depolama:** durum ve dosyalar gist'te; yalnız bot yazar. Uygulama ve site gist'e YAZMAZ. `READ_FAILED` koruması değişmez.
 - **Uygulama:** `standalone/index.html` (sıkıştırılmış tek dosya; `tools/rep.py` / `uygulama-duzenle` ile) · site `standalone/bot.html` · önbellek `standalone/sw.js` (CACHE = `__BUILD`).
@@ -390,4 +390,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-20: #324 .claude/hooks/klasor-kilidi.mjs (ABD ile birebir aynı)
 
 - 2026-12-20 · #331 denetim kusurları: hisse ekranı 15 dk mumla çalışır → `last.ma200` orada hep boş; MA200 kutusu/yazısı günlük 200 kapanıştan (`_gun200`, `_maYazi`). Yeni açılan sembolün fiyatı sonraki tazelemeyi beklemez (`_acFiyat`). Arama kutusu telefonda alt satırda (`.sy-hd`).
+- 2026-12-20 · #332 kullanıcı kararı: günlük zarar freni %1 (`FREN1`, ters hâli `FREN2` %2); ONAY/SAVYOK/VKISA/VTEM canlı kalır. Haftalık kapı 12 kuralla 5 saati aştı (iş kesildi) → parçalı: her pazar sonucu en eski 6 kural (`KAPI.PARCA`, `kapiSec`/`kapiBirles`), tazelik kural başına (`kapiKurallar`), iş akışı dosyası aynı.
 - 2026-12-20: #330 ABC tespiti canlı taramada (bot/abc.mjs → scan.abc → bot.html s-abc); son 10 işlem günü, yalnız gösterim, Eagle Trader okumaz
