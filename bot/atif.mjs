@@ -13,7 +13,7 @@ export function mergeTrades(trades, pos = {}) {
     const k = keyOf(t);
     if (!t.fut && pos[t.sym] && pos[t.sym].date === t.open) continue;   // kalanı hâlâ açık
     let m = g.get(k);
-    if (!m) { m = { id: k, sym: t.sym, fut: !!t.fut, setup: t.setup || "?", open: t.open, close: t.close, pnl: 0, lot: 0, notional: 0, parts: 0, reasons: [], reason: t.reason, risk: t.risk || null, feat: t.feat || null, tag: t.tag || null, ver: t.ver || null }; g.set(k, m); }
+    if (!m) { m = { id: k, sym: t.sym, fut: !!t.fut, ...(t.vR != null ? { vR: t.vR } : {}), setup: t.setup || "?", open: t.open, close: t.close, pnl: 0, lot: 0, notional: 0, parts: 0, reasons: [], reason: t.reason, risk: t.risk || null, feat: t.feat || null, tag: t.tag || null, ver: t.ver || null }; g.set(k, m); }
     m.pnl += t.pnl || 0; m.lot += t.lot || 0; m.notional += (t.lot || 0) * (t.entry || 0); m.parts++;
     m.reasons.push(t.reason);
     if (String(t.close || "") >= String(m.close || "")) { m.close = t.close; m.reason = t.reason; }   // son parça = kapanış sebebi
@@ -79,10 +79,11 @@ export function kellyCarpan(setup, merged, { kesir = 0.25, tavan = 1, minN = 10,
   const p = (W.length + 4) / (L.length + 8), b = (W.reduce((a, r) => a + r, 0) / W.length) / Math.max(1e-9, -Ls.reduce((a, r) => a + r, 0) / Ls.length), f = kelly(p, b);
   return f == null ? 1 : Math.max(0, Math.min(tavan, kesir * f / baz)); }
 export function bayrakKarne(merged, acik = []) {
-  return acik.map(b => { const L = merged.filter(m => !m.fut && m.open >= b.acilis && String(m.tag || "").split(",").includes(b.bayrak)), n = L.length, avgR = n ? L.reduce((a, m) => a + rOf(m), 0) / n : 0, min = b.geriAl?.n || 20, esik = b.geriAl?.avgR;
+  return acik.map(b => { const vi = b.defter === "viop", rB = m => vi ? m.vR : rOf(m);   /* VİOP bayrağı VİOP işlemleriyle ölçülür (K/Z ÷ stop riski) */
+    const L = merged.filter(m => vi ? m.fut && m.vR != null && m.open >= b.acilis : !m.fut && m.open >= b.acilis && String(m.tag || "").split(",").includes(b.bayrak)), n = L.length, avgR = n ? L.reduce((a, m) => a + rB(m), 0) / n : 0, min = b.geriAl?.n || 20, esik = b.geriAl?.avgR;
     /* 📐 gereken örnek (qtmath required_sample_size, #241): beklenti ile geri alma eşiği arasındaki farkı %95 tek yönlü güvenle ayırmak için kaç pozisyon.
        σ = bu bayrağın R dağılımı (≥ 5 poz), yoksa 1,5 R (Eagle Trader kapanmış pozisyon tipik σ'sı, temkinli) */
-    const sR = n >= 5 ? Math.sqrt(L.reduce((a, m) => a + (rOf(m) - avgR) ** 2, 0) / (n - 1)) : 1.5, gerek = b.beklenti?.avgR != null && esik != null ? reqNFark(sR, b.beklenti.avgR - esik) : null;
+    const sR = n >= 5 ? Math.sqrt(L.reduce((a, m) => a + (rB(m) - avgR) ** 2, 0) / (n - 1)) : 1.5, gerek = b.beklenti?.avgR != null && esik != null ? reqNFark(sR, b.beklenti.avgR - esik) : null;
     /* ✅ KANIT KARNESİ (#255, ABD kanit.mjs): canlı ortalama R'nin tek yönlü %95 üst sınırı beklentinin altındaysa (n ≥ 30) "⚠ bozuluyor" */
     const ust95 = n >= 5 ? avgR + (1.645 + 2.5 / n) * sR / Math.sqrt(n) : null, kanit = n < 5 ? "veri az" : b.beklenti?.avgR == null ? "beklenti yok" : n >= 30 && ust95 < b.beklenti.avgR ? "⚠ bozuluyor" : avgR >= b.beklenti.avgR ? "tutuyor" : "izleniyor";
     return { bayrak: b.bayrak, acilis: b.acilis, n, avgR, sR, ust95, kanit, gerek: gerek != null ? Math.ceil(gerek) : null, beklenti: b.beklenti?.avgR ?? null, esik, durum: n < min ? `izleniyor (${n}/${min})` : esik != null && avgR < esik ? "GERİ ALMA ÖLÇÜTÜ TETİKLENDİ → kapatmayı öner" : "beklenti içinde" }; });

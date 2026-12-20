@@ -227,6 +227,7 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["STG2", "Dip olmayan AL yalnız Stage-2 bağlamında (önceki gün)", true, { stg2: true }],
   /* 🧪 #309 (kullanıcı 2026-12-15 "Hepsini kur"): ölçüm paketi; süzgeçler aday siler, parametreler baştan sabit (bot/olcum-suz.mjs P309) */
   ["VTEM", "VİOP: teminat kapanışı %50 yerine %90 (kendi stopu çalışsın)", true, { viopTem: 0.9 }],
+  ["VTEM0", "Bayrak kanıtı: VİOP teminat kapanışı %50 (B viopTem 0,9 taşır, #318)", true, { viopTem: 0.5 }],
   ["VRSI", "VİOP: RSI ≥ 63 iken kontrat açılmaz (hisse aynı)", true, { viopRsi: 63 }],
   ["VVADE", "VİOP: vadeye < 15 gün kala sonraki ayın kontratı", true, { viopVade: 15 }],
   ["VHEP", "VİOP: VTEM + VRSI + VVADE birlikte", true, { viopTem: 0.9, viopRsi: 63, viopVade: 15 }],

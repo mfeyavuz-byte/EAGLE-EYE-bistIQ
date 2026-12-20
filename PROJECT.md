@@ -378,3 +378,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-17: VİOP bayat fiyat düzeltildi (#312): eldeki kontrat sinyalsiz günde eski fiyatla kalıyordu; 2026-12-17 öncesi simülatör VİOP kâr/zararı geçersiz
 - 2026-12-18: #316 Hisse Tara onayı canlı (kullanıcı "hisse tara onayını ekle"; #315 ölçümü hisse bazında ✗ ve portföy kapısı ✗ bilerek, ℹ kanıt zayıf): bayraklar.json onay15 · günlük AL yalnız 15 dk kararı (k15) da AL ise alınır, dip dahil, veri yoksa uygulanmaz · simülatör B saatlik vekil taşır, kapalı hâli ONAY0 · geri alma 20 poz ort. R < −0,31 · kapatma: /kural ONAY kapat
 - 2026-12-18: #317 Eagle Trader savunması kaldırıldı (kullanıcı "botun savunmasını kaldır"): bayraklar.json savYok · XU100 < MA200 ve AL oranı < %40 artık yalnız bilgi; kalkan etkiler: yalnız dip, 2 poz, yarım risk, yarım ekleme, VİOP yeni uzun yasağı · simülatör kapalı hâli SAVVAR · geri getirme: /kural SAVYOK kapat
+
+- 2026-12-20: VTEM canlı (#320): VİOP teminat kapanışı %90, kapatma /kural VTEM kapat

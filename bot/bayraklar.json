@@ -237,6 +237,34 @@
     "arada": "ℹ kanıt zayıf kalır",
     "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
    }
+  },
+  {
+   "bayrak": "viopTem",
+   "deger": 0.9,
+   "sen": "VTEM",
+   "defter": "viop",
+   "acilis": "2026-12-20",
+   "onay": "kullanıcı 2026-12-20 \"Evet, canlıya al\" (#318 sonucunu bilerek)",
+   "beklenti": {
+    "getiri": "+46,23% / +45,75% (taban +43,77 / +43,40)",
+    "dd": "%3,6 / %3,5 (taban %3,5 / %3,4)",
+    "netPoz": "+1.214₺ / +1.185₺ (taban +1.222 / +1.192, hisse tarafı)",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-18 CI #318 · 12 ay saatlik ≈ (p=0,12, BH ✗, deflated Sharpe %6) · 9 yıl yıllık ✓ 7/10, faiz hariç toplam +31,1 ↔ +18,4, düşüş %6,4 ↔ %6,3 · ilk ölçüm (kararlılık yok)",
+   "not": "VİOP pozisyonu teminatın %50'si yerine %90'ı kaybolunca kapanır; stop, hedef, SAT ve vade sonu aynı. Geri alma VİOP işlemleriyle ölçülür: 20 kapanan işlemde ort. (K/Z ÷ stop riski) < −0,31.",
+   "kanit": "ℹ kanıt zayıf (12 ay kapı ✗, 9 yıl ✓, ilk ölçüm; kullanıcı onayıyla açık)",
+   "karar": {
+    "olcum": "B (viopTem canlı) ↔ VTEM0, CI (deney.yml)",
+    "kanitli": "VTEM0'a karşı p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural VTEM kapat)",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 VİOP işlemi ort. R < −0,31 → kullanıcıya bildirim"
+   }
   }
  ],
  "kapali": []
