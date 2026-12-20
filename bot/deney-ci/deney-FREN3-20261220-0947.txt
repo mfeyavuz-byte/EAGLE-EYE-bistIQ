@@ -1,0 +1,16 @@
+4 koşu paralel (taban + FREN3 · normal + ters yol)…
+
+DENEY · 8,9 ay (2025-12-22 → 2026-09-18, 271 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-22 → 2026-09-18 (kapalı dönem 2026-09-20 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 35.9 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+FREN3: Bayrak kanıtı: günlük zarar freni %3 (B %2 taşır, #319)
+  normal │ getiri +46.30% (B +46.30) ✗ │ test %40 +9.00% (B +9.00) ✗ │ DD %2.5 (B %2.5) ✓ │ net +957₺/poz (B +957₺) ✗ │ B'yi geçme olasılığı: tüm %0 · test %0 │ plasebo 89. yüzdelik · dairesel 84.2. (B 84.2.)
+  normal │ ⊘ GEÇERSİZ: 54 işlemin hiçbiri değişmedi (bayrak bu ölçümde etkisiz)
+  ters   │ getiri +44.56% (B +44.56) ✗ │ test %40 +9.35% (B +9.35) ✗ │ DD %2.5 (B %2.5) ✓ │ net +784₺/poz (B +784₺) ✗ │ B'yi geçme olasılığı: tüm %0 · test %0 │ plasebo 75. yüzdelik · dairesel 73.3. (B 73.3.)
+  ters   │ ⊘ GEÇERSİZ: 54 işlemin hiçbiri değişmedi (bayrak bu ölçümde etkisiz)
+  KAPI: p=1 · çoklu deneme BH (m=1, q=0.1) ✗ · iki ölçüm ilk ölçüm · deflated Sharpe ? (kısa seri) · kararlılık ✗
+  KARAR: ⊘ GEÇERSİZ: bayrak bu ölçümde hiçbir işlemi değiştirmedi → karar verilemez (ölçüm kurgusu düzeltilmeli)
+
+Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 216 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
