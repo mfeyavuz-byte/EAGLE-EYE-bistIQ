@@ -388,3 +388,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-20: #321 ORB/TTM gün içi girişle ✗; canlı değişmez
 
 - 2026-12-20: #324 .claude/hooks/klasor-kilidi.mjs (ABD ile birebir aynı)
+
+- 2026-12-20: #330 ABC tespiti canlı taramada (bot/abc.mjs → scan.abc → bot.html s-abc); son 10 işlem günü, yalnız gösterim, Eagle Trader okumaz

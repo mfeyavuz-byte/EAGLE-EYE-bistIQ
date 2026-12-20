@@ -132,6 +132,7 @@ async function aiDaily(st, signals, bearRegime, veri = {}) {
 // ---------- Telegram komutları (/durum /pozisyonlar) ----------
 import { nakitKarsi } from "./nakit.mjs";
 import { z52Tick } from "./zirve52.mjs";
+import { abcListe } from "./abc.mjs";
 import { xuPanik } from "./swing.mjs";   /* 🌊 kademeli çıkış + XU100 panik (yalnız cfg bayrağıyla) */
 function ewLine() { if (EWC.n < 100) return ""; const A = [];
   for (const [k, p] of Object.entries(EWJ.piyasa || {})) { if (p.isabet < 65 || p.alarm < 5 || p.yon * p.ileri20 < 2) continue;   /* isabet ≥%65 VE 20 gün sonucu doğru yönde ≥2 puan (bugün: dağıtım, Supertrend yukarı) */ const pay = (EWC.k[k] || 0) / EWC.n * 100; if (piyasaAlarm(pay, p.ort)) A.push(`${p.yon < 0 ? "▼" : "▲"} ${p.ad.split(" (")[0].toLowerCase()} %${pay.toFixed(0)} (olağan %${p.ort.toFixed(0)}; geçmişte 20 günde ${p.yon < 0 ? "düşüş" : "yükseliş"} %${p.isabet})`); }
@@ -462,7 +463,7 @@ async function main() {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
       await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, ...(st?.health ? { health: st.health } : {}), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
-          sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), bos: Object.values(_BOS).sort((a, b) => a.g - b.g).slice(0, 12), z52: st ? z52Tick(st, _Z52, _PX, xuNow, istDay, isTradingHours() && istHour * 60 + istMin >= 1050) : undefined, gec: (_g => { if (_g.length) st.gecSon = { d: istDay, r: _g.map(x => ({ d: istDay, sym: x.sym, e: x.e, px: x.px, n: x.neden })) }; return _g; })(gecAL(st, signals)), eg: _eg?.zayif ? _eg : undefined },
+          sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), bos: Object.values(_BOS).sort((a, b) => a.g - b.g).slice(0, 12), abc: abcListe(), z52: st ? z52Tick(st, _Z52, _PX, xuNow, istDay, isTradingHours() && istHour * 60 + istMin >= 1050) : undefined, gec: (_g => { if (_g.length) st.gecSon = { d: istDay, r: _g.map(x => ({ d: istDay, sym: x.sym, e: x.e, px: x.px, n: x.neden })) }; return _g; })(gecAL(st, signals)), eg: _eg?.zayif ? _eg : undefined },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
         trader: st ? { nk: nakitKarsi(st) || undefined, closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), neden: nedenYok(st) || undefined, pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
     } catch (e) { console.error("Site verisi:", e.message); }

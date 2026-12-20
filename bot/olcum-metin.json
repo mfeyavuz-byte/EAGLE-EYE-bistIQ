@@ -424,10 +424,9 @@
   },
   {
    "dosya": "standalone/bot.html",
-   "kalip": "Elliott kuralları, 5 yıl / 3 dönemde ölçüldü · 5. dalga 10g {0} · zigzag ABC 10g {1} (2017→2026, kanıt zayıf) · 3. dalga 20g {2} · üçgen yukarı karışık · SAT: itki bitti 20g {3} · üçgen aşağı 20g {4}",
+   "kalip": "Elliott kuralları, 5 yıl / 3 dönemde ölçüldü · 5. dalga 10g {0} · 3. dalga 20g {1} · üçgen yukarı karışık · SAT: itki bitti 20g {2} · üçgen aşağı 20g {3}",
    "sayilar": [
     "ew.w5_10",
-    "abc.g10",
     "ew.w3_20",
     "ew.itki20",
     "ew.tria20"
@@ -470,6 +469,14 @@
    "kalip": "Likit hisseler · bilgi · ölçüm 4 yıl yıllık {0}",
    "sayilar": [
     "z52.n2"
+   ]
+  },
+  {
+   "dosya": "standalone/bot.html",
+   "kalip": "Yükselen trendde düzeltme bitti, B tepesi kırıldı · son 10 işlem günü · bugünküler kapanışta kesinleşir · bilgi, Eagle Trader işlem açmaz · ölçüm 10g {0}, 2021 ortasından beri {1}",
+   "sayilar": [
+    "abc.g10",
+    "abc.g10_2021"
    ]
   }
  ]

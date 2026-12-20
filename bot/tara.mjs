@@ -9,6 +9,7 @@ import { SOK_NOT, sokVar } from "./sok.mjs";
 import { swingAlan } from "./swing.mjs";
 import syms from "./symbols.json" with { type: "json" };
 import { z52Olcu } from "./zirve52.mjs";
+import { abcYaz } from "./abc.mjs";
 import { CONC, VIOPSET, candlePatterns, istDayOf, lv, tierOf } from "./analiz.mjs";
 
 let M15 = {};   // ⚡ bu taramanın 15 dk mumları (sembol → satırlar): scanOne k15 (kartla aynı 15 dk karar) + uygulama m15.json
@@ -109,6 +110,7 @@ async function scanOne(sym, io = { fetchDaily, fetchWeekly }) {
   // Likidite: günlük ortalama işlem hacmi (son 20 gün) × fiyat < 5M TL ise ele
   const avgVol = daily.slice(-20).reduce((a, b) => a + (b.volume || 0), 0) / Math.min(20, daily.length);
   const off = io.opts?.off || {};   // SADELEŞTİRME TESTİ (yalnız simülatör): kapatılan filtreler; canlıda boş
+  if (!io.opts) abcYaz(sym, avgVol * last.close < 5e6 ? null : daily);   /* 📐 ABC tespiti (#330): yalnız canlı tarama, yalnız gösterim; likit değilse listeden düşer */
   if (!off.liq && avgVol * last.close < 5e6) return null;
   const _cl = daily.slice(-21).map(b => b.close); const _er = _cl.length > 1 ? +(Math.abs(_cl[_cl.length - 1] - _cl[0]) / (_cl.reduce((a, c, k) => k ? a + Math.abs(c - _cl[k - 1]) : 0, 0) || 1)).toFixed(2) : 0;
   const _p10 = ed[ed.length - 11], _r10 = _p10 ? (last.close - _p10.close) / _p10.close * 100 : 0, _obvUp = (last.obv != null && _p10 && _p10.obv != null) ? last.obv > _p10.obv : false;
