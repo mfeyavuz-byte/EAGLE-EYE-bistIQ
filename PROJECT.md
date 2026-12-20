@@ -1,8 +1,8 @@
-# EAGLE EYE bistIQ — güncel durum (2026-12-08)
+# EAGLE EYE bistIQ — güncel durum (2026-12-20)
 
 Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek dosya, Claude API analizi) kaydıdır, uygulanmaz.
 
-- **Ne:** BIST botu (Telegram + Eagle Trader kağıt hesap) · uygulama (PWA) · bot sinyalleri sitesi. Uygulama sürümü **v9.03**.
+- **Ne:** BIST botu (Telegram + Eagle Trader kağıt hesap) · uygulama (PWA) · bot sinyalleri sitesi. Son büyük adımlar: `bot/kanit.mjs` (#305), `vf.json` gerçek kontrat fiyatları (#297), `ONAY` (#316), `SAVYOK` (#317), `FREN2` + `VKISA` + Stage-2 kapalı (#319), `VTEM` (#320), ORB/TTM kalıcı kapalı (#321), `TERS` 12 canlı bayrağa genişletildi + VİOP kısa `vR` + `karneStats` 52h çift sayım düzeltmesi + `otopsi`/`karar`/`ghlimit` + `npm test`.
 - **Bot:** `bot/run.mjs` (GitHub Actions `trade.yml`, seans içi ~15 dk tarama, gün sonu 18:40) · veri `bot/data.mjs` (Yahoo ana kaynak) · motor `bot/engine.mjs` (uygulamadaki motorla aynı, `tools/motor-esitle.mjs`).
 - **Depolama:** durum ve dosyalar gist'te; yalnız bot yazar. Uygulama ve site gist'e YAZMAZ. `READ_FAILED` koruması değişmez.
 - **Uygulama:** `standalone/index.html` (sıkıştırılmış tek dosya; `tools/rep.py` / `uygulama-duzenle` ile) · site `standalone/bot.html` · önbellek `standalone/sw.js` (CACHE = `__BUILD`).

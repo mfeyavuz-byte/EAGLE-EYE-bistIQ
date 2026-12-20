@@ -169,7 +169,7 @@
 ## 14. istek (2026-12-07): ORB + TTM sıkışma etiketi
 - [x] scanOne: orb (ilk saat aralığı kırılımı) + ttm (on/fired/down) · Eagle Trader pos.feat (gi, orb, ttm) + gün içi AL fikirleri (eagle_ideas) kaydı · karar etkisiz
 - [x] Simülatör: ORB/TTM/OT senaryoları (orbReq, ttmReq) + `--orb` etiket karnesi · tools/karne.mjs canlı ORB/TTM bölümü
-- [ ] 2026-12-14 haftası: backtest + canlı karne ile kullanıcıya sor (BEKLEYEN)
+- [x] 2026-12-14 haftası: #321 ile doğru tabanla ölçüldü (KP0/ORBG/TTMG canlı B'nin ~18 puan gerisinde → ✗, kalıcı kapalı)
 
 
 ## 15. istek (2026-12-08)

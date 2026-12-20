@@ -543,7 +543,7 @@ Açmak için: /kural ${k} ac`); }
     if (f.last > 0 && f.lastD && Date.parse(today) - Date.parse(f.lastD) <= 4 * 864e5 && (S < f.last * 0.7 || S > f.last * 1.4)) { const r = f.last / S; f.mult *= r; for (const k of ["e", "sl", "tp"]) if (f[k] > 0) f[k] = +(f[k] / r).toFixed(4); closed.push(`🔁 ${f.code} bölünme/bedelsiz düzeltmesi: çarpan ×${r.toFixed(2)}, fiyatlar ÷${r.toFixed(2)}`); }   /* Borsa da kontrat büyüklüğünü ayarlar → sahte stop yok */
     f.last = S; f.lastD = today; const fp = futPx(S, f.exp, _base), pnl = f.side * (fp - f.e) * f.n * f.mult, dt = daysTo(f.exp, _base);
     const why = (f.side < 0 ? S >= f.sl : S <= f.sl) ? "Zarar Durdur" : (f.side < 0 ? S <= f.tp : S >= f.tp) ? "Hedef" : f.side < 0 ? (alSet.has(sym) ? "AL sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -0.5 * f.margin ? "Teminatın %50'si kayıp" : null) : satSet.has(sym) ? "SAT sinyali" : dt <= 1 ? "Vade sonu" : pnl <= -(cfg.viopTem || 0.5) * f.margin ? (cfg.viopTem === 0.9 ? "Teminatın %90'ı kayıp" : "Teminatın %50'si kayıp") : null;   /* VTEM (#320): yalnız uzun; ölçüm uzunla yapıldı */
-    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), ...(f.rk > 0 && f.side > 0 ? { vR: +(pnl / f.rk).toFixed(2) } : {}), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop", yon: f.side });
+    if (why) { st.cash += f.margin + pnl; const pnlPct = +(pnl / f.margin * 100).toFixed(1); st.trades.unshift({ sym, fut: f.code, entry: f.e, exit: +fp.toFixed(2), spot: S, lot: Math.round(f.n * f.mult), ...(f.rk > 0 ? { vR: +(pnl / f.rk).toFixed(2) } : {}), pnl: Math.round(pnl), pnlPct, open: f.date, close: today, reason: why, setup: "viop", yon: f.side });
       closed.push(`📑 ${f.code} ${f.side < 0 ? "KISA " : ""}${f.n} kontrat kapandı · ${why} · K/Z ${pnl >= 0 ? "+" : ""}${Math.round(pnl)}₺ (teminata göre %${pnlPct})`); delete st.fpos[sym]; } }
   if (ddOK && !ayi) { let fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
     /* 🔻 VİOP KISA (#319, kullanıcı 2026-12-18 "viop short da açabilir"): günlük SAT, puan ≥ 80 → kısa pay vadeli; stop üstte, hedef altta (lv), AL sinyalinde kapanır; teminat ve adet sınırları uzunla ortak · aynı gün kapanan kısa yeniden açılmaz
@@ -599,7 +599,10 @@ const costPct = p => p > 0 ? tickOf(p) / p * 100 + 0.1 : 0;
 const SRC_TR = k => ({ AL: "🔔 Yeni AL (tarama)", TETIK: "🎯 Takip tetiği", MA20: "📌 MA20 limit", S52: "📈 52 hafta zirvesi", DONUS: "🔄 Dönüş günü", GUCLU: "🚀 Güçlü kapanış", RSI2: "🔄 RSI2" }[k]
   || (k.startsWith("KV:") ? "⚡ " + k.slice(3) : k.startsWith("EW:") ? "📐 Elliott " + ({ W5: "5. dalga", W3: "3. dalga", ABC: "zigzag ABC", TRI: "üçgen" }[k.slice(3)] || k.slice(3)) : k));
 function karneStats(b, days = 90) {
-  const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), c = (b?.closed || []).filter(x => x.cd >= lim && typeof x.R === "number").sort((p, q) => p.cd < q.cd ? -1 : 1), g = {};
+  const lim = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), raw = (b?.closed || []).filter(x => x.cd >= lim && typeof x.R === "number").sort((p, q) => p.cd < q.cd ? -1 : 1), g = {};
+  /* Aynı hisse/gün/girişteki KV:52h ve S52 çift sayılmasın (S52 tercih edilir) */
+  const s52Keys = new Set(raw.filter(x => srcKey(x) === "S52").map(x => `${x.sym}|${x.d}|${x.e}`));
+  const c = raw.filter(x => { const sk = srcKey(x); return (sk === "KV:52h" || sk === "KV:52 hafta zirvesi") ? !s52Keys.has(`${x.sym}|${x.d}|${x.e}`) : true; });
   for (const x of c) (g[srcKey(x)] = g[srcKey(x)] || []).push(x);
   const src = Object.entries(g).map(([k, a]) => ({ k, n: SRC_TR(k), c: a.length, h: a.filter(x => x.r === "HEDEF").length, s: a.filter(x => x.r === "STOP").length, z: a.filter(x => x.r === "SÜRE").length,
     w: Math.round(a.filter(x => x.R > 0).length / a.length * 100), r: +(a.reduce((p, x) => p + x.R, 0) / a.length).toFixed(2), sum: +a.reduce((p, x) => p + x.R, 0).toFixed(1) })).sort((p, q) => q.c - p.c);

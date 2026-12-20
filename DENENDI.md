@@ -1,4 +1,4 @@
-# Denendi listesi (otomatik: `node tools/denendi.mjs`, 2026-12-13)
+# Denendi listesi (otomatik: `node tools/denendi.mjs`, 2026-12-20)
 
 Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlenmez.
 
@@ -10,7 +10,7 @@ Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlen
 | Orta (Eagle Trader) | 2 | 16 | 61 | OT · SAV0 (eski BMN, hatalı süzgeç: savunmada yeni giriş yok) |
 | Uzun (aylık) | 3 | 0 | 5 | Momentum 12-1 son 10 (kaçın) · 52 hafta zirveye yakın ilk 10 · 52 hafta zirveye yakın son 10 (kaçın) |
 
-## Canlı (7)
+## Canlı (13)
 - **RR3** (`minRR=3`, 2026-12-07): 2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al'
 - **SKER** (`scoreEr=true`, 2026-12-07): 2026-12-07 tools/deney.mjs SKER (RR3 tabanı): ≈ iki yolda getiri ve net ↑, test %40 eşit, olasılık %69/%72. Kullanıcı 2026-12-07: '1 evet'
 - **KP** (`entryClose=true`, 2026-12-08): 2026-12-07 tools/deney.mjs KP (gün içi simülatör, kapalı dönem): iki yolda dört ölçüt ✓, olasılık %98/%100; ORB/TTM/OT de aynı sonuca (gün içi girişi azaltmak). Kullanıcı 2026-12-08: '1-2-3 yap'
@@ -18,6 +18,12 @@ Kaynak: bot/kural-defteri.json (216 kayıt) + bot/bayraklar.json. Elle düzenlen
 - **SOG0** (`coolOff=true`, 2026-12-12): 2026-12-11 tools/deney.mjs SOG0 iki ölçüm ≈ aynı yön (getiri +37,92 / +39,15, taban +37,78 / +39,00) + 2026-12-12 portfolio-sim 12ay saatlik: 62 poz / 47, ort. R 0,11 / 0,11, plasebo strateji +%0,93 / −%0,45. Kullanıcı 
 - **GG0** (`gecAl=true`, 2026-12-12): 2026-12-11 portfolio-sim 12ay GG0 (getiri ve test iki yolda ✓) + 2026-12-12 9 yıllık --yillik --off=rsi (bot/yillik-2017-G.json). Yalnız Eagle: RSI ≥ 63 AL site/Telegram listesine girmez. Kullanıcı 2026-12-12: 'önerini yap
 - **SEK** (`sekPri=20`, 2026-12-14): 2026-12-12 tools/deney.mjs --sen=SEK · 9,0 ay (2025-12-12 → 2026-09-11) gün içi · ≈ dört ölçüt ✓, kapı ✗ (p=0,23, BH ✗, deflated Sharpe %7) · ilk ölçüm (kararlılık için ikinci ölçüm yok) · 9 yıl yıllık kapı sonucu bekleniyo
+- **GARCH** (`garch=0.03`, 2026-12-14): 2026-12-13 tools/deney.mjs --sen=GARCH (CI) · 8,9 ay (2025-12-15 → 2026-09-11) gün içi · dört ölçüt ✓ · 91/91 işlem değişti (boyut), fark +23.877₺, p=0,026, 3/3 dönem · KAPI ✗ deflated Sharpe %45 < %95
+- **ONAY** (`onay15=true`, 2026-12-18): 2026-12-17 CI #315 (saatlik vekil) · 2025-12-17 → 2026-09-17: ≈ dört ölçüt ✓, p=0,19, BH ✗, deflated Sharpe %3, 2/3 dönem · hisse bazında 10 günde onaylılar onaysızlardan kötü (15 dk −0,64, saatlik 2 yıl −0,56 puan) · il
+- **SAVYOK** (`savYok=true`, 2026-12-18): Bütün hâli ölçülmeden, kullanıcı kararıyla açıldı. Yakın ölçüm: BMN (yalnız kurulum kısıtı yok, 2 poz ve yarım risk duruyor) 2026-12-11 12 ay ✗ +35,7 ↔ taban +37,8
+- **FREN2** (`gunFren=0.02`, 2026-12-18): Ölçülmeden, kullanıcı kararıyla açıldı
+- **VKISA** (`viopKisa=true`, 2026-12-18): Portföyde ölçülmeden, kullanıcı kararıyla açıldı. Yakın ölçüm: günlük SAT verilen hisseler 10 günde XU100'ün 2,28 puan gerisinde (haftalık ölçüm 2026-12-17, 3273 sinyal, plasebo %100)
+- **VTEM** (`viopTem=0.9`, 2026-12-20): 2026-12-18 CI #318 · 12 ay saatlik ≈ (p=0,12, BH ✗, deflated Sharpe %6) · 9 yıl yıllık ✓ 7/10, faiz hariç toplam +31,1 ↔ +18,4, düşüş %6,4 ↔ %6,3 · ilk ölçüm (kararlılık yok)
 
 ## Ölçüldü, sonuç karışık ya da olumlu ama canlı değil (52)
 - **sim: B@kok** · 2026-12-08 · tools/deney.mjs: ≈ normal · getiri +41.80% (B +38.16) ✓ · test %40 +10.42% (B +10.54) ✗ | ters · getiri +38.82% (B +35.25) ✓ · test %40 +10.58% (B +10.80) ✗

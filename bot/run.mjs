@@ -344,8 +344,9 @@ async function main() {
     const ns = newsScores[s.sym] || 0;
     if (!ns) continue;
     const adj = Math.max(-15, Math.min(15, Math.round(ns * 8)));   // ±15 puan tavan
+    s.confRaw = s.confidence; s.newsAdj = s.signal === "AL" ? adj : -adj;   // gölge ölçüm izi
     // Pozitif haber AL'a +, SAT'a − (haber satışı çürütür); negatif tersi
-    s.confidence = Math.max(0, Math.min(99, s.confidence + (s.signal === "AL" ? adj : -adj)));
+    s.confidence = Math.max(0, Math.min(99, s.confidence + s.newsAdj));
     s.news = (ns > 0 ? "📰+" : "📰") + ns.toFixed(1);
     adjusted++;
   }

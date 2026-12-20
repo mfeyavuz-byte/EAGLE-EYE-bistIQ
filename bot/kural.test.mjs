@@ -33,6 +33,6 @@ ok(/process\.exit\(1\)/.test(T) && /eagle_kapi|KAPI\.FILE/.test(T) && !/bayrakla
   const K = kapiDosya(BB.acik, [{ ad: "sim: RR0", sonuc: "✗ x" }, { ad: "sim: KP0", sonuc: "≈ x" }, { ad: "sim: SKER0", sonuc: "⊘ x" }], { d: "2026-12-13" }), D = bayrakDurumlar(BB, K, null, now), z = s => D.find(x => x.sen === s);
   ok(!z("RR3").zayif && z("KP").zayif && z("SKER").zayif && D.every(x => x.durum === "canli") && !bayrakDurumlar(BB, null, null, now).find(x => x.sen === "KP").zayif && /ℹ kanıt zayıf/.test(kuralListe({}, BB, K, now)),
     "A3: kapıyı geçemeyen canlı bayrak KAPANMAZ, ℹ kanıt zayıf etiketi alır (≈ / ⊘); kanıtı tutan etiketsiz; kapı yokken yalnız sabit not"); }
-{ ok(Object.values(TERS).every(t => ["RR0", "SKER0", "KP0", "SOG1", "GEC0", "SEK0", "GARCH0"].includes(t)) && /--kayit=out\/\$ID\.json/.test(readFileSync(new URL("../.github/workflows/deney.yml", import.meta.url), "utf8")),
+{ ok(Object.values(TERS).every(t => ["RR0", "SKER0", "KP0", "SOG1", "GEC0", "SEK0", "GARCH0", "ONAY0", "SAVVAR", "FREN3", "VKISA0", "VTEM0"].includes(t)) && /--kayit=out\/\$ID\.json/.test(readFileSync(new URL("../.github/workflows/deney.yml", import.meta.url), "utf8")),
     "A3: canlı bayrakların kapalı hâlleri bulutta yeni kapıdan geçer (ilk koşu 76d759b, deney-baslat), kayıt bot/deney-ci'ye (coklu-kapi okur)"); }
 console.log(f ? `\n✗ ${f} hata` : "\n✓ canlı kural kapısı testleri geçti"); process.exit(f ? 1 : 0);

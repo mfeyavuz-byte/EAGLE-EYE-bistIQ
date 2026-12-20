@@ -45,25 +45,34 @@ export const mcpRows = (r, key = "stocks") => { const v = r?.[key] ?? r?.data; r
 export const anSummary = x => { let s = x?.summary; if (typeof s === "string") { try { s = JSON.parse(s); } catch { s = null; } } return s && typeof s === "object" && s.consensus ? s : null; };
 // SAĞLIK: bu çalışmadaki MCP çağrılarının özeti (raporda "sunucu yanıt vermiyor" uyarısı için). 2026-11-28: sunucu 503 "no available server".
 export const mcpHealth = { calls: 0, fails: 0, last: "" };
-export async function mcpCall(name, args, timeout = 9000) {
+export async function mcpCall(name, args, timeout = 9000, retries = 2) {
   mcpHealth.calls++;
-  const ctrl = new AbortController(), tid = setTimeout(() => ctrl.abort(), timeout);
-  try {
-    const r = await fetch(MCP_URL, {
-      method: "POST", signal: ctrl.signal,
-      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
-    });
-    if (!r.ok) { mcpHealth.fails++; mcpHealth.last = "HTTP " + r.status; return null; }
-    const txt = await r.text();
-    // SSE: "data: {...}" satırını ayıkla
-    const line = txt.split("\n").map(s => s.replace(/^data:\s*/, "").trim()).find(s => s.startsWith("{"));
-    if (!line) { mcpHealth.fails++; mcpHealth.last = "boş yanıt"; return null; }
-    const j = JSON.parse(line);
-    if (j?.result?.isError) { mcpHealth.fails++; mcpHealth.last = "araç hatası: " + String(j.result.content?.[0]?.text || "").slice(0, 80); return null; }   /* 2026-12-08: neden günlüğe */
-    const t = j?.result?.content?.[0]?.text;
-    if (!t) return null;
-    try { return JSON.parse(t); } catch { return parseMcpText(t); }
-  } catch (e) { mcpHealth.fails++; mcpHealth.last = e?.name === "AbortError" ? "zaman aşımı" : "ağ hatası"; return null; }
-  finally { clearTimeout(tid); }   // sayaç gövde okunana kadar açık (takılma = sonsuz bekleme olmasın)
+  const waits = [350, 900];
+  for (let a = 0; a <= retries; a++) {
+    const ctrl = new AbortController(), tid = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const r = await fetch(MCP_URL, {
+        method: "POST", signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      });
+      if (!r.ok) {
+        if (a < retries && (r.status === 502 || r.status === 503 || r.status === 504)) { await new Promise(res => setTimeout(res, waits[a] || 900)); continue; }
+        mcpHealth.fails++; mcpHealth.last = "HTTP " + r.status; return null;
+      }
+      const txt = await r.text();
+      // SSE: "data: {...}" satırını ayıkla
+      const line = txt.split("\n").map(s => s.replace(/^data:\s*/, "").trim()).find(s => s.startsWith("{"));
+      if (!line) { mcpHealth.fails++; mcpHealth.last = "boş yanıt"; return null; }
+      const j = JSON.parse(line);
+      if (j?.result?.isError) { mcpHealth.fails++; mcpHealth.last = "araç hatası: " + String(j.result.content?.[0]?.text || "").slice(0, 80); return null; }   /* 2026-12-08: neden günlüğe */
+      const t = j?.result?.content?.[0]?.text;
+      if (!t) return null;
+      try { return JSON.parse(t); } catch { return parseMcpText(t); }
+    } catch (e) {
+      if (a < retries && e?.name !== "AbortError") { await new Promise(res => setTimeout(res, waits[a] || 900)); continue; }
+      mcpHealth.fails++; mcpHealth.last = e?.name === "AbortError" ? "zaman aşımı" : "ağ hatası"; return null;
+    } finally { clearTimeout(tid); }   // sayaç gövde okunana kadar açık (takılma = sonsuz bekleme olmasın)
+  }
+  return null;
 }
