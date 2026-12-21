@@ -1,0 +1,16 @@
+4 koşu paralel (taban + RR3 · normal + ters yol)…
+
+DENEY · 9,0 ay (2025-12-22 → 2026-09-21, 274 takvim günü) · "12 ay" penceresinin son 3 ayı kapalı dönem (holdout)
+  2025-12-22 → 2026-09-21 (kapalı dönem 2026-09-21 sonrası görülmedi) · gün içi giriş · evren pit (bugünkü 607 hisse havuzu, borsadan çıkanlar yok) · 22.6 dk
+Bu pencerede daha önce 0 deneme yapıldı: çok deneme = şans eseri "iyi" çıkan kural riski artar.
+
+RR3: Stockton: yalnız R:R ≥ 3
+  normal │ işlem kârı (faizsiz) +18.29% (B -2.48) ✓ │ getiri +50.33% (B +24.54) ℹ │ test %40 +7.74% (B +1.05) ✓ │ DD %3.6 (B %5.3) ✓ │ net +1.220₺/poz (B −321₺) ✓ │ B'yi geçme olasılığı: tüm %97 · test %95 │ plasebo 91. yüzdelik · dairesel 96.6. (B 27.9.)
+  normal │ işlem: 172/172 değişti (yalnız taban 118 · yalnız aday 52 · çıkış/boyut 2) · fark +100.727₺ (ort. +586₺) · p=0.1089 · plasebo %89.1 · dönem +47.423₺ / +34.538₺ / +18.766₺ (3/3)
+  ters   │ işlem kârı (faizsiz) +18.04% (B -5.45) ✓ │ getiri +50.12% (B +22.44) ℹ │ test %40 +7.79% (B +3.61) ✓ │ DD %3.6 (B %5.6) ✓ │ net +1.181₺/poz (B −373₺) ✓ │ B'yi geçme olasılığı: tüm %98 · test %83 │ plasebo 89. yüzdelik · dairesel 93.9. (B 14.3.)
+  ters   │ işlem: 181/181 değişti (yalnız taban 127 · yalnız aday 51 · çıkış/boyut 3) · fark +120.107₺ (ort. +664₺) · p=0.0485 · plasebo %95.2 · dönem +51.540₺ / +56.676₺ / +11.891₺ (3/3)
+  KAPI: p=0.03 · çoklu deneme BH (m=1, q=0.1) ✓ · iki ölçüm ✓ aynı yön · deflated Sharpe %25.3 (94 deneme, şans eşiği SR0 0.184, günlük fark SR 0.135, PSR>0 %96.7) ✗ · kararlılık ≈≈ · ⏸ deflated Sharpe %25 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)
+  KARAR: ≈ dört ölçütü geçti ama kapıdan geçmedi (deflated Sharpe %25 < %95 · işlem bazında kanıt yok (p < 0,05 · plasebo %95 · 3/3 dönem · ≥ 20 değişen işlem)) → kapalı kalır; kullanıcıya sor
+
+Ölçütler: iki yolda faiz hariç işlem kârı > B (ana ölçüt, #340), test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.
+Kural defteri: 218 kayıt (bu deney yazılmadı). Canlı ayara dokunulmadı.
