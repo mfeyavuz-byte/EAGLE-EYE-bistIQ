@@ -292,6 +292,33 @@
     "arada": "ℹ kanıt zayıf kalır",
     "geriAl": "20 VİOP işlemi ort. R < −0,31 → kullanıcıya bildirim"
    }
+  },
+  {
+   "bayrak": "beR",
+   "deger": 0.5,
+   "sen": "BE05",
+   "acilis": "2026-12-21",
+   "onay": "kullanıcı 2026-12-21 \"BE05 canlıya al\" (#334; deney ≈, #333)",
+   "beklenti": {
+    "getiri": "+%49,43 (B +%46,27)",
+    "dd": "%2,9 (B %2,6)",
+    "netPoz": "+1.290₺ (B +955₺)",
+    "avgR": null
+   },
+   "geriAl": {
+    "n": 20,
+    "avgR": -0.31
+   },
+   "deney": "2026-12-21 deney.yml 50688362473: getiri +%49,43 / ters +%49,90 (B +%46,27 / +%45,47) ✓ · son %40 test +%8,50 (B +%8,53) ✗ · DD %2,9 (B %2,6) · net +1.290₺/poz (B +955₺) · B'yi geçme olasılığı %81 · p 0,19 → ≈",
+   "not": "Başabaş: pozisyon +0,5R kâra (ilk riskin yarısı, ≈ 1 ATR) ulaşınca stop girişe çekilir (önce +%2). Stop, hedef ve diğer çıkışlar aynı.",
+   "kanit": "ℹ kanıt zayıf (≈: toplam ve net ✓, son test eşit, olasılık %81 < %90; kullanıcı kararıyla açık)",
+   "karar": {
+    "olcum": "B (BE05) ↔ BE2P (+%2), CI (deney.yml)",
+    "kanitli": "BE05 > BE2P, p < 0,05, 3/3 dönem ve deflated Sharpe ≥ %95 → ✅",
+    "kapat": "yalnız kullanıcı kararıyla (/kural BE05 kapat)",
+    "arada": "ℹ kanıt zayıf kalır",
+    "geriAl": "20 poz ort. R < −0,31 → kullanıcıya bildirim"
+   }
   }
  ],
  "kapali": [
