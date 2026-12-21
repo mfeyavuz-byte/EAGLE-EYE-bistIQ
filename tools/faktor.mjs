@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { fetchRange } from "../bot/data.mjs";
+import { faizOn } from "../bot/trader.mjs";
 const YIL = (process.argv.find(a => a.startsWith("--y=")) || "--y=" + (process.env.CI ? "10y" : "5y")).slice(4);   /* 🧪 #309: bulutta 10 yıl (52H sepetinin ikinci, daha uzun ölçümü); Mac'te eski 5 yıl */
 const C5 = homedir() + `/.cache/eagle-faktor-${YIL}.json`, SIM = homedir() + "/.cache/eagle-sim.json";
 let V = existsSync(C5) && (Date.now() - statSync(C5).mtimeMs) / 864e5 < 7 ? JSON.parse(readFileSync(C5, "utf8")) : null;
@@ -43,6 +44,17 @@ for (const [ad, fn] of Object.entries(F)) for (const [yon, uc] of [["ilk 10", 1]
   const pc = pl.filter(e => e < R.eq).length / 10, kenar = uc > 0 ? R.eq > R.eqx && t3.every(x => x > 0) && pc >= 95 : R.eq < R.eqx && t3.every(x => x < 0) && pc <= 5;
   const l = `${ad} · ${yon}: yıllık %${f(cagr(R.eq))} (XU100 %${f(cagr(R.eqx))}) · XU100'ü geçen ay %${ay.toFixed(0)} · 3 dönem ${t3.map(x => x > 0 ? "✓" : "✗").join("")} · plasebo %${pc}${kenar ? " → KENAR" : ""}`;
   console.log("  " + l); sonuc.push({ ad: `Faktör: ${ad} ${yon}${YIL === "5y" ? "" : " (" + YIL + ")"}`, kenar, l }); }
+/* 🧺 #343 ZİRVE 10 SEPETİ: aylık 52 hafta zirvesine en yakın 10 hisse, faiz ve maliyet SONRASI. Nakit = o günün TCMB oranı (sabit %39 değil); maliyet gidiş-dönüş %0,4 × değişen pay.
+   Dilim: hesabın %30'u sepet + %70 nakit ↔ tamamı nakit. Kapı: yıllık > nakit VE > XU100, nakde karşı 3 dönem de artı, plasebo ≥ %95. Canlıya kendiliğinden girmez. */
+{ const n10 = u10 => (u, t) => u.map(s => [s, F["52 hafta zirveye yakın"](P[s], t)]).filter(x => isFinite(x[1])).sort((a, b) => b[1] - a[1]).slice(0, u10).map(x => x[0]);
+  const Z = sec => { let e = 1, tp = 1, dd = 0, n = 1, m = 1, tm = 1, dm = 0, x = 1, prev = new Set(); const fz = []; reb.forEach((t, k) => { const L = sec(U[k], t); if (!L.length) return; const ch = L.filter(s => !prev.has(s)).length / L.length; prev = new Set(L);
+    const r = ret(L, t) - 0.004 * ch, c = Math.pow(1 + faizOn(T[t], true) / 365, 30.4) - 1; e *= 1 + r; n *= 1 + c; m *= 1 + 0.3 * r + 0.7 * c; x *= 1 + xr(t); fz.push(r - c);
+    tp = Math.max(tp, e); dd = Math.min(dd, e / tp - 1); tm = Math.max(tm, m); dm = Math.min(dm, m / tm - 1); }); return { e, n, m, x, dd: dd * 100, dm: dm * 100, fz }; };
+  const R = Z(n10(10)), d3 = [0, 1, 2].map(p => { const w = R.fz.filter((_, k) => Math.floor(k * 3 / R.fz.length) === p); return w.reduce((a, b) => a + b, 0) / w.length * 100; });
+  const pz = []; for (let r = 0; r < 500; r++) pz.push(Z(u => { const a = [...u], o = []; while (o.length < 10 && a.length) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o; }).e); const pc = pz.filter(v => v < R.e).length / 5;
+  const gec = R.e > R.n && R.e > R.x && d3.every(v => v > 0) && pc >= 95;
+  console.log(`\n🧺 ZİRVE 10 SEPETİ (maliyet %0,4, nakit = TCMB) · yıllık %${f(cagr(R.e))} ↔ nakit %${f(cagr(R.n))} ↔ XU100 %${f(cagr(R.x))} · en büyük düşüş (aylık) %${R.dd.toFixed(0)} · nakde karşı aylık fark dönemler ${d3.map(v => f(v)).join(" / ")} puan · plasebo %${pc.toFixed(1)}`);
+  console.log(`   %30 sepet + %70 nakit: yıllık %${f(cagr(R.m))} (tamamı nakit %${f(cagr(R.n))}), en büyük düşüş %${R.dm.toFixed(1)}`); console.log(`   KARAR: ${gec ? "✓ kapıyı geçti → kullanıcıya sor" : "✗ kapıyı geçmedi → canlıya girmez"}`); }
 if (process.argv.includes("--kaydet")) { const p = new URL("../bot/kural-defteri.json", import.meta.url), K = JSON.parse(readFileSync(p, "utf8"));
   for (const x of sonuc) { K.kurallar = K.kurallar.filter(k => k.ad !== x.ad); K.kurallar.push({ ad: x.ad, kaynak: "tools/faktor.mjs", tarih: new Date().toISOString().slice(0, 10), sonuc: (x.kenar ? "✓ kenar · " : "✗ kenar yok · ") + x.l }); }
   writeFileSync(p, JSON.stringify(K, null, 1)); console.log("kural defterine yazıldı"); }
