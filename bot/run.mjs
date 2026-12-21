@@ -9,6 +9,7 @@ import EWJ from "./erken-uyari.json" with { type: "json" };
 import { fetchRange, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
 import { buildModels, modelMsg } from "./model-portfolio.mjs";
 import { mcpCall, mcpRows } from "./mcp.mjs";
+import { endeksBirlestir, endeksTopla } from "./endeks-tara.mjs";
 import { geminiAdvise, geminiEnabled } from "./llm.mjs";
 import { paketKur, koru, istem, sablon, GUVENLI, ESLESTI, VERI_YAS_DK } from "./kanit.mjs";   // 🛡 #305 kanıta dayalı AI koruması
 import { positionScan } from "./position-scan.mjs";
@@ -42,16 +43,7 @@ async function xu30Watch(st) {
   const code = viopCode("XU030"), m = `📈 VİOP ENDEKS ÖNERİSİ · ${fmtTime()}\n${assetLine(a)}\n→ Endekste ${a.dir === "AL" ? "YÜKSELİŞ" : "DÜŞÜŞ"} beklentisi: ${code} ${a.dir === "AL" ? "ALIŞ (uzun)" : "SATIŞ (kısa)"}\nVadeli fiyat = endeks + TL faizi farkı (baz); kaldıraç + günlük teminat riski. Ölçüm (XU030 4 yıl, tools/xu30-olc.mjs): bu yön önerisinin kenarı yok; yalnız bilgi.`;
   await qMsg(st, `📈 VİOP endeks ${a.dir === "AL" ? "yükseliş" : "düşüş"}`, m); return true;
 }
-const IDX_LIST = ["XU100", "XU030", "XUSIN", "XUMAL", "XUHIZ"];
-async function scanIndices() {
-  const indices = {};
-  for (const ix of IDX_LIST) {
-    const r = await mcpCall("scan_stocks", { index: ix, timeframe: "1d", condition: "close > 0" }, 20000).catch(() => null);
-    const arr = mcpRows(r);
-    indices[ix] = arr.map(s => ({ sym: s.symbol, name: s.name || s.symbol, close: +(+s.close || 0).toFixed(2), chg: +(+s.change || 0).toFixed(2), vol: s.volume || 0 }));
-  }
-  return { ts: Date.now(), indices };
-}
+const scanIndices = () => endeksTopla(async ix => mcpRows(await mcpCall("scan_stocks", { index: ix, timeframe: "1d", condition: "close > 0" }, 20000)));
 
 // 🏦 UYGULAMA İÇİN MCP ÖNBELLEĞİ (2026-11-29): yeni sunucu tarayıcıya kapalı (CORS yok, OPTIONS 405), eski adres emekli (yalnız "has_moved")
 // → uygulamanın ENDEKS TARA / Hisse Kartı / sektör ısı haritası çağrılarını bot sunucu tarafında yapar, gist eagle_mcp.json'a yazar; uygulama oradan okur.
@@ -525,16 +517,17 @@ async function main() {
           }
         } catch (e) { console.error("Pozisyon tarama:", e.message); }
       }
-      // ENDEKS TARA — günde 1, 5 endeksi MCP'den tara → eagle_index.json'a yaz (app gist'ten okur, CORS yok)
+      // ENDEKS TARA — günde 1, 5 endeks (TradingView, yedek MCP) → eagle_index.json · eksik kalırsa sonraki raporda yeniden (#337)
+      if (st.idxGun !== st.dayKey) {
+        try {
+          const eski = await gistGet("eagle_index.json", {}), b = endeksBirlestir(await scanIndices(), eski === READ_FAILED ? null : eski);
+          if (b.yaz && (b.tam || eski !== READ_FAILED)) { await gistPut({ "eagle_index.json": { content: JSON.stringify(b.d) } }); console.log(`Endeks taraması yazıldı (${Object.entries(b.d.indices).map(([k, v]) => k + " " + v.length).join(" · ")})`); }
+          if (b.tam) st.idxGun = st.dayKey; else console.log(`⚠ Endeks taraması eksik: ${b.eksik.join(", ")} — eski liste korunuyor, sonraki raporda yeniden denenir.`);
+        } catch (e) { console.error("Endeks tarama:", e.message); }
+      }
+      // MCP önbelleği — günde 1 (+ yarım kalırsa bir kez daha)
       if (st.lastIdxDay !== st.dayKey) {
         st.lastIdxDay = st.dayKey;
-        try {
-          const ix = await scanIndices();
-          const nStk = Object.values(ix.indices).reduce((a, v) => a + v.length, 0);
-          // MCP boş dönerse (sunucu kapalı/taşındı) eski iyi veriyi BOŞ listeyle ezme
-          if (nStk) { await gistPut({ "eagle_index.json": { content: JSON.stringify(ix) } }); console.log(`Endeks taraması yazıldı (${nStk} hisse)`); }
-          else console.log("⚠ Endeks taraması boş döndü (MCP) — eski eagle_index.json korunuyor.");
-        } catch (e) { console.error("Endeks tarama:", e.message); }
         try { await mcpCacheBuild(st); } catch (e) { console.error("MCP önbelleği:", e.message); }
       } else if (st.mcpPart?.d === st.dayKey && !st.mcpPart.tekrar && st.mcpPart.eksik?.length && Date.now() - st.mcpPart.t > 3600e3) {
         console.log(`MCP önbelleği yarımdı: ${st.mcpPart.eksik.length} eksik kalem bir kez daha deneniyor`); st.mcpPart.tekrar = true;

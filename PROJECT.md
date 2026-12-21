@@ -394,3 +394,4 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-20: #330 ABC tespiti canlı taramada (bot/abc.mjs → scan.abc → bot.html s-abc); son 10 işlem günü, yalnız gösterim, Eagle Trader okumaz
 - 2026-12-21: Eagle Trader bölümü açık VİOP pozisyonlarını gösterir (bot/fpos-site.mjs → trader.fpos → bot.html s-trader); değer teminat + vadeli K/Z içerir; yalnız gösterim
 - 2026-12-21: #336 `eagle_signals.json` trader alanı tek yerden (bot/trader-site.mjs `traderSite`); her tarama + gün sonu yazılır (önce yalnız 90 dk raporu) · `trader.t` = yazım anı
+- 2026-12-21: #337 endeks taraması ana kaynağı TradingView, MCP yedek (bot/endeks-tara.mjs); eksik kalırsa sonraki raporda yeniden (`st.idxGun`), boş endeks eski listeyi silmez. Kök: MCP 503 + günde tek deneme
