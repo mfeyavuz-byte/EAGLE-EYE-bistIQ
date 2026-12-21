@@ -396,3 +396,5 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-21: #336 `eagle_signals.json` trader alanı tek yerden (bot/trader-site.mjs `traderSite`); her tarama + gün sonu yazılır (önce yalnız 90 dk raporu) · `trader.t` = yazım anı
 - 2026-12-21: #337 endeks taraması ana kaynağı TradingView, MCP yedek (bot/endeks-tara.mjs); eksik kalırsa sonraki raporda yeniden (`st.idxGun`), boş endeks eski listeyi silmez. Kök: MCP 503 + günde tek deneme
 - 2026-12-21: #338 mesajlardaki hesap değeri tek yerden (`hesapDeger`, bot/fpos-site.mjs): VİOP teminatı + vadeli K/Z dahil; gün sonu/DURUM//durum açık VİOP satırlarını yazar. Kök: 3 mesaj değeri kendi hesaplıyor, fpos'u unutuyordu
+
+- 2026-12-21: GitHub kotası hesap başına 5.000 istek/saat, iki bot + yerel gh aynı hakkı paylaşır (12-21'de üç kez bitti, asıl tüketen bulunamadı). Bot artık 403'te GitHub mesajını + kalan hakkı yazar, yan gist yazmaları kota yenilenene kadar bekler, her süreç sonunda "GitHub kotası: X/5000" satırı düşer (bot/ghlimit.mjs, #339)

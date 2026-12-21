@@ -21,6 +21,7 @@ import { analyzeNewsImpact } from "./news-impact.mjs";
 import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
 import { GIST_ID, GIST_TOKEN, READ_FAILED, TG_CHAT, TG_TOKEN, gistErr, gistGet, gistPut, pushAll, sendTG, siteSave, sleep } from "./ileti.mjs";
+import { ghKur, kotaSatir } from "./ghlimit.mjs";   // 🚦 #339 403 nedeni + yan yazma beklemesi + kota satırı
 import { CONC, earnDays, istDayOf, lv, marketContext, setMuted, shortTermC, tierOf } from "./analiz.mjs";
 import { kilitOzet, traderSite } from "./trader-site.mjs";
 export { kilitOzet };
@@ -571,6 +572,7 @@ export { BEKCI, _setWatchCache, acilisTahmin, assetLine, assetSig, bayatlar, cal
 export { HELP, handleCommands, istekOzet, istekSatir, istekTgOnay, mcpStock, modelStatus, myKarne, watchMsg, xiLine } from "./komut.mjs";
 const _entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : "";
 if (import.meta.url === _entry) {
+  const gh = ghKur(); process.on("exit", () => { if (gh.kota) console.log(kotaSatir(gh.kota, gh.n)); });
   main().catch(async e => {
     console.error("FATAL:", e);
     try { await sendTG("⚠ EAGLE EYE bot HATASI: " + (e?.message || e)); } catch {}
