@@ -21,7 +21,7 @@ import { READ_FAILED, TG_TOKEN, _site, gistGet, gistPut, pushAll, sendTG, siteSa
 import THEMES_ from "./themes.json" with { type: "json" };
 import { ANAME, CONC, SEKTOR, TEM, VIOPSET, earnDays, ideaFor, isMuted, istDayOf, lv, paCore, setMuted, shortTermC, temRefresh, trendFlags, wma200Status, xiInd } from "./analiz.mjs";
 import { _vix, _vixNote, fmtTime, hvAt, isTradingHours, scanOne, sigLine, viopCodes, vixLoad } from "./tara.mjs";
-import { CASH_RATE, METALK, PAPER_FILE, benchLine, benchObj, costPct, daysTo, karneStats, myEval, pct, perfStats, posEval, srcKey, viopExp } from "./trader.mjs";
+import { nakitFaiz, METALK, PAPER_FILE, benchLine, benchObj, costPct, daysTo, karneStats, myEval, pct, perfStats, posEval, srcKey, viopExp } from "./trader.mjs";
 import { EWK, WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
 
 async function viopRefresh(st) {
@@ -288,7 +288,7 @@ async function daySummary(st) {
   try { const b = benchObj(st); _site.bench = b; if (b) m += "\n\n" + benchLine(st); } catch (e) { console.error("Endeks kıyası:", e.message); }
   try { await viopRefresh(st); } catch {}
   try { await temRefresh(st); } catch {}
-  try { if (st.intEarned) m += `\n\n🏦 Boştaki nakit %${CASH_RATE * 100}/yıl faizle değerlendiriliyor: toplam +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`; } catch {}
+  try { if (st.intEarned) m += `\n\n🏦 Boştaki nakit %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl faizle değerlendiriliyor: toplam +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`; } catch {}
   try { const pv = viopCode("THYAO"), iv = viopCode("XU030"), pe = viopExp(pv), ie = viopExp(iv), L = [];
     if (pe && daysTo(pe.exp) <= 3) L.push(`pay vadeli (${pv.slice(-4)}) ${pe.exp} — ${daysTo(pe.exp)} gün`); if (ie && daysTo(ie.exp) <= 3) L.push(`endeks ${iv} ${ie.exp} — ${daysTo(ie.exp)} gün`);
     if (L.length) m += "\n\n⏳ VİOP VADE SONU: " + L.join(" · ") + " → açık pozisyonu çevir/kapat"; } catch (e) { console.error("Vade:", e.message); }

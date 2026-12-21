@@ -184,7 +184,10 @@ const SCEN = [   // B = canlı varsayılan (2026-11-22: düşüşte dip + zayıf
   ["GG0", "Geç giriş süzgeci (RSI ≥ 63) kapalı", true, {}],
   ["GG70", "Geç giriş eşiği RSI ≥ 70", true, {}],
   ["SOG0", "Soğuma kapalı (son 10 işlemi zararlı kurulum 30 gün durmaz)", true, { coolOff: true }],
-  ["RR2", "R:R eşiği 2 (canlı 3)", true, { minRR: 2 }],
+  ["KH", "#340 A: hedef = kurulumun R katı (kart hedefi), stop 2 ATR", true, { kartHedef: true }],
+  ["YH", "#340 B: hedef = en yakın direnç, kazanç/risk ≥ 3 (2 ATR stopa göre); motor R:R süzgeci yerine", true, { minRR: 0, yapisal: 3 }],
+  ["YH15", "#340 B: aynı, eşik 1,5", true, { minRR: 0, yapisal: 1.5 }],
+  ["RR2", "R:R eşiği 2 (canlı 1,5)", true, { minRR: 2 }],
   ["RR0", "R:R eşiği yok (RR3 ikinci ölçüm)", true, { minRR: 0 }],
   ["BMN", "Düşüş rejiminde kurulum kısıtı yok (yalnız 2 poz, yarım risk)", true, { savYok: false, bearMode: "none", buzYok: false }],
   ["AC", "Soğuma kapalı + R:R 2", true, { coolOff: true, minRR: 2 }],
@@ -461,7 +464,7 @@ console.log("\nPozisyon bazlı (yarım satış birleşik) · faiz engeli (%39) �
 const { islemOzet, dairePlasebo } = await import("./eslesme.mjs"), DX = [];
 const daire = M => dairePlasebo(M.filter(m => !m.fut && m.notional > 0), days, (s, d) => { const a = D[s] || [], j = upto(a, d); return j < 0 ? null : a[j].close; });   /* 🔁 A4 dairesel tarih bloğu plasebosu */   // --deney=dosya: tools/deney.mjs için senaryo başına günlük sermaye + özet (karar tablosu ve eşli bootstrap)
 for (const r of res) { const M = mergeTrades(r.st.trades, r.st.pos), p = posStats(M), h = hurdle(M), pl = placebo(M), K = setupKarne(M);
-  DX.push({ id: r.id, label: r.label, eq: r.eq, log: (r.st.equityLog || []).map(e => [e.d, e.eq]), poz: p, engel: h, plasebo: pl, daire: daire(M), isl: islemOzet(M) });   /* 🔗 işlem bazında eşleşme (bot/eslesme.mjs) */
+  DX.push({ id: r.id, label: r.label, eq: r.eq, faiz: Math.round(r.st.intEarned || 0), log: (r.st.equityLog || []).map(e => [e.d, e.eq]), poz: p, engel: h, plasebo: pl, daire: daire(M), isl: islemOzet(M) });   /* 🔗 işlem bazında eşleşme (bot/eslesme.mjs) */
   console.log(`  ${r.id}: ${p.n} poz · isabet %${p.winR.toFixed(0)} · PF ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"} · ort. R ${p.avgR.toFixed(2)}` + (h ? ` · ort. pozisyon ${fmt(h.notional)}₺ × ${h.hold.toFixed(1)} gün · işlem ${fmt(h.pnl)}₺ − faiz engeli ${fmt(h.cost)}₺ = ${h.net >= 0 ? "+" : ""}${fmt(h.net)}₺/poz` : "")
     + (pl ? ` · plasebo: strateji %${pl.real.toFixed(2)}/poz, rastgele medyan %${pl.p50.toFixed(2)}, %95 ${pl.p95.toFixed(2)} → ${pl.pct}. yüzdelik ${pl.pct >= 95 ? "✓" : "(şans dışı değil)"}` : ""));
   console.log(`      kurulum: ` + Object.entries(K).map(([k, v]) => `${k} ${v.w}/${v.n} R ${v.avgR.toFixed(2)} (${fmt(v.pnl)}₺)`).join(" · ")); }

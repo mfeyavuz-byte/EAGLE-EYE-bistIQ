@@ -58,7 +58,7 @@ export function hurdle(merged, rate = 0.39) {
 }
 
 // Özellik katkısı (feat): her özellik için pozisyonlar üç dilime ayrılır → dilim başına n ve ortalama R. Ölçüm aracı; puanlamayı değiştirmez.
-export function featKarne(merged, keys = ["conf", "er", "preMom", "rs", "dip", "breakout", "breadth"]) {
+export function featKarne(merged, keys = ["conf", "krr", "er", "preMom", "rs", "dip", "breakout", "breadth"]) {
   const L = merged.filter(m => !m.fut && m.feat), out = {};
   for (const k of keys) {
     const v = L.filter(m => typeof m.feat[k] === "number").sort((a, b) => a.feat[k] - b.feat[k]); if (v.length < 9) continue;

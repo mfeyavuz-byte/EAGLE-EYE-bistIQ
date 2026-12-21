@@ -37,10 +37,15 @@ function bsm(S, K, T, r, v, call) {
 const viopExp = code => { const m = String(code).match(/^F_([A-Z0-9]+?)(\d{2})(\d{2})$/); if (!m) return null; const last = new Date(Date.UTC(2000 + +m[3], +m[2], 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6 || isHoliday(last.toISOString().slice(0, 10))) last.setUTCDate(last.getUTCDate() - 1); return { sym: m[1], exp: last.toISOString().slice(0, 10) }; };
 const daysTo = (iso, base = Date.now()) => Math.ceil((Date.parse(iso + "T15:00:00Z") - base) / 864e5);
 // 🏦 NAKİT FAİZİ (kullanıcı 2026-12-01: bot kurulduğundan beri TL faizi ortalama %39) — boştaki nakit günlük %39/365 işler
-const CASH_RATE = 0.39;
+const CASH_RATE = 0.39;   // VİOP taşıma maliyeti + simülatör tabanı + faiz engeli (fiili fonlama %39). Canlı nakit faizi: nakitFaiz
 // 🏦 #333 TARİHSEL POLİTİKA FAİZİ (TCMB 1 hafta repo, borç verme; kaynak tcmb.gov.tr "1 Hafta Repo" tablosu, 2026-12-21 okundu) — yalnız deney (cfg.faizTarih):
-// Gemini denetimi #256: FK 2017–2022'ye bugünkü %39'u uyguluyordu. Canlı nakit faizi CASH_RATE ile kalır.
-export const TCMB = [["2016-11-25",8],["2018-06-01",16.5],["2018-06-08",17.75],["2018-09-14",24],["2019-07-26",19.75],["2019-09-13",16.5],["2019-10-25",14],["2019-12-13",12],["2020-01-17",11.25],["2020-02-20",10.75],["2020-03-18",9.75],["2020-04-23",8.75],["2020-05-22",8.25],["2020-09-25",10.25],["2020-11-20",15],["2020-12-25",17],["2021-03-19",19],["2021-09-24",18],["2021-10-22",16],["2021-11-19",15],["2021-12-17",14],["2022-08-19",13],["2022-09-23",12],["2022-10-21",10.5],["2022-11-25",9],["2023-02-24",8.5],["2023-06-23",15],["2023-07-21",17.5],["2023-08-25",25],["2023-09-22",30],["2023-10-27",35],["2023-11-24",40],["2023-12-22",42.5],["2024-01-26",45],["2024-03-22",50],["2024-12-27",47.5],["2025-01-24",45],["2025-03-07",42.5],["2025-04-18",46],["2025-07-25",43],["2025-09-12",40.5],["2025-10-24",39.5],["2025-12-12",38],["2026-01-23",37],["2026-10-23",36]];
+// Gemini denetimi #256: FK 2017–2022'ye bugünkü %39'u uyguluyordu. Canlı nakit faizi 2026-12-22'den beri bu tablodan (#340).
+export const TCMB = [["2016-11-25",8],["2018-06-01",16.5],["2018-06-08",17.75],["2018-09-14",24],["2019-07-26",19.75],["2019-09-13",16.5],["2019-10-25",14],["2019-12-13",12],["2020-01-17",11.25],["2020-02-20",10.75],["2020-03-18",9.75],["2020-04-23",8.75],["2020-05-22",8.25],["2020-09-25",10.25],["2020-11-20",15],["2020-12-25",17],["2021-03-19",19],["2021-09-24",18],["2021-10-22",16],["2021-11-19",15],["2021-12-17",14],["2022-08-19",13],["2022-09-23",12],["2022-10-21",10.5],["2022-11-25",9],["2023-02-24",8.5],["2023-06-23",15],["2023-07-21",17.5],["2023-08-25",25],["2023-09-22",30],["2023-10-27",35],["2023-11-24",40],["2023-12-22",42.5],["2024-01-26",45],["2024-03-22",50],["2024-12-27",47.5],["2025-01-24",45],["2025-03-07",42.5],["2025-04-18",46],["2025-07-25",43],["2025-09-12",40.5],["2025-10-24",39.5],["2025-12-12",38],["2026-01-23",37],["2026-10-23",36]];   // 2026-12-10 PPK: %36 sabit (2026-12-21 doğrulandı)
+// 🏦 #340 CANLI NAKİT FAİZİ: hesap 2026-12-21'e kadar sabit %39 ile işledi (geçmiş yeniden yazılmaz), sonrası TCMB politika faizi. PPK_SONRAKI geçince tools/live.mjs tabloyu güncelletir.
+export const NAKIT_TCMB = "2026-12-22", PPK_SONRAKI = "2027-01-21";
+export const nakitFaiz = d => (d >= NAKIT_TCMB ? faizOn(d, true) : CASH_RATE);
+// Bileşik nakit büyümesi (d0 → d1, gün gün oran): "faiz üstü" ve "nakde karşı" aynı oranla kıyaslanır
+export const nakitCarpan = (d0, now = Date.now()) => { let k = 1, t = Date.parse(d0); if (!isFinite(t)) return 1; for (; t + 864e5 <= now; t += 864e5) k *= 1 + nakitFaiz(new Date(t + 864e5).toISOString().slice(0, 10)) / 365; return k * (1 + nakitFaiz(new Date(now).toISOString().slice(0, 10)) / 365 * Math.max(0, (now - t) / 864e5)); };
 export const faizOn = (d, tarih) => { if (!tarih || !d) return CASH_RATE; let r = TCMB[0][1]; for (const [t, v] of TCMB) { if (t <= d) r = v; else break; } return r / 100; };
 // 📑 VİOP TEMİNATI: teminat/kontrat = PSR × fiyat × sözleşme büyüklüğü (Gedik Yatırım tablosu, Takasbank PSR + kurum uygulaması)
 const TKEY = { XU030: "XU030D", XAU: "XAUUSD", XAG: "XAGUSD", XPD: "XPDUSD" }, METALK = new Set(["XAUUSD", "XAGUSD", "XPDUSD", "XPTUSD"]);
@@ -204,7 +209,7 @@ function perfStats(st) {
   /* 4a (2026-12-08): faiz üstü — nakit %39 getirisinin üstü. Sharpe/Sortino günlük faiz düşülerek; faiz üstü getiri = toplam getiri − aynı günlerde nakit bileşik getirisi (puan) */
   const rf = CASH_RATE / 252, dn = rets.filter(r => r < rf), dsd = dn.length ? Math.sqrt(dn.reduce((a, r) => a + (r - rf) ** 2, 0) / rets.length) : 0;
   const sharpeX = sd > 0 ? (mean - rf) / sd * Math.sqrt(252) : 0, sortino = dsd > 0 ? (mean - rf) / dsd * Math.sqrt(252) : 0;
-  const gun = st.startDate ? (Date.now() - Date.parse(st.startDate)) / 864e5 : null, faizUstu = gun && st.start > 0 && eq.length ? ((eq.at(-1) / st.start - 1) - (Math.pow(1 + CASH_RATE, gun / 365) - 1)) * 100 : null;
+  const gun = st.startDate ? (Date.now() - Date.parse(st.startDate)) / 864e5 : null, faizUstu = gun && st.start > 0 && eq.length ? ((eq.at(-1) / st.start - 1) - (nakitCarpan(st.startDate) - 1)) * 100 : null;
   const kal = kalibre(cl.filter(t => !t.fut), t => t.feat?.conf, rOfT);
   return { n, winR, avgW, avgL, expc, pf, maxDD, sharpe, sharpeX, sortino, faizUstu, kal };
 }
@@ -229,14 +234,14 @@ function perfReport(st, b = null) {
   m += `\n💰 Beklenti/işlem: ${p.expc >= 0 ? "+" : ""}${Math.round(p.expc)}₺ · PF: ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"}`;
   m += `\n📊 Ort. kazanç: +${Math.round(p.avgW)}₺ · ort. kayıp: ${Math.round(p.avgL)}₺`;
   m += `\n📉 Max drawdown: %${p.maxDD.toFixed(1)} · Sharpe (faiz üstü): ${p.sharpeX.toFixed(2)} · Sortino: ${p.sortino.toFixed(2)}`;
-  if (p.faizUstu != null) m += `\n🏦 Faiz üstü getiri: ${p.faizUstu >= 0 ? "+" : ""}${p.faizUstu.toFixed(1)} puan (nakit %${CASH_RATE * 100}/yıl bileşik)`;
+  if (p.faizUstu != null) m += `\n🏦 Faiz üstü getiri: ${p.faizUstu >= 0 ? "+" : ""}${p.faizUstu.toFixed(1)} puan (nakit şimdi %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl, bileşik)`;
   if (p.kal) m += "\n" + kalSatir("Eagle Trader", p.kal);
   { const k = b ? karneStats(b).kal : null; if (k) m += "\n" + kalSatir("Yeni AL fikirleri, 90 gün", k); }
   const ss = setupStats(st.trades);
   if (Object.keys(ss).length) m += "\n🧪 Kurulum: " + Object.entries(ss).map(([k, v]) => `${k} ${v.w}/${v.n} (${v.pnl >= 0 ? "+" : ""}${Math.round(v.pnl)}₺)`).join(" · ");
   { const c = cikisSay(st.trades), k = Object.keys(c).sort((x, y) => c[y].n - c[x].n); if (k.length) m += "\n🚪 Çıkış nedeni: " + k.map(x => `${x} ${c[x].n} (${c[x].pnl >= 0 ? "+" : ""}${c[x].pnl}₺)`).join(" · "); }
   { const b = benchObj(st); if (b) m += ayrimSatir(b); }
-  if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (%${CASH_RATE * 100}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
+  if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (şimdi %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
   const fp_ = Object.values(st.fpos || {}); if (fp_.length) m += "\n📑 VİOP: " + fp_.map(f => `${f.code} ${f.side < 0 ? "kısa" : "uzun"} ${f.n} kontrat (teminat ${Math.round(f.margin).toLocaleString("tr-TR")}₺)`).join(" · ");
   const bl = benchLine(st); if (bl) m += "\n" + bl;
   return m;
@@ -293,7 +298,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   if (xuNow > 0) st.xuLast = xuNow;                 // son endeks (endeks kıyası: /performans, gün sonu, site, uygulama)
   if (!_test && (st.equityLog || []).length > 1) st.equityLog = eqFill(st.equityLog);   // her çalışmada: bot durduysa boşluklar günlük faizle dolar (dolu günlere dokunmaz)
   if (!_test && !st.intRetro && st.startDate) { const r_ = intRetro(st, today); console.log(`Nakit faizi (geriye dönük, %${CASH_RATE * 100}): +${Math.round(r_)}₺`); }
-  else if (st.lastIntDay && today > st.lastIntDay) { const dd = Math.round((Date.parse(today) - Date.parse(st.lastIntDay)) / 864e5), it = Math.max(0, st.cash) * faizOn(today, cfg.faizTarih) / 365 * dd; st.cash += it; st.intEarned = (st.intEarned || 0) + it; }
+  else if (st.lastIntDay && today > st.lastIntDay) { const dd = Math.round((Date.parse(today) - Date.parse(st.lastIntDay)) / 864e5), it = Math.max(0, st.cash) * (_test ? faizOn(today, cfg.faizTarih) : nakitFaiz(today)) / 365 * dd; st.cash += it; st.intEarned = (st.intEarned || 0) + it; }
   st.lastIntDay = today; st.fpos = st.fpos || {};
   const _base = Date.parse(today + "T12:00:00Z");
   // günlük yedek (bozulursa geri yükle). BEKLENİR: ana kayıtla aynı anda gist'e iki PATCH gitmesin (çakışma = işlem kaybı).
@@ -427,7 +432,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
     candidates.push(...signals.filter(s => s.signal === "MP" && s.mpB && !st.pos[s.sym] && s.price > 0).slice(0, Math.max(0, cfg.mpBuy - nM)).map(s => ({ ...s, signal: "AL" }))); }
   /* 📒 ATLANAN SİNYAL KARNESİ (4a, 2026-12-08, Tendler/ABD S4): süzgecin elediği AL adayı günde bir kez kaydedilir (giriş, 2 ATR stop, 2R hedef) → tools/karne.mjs 10 gün sonrasını ölçer: hangi süzgeç fırsat kaçırıyor. Karar etkisiz. */
   const _atla = (why, f) => { const out = candidates.filter(s => !f(s)); cfg.huni?.(why, out.length, candidates.length); /* 🔻 #309: yalnız simülatör sayacı, canlıda yok */ if (!_test && out.length) { st.atla = (st.atla || []).filter(x => Date.parse(today) - Date.parse(x.d) < 40 * 864e5);
-      for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2) }); }
+      for (const s of out) if (!st.atla.some(x => x.sym === s.sym && x.d === today) && s.price > 0) { const dd = s.atr > 0 ? 2 * s.atr : s.price * 0.03; st.atla.push({ sym: s.sym, d: today, why, e: s.price, s: +(s.price - dd).toFixed(2), t: +(s.price + 2 * dd).toFixed(2), ...(s.rr > 0 ? { rr: s.rr } : {}), kur: setupOf(s) }); }   /* #340: rr = motorun GERÇEK oranı (s/t karne için sabit 2R) */
       st.atla = st.atla.slice(-400); } candidates = candidates.filter(f); };
   _atla("soğuma", s => !disabled.has(setupOf(s)));
   /* 🧯 BOZUK SEVİYE KİLİDİ (2026-12-11, kullanıcı "ikisini de yap"): Yahoo'da kaydı olmayan bölünme/bedelsiz (ONCSM 1→13) geçmişi bozar → ATR fiyattan büyük, stop eksi, hedef 7 kat çıkıyordu.
@@ -449,6 +454,7 @@ Açılırsa: ${ETIKET[k].yon < 0 ? "bu etiketli hisseye yeni giriş yapılmaz." 
 Açmak için: /kural ${k} ac`); }
   if (cfg.caSkip) _atla("ca", s => !s.ca);
   if (cfg.minRR) _atla("RR<" + cfg.minRR, s => s.mpB || (s.rr || 0) >= cfg.minRR);
+  if (cfg.yapisal) _atla("direnç yakın", s => s.mpB || s.dr == null || (s.dr - s.price) / (s.atr > 0 ? 2 * s.atr : s.price * 0.03) >= cfg.yapisal);   /* deney YH (#340): 2 ATR stopa göre en yakın dirence kazanç/risk ≥ eşik; önü açıksa geçer */
   if (cfg.dipPanik) _atla("dip panik dışı", s => !s.dip || !!mkt.xuPanik);
   if (cfg.kesTop) _atla("kesitsel dışı", s => s.mpB || s.dip || s.kes);   /* deney KES15 (#304): dip olmayan AL yalnız BIST evreninde 52H yakınlık + 12-1 momentum bileşik sırasında ilk %15 (simülatör s.kes'i önceki günün verisiyle verir) */
   if (cfg.stg2) _atla("Stage-2 dışı", s => s.mpB || s.dip || s.st2);   /* deney STG2 (#304): dip olmayan AL yalnız Stage-2 bağlamında (fiyat > SMA50 > SMA150 > SMA200, SMA200 20 g yükselen; önceki gün) */
@@ -500,7 +506,7 @@ Açmak için: /kural ${k} ac`); }
     }
     const cardSL = cfg.stopCard && sig.stopLoss > 0 && sig.stopLoss < j;   // kart stopu/hedefi (motor profili) — ölçüm deneyi
     let slDist = cardSL ? +(j - sig.stopLoss).toFixed(2) : (sig.atr && sig.atr > 0) ? +(2 * sig.atr).toFixed(2) : +(j * 0.03).toFixed(2);
-    let sl = +(j - slDist).toFixed(2), tp = cardSL && sig.target1 > j ? +(+sig.target1).toFixed(2) : +(j + 2 * slDist).toFixed(2);
+    let sl = +(j - slDist).toFixed(2), tp = cardSL && sig.target1 > j ? +(+sig.target1).toFixed(2) : +(j + (cfg.kartHedef && sig.rr > 0 ? sig.rr : cfg.yapisal ? (sig.dr > j ? (sig.dr - j) / slDist : 3) : 2) * slDist).toFixed(2);   /* #340 deney: KH hedef = kurulumun R katı · YH hedef = direnç, önü açıksa 3R */
     // RİSK PARİTESİ: her işlem equity'nin sabit %'sini riske atar → lot = risk / stop-mesafesi
     const setup = setupOf(sig);
     const rm = cfg.kelly ? kellyCarpan(setup, mergeTrades(st.trades, st.pos), { tavan: cfg.kelly, baz: cfg.risk || 0.01 }) : cfg.rmR ? riskMultR(setup, st.trades, st.pos) : riskMult(setup, st, cfg.mergeStats, cfg.calPri?.[setup]); const rmG = cfg.garchF ? cfg.garchF(sig.sym) : 1;   /* 🛡 GARCH (2026-12-13 deney · 2026-12-14 canlı bayrak garch, #301) */   /* 📐 cfg.kelly: kesirli Kelly deneyi KEL/KEL2 (tavan 1/2) */                                       // PORTFÖY YÖNETİCİSİ: beklentisi yüksek kuruluma çok, zayıfa az risk
@@ -513,7 +519,7 @@ Açmak için: /kural ${k} ac`); }
       if ((wr * rr - (1 - wr)) * Q * slDist <= Q * j * faizOn(today, cfg.faizTarih) / 365 * (cfg.faizKapi.gun || 7)) { if (!_test) st.atla = [...(st.atla || []), { sym: sig.sym, d: today, why: "faiz", e: j, s: sl, t: tp }].slice(-400); continue; } }
     if (Q > 0 && sl < j) {
       st.cash -= Q * j;
-      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null, gi: nearClose ? 0 : 1, orb: sig.orb, ttm: sig.ttm } };
+      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, krr: sig.rr > 0 ? sig.rr : null, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null, gi: nearClose ? 0 : 1, orb: sig.orb, ttm: sig.ttm } };
       const costPct = Math.round(Q * j / equity * 100);
       const why = `setup ${setup}(×${rm})${sig.analyst ? " · analist " + sig.analyst : ""}${sig.rs != null ? " · RS " + sig.rs : ""} · R:R ${sig.rr || "?"}`;
       opened.push(`📈 ${sig.sym} · ${Q} lot @ ${j}₺ (%${costPct} · ${setup}) · puan ${conf} · pot %${up.toFixed(1)} · stop ${sl} · hedef ${tp}\n   ↳ ${why}`);

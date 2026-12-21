@@ -1,6 +1,7 @@
 // runPaper ENTEGRASYON TESTİ — ağsız, mock state + sentetik sinyallerle tüm zinciri yürütür.
 // Çalıştır: node bot/runpaper.test.mjs   (env token YOK → gistPut/sendTG no-op, currentPrice scanMap'ten okur)
 import { runPaper } from "./run.mjs";
+import { LIVE_FLAGS } from "./trader.mjs";
 
 let fail = 0;
 const ok = (c, m) => { if (c) console.log("  ✓ " + m); else { console.log("  ✗ " + m); fail++; } };
@@ -110,11 +111,12 @@ console.log("SENARYO 6 (zayıflama çıkışı):");
   ok(!!(await go({ signal: "AL", ma20: 50, volR: 1.5, rs: -8 })), "o gün AL sinyali varsa zayıflama sayılmaz");
 }
 
-{ // RR3 canlı bayrağı: R:R < 3 aday alınmaz, ≥ 3 alınır
+{ // RR3 canlı bayrağı: R:R < canlı eşik (bayraklar.json minRR) alınmaz, ≥ eşik alınır
+  const E_ = LIVE_FLAGS.minRR;
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
-  const st = await runPaper([sig("LOWRR", "AL", 50, { rr: 2, atr: 1 }), sig("HIRR", "AL", 50, { rr: 3.2, atr: 1 })], 14000, false,
+  const st = await runPaper([sig("LOWRR", "AL", 50, { rr: E_ - 0.1, atr: 1 }), sig("HIRR", "AL", 50, { rr: E_, atr: 1 })], 14000, false,
     { state: { cash: 500000, start: 500000, pos: {}, trades: [], dayKey: today, dayStart: 500000, startDate: today, xuStart: 14000, equityLog: [] }, forceTrading: true });
-  ok(!st.pos.LOWRR && !!st.pos.HIRR, "RR3: R:R 2 alınmadı, R:R 3,2 alındı");
+  ok(!st.pos.LOWRR && !!st.pos.HIRR, `RR3 (canlı eşik ${E_}): altı alınmadı, eşik alındı`);
 }
 { const tday = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), st0 = () => ({ cash: 500000, start: 500000, pos: {}, trades: [], dayKey: tday, dayStart: 500000, startDate: tday, xuStart: 14000, equityLog: [] });
   const g = { sym: "GECX", signal: "AL", price: 30, confidence: 80, sl: 28, stopLoss: 28, tp: 40, target1: 40, atr: 1, rr: 5, dip: 0, htf: "YUKARI", avgVol: 5e6, gec: true, st2: true };

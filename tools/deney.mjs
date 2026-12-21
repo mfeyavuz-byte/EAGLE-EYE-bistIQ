@@ -1,5 +1,5 @@
 // 🧪 DENEY (deney becerisi, 2026-12-06): bir trade değişikliğini tek komutla taban (B) ile iki yolda kıyaslar ve karar tablosu basar.
-// Taban + aday, normal ve ters gün içi yol → 4 süreç paralel (önbellekten). Ölçütler sabit: toplam getiri · test %40 · max DD · faiz engeli sonrası ₺/poz
+// Taban + aday, normal ve ters gün içi yol → 4 süreç paralel (önbellekten). Ölçütler sabit: faiz hariç işlem kârı (#340) · test %40 · max DD · faiz engeli sonrası ₺/poz
 // + EŞLİ BOOTSTRAP: günlük getiri farkı (aday − B), 10 günlük bloklar, 2000 tekrar → "aday B'yi geçiyor" olasılığı (gürültü mü, gerçek mi).
 // Canlı bayrağa ASLA dokunmaz; sonucu bot/kural-defteri.json'a yazar (kural sayımı eksik kalmasın).
 // Kullanım: node tools/deney.mjs --sen=WH[,NS] [--from=2025-12-08|12ay] [--cache=~/.cache/eagle-sim.json] [--yenile] [--kok=/baska/kopya] [--kaydetme] [--kayit=dosya.json]
@@ -39,6 +39,8 @@ function boot(a, b, from = 0) {   // eşli blok bootstrap: P(ortalama günlük f
   return Math.round(w / 20); }
 let KR = null; if (ACIK && HO) { console.log(`🔓 Kapalı dönem açılıyor (${HO} sonrası, yalnız normal yol)…`); const o = [join(TMP, "k0.json"), join(TMP, "k1.json")]; KR = await Promise.all([run(ROOT, "B", 0, o[0], true), run(KOK || ROOT, SEN.join(","), 0, o[1], true)]); }
 const hoRet = log => { const i = log.findIndex(x => x[0] > HO); return i < 1 ? null : (log.at(-1)[1] / log[i - 1][1] - 1) * 100; };
+/* 💵 #340 ANA ÖLÇÜT: faiz hariç işlem kârı (% başlangıç). %39 nakit faizi az işlem yapan kuralı iyi gösteriyordu; faizli toplam getiri yalnız bilgi. Eski çıktı dosyasında faiz alanı yoksa toplam getiriye düşer */
+const islK = (s, start) => (s && s.faiz != null && s.eq > 0 ? (s.eq - start - s.faiz) / start * 100 : null);
 const f = n => (n >= 0 ? "+" : "") + n.toFixed(2), tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺";
 const PEN = `${R[0].from}→${R[0].to}${GI ? " gün içi" : " kapanış"}`, DEN = JSON.parse(readFileSync(join(ROOT, "bot/kural-defteri.json"), "utf8")).kurallar.filter(x => x.pencere === PEN).length;
 const { pencereAd } = await import("../bot/olcum-meta.mjs"), PAD = pencereAd(R[0].from, R[0].to);
@@ -54,8 +56,9 @@ for (const id of SEN) {
   for (const yol of [0, 1]) {
     const b = pick(R[yol], "B"), x = pick(R[yol + 2], id); if (!x) { console.log(`✗ ${id} senaryosu bulunamadı (portfolio-sim SCEN)`); process.exit(1); }
     const mb = M(b.log), mx = M(x.log), nb = b.engel?.net ?? 0, nx = x.engel?.net ?? 0, pAll = boot(x.log, b.log), pT = boot(x.log, b.log, mx.k), es = eslestir(b.isl, x.isl); if (!yol) { P0 = pAll; E0 = es; }
-    const c = { g: mx.g > mb.g, t: mx.t > mb.t, dd: mx.dd <= mb.dd + 1, n: nx > nb }; krit.push(c);
-    satir.push(`${yol ? "ters  " : "normal"} │ getiri ${f(mx.g)}% (B ${f(mb.g)}) ${c.g ? "✓" : "✗"} │ test %40 ${f(mx.t)}% (B ${f(mb.t)}) ${c.t ? "✓" : "✗"} │ DD %${mx.dd.toFixed(1)} (B %${mb.dd.toFixed(1)}) ${c.dd ? "✓" : "✗"} │ net ${tl(nx)}/poz (B ${tl(nb)}) ${c.n ? "✓" : "✗"} │ B'yi geçme olasılığı: tüm %${pAll ?? "?"} · test %${pT ?? "?"} │ plasebo ${x.plasebo?.pct ?? "?"}. yüzdelik · dairesel ${x.daire?.pct ?? "?"}. (B ${b.daire?.pct ?? "?"}.)`, `${yol ? "ters  " : "normal"} │ ${islemMetni(es)}`);
+    const ib = islK(b, R[yol].start), ix = islK(x, R[yol + 2].start), fz = ib != null && ix != null;
+    const c = { g: fz ? ix > ib : mx.g > mb.g, t: mx.t > mb.t, dd: mx.dd <= mb.dd + 1, n: nx > nb }; krit.push(c);
+    satir.push(`${yol ? "ters  " : "normal"} │ ${fz ? `işlem kârı (faizsiz) ${f(ix)}% (B ${f(ib)}) ${c.g ? "✓" : "✗"} │ getiri ${f(mx.g)}% (B ${f(mb.g)}) ℹ` : `getiri ${f(mx.g)}% (B ${f(mb.g)}) ${c.g ? "✓" : "✗"}`} │ test %40 ${f(mx.t)}% (B ${f(mb.t)}) ${c.t ? "✓" : "✗"} │ DD %${mx.dd.toFixed(1)} (B %${mb.dd.toFixed(1)}) ${c.dd ? "✓" : "✗"} │ net ${tl(nx)}/poz (B ${tl(nb)}) ${c.n ? "✓" : "✗"} │ B'yi geçme olasılığı: tüm %${pAll ?? "?"} · test %${pT ?? "?"} │ plasebo ${x.plasebo?.pct ?? "?"}. yüzdelik · dairesel ${x.daire?.pct ?? "?"}. (B ${b.daire?.pct ?? "?"}.)`, `${yol ? "ters  " : "normal"} │ ${islemMetni(es)}`);
   }
   const GZ = !!E0?.gecersiz,   /* A5: bayrak hiçbir işlemi değiştirmediyse sonuç geçersiz (✓/✗ yazılmaz, kapıda "ölçülemedi") */
     gec0 = !GZ && krit.every(c => c.g && c.t && c.dd && c.n), kis0 = !GZ && !gec0 && krit.every(c => c.g && c.dd);
@@ -75,5 +78,5 @@ for (const id of SEN) {
 }
 if (!has("kaydetme")) writeFileSync(join(ROOT, "bot/kural-defteri.json"), JSON.stringify(L, null, 1));
 if (arg("kayit")) writeFileSync(arg("kayit"), JSON.stringify({ kaynak: "tools/deney.mjs", kurallar: YENI }) + "\n");
-console.log(`Ölçütler: iki yolda getiri > B, test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);
+console.log(`Ölçütler: iki yolda faiz hariç işlem kârı > B (ana ölçüt, #340), test %40 > B, max DD ≤ B + 1 puan, faiz engeli sonrası ₺/poz > B. Olasılık %90 altıysa fark gürültüden ayırt edilemez.`);
 console.log(`Kural defteri: ${L.kurallar.length} kayıt${has("kaydetme") ? " (bu deney yazılmadı)" : " (bu deney eklendi)"}. Canlı ayara dokunulmadı.`);

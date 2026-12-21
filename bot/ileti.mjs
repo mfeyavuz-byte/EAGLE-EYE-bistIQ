@@ -115,12 +115,16 @@ async function gistPut(files) {
 // ---------- Tarama (motor) ----------
 // io: veri çekiciler (varsayılan canlı Yahoo). Portföy simülatörü geçmiş günün verisini AYNI koda verir.
 /* TTM sıkışma (2026-12-07, ölçülüyor, karar etkisiz): BB(20,2) Keltner(20,1.5×ATR) içinde → "on" · son 3 günde sıkışmadan çıkış → kapanış MA20 üstü "fired", altı "down" */
+// 📵 #340: aboneliği biten cihaz listeden silinir → sessiz kalmasın, Telegram'a bir kez haber (silindiği için ikinci kez gelmez)
+export const cihazMetin = (gone, kalan) => (gone > 0 ? `🩺 SİSTEM UYARISI · 📵 ${gone} cihazda telefon bildirimi kapandı (abonelik bitti)\nKalan cihaz: ${kalan}. Yeniden açmak için uygulamada 🔔 düğmesine dokun.` : null);
 async function pushAll(st, title, body, tag = "eagle") {
   if (!st?.push?.length || !vapidKeys()) return 0; let n = 0; const keep = [];
   const pid = Date.now().toString(36), ts = Date.now();   /* 📲 TESLİM KARNESİ (ABD, 2026-12-11 #204): her bildirim kimlikle; telefon aldığını kendi gelen kutusuna yazar, uygulama karşılaştırır (gist'e yazmaz) */
   const res = []; for (const sub of st.push) { const r = await sendPush(sub, { title, body: String(body).slice(0, 300), tag, url: "./", pid, ts }); res.push(r); if (r === "ok") n++; if (r !== "gone") keep.push(sub); }
   st.pushLog = [...(st.pushLog || []).filter(x => ts - x.t < 14 * 864e5), { p: pid, t: ts, ti: String(title).slice(0, 50), ok: n }].slice(-300);
-  st.push = keep; st.pushLast = { t: Date.now(), title: String(title).slice(0, 60), ok: n, gone: res.filter(r => r === "gone").length, err: res.filter(r => r === "err").length, cihaz: keep.length }; return n;   // 🩺 son gönderim sonucu (/durum, uygulama)
+  st.push = keep; st.pushLast = { t: Date.now(), title: String(title).slice(0, 60), ok: n, gone: res.filter(r => r === "gone").length, err: res.filter(r => r === "err").length, cihaz: keep.length };
+  { const m = cihazMetin(st.pushLast.gone, keep.length); if (m) await sendTG(m).catch(e => console.error("[cihaz]", e?.message || e)); }
+  return n;   // 🩺 son gönderim sonucu (/durum, uygulama)
 }
 // 💼 KİŞİSEL PORTFÖY (kullanıcı isteği 2026-11-29): /ekle SEMBOL FİYAT [LOT] · /cikar SEMBOL · /portfoyum. st.my = { SYM: { e, lot, d } }.
 // Her hisse için YALNIZ ölçülmüş çıkış uyarıları: bot SAT/GÜÇLÜ SAT · gün ≤−%4 (3g −%1.25) · RSI negatif uyumsuzluk + boyun (3g −%0.64) ·
