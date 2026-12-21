@@ -1,5 +1,6 @@
 // EAGLE EYE bot — komut.mjs: Telegram komutları (handleCommands) + yardım metni + durum/istek satırları.
 // bot/run.mjs'ten davranış değiştirmeden taşındı (2026-12-13, kullanıcı onayı); run.mjs aynı adları dışa vermeye devam eder.
+import { fposSatir, fposSite, hesapDeger } from "./fpos-site.mjs";
 import { onayMesaji } from "../tools/istek-lib.mjs";
 import ALLSYMS from "./allsymbols.json" with { type: "json" };
 import BAYR from "./bayraklar.json" with { type: "json" };
@@ -37,7 +38,7 @@ const xiLine = (x, S) => !x ? "" : `⚡ ÇOK KISA VADE (5 dk, ~15 dk gecikmeli):
 // Dönüş: Telegram mesaj metni | null.
 function buildStatus(st) {
   const priceOf = p => p.last || p.entry;
-  const eq = st.cash + Object.entries(st.pos).reduce((a, [, p]) => a + p.lot * priceOf(p), 0);
+  const eq = hesapDeger(st), vl = fposSite(st).map(fposSatir);
   const portRet = (eq - st.start) / st.start * 100;
   const lines = Object.entries(st.pos).map(([s, p]) => {
     const cur = priceOf(p), pr = (cur - p.entry) / p.entry * 100;
@@ -46,7 +47,7 @@ function buildStatus(st) {
   let m = `📊 AI TRADER — DURUM (anlık)\n${fmtTime()}\n`;
   m += `\n💼 Değer: ${Math.round(eq).toLocaleString("tr-TR")}₺ · Nakit: ${Math.round(st.cash).toLocaleString("tr-TR")}₺`;
   m += `\n📈 Toplam getiri: ${portRet >= 0 ? "+" : ""}${portRet.toFixed(2)}%`;
-  m += `\n\n📌 Açık pozisyonlar (${lines.length}/5):\n` + (lines.join("\n") || "yok");
+  m += `\n\n📌 Açık pozisyonlar (${lines.length}/5):\n` + (lines.join("\n") || "yok") + (vl.length ? `\n\n📜 VİOP (${vl.length}):\n` + vl.join("\n") : "");
   const io = istekOzet(); if (io) m += `\n\n${istekSatir(io)}`;
   return m;
 }

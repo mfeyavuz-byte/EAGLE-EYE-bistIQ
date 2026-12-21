@@ -1,5 +1,6 @@
 // EAGLE EYE bot — ozet.mjs: raporlar: gün sonu, açılış öncesi, haftalık, risk radarı, vade/fikir/izleme, VİOP tazeleme.
 // bot/run.mjs'ten davranış değiştirmeden taşındı (2026-12-13, kullanıcı onayı); run.mjs aynı adları dışa vermeye devam eder.
+import { fposSatir, fposSite, hesapDeger } from "./fpos-site.mjs";
 import ACO from "./acilis-olc.json" with { type: "json" };
 import ALLSYMS from "./allsymbols.json" with { type: "json" };
 import { bayrakKarne, kaymaKarne, mergeTrades } from "./atif.mjs";
@@ -256,11 +257,12 @@ function vadeMsg(V, ids = ["3g", "10g", "20g", "60g"], nAl = 3, nSat = 2) {
 // GÜN SONU ÖZETİ (seans bitince ~18:20; Yahoo BIST verisi ~15 dk gecikmeli → kapanış fiyatı oturmuş olsun)
 async function daySummary(st) {
   const today = new Date().toISOString().slice(0, 10), istD = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
-  const eq = st.cash + Object.values(st.pos || {}).reduce((a, p) => a + p.lot * (p.last || p.entry), 0);
+  const eq = hesapDeger(st), V = fposSite(st);
   const dp = st.dayKey === today && st.dayStart ? (eq / st.dayStart - 1) * 100 : null;
   const closed = (st.trades || []).filter(t => t.close === today), opened = Object.entries(st.pos || {}).filter(([, p]) => p.date === today);
-  let m = `🌇 GÜN SONU ÖZETİ\n${fmtTime()}\n\n📊 AI TRADER: ${Math.round(eq).toLocaleString("tr-TR")}₺ · bugün ${pct(dp)} · başlangıçtan ${pct((eq / st.start - 1) * 100)} · açık ${Object.keys(st.pos || {}).length} poz`;
-  m += `\n   Bugün açılan (${opened.length}): ${opened.map(([s, p]) => `${s} @${p.entry}`).join(", ") || "-"}`;
+  let m = `🌇 GÜN SONU ÖZETİ\n${fmtTime()}\n\n📊 AI TRADER: ${Math.round(eq).toLocaleString("tr-TR")}₺ · bugün ${pct(dp)} · başlangıçtan ${pct((eq / st.start - 1) * 100)} · açık ${Object.keys(st.pos || {}).length} hisse${V.length ? ` + ${V.length} VİOP` : ""}`;
+  m += `\n   Bugün açılan (${opened.length + V.filter(f => f.d === today).length}): ${[...opened.map(([s, p]) => `${s} @${p.entry}`), ...V.filter(f => f.d === today).map(f => `${f.sym} VİOP ${f.side < 0 ? "kısa" : "uzun"} @${f.e}`)].join(", ") || "-"}`;
+  if (V.length) m += `\n   Açık VİOP (${V.length}):\n` + V.map(f => "   " + fposSatir(f)).join("\n");
   m += `\n   Bugün kapanan (${closed.length}): ${closed.map(t => `${t.sym} ${pct(t.pnlPct)} ${t.reason}`).join(", ") || "-"}`;
   const p = await mpPerf(st);
   await vixLoad();

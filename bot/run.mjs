@@ -4,6 +4,7 @@
 // 2) AI TRADER sanal portföyünü yönetir (aç/kapat, TP/SL/trailing) -> Telegram
 // State Gist'te (feybot_paper.json). Bağımlılıksız (Node 20+ ESM).
 
+import { fposSatir, fposSite, hesapDeger } from "./fpos-site.mjs";
 import { piyasaAlarm } from "./erken-uyari.mjs";   // 🚨 erken uyarı (tools/erken-olc.mjs ile ölçüldü; yalnız BİLGİ)
 import EWJ from "./erken-uyari.json" with { type: "json" };
 import { fetchRange, fetchDaily, fetchWeekly, fetchIndexClose, weekKey, istDay } from "./data.mjs";
@@ -460,7 +461,7 @@ async function main() {
     // 2) AI TRADER durumu (saatlik): yeni pozisyon?, açık pozisyonlar + açılıştan beri K/Z
     if (st) {
       const priceOf = s => signals.find(x => x.sym === s)?.price || st.pos[s]?.last || st.pos[s]?.entry;
-      const eq = st.cash + Object.entries(st.pos).reduce((a, [s, p]) => a + p.lot * priceOf(s), 0);
+      const eq = hesapDeger(st, _sitePx), vl = fposSite(st, _sitePx).map(fposSatir);
       const portRet = (eq - st.start) / st.start * 100;
       const idxRet = (st.xuStart && xuNow) ? (xuNow - st.xuStart) / st.xuStart * 100 : null;
       const rel = idxRet != null ? portRet - idxRet : null;
@@ -473,7 +474,7 @@ async function main() {
       m2 += `\n🆕 Son rapordan beri: ${ho.length ? ho.length + " yeni pozisyon açıldı" : "yeni pozisyon açılmadı"}`;
       if (ho.length) m2 += "\n" + ho.join("\n");
       if (hc.length) m2 += `\n\n✅ Son rapordan beri ${hc.length} kapanış:\n` + hc.join("\n");
-      m2 += `\n\n📌 Açık pozisyonlar (${openLines.length}/5) — açılıştan beri K/Z:\n` + (openLines.join("\n") || "yok");
+      m2 += `\n\n📌 Açık pozisyonlar (${openLines.length}/5) — açılıştan beri K/Z:\n` + (openLines.join("\n") || "yok") + (vl.length ? `\n\n📜 VİOP (${vl.length}):\n` + vl.join("\n") : "");
       m2 += `\n\n💼 Değer: ${Math.round(eq).toLocaleString("tr-TR")}₺ · Nakit: ${Math.round(st.cash).toLocaleString("tr-TR")}₺`;
       m2 += `\n📈 Toplam getiri: ${portRet >= 0 ? "+" : ""}${portRet.toFixed(2)}%`;
       if (idxRet != null) {
