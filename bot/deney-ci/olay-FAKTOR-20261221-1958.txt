@@ -1,0 +1,10 @@
+veri: 365/381 hisse, 10y
+🧭 FAKTÖR · 2017-12-20 → 2026-11-24 · 106 ay · evren 365 hisse (en likit 150) · yıllık: XU100 %+29.7 · nakit %39 sabit (2023 öncesi için gerçek değil) %+47.6 · rastgele 10 hisse (plasebo ortancası) %+32.2
+  Momentum 12-1 · ilk 10: yıllık %-0.7 (XU100 %+29.7) · XU100'ü geçen ay %46 · 3 dönem ✓✗✗ · plasebo %0
+  Momentum 12-1 · son 10 (kaçın): yıllık %+8.4 (XU100 %+29.7) · XU100'ü geçen ay %42 · 3 dönem ✓✗✗ · plasebo %0.1
+  Momentum 6-1 · ilk 10: yıllık %+24.9 (XU100 %+29.7) · XU100'ü geçen ay %51 · 3 dönem ✓✗✓ · plasebo %16.5
+  Momentum 6-1 · son 10 (kaçın): yıllık %+7.2 (XU100 %+29.7) · XU100'ü geçen ay %39 · 3 dönem ✓✗✗ · plasebo %0
+  52 hafta zirveye yakın · ilk 10: yıllık %+66.8 (XU100 %+29.7) · XU100'ü geçen ay %58 · 3 dönem ✓✓✓ · plasebo %100 → KENAR
+  52 hafta zirveye yakın · son 10 (kaçın): yıllık %-2.5 (XU100 %+29.7) · XU100'ü geçen ay %40 · 3 dönem ✓✗✗ · plasebo %0
+  Düşük oynaklık · ilk 10: yıllık %+33.4 (XU100 %+29.7) · XU100'ü geçen ay %49 · 3 dönem ✗✓✓ · plasebo %56.1
+  Düşük oynaklık · son 10 (kaçın): yıllık %-2.7 (XU100 %+29.7) · XU100'ü geçen ay %40 · 3 dönem ✓✗✗ · plasebo %0
