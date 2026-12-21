@@ -13,4 +13,4 @@ test("neden işlem yok: işlem açılan gün, boş durum, erken saat, aday yok",
   equal(nedenYok({ lastScan: { t: T("11:00") } }, T("11:05")), "Bugün şimdiye kadar işlem yok: uygun AL adayı çıkmadı · yeni giriş yalnız 17:30 sonrası");
   ok(nedenYok({ ...S, aday: { "2026-12-17": [["A", 1]] } }, T("18:10")).includes("1 aday süzgeçleri geçti ama")); });
 test("neden işlem yok: siteye gider ve kaçışlı yazılır; trader okumaz", () => {
-  ok(oku("./run.mjs").includes("neden: nedenYok(st) || undefined")); ok(oku("../standalone/bot.html").includes("esc(t.neden)")); ok(!/nedenYok/.test(oku("./trader.mjs"))); });
+  ok(oku("./trader-site.mjs").includes("neden: nedenYok(st) || undefined")); ok(oku("../standalone/bot.html").includes("esc(t.neden)")); ok(!/nedenYok/.test(oku("./trader.mjs"))); });

@@ -11,4 +11,4 @@ test("eagle trader viop: her açık kontrat satır olur; toplam motorun değeriy
   equal(fposSite(st, () => 120, now)[0].spot, 120); ok(fposSite(st, () => 120, now)[0].pl < 0); });
 test("eagle trader viop: boş durum ve girdi değişmez", () => { deepEqual(fposSite(null), []); deepEqual(fposSite({}), []); const b = JSON.stringify(st); fposSite(st, () => 1, now); equal(JSON.stringify(st), b); });
 test("eagle trader viop: siteye gider, sitede çizilir ve değere katılır", () => {
-  ok(oku("./run.mjs").includes("fpos: fposSite(st")); const h = oku("../standalone/bot.html"); ok(h.includes("FP.map(fr)")); ok(h.includes("(f.mg||0)+(f.pl||0)")); ok(!oku("./trader.mjs").includes("fposSite")); });
+  ok(oku("./trader-site.mjs").includes("fpos: fposSite(st")); const h = oku("../standalone/bot.html"); ok(h.includes("FP.map(fr)")); ok(h.includes("(f.mg||0)+(f.pl||0)")); ok(!oku("./trader.mjs").includes("fposSite")); });

@@ -11,7 +11,7 @@ ok(K.dur[0].bitis === new Date(Date.parse("2026-12-08") + setupPauses(T, "2026-1
 ok(!kilitOzet({ trades: T, savunma: false }, "2026-12-08").tam, "savunma yoksa tam kilit değil (yalnız soğuma)");
 ok(!kilitOzet({ trades: T, savunma: true }, "2026-12-24").tam && kilitOzet({ trades: T }, "2026-12-24").dur.length === 0, "30 gün dolunca soğuma kalkar");
 ok(kilitOzet(null).dur.length === 0, "durum yoksa hata vermez");
-const R = botKaynak();
+const R = botKaynak() + readFileSync(new URL("./trader-site.mjs", import.meta.url), "utf8");
 ok(/let candidates = signals\.filter\(s => s\.signal === "AL" && !st\.pos\[s\.sym\] && !s\.blackout && !s\.weakFund\);/.test(R) && /candidates = candidates\.filter\(f\); \};\n  _atla\("soğuma", s => !disabled\.has\(setupOf\(s\)\)\);/.test(R), "soğuma elemesi rejimden ÖNCE, atlanan kaydına 'soğuma' ile (aday listesi eskisiyle aynı)");
 ok(/kilit: kilitOzet\(st\)/.test(R), "siteye kilit özeti gidiyor");
 const B = readFileSync(new URL("../standalone/bot.html", import.meta.url), "utf8");

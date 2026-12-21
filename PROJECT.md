@@ -393,3 +393,4 @@ Bu blok GÜNCEL gerçektir; altındaki "TARİHÇE" eski sürümlerin (v6.3 tek d
 - 2026-12-20 · #332 kullanıcı kararı: günlük zarar freni %1 (`FREN1`, ters hâli `FREN2` %2); ONAY/SAVYOK/VKISA/VTEM canlı kalır. Haftalık kapı 12 kuralla 5 saati aştı (iş kesildi) → parçalı: her pazar sonucu en eski 6 kural (`KAPI.PARCA`, `kapiSec`/`kapiBirles`), tazelik kural başına (`kapiKurallar`), iş akışı dosyası aynı.
 - 2026-12-20: #330 ABC tespiti canlı taramada (bot/abc.mjs → scan.abc → bot.html s-abc); son 10 işlem günü, yalnız gösterim, Eagle Trader okumaz
 - 2026-12-21: Eagle Trader bölümü açık VİOP pozisyonlarını gösterir (bot/fpos-site.mjs → trader.fpos → bot.html s-trader); değer teminat + vadeli K/Z içerir; yalnız gösterim
+- 2026-12-21: #336 `eagle_signals.json` trader alanı tek yerden (bot/trader-site.mjs `traderSite`); her tarama + gün sonu yazılır (önce yalnız 90 dk raporu) · `trader.t` = yazım anı

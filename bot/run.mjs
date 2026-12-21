@@ -20,8 +20,8 @@ import { pathToFileURL } from "node:url";
 import { isHoliday, closeMin } from "./gate.mjs";   // 🗓 BIST tatil takvimi (bot/tatil.json)
 import { GIST_ID, GIST_TOKEN, READ_FAILED, TG_CHAT, TG_TOKEN, gistErr, gistGet, gistPut, pushAll, sendTG, siteSave, sleep } from "./ileti.mjs";
 import { CONC, earnDays, istDayOf, lv, marketContext, setMuted, shortTermC, tierOf } from "./analiz.mjs";
-import { nedenYok } from "./neden.mjs";
-import { fposSite } from "./fpos-site.mjs";
+import { kilitOzet, traderSite } from "./trader-site.mjs";
+export { kilitOzet };
 import { EWC, _BOS, _PX, _Z52, _eg, _macroNote, _staleNote, _vix, _vixNote, buildScanMsg, fmtTime, isTradingHours, scanAll, setEg, setEgNote, setMacroNote, setStaleNote, sigLine, vixLoad } from "./tara.mjs";
 import { LIVE_FLAGS, PANEL_URL, PAPER_FILE, benchObj, myEval, perfReport, qMsg, quickAlerts, runPaper, setMenuApp, setupPauses, setupStats } from "./trader.mjs";
 import { WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
@@ -41,10 +41,6 @@ async function xu30Watch(st) {
   if (!xu30Gate(st, a.dir)) return !!st.xu30Pend;
   const code = viopCode("XU030"), m = `📈 VİOP ENDEKS ÖNERİSİ · ${fmtTime()}\n${assetLine(a)}\n→ Endekste ${a.dir === "AL" ? "YÜKSELİŞ" : "DÜŞÜŞ"} beklentisi: ${code} ${a.dir === "AL" ? "ALIŞ (uzun)" : "SATIŞ (kısa)"}\nVadeli fiyat = endeks + TL faizi farkı (baz); kaldıraç + günlük teminat riski. Ölçüm (XU030 4 yıl, tools/xu30-olc.mjs): bu yön önerisinin kenarı yok; yalnız bilgi.`;
   await qMsg(st, `📈 VİOP endeks ${a.dir === "AL" ? "yükseliş" : "düşüş"}`, m); return true;
-}
-export function kilitOzet(st, today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10), coolOff = !!LIVE_FLAGS.coolOff) {
-  const dur = coolOff ? [] : Object.entries(setupPauses(st?.trades || [], today)).map(([k, v]) => ({ k, bitis: new Date(Date.parse(today) + v.daysLeft * 864e5).toISOString().slice(0, 10) }));
-  return { def: !!st?.savunma, dur, tam: !!st?.savunma && dur.some(x => x.k === "dip") };
 }
 const IDX_LIST = ["XU100", "XU030", "XUSIN", "XUMAL", "XUHIZ"];
 async function scanIndices() {
@@ -131,7 +127,6 @@ async function aiDaily(st, signals, bearRegime, veri = {}) {
 }
 
 // ---------- Telegram komutları (/durum /pozisyonlar) ----------
-import { nakitKarsi } from "./nakit.mjs";
 import { z52Tick } from "./zirve52.mjs";
 import { abcListe } from "./abc.mjs";
 import { xuPanik } from "./swing.mjs";   /* 🌊 kademeli çıkış + XU100 panik (yalnız cfg bayrağıyla) */
@@ -450,6 +445,7 @@ async function main() {
   if (st && dirty && !doReport) await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } });   // rapor taramasında aşağıda kaydedilir
   if (_newIdeas.length) { try { await ideasAdd(_newIdeas); } catch (e) { console.error("Fikir karnesi:", e.message); } }
 
+  const _sitePx = s => (signals.find(x => x.sym === s) || {}).price;
   if (doReport) {
     try { if (st && await flushQ(st)) dirty = true; } catch (e) { console.error("Bildirim kuyruğu:", e.message); }   // son 90 dk'nın birikmiş bildirimleri
     // 1) HİSSE TARA — TÜM AL/SAT (en güçlü 15 ayrıntılı + kalanı kısa liste)
@@ -466,7 +462,7 @@ async function main() {
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), bos: Object.values(_BOS).sort((a, b) => a.g - b.g).slice(0, 12), abc: abcListe(), z52: st ? z52Tick(st, _Z52, _PX, xuNow, istDay, isTradingHours() && istHour * 60 + istMin >= 1050) : undefined, gec: (_g => { if (_g.length) st.gecSon = { d: istDay, r: _g.map(x => ({ d: istDay, sym: x.sym, e: x.e, px: x.px, n: x.neden })) }; return _g; })(gecAL(st, signals)), eg: _eg?.zayif ? _eg : undefined },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),
-        trader: st ? { nk: nakitKarsi(st) || undefined, closed: (st.trades || []).slice(0, 15).map(t => ({ sym: t.sym, entry: t.entry, exit: t.exit, pnlPct: t.pnlPct, reason: t.reason, open: t.open, close: t.close, setup: t.setup })), cash: st.cash, start: st.start, kilit: kilitOzet(st), neden: nedenYok(st) || undefined, fpos: fposSite(st, s => (signals.find(x => x.sym === s) || {}).price), pos: Object.entries(st.pos || {}).map(([s, p]) => ({ sym: s, lot: p.lot, entry: p.entry, last: (signals.find(x => x.sym === s) || {}).price || p.entry, sl: p.sl, tp: p.tp, setup: p.setup })) } : null });
+        trader: traderSite(st, _sitePx) });
     } catch (e) { console.error("Site verisi:", e.message); }
 
     // 2) AI TRADER durumu (saatlik): yeni pozisyon?, açık pozisyonlar + açılıştan beri K/Z
@@ -565,6 +561,7 @@ async function main() {
     }
   } else {
     console.log(`${istHour}:${istMin >= 30 ? "30" : "00"} dilimi raporu zaten gönderildi — sessiz tarama/yönetim. Birikim: ${(st?.hourOpens || []).length} açılış, ${(st?.hourCloses || []).length} kapanış.`);
+    if (st && !_staleNote) { try { await siteSave({ trader: traderSite(st, _sitePx) }); } catch (e) { console.error("Site verisi (trader):", e.message); } }   // 🦾 pozisyonlar raporu beklemeden siteye
   }
 
   console.log(`${sent} Telegram mesajı gönderildi. Toplam ${((Date.now() - t0) / 1e3).toFixed(1)}s`);
