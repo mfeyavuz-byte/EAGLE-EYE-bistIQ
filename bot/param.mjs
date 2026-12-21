@@ -4,6 +4,7 @@ import { PPK_SONRAKI } from "./trader.mjs";
 import { fposSite, hesapDeger } from "./fpos-site.mjs";
 import { yol, stopKalite } from "./stopk.mjs";
 import { suzKarne, fmtSuz, SUZ } from "./suzkarne.mjs";
+import { kararStep, fiyatsiz, fmtFiyatsiz } from "./karartakvim.mjs";
 const gun = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5, gunOf = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10);
 export function paraNerede(st, fiyat = () => 0, now = Date.now()) {
   if (!(st?.cash != null)) return null; const V = fposSite(st, fiyat, now), T = st.trades || [], top = a => Math.round(a.reduce((s, t) => s + (t.pnl || 0), 0)), today = gunOf(now);
@@ -24,6 +25,8 @@ export async function gunSonuEk(st, today, { sendTG, daily, kapiD = null } = {})
   const T = (st.trades || []).filter(t => !t.fut && t.reason !== "TP-yarı" && t.close < today).slice(0, 60), X = [], mum = {};
   for (const t of T) { const r = (mum[t.sym] ??= await daily(t.sym).catch(() => [])); X.push(yol({ d: t.open, end: t.close, entry: t.entry, stop: riskStop(t), k: t.reason === "SL" ? "stop" : "diger" }, (r || []).filter(b => b.close > 0 && gunOf(b.ts) < today), gunOf)); }
   st.stopK = stopKalite(X);
+  await kararStep(st, today, sendTG);
+  if (st.fiyatsizD !== today) { const F = await fiyatsiz(st, today, daily); if (!F.length || await sendTG(fmtFiyatsiz(F))) st.fiyatsizD = today; }
   const k = suzKarne(st); if (k.n >= SUZ.RAPOR && !st.suz20 && await sendTG(fmtSuz(k))) st.suz20 = today;
   if (new Date(today + "T12:00:00Z").getUTCDay() === 1 && st.bakimD !== today) { const L = bakim(today, { kapiD }); if (!L.length || await sendTG(["🔧 BAKIM GEREKİYOR", ...L.map(x => "• " + x)].join("\n"))) st.bakimD = today; }
 }

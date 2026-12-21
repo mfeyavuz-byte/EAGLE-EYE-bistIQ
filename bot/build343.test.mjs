@@ -8,7 +8,7 @@ test("son build #343: süzgeç karnesi oran ve kuruluma göre, yarım satış te
 test("son build #343: 20 işlem raporu bir kez, bakım pazartesi bir kez", async () => {
   const st = { trades: Array.from({ length: 20 }, (_, i) => islem(i)) }, m = [], dep = { sendTG: async x => (m.push(x), true), daily: async () => [], kapiD: "2026-12-01" };
   await gunSonuEk(st, "2027-01-04", dep); await gunSonuEk(st, "2027-01-04", dep); assert.equal(m.filter(x => /SÜZGEÇ/.test(x)).length, 1); assert.equal(m.filter(x => /BAKIM/.test(x)).length, 1);
-  const b = { trades: st.trades.slice(1) }; m.length = 0; await gunSonuEk(b, "2027-01-05", dep); assert.equal(m.length, 0);
+  const b = { trades: st.trades.slice(1) }; m.length = 0; await gunSonuEk(b, "2027-01-05", dep); assert.equal(m.filter(x => /SÜZGEÇ|BAKIM/.test(x)).length, 0);   // #345 kurulum kararı ayrı mesaj
 });
 test("son build #343: bakım yalnız eskimede konuşur", () => {
   const tatil = { kapali: ["2027-10-29"] }, e = { tatil };

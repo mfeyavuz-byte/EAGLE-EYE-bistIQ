@@ -20,6 +20,8 @@ const onlyS = S.filter(x => !used.has(x.id));
 const tl = n => (n >= 0 ? "+" : "−") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + "₺", sum = a => a.reduce((x, m) => x + m.pnl, 0);
 const mon = a => { const o = {}; for (const m of a) { const k = m.open.slice(0, 7); o[k] = (o[k] || 0) + 1; } return o; };
 console.log(`UZLAŞTIRMA ${from} → ${to} · simülatör ${SIM.id} (evren: ${SIM.evren}) · eşleşme toleransı ±${TOL} gün`);
+const KURAL_BAS = "2026-12-08", YL = mergeTrades(live.trades, live.pos).filter(m => !m.fut && m.open >= KURAL_BAS);   // #345: bugünkü canlı kurallar bu tarihte açıldı; öncesi eski motorla (kıyas için sim --sen=HEP0)
+console.log(`Bugünkü kurallarla açılan canlı hisse işlemi: ${YL.length} (${KURAL_BAS} sonrası)${arg("sen") !== "HEP0" && SIM.id !== "HEP0" && L.some(m => m.open < KURAL_BAS) ? ` · ⚠ bu kıyasta ${L.filter(m => m.open < KURAL_BAS).length} işlem eski kurallarla açılmış, HEP0 ile kıyasla` : ""}`);
 console.log(`Canlı ${L.length} poz (${tl(sum(L))}) · simülatör ${S.length} poz (${tl(sum(S))}) · eşleşen ${pairs.length}`);
 const pL = posStats(L), pS = posStats(S); console.log(`İsabet canlı %${pL.winR.toFixed(0)} / sim %${pS.winR.toFixed(0)} · ort. R canlı ${pL.avgR.toFixed(2)} / sim ${pS.avgR.toFixed(2)}`);
 const mL = mon(L), mS = mon(S), months = [...new Set([...Object.keys(mL), ...Object.keys(mS)])].sort();
