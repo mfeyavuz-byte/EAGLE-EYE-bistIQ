@@ -1,6 +1,6 @@
 // #340: süzgeç 1,5 · yuvarlama · gerçek oran kaydı · nakit faizi TCMB · cihaz haberi · kuru koşu içerik eşlemesi · deney hedefleri
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, writeFileSync, mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { execFileSync } from "node:child_process";
-import { rrDuz, direncOf } from "./rr.mjs"; import { nakitFaiz, nakitCarpan, faizOn, CASH_RATE, runPaper } from "./trader.mjs"; import { cihazMetin } from "./ileti.mjs"; import { nakitKarsi } from "./nakit.mjs";
+import { rrDuz, direncOf } from "./rr.mjs"; import { LIVE_FLAGS, nakitFaiz, nakitCarpan, faizOn, CASH_RATE, runPaper } from "./trader.mjs"; import { cihazMetin } from "./ileti.mjs"; import { nakitKarsi } from "./nakit.mjs";
 test("süzgeç 1.5 #340: motorun her katı yuvarlamaya rağmen 1,5 eşiğini geçer", () => {
   let n = 0;
   for (const k of [1.5, 2, 2.2, 2.5, 3, 4, 5]) for (let p = 0.4; p < 400; p *= 1.013) for (const c of [0.02, 0.0333, 0.05, 0.0817, 0.12]) { const pp = +p.toFixed(p < 1 ? 4 : 2), q = pp < 1 ? 4 : 2, s = +(pp * (1 - c)).toFixed(q), t = +(pp * (1 + c * k)).toFixed(q); assert.ok(rrDuz(pp, s, t) >= 1.5, `${pp} ${c} ${k}`); if (pp > 20) assert.equal(rrDuz(pp, s, t), k, `${pp} ${c} ${k}`); n++; }
@@ -29,3 +29,4 @@ test("süzgeç 1.5 #340: kuru koşu sıra farkı fark değil, içerik ve adet fa
   const k = B => { try { return [0, String(execFileSync("node", [new URL("../tools/kuru-karsilastir.mjs", import.meta.url).pathname, A, B], { env: { ...process.env, KURU_BEYAN: "" }, stdio: "pipe" }))]; } catch (e) { return [e.status, String(e.stdout)]; } };
   assert.deepEqual([k(y("b", ["2", "1", "3"]))[0], /sırası farklı/.test(k(y("b", ["2", "1", "3"]))[1])], [0, true]); const e = k(y("c", ["0", "1", "2", "3"])); assert.equal(e[0], 1); assert.match(e[1], /✗ 1 fark/); assert.equal(k(y("e", ["1", "2", "3", "3"]))[0], 1);
 });
+test("canlı süzgeç 1,5 #341: canlı bayrak 1,5, eşik ve üstü geçer, altı elenir", async () => { assert.equal(LIVE_FLAGS.minRR, 1.5); const a = await kos([sg("AA", { rr: 1.5 }), sg("BB", { rr: 1.49 }), sg("CC", { rr: 2 })], { minRR: LIVE_FLAGS.minRR }); assert.deepEqual([!!a.pos.AA, !!a.pos.BB, !!a.pos.CC], [true, false, true]); });

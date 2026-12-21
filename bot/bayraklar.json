@@ -3,19 +3,21 @@
  "acik": [
   {
    "bayrak": "minRR",
-   "deger": 3,
+   "deger": 1.5,
    "sen": "RR3",
    "acilis": "2026-12-07",
    "beklenti": {
-    "getiri": "+51,6% / +48,2% (taban +45,4 / +41,7)",
-    "dd": "%1,6 / %1,4 (taban %3,8 / %4,1)",
-    "netPoz": "+275₺ / +32₺ (taban −86 / −122)"
+    "getiri": "≈ taban (RR0 12 ay: +37,3% / +38,6% ↔ RR3 +37,8% / +39,0%)",
+    "dd": "daha yüksek olabilir (9 yıl RR0: %10,8 ↔ RR3 %5,9)",
+    "netPoz": "ölçülmedi"
    },
    "geriAl": {
     "n": 20,
     "avgR": -0.31
    },
-   "deney": "2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al'"
+   "deney": "2026-12-06 tools/deney.mjs RR3: ≈ iki yolda getiri ve DD iyi, ters yol test %40 −0,2 puan; olasılık %54/%49. Kullanıcı 2026-12-07: 'canlıya al' · 2026-12-21: 3 → 1,5 kullanıcı kararı",
+   "onay": "kullanıcı 2026-12-21 \"süzgeci 1.5'a çek\" · \"Süzgeç 1,5 canlıya al\" (#341; önce 3, 2026-12-07)",
+   "not": "Motorun en düşük kurulum katı 1,5 olduğu için eşik 1,5 motor AL'lerinin tamamını geçirir; yalnız yapısal hedefli (TOBO) adayı eleyebilir. Etiket RR3 kalır: kapı ve pozisyon kayıtları bu adla."
   },
   {
    "bayrak": "scoreEr",
