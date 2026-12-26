@@ -289,7 +289,7 @@ async function daySummary(st) {
   try { const b = benchObj(st); _site.bench = b; if (b) m += "\n\n" + benchLine(st); } catch (e) { console.error("Endeks kıyası:", e.message); }
   try { await viopRefresh(st); } catch {}
   try { await temRefresh(st); } catch {}
-  try { if (st.intEarned) m += `\n\n🏦 Boştaki nakit %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl faizle değerlendiriliyor: toplam +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`; } catch {}
+  try { if (st.intEarned) m += `\n\n🏦 Boştaki nakit %${+(nakitFaiz(istDay(Date.now())) * 100).toFixed(1)}/yıl faizle değerlendiriliyor: toplam +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`; } catch {}
   try { const pv = viopCode("THYAO"), iv = viopCode("XU030"), pe = viopExp(pv), ie = viopExp(iv), L = [];
     if (pe && daysTo(pe.exp) <= 3) L.push(`pay vadeli (${pv.slice(-4)}) ${pe.exp} — ${daysTo(pe.exp)} gün`); if (ie && daysTo(ie.exp) <= 3) L.push(`endeks ${iv} ${ie.exp} — ${daysTo(ie.exp)} gün`);
     if (L.length) m += "\n\n⏳ VİOP VADE SONU: " + L.join(" · ") + " → açık pozisyonu çevir/kapat"; } catch (e) { console.error("Vade:", e.message); }

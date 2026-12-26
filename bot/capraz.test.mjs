@@ -3,7 +3,15 @@ import assert from "node:assert/strict";
 import { classify, otopsi, fmtOto } from "./otopsi.mjs";
 import { kararRows, fmtKarar } from "./karar.mjs";
 import { ghBudget, ghCanWrite, ghNote } from "./ghlimit.mjs";
-import { karneStats } from "./trader.mjs";
+import { karneStats, perfReport } from "./trader.mjs";
+import { istDay } from "./data.mjs";
+
+test("istDay argümansız ve perfReport faizli durumda çökmez", () => {
+  assert.match(istDay(), /^\d{4}-\d{2}-\d{2}$/);
+  const st = { start: 100000, cash: 100000, pos: {}, fpos: {}, intEarned: 1234, trades: [{ sym: "A", pnl: 500, pnlPct: 1, open: "2026-12-01", close: "2026-12-10", reason: "Hedef", setup: "trend" }], equityLog: [{ d: "2026-12-01", eq: 100000 }, { d: "2026-12-10", eq: 101734 }] };
+  assert.match(perfReport(st), /PERFORMANS/);
+  assert.match(perfReport(st), /nakit faizi/);
+});
 
 test("otopsi: boşluk, piyasa ve dar stop sınıflaması", () => {
   const rows = [{ d: "2026-12-01", open: 95, close: 94 }, { d: "2026-12-02", open: 95, close: 102 }];

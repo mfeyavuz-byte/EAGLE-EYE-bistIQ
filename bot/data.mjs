@@ -143,7 +143,7 @@ export async function fetchIndexClose(sym='XU100'){
 // GEÇMİŞ TEKRARI İÇİN (backtest + portföy simülatörü): İstanbul (UTC+3, 2016'dan beri yaz saati yok) takvim haftası anahtarı
 // = o haftanın Pazartesi tarihi. weeklyAsOf: i. gün itibarıyla haftalık seri = TAMAMLANMIŞ haftalar (Yahoo) + bu haftanın i. güne
 // kadarki günlüklerinden kısmi mum (canlıdaki gibi; gelecek sızıntısı yok — Yahoo haftalık mumuyla birebir doğrulandı).
-export const istDay = ts => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10);
+export const istDay = (ts = Date.now()) => new Date(ts + 3 * 3600e3).toISOString().slice(0, 10);
 export const weekKey = ts => { const d = new Date(ts + 3 * 3600e3), wd = (d.getUTCDay() + 6) % 7; return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - wd)).toISOString().slice(0, 10); };
 export function weeklyAsOf(wk, all, i) {
   const wkI = weekKey(all[i].ts), out = wk.filter(w => weekKey(w.ts) < wkI), part = [];

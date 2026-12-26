@@ -234,14 +234,14 @@ function perfReport(st, b = null) {
   m += `\n💰 Beklenti/işlem: ${p.expc >= 0 ? "+" : ""}${Math.round(p.expc)}₺ · PF: ${isFinite(p.pf) ? p.pf.toFixed(2) : "∞"}`;
   m += `\n📊 Ort. kazanç: +${Math.round(p.avgW)}₺ · ort. kayıp: ${Math.round(p.avgL)}₺`;
   m += `\n📉 Max drawdown: %${p.maxDD.toFixed(1)} · Sharpe (faiz üstü): ${p.sharpeX.toFixed(2)} · Sortino: ${p.sortino.toFixed(2)}`;
-  if (p.faizUstu != null) m += `\n🏦 Faiz üstü getiri: ${p.faizUstu >= 0 ? "+" : ""}${p.faizUstu.toFixed(1)} puan (nakit şimdi %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl, bileşik)`;
+  if (p.faizUstu != null) m += `\n🏦 Faiz üstü getiri: ${p.faizUstu >= 0 ? "+" : ""}${p.faizUstu.toFixed(1)} puan (nakit şimdi %${+(nakitFaiz(istDay(Date.now())) * 100).toFixed(1)}/yıl, bileşik)`;
   if (p.kal) m += "\n" + kalSatir("Eagle Trader", p.kal);
   { const k = b ? karneStats(b).kal : null; if (k) m += "\n" + kalSatir("Yeni AL fikirleri, 90 gün", k); }
   const ss = setupStats(st.trades);
   if (Object.keys(ss).length) m += "\n🧪 Kurulum: " + Object.entries(ss).map(([k, v]) => `${k} ${v.w}/${v.n} (${v.pnl >= 0 ? "+" : ""}${Math.round(v.pnl)}₺)`).join(" · ");
   { const c = cikisSay(st.trades), k = Object.keys(c).sort((x, y) => c[y].n - c[x].n); if (k.length) m += "\n🚪 Çıkış nedeni: " + k.map(x => `${x} ${c[x].n} (${c[x].pnl >= 0 ? "+" : ""}${c[x].pnl}₺)`).join(" · "); }
   { const b = benchObj(st); if (b) m += ayrimSatir(b); }
-  if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (şimdi %${+(nakitFaiz(istDay()) * 100).toFixed(1)}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
+  if (st.intEarned) m += `\n🏦 Boştaki nakit faizi (şimdi %${+(nakitFaiz(istDay(Date.now())) * 100).toFixed(1)}/yıl): +${Math.round(st.intEarned).toLocaleString("tr-TR")}₺`;
   const fp_ = Object.values(st.fpos || {}); if (fp_.length) m += "\n📑 VİOP: " + fp_.map(f => `${f.code} ${f.side < 0 ? "kısa" : "uzun"} ${f.n} kontrat (teminat ${Math.round(f.margin).toLocaleString("tr-TR")}₺)`).join(" · ");
   const bl = benchLine(st); if (bl) m += "\n" + bl;
   return m;

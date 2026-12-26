@@ -489,7 +489,7 @@ async function main() {
       if (pz.length) m2 += "\n⏸ Durdurulan kurulum: " + pz.map(([k, v]) => `${k} (son 10 işlem ${v.pnl10}₺ · ${v.daysLeft} gün sonra küçük riskle yeniden denenir)`).join(" · ");
       await sendTG(m2); sent++; await sleep(400);
       // Günde 1 kez performans özeti (beklenti/drawdown/Sharpe/kurulum)
-      if (st.lastPerfDay !== st.dayKey && (st.trades || []).length) { await sendTG(perfReport(st)); sent++; st.lastPerfDay = st.dayKey; await sleep(400); }
+      if (st.lastPerfDay !== st.dayKey && (st.trades || []).length) { try { await sendTG(perfReport(st)); sent++; st.lastPerfDay = st.dayKey; await sleep(400); } catch (e) { console.error("Performans:", e.message); } }
       // GÜNLÜK AI YORUM — Gemini, yalnız doğrulanmış kanıt paketiyle (günde 1; maliyet tavanı). Veri yaşı sınırı yalnız CANLI VERİ DENETİMİ
       // penceresinde tanımlı (seans içi 10:20 → kapanış, VERI_YAS_DK); dışında kural yok → null → AI yorumu gösterilmez (#305).
       const _gun = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }), _hm = istHM(), _xl = idxRows.at(-1);
