@@ -9,6 +9,7 @@ import { mcpHealth } from "./mcp.mjs";
 import { SOK_NOT, sokVar } from "./sok.mjs";
 import { swingAlan } from "./swing.mjs";
 import syms from "./symbols.json" with { type: "json" };
+import VIOPJ from "./viop.json" with { type: "json" };
 import { z52Olcu } from "./zirve52.mjs";
 import { abcYaz } from "./abc.mjs";
 import { CONC, VIOPSET, candlePatterns, istDayOf, lv, tierOf } from "./analiz.mjs";
@@ -41,8 +42,9 @@ function isTradingHours() {
 // rapor mesajları "429 Too Many Requests" alabilir → eskiden o parça TEKRAR DENENMEDEN kayboluyordu. Artık: mesajlar arası
 // ≥1 sn (TG_GAP_MS), 429'da Telegram'ın verdiği retry_after kadar bekleyip yeniden dener, 5xx/ağ hatasında da dener (3 deneme).
 function viopCodes(sym, d = new Date(), n = 3) {
-  const t = new Date(d.getTime() + 3 * 3600e3), even = sym === "XU030", now = t.toISOString().slice(0, 16), out = []; let y = t.getUTCFullYear(), m = t.getUTCMonth();
-  for (let k = 0; k < 30 && out.length < n; k++) { const last = new Date(Date.UTC(y, m + 1, 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6 || isHoliday(last.toISOString().slice(0, 10))) last.setUTCDate(last.getUTCDate() - 1);
+  const t = new Date(d.getTime() + 3 * 3600e3), even = sym === "XU030", now = t.toISOString().slice(0, 16), sonVade = VIOPJ.kapanan?.[sym] || null, out = []; let y = t.getUTCFullYear(), m = t.getUTCMonth();
+  for (let k = 0; k < 30 && out.length < n; k++) { const ym = `${y}-${String(m + 1).padStart(2, "0")}`; if (sonVade && ym > sonVade) break;
+    const last = new Date(Date.UTC(y, m + 1, 0)); while (last.getUTCDay() === 0 || last.getUTCDay() === 6 || isHoliday(last.toISOString().slice(0, 10))) last.setUTCDate(last.getUTCDate() - 1);
     const ld = last.toISOString().slice(0, 10), endT = closeMin(ld) < 1080 ? "T13:00" : "T18:15";   // arife yarım gün: 13:00
     if ((!even || (m + 1) % 2 === 0) && now < ld + endT) out.push(`F_${sym}${String(m + 1).padStart(2, "0")}${String(y % 100).padStart(2, "0")}`);
     if (++m > 11) { m = 0; y++; } }
@@ -54,7 +56,7 @@ function hvRank(d) { const c = (d || []).map(b => b.close).filter(x => x > 0), j
 const hvNote = s => s.signal !== "AL" || s.hvr == null ? "" : s.hvr >= 80 ? ` · ⚠ oynaklık yıl içi %${s.hvr} dilimde (varant/opsiyon pahalı → spot/vadeli)` : s.hvr <= 20 ? ` · oynaklık düşük (%${s.hvr} dilim → varant görece ucuz)` : "";
 const sokNote = s => s.signal === "AL" && s.dip && s.sok ? ` · ⚠ ${SOK_NOT}` : "";   /* uyarı etiketi: karar etkisiz (kullanıcı 2026-12-17 "Evet, etiketle") */
 // Kontrat kodundan vade: F_THYAO1226 → 2026-12 ayının son iş günü
-const viopNote = s => { if (s.signal !== "AL" || !VIOPSET.has(s.sym)) return ""; const c = viopCodes(s.sym); return ` · 📑 VİOP: ${c[0]} (sonraki ${c.slice(1).map(x => x.slice(-4)).join(" · ")}; pay vadeli, kaldıraçlı)`; };
+const viopNote = s => { if (s.signal !== "AL" || !VIOPSET.has(s.sym)) return ""; const c = viopCodes(s.sym); if (!c.length) return ""; const kap = VIOPJ.kapanan?.[s.sym]; return ` · 📑 VİOP: ${c[0]} (${c.length > 1 ? `sonraki ${c.slice(1).map(x => x.slice(-4)).join(" · ")}; ` : ""}${kap ? `yeni vade açılmıyor, son vade ${kap.slice(5, 7)}${kap.slice(2, 4)}` : "pay vadeli, kaldıraçlı"})`; };
 // Endeks / değerli metal için teknik motor (likidite filtresi YOK — hisse değil): sinyal + güven + Elliott + trend
 const sigLine = s => { const l = lv(s), t = tierOf(s); return `${t.startsWith("GÜÇLÜ") ? (s.signal === "AL" ? "🟢🟢" : "🔴🔴") : (s.signal === "AL" ? "🟢" : "🔴")} ${s.sym} ${t} · giriş ${s.price}₺ · hedef ${l.tgt}₺ · stop ${l.stop}₺${viopNote(s)}${hvNote(s)}${sokNote(s)}`; };
 const SHOW = 5;   // mesajda taraf başına en güçlü 5 (tam liste: /tara)

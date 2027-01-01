@@ -63,3 +63,15 @@ test("usdRsZirve52, haftaSonuBtcKoprusu, volHedefCarpan, kayma, mutabakat, kalpA
   const sc = scaleOutDeney([{ r: -1, mfeR: 1.2 }, { r: 2, mfeR: 2.2 }]);
   assert.ok(sc.kadOrtR > sc.hamOrtR);
 });
+
+test("2027 Q1 BIST endeks & VİOP kapanan vadeler (ASTOR, VESTL son vade 0227; ORZAX evrende)", async () => {
+  const { viopCodes } = await import("./tara.mjs");
+  const syms = (await import("./symbols.json", { with: { type: "json" } })).default;
+  const all = (await import("./allsymbols.json", { with: { type: "json" } })).default;
+  assert.ok(syms.includes("ORZAX") && all.includes("ORZAX"));
+  assert.deepEqual(viopCodes("ASTOR", new Date("2027-01-01T10:00:00Z")), ["F_ASTOR0127", "F_ASTOR0227"]);
+  assert.deepEqual(viopCodes("VESTL", new Date("2027-01-01T10:00:00Z")), ["F_VESTL0127", "F_VESTL0227"]);
+  assert.deepEqual(viopCodes("ASTOR", new Date("2027-03-01T10:00:00Z")), []);
+  assert.deepEqual(viopCodes("VESTL", new Date("2027-03-01T10:00:00Z")), []);
+  assert.equal(viopCodes("THYAO", new Date("2027-01-01T10:00:00Z")).length, 3);
+});
