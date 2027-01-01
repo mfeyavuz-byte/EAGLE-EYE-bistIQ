@@ -272,3 +272,15 @@ export function scaleOutDeney(trades) {
   }
   return { n: L.length, hamOrtR: +(ham / L.length).toFixed(3), kadOrtR: +(kad / L.length).toFixed(3), farkR: +((kad - ham) / L.length).toFixed(3) };
 }
+
+// 19) onay15 (15 dk Hisse Tara onayı) canlı atlama analizi: elenen AL adayları sonra ne yaptı?
+export function onay15Analiz(st, pxOf) {
+  const raw = (st?.atla || []).filter(x => /Hisse Tara onayı yok/i.test(x?.why || "") && x.e > 0);
+  const uniq = new Map(); for (const x of raw) { const k = `${x.d}|${x.sym}`; if (!uniq.has(k)) uniq.set(k, x); }
+  const arr = [...uniq.values()].map(x => { const px = +pxOf?.(x.sym); return px > 0 ? { ...x, px, ret: (px / x.e - 1) * 100 } : null; }).filter(Boolean);
+  if (!arr.length) return { n: 0, metin: "⏱ onay15 analizi: elenen AL kaydı veya güncel fiyat yok." };
+  const win = arr.filter(x => x.ret > 0).length, ort = arr.reduce((s, x) => s + x.ret, 0) / arr.length;
+  const s = [...arr].sort((a, b) => b.ret - a.ret);
+  const fmt = a => a.map(x => `${x.sym} ${x.ret >= 0 ? "+" : ""}${x.ret.toFixed(1)}%`).join(", ");
+  return { n: arr.length, win, winPct: Math.round(win / arr.length * 100), ort: +ort.toFixed(2), metin: `⏱ ONAY15 ELENEN AL ANALİZİ (${arr.length} tekil aday)\n• İsabet: ${win}/${arr.length} (%${Math.round(win / arr.length * 100)}) · ort. getiri: ${ort >= 0 ? "+" : ""}${ort.toFixed(2)}%\n• En iyi: ${fmt(s.slice(0, 3))}\n• En kötü: ${fmt(s.slice(-3))}` };
+}

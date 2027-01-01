@@ -8,7 +8,7 @@ import { fetchDaily, fetchRange, fetchSpark, yahooHeadlines } from "./data.mjs";
 import { ETIKET, etiketKarne, karneSatir } from "./etiket.mjs";
 import { bayrakKomut, kuralListe } from "./kural.mjs";
 import { kararOzet, kararlar } from "./karartakvim.mjs";
-import { hesapKomut, gunlukEkle, gunlukKarne, sabahBrifing, fetchGeceRejim, kararAksiyon, kararButonlari, kiyasKomut, kaymaKarne, kasaMutabakat } from "./yeni-ozellik.mjs";
+import { hesapKomut, gunlukEkle, gunlukKarne, sabahBrifing, fetchGeceRejim, kararAksiyon, kararButonlari, kiyasKomut, kaymaKarne, kasaMutabakat, onay15Analiz } from "./yeni-ozellik.mjs";
 import { llmDiag } from "./llm.mjs";
 import { GUVENLI, kayit } from "./kanit.mjs";   // 🛡 #305
 import { anSummary, mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
@@ -167,6 +167,9 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/mutabakat") {
       const m = kasaMutabakat(st, hesapDeger(st));
       await sendTG(m.ok ? `✅ Kasa mutabakatı tamam (fark ${m.fark >= 0 ? "+" : ""}${m.fark.toLocaleString("tr-TR")}₺ · %${m.farkPct})` : m.metin); replied++; await sleep(300);
+    } else if (txt === "/onay15") {
+      const pxMap = Object.fromEntries((ctx.signals || []).map(x => [x.sym, x.price]));
+      await sendTG(onay15Analiz(st, sy => pxMap[sy] || st.pos?.[sy]?.last || 0).metin); replied++; await sleep(300);
     } else if (txt === "/tara") {
       await sendTG(buildScanMsg(ctx.signals || [], 0, null, true)); replied++; await sleep(300);
     } else if (txt === "/alarm" || txt === "/alarmlar") {   // /alarm THYAO 320 · /alarm sil THYAO · /alarm (liste)

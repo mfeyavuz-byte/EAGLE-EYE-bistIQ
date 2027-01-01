@@ -260,6 +260,21 @@ async function heldInfo(sym, idxRet60 = 0) {
   const c = a.slice(j - 19, j + 1), ma20 = c.reduce((x, b) => x + b.close, 0) / 20, v20 = c.reduce((x, b) => x + (b.volume || 0), 0) / 20;
   const w_ = swingAlan(a); return { ma20, volR: v20 > 0 ? (a[j].volume || 0) / v20 : 0, rs: (a[j].close - a[j - 59].close) / a[j - 59].close * 100 - idxRet60, e8: w_.e8, e21: w_.e21 };
 }
+// 🧹 Tek seferlik idempotent temizlik: aynı gün açılıp "Vade sonu" ile kapanan sahte VİOP çırpınma kayıtlarını arşivler (st.cash / equityLog'a dokunmaz)
+function temizleViopChurn(st, today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)) {
+  if (!st || st.viopChurnClean || !Array.isArray(st.trades)) return 0;
+  const churn = [], temiz = [];
+  for (const t of st.trades) {
+    if (t?.fut && t.open && t.open === t.close && t.reason === "Vade sonu") churn.push(t);
+    else temiz.push(t);
+  }
+  if (!churn.length) { st.viopChurnClean = { d: today, n: 0, pnl: 0 }; return 0; }
+  const pnl = churn.reduce((s, t) => s + (t.pnl || 0), 0);
+  st.churnArsiv = [...(st.churnArsiv || []), ...churn].slice(-100);
+  st.trades = temiz;
+  st.viopChurnClean = { d: today, n: churn.length, pnl: Math.round(pnl) };
+  return churn.length;
+}
 async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = {}) {
   if (!_test) { _kapi = await gistGet(KAPI.FILE, null); LIVE_FLAGS = canliFlags(BAYR, _kapi, await gistGet(PAPER_FILE, null)); }
   const today = (_test && _test.today) || new Date().toISOString().slice(0, 10);   // _test.today: portföy simülatörünün günü
@@ -290,6 +305,7 @@ async function runPaper(signals, xuNow, bearRegime = false, _test = null, mkt = 
   }
   // Migrasyon: eksik alanları tamamla — pozisyonları ASLA silmeden.
   st.pos = st.pos || {}; st.trades = st.trades || [];
+  if (!_test && !st.viopChurnClean) { const nC = temizleViopChurn(st, today); if (nC) console.log(`[temizlik] VİOP vade-sonu çırpınma: ${nC} sahte kayıt st.churnArsiv'e taşındı`); }
   if (typeof st.start !== "number") st.start = st.cash;
   if (!st.dayStart) st.dayStart = st.start;
   if (!st.dayKey) st.dayKey = today;
@@ -632,4 +648,4 @@ function karneStats(b, days = 90) {
 // Yeni AL (tarama) ve takip tetiği susturulmaz (AL eşiği tuneMinConf ile ayrıca sıkılaşır).
 const srcKey = x => x.k === "KV" ? "KV:" + (x.why || "?") : x.k === "EW" ? "EW:" + (x.src || "?") : x.k;
 
-export { CASH_RATE, LIVE_FLAGS, METALK, PANEL_URL, PAPER_FILE, _kapi, benchLine, benchObj, bsm, costPct, daysTo, disabledSetups, eqFill, futPx, futVal, heldInfo, intRetro, karneStats, marginOf, mcpEnrich, myEval, pct, perfReport, perfStats, posAlerts, posEval, qMsg, quickAlerts, riskMult, runPaper, setMenuApp, setupOf, setupPauses, setupStats, srcKey, viopExp };
+export { CASH_RATE, LIVE_FLAGS, METALK, PANEL_URL, PAPER_FILE, _kapi, benchLine, benchObj, bsm, costPct, daysTo, disabledSetups, eqFill, futPx, futVal, heldInfo, intRetro, karneStats, marginOf, mcpEnrich, myEval, pct, perfReport, perfStats, posAlerts, posEval, qMsg, quickAlerts, riskMult, runPaper, setMenuApp, setupOf, setupPauses, setupStats, srcKey, temizleViopChurn, viopExp };

@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60   # simülasyon 30 + Hisse Tara 25 dk sınırı 50'yi aşıyordu (fb 2026-12-08)
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       # 💾 CI ÖNBELLEĞİ (kullanıcı onayı 2026-12-08): simülasyon verisi son KAPANMIŞ seans gününe göre anahtarlanır → aynı veriyle ikinci koşu Yahoo'dan çekmez.

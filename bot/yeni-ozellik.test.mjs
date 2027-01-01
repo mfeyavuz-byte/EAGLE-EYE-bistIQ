@@ -75,3 +75,26 @@ test("2027 Q1 BIST endeks & VİOP kapanan vadeler (ASTOR, VESTL son vade 0227; O
   assert.deepEqual(viopCodes("VESTL", new Date("2027-03-01T10:00:00Z")), []);
   assert.equal(viopCodes("THYAO", new Date("2027-01-01T10:00:00Z")).length, 3);
 });
+
+test("temizleViopChurn ve onay15Analiz", async () => {
+  const { temizleViopChurn } = await import("./trader.mjs");
+  const { onay15Analiz } = await import("./yeni-ozellik.mjs");
+  const st = {
+    trades: [
+      { sym: "ENJSA", fut: "F_ENJSA1226", open: "2026-12-31", close: "2026-12-31", reason: "Vade sonu", pnl: -200 },
+      { sym: "THYAO", fut: "F_THYAO1226", open: "2026-12-10", close: "2026-12-31", reason: "Vade sonu", pnl: 500 },
+      { sym: "ASELS", open: "2026-12-15", close: "2026-12-20", reason: "TP", pnl: 1200 }
+    ],
+    atla: [
+      { sym: "RTALB", d: "2026-12-23", why: "Hisse Tara onayı yok", e: 10 },
+      { sym: "RTALB", d: "2026-12-23", why: "Hisse Tara onayı yok", e: 10 },
+      { sym: "POLHO", d: "2026-12-23", why: "Hisse Tara onayı yok", e: 20 }
+    ]
+  };
+  assert.equal(temizleViopChurn(st, "2027-01-02"), 1);
+  assert.equal(st.trades.length, 2);
+  assert.equal(st.churnArsiv.length, 1);
+  assert.equal(temizleViopChurn(st, "2027-01-02"), 0);   // idempotent
+  const r = onay15Analiz(st, sy => ({ RTALB: 15, POLHO: 18 }[sy]));
+  assert.equal(r.n, 2); assert.equal(r.win, 1); assert.match(r.metin, /ONAY15 ELENEN AL ANALİZİ/);
+});
