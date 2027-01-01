@@ -30,6 +30,7 @@ import { LIVE_FLAGS, PANEL_URL, PAPER_FILE, benchObj, myEval, perfReport, qMsg, 
 import { WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
 import { _newIdeas, assetLine, assetSig, flushQ, hMark, ideasAdd, ideasLoad, macroToday, runPreopenMode, runSummaryMode, shortTermMsg, themeLine, watchEval, x30Ayi } from "./ozet.mjs";
 import { handleCommands, istekOzet, watchMsg } from "./komut.mjs";
+import { caprazKalpAtisi, fetchGeceRejim, yaklasmaUyari } from "./yeni-ozellik.mjs";
 const NEWS_ARCH  = "eagle_news_scores.json";   // günlük haber puanı arşivi (ölçüm için)
 function xu30Gate(st, dir, now = Date.now()) {   // true = şimdi bildir (durumu günceller)
   if (dir === "NÖTR" || dir === (st.xu30Sent || (st.xu30Dir !== "NÖTR" ? st.xu30Dir : null))) { st.xu30Pend = null; return false; }
@@ -452,7 +453,21 @@ async function main() {
     // site verisi: tarama + takip listesi + AI TRADER (her raporda)
     try {
       const gz = s => tierOf(s).startsWith("GÜÇLÜ") ? 0 : 1, w = await watchEval(signals, bearRegime, st);
-      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), istek: istekOzet() || undefined, ...(st?.health ? { health: st.health } : {}), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
+      if (st && st.geceD !== istDay) { const g = await fetchGeceRejim().catch(() => null); if (g?.ozet && g.ozet !== "veri yok") { st.gece = { d: istDay, ...g }; st.geceD = istDay; dirty = true; } }
+      if (st && (!st.hbAt || Date.now() - st.hbAt > 216e5)) {
+        st.hbAt = Date.now();
+        try {
+          const kr = await fetch("https://raw.githubusercontent.com/mfeyavuz-byte/EAGLE-EYE-kripto-IQ/durum/panel.json?t=" + Date.now(), { signal: AbortSignal.timeout(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+          const uy = caprazKalpAtisi([{ ad: "kriptoIQ", ts: kr?.t, maxSaat: 6 }], Date.now());
+          if (uy.length) await sendTG("🩺 SİSTEM UYARISI\n" + uy.map(x => x.metin).join("\n"));
+        } catch {}
+      }
+      if (st && isTradingHours()) {
+        const yList = [...new Set([...WATCH, ...(st.favs || [])])].map(sy => { const sg = signals.find(x => x.sym === sy); return sg?.price > 0 && sg?.pivot > 0 ? { sym: sy, tip: "kırılım", seviye: sg.pivot } : null; }).filter(Boolean);
+        const yHit = yaklasmaUyari(yList, sy => signals.find(x => x.sym === sy)?.price).filter(x => st.yakD?.[x.sym] !== istDay);
+        if (yHit.length) { st.yakD = { ...(st.yakD || {}), ...Object.fromEntries(yHit.map(x => [x.sym, istDay])) }; dirty = true; await sendTG(yHit.slice(0, 5).map(x => x.metin).join("\n")); }
+      }
+      await siteSave({ ...(() => { try { const b = benchObj(st); return b ? { bench: b } : {}; } catch { return {}; } })(), ...(st?.gece ? { gece: st.gece } : {}), istek: istekOzet() || undefined, ...(st?.health ? { health: st.health } : {}), scan: { t: Date.now(), bear: bearRegime, xu: xuNow ?? null, xuMa: mc.xuMA200 ? Math.round(mc.xuMA200) : null, stale: _staleNote || "", macro: _macroNote || "", vix: _vix, vixNote: _vixNote || "",
           al: signals.filter(s => s.signal === "AL").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow),
           sat: signals.filter(s => s.signal === "SAT").sort((a, b) => gz(a) - gz(b) || b.confidence - a.confidence).map(siteRow), bos: Object.values(_BOS).sort((a, b) => a.g - b.g).slice(0, 12), abc: abcListe(), z52: st ? z52Tick(st, _Z52, _PX, xuNow, istDay, isTradingHours() && istHour * 60 + istMin >= 1050) : undefined, gec: (_g => { if (_g.length) st.gecSon = { d: istDay, r: _g.map(x => ({ d: istDay, sym: x.sym, e: x.e, px: x.px, n: x.neden })) }; return _g; })(gecAL(st, signals)), eg: _eg?.zayif ? _eg : undefined },
         takip: w.map(x => ({ sym: x.sym, text: x.text })),

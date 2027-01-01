@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { geceRejim, portKorelasyon, rsZirve52, bistPead, hesapKomut, yaklasmaUyari, gunlukEkle, gunlukKarne, aylikBirlesikOzet, sabahBrifing, kararAksiyon } from "./yeni-ozellik.mjs";
+import { geceRejim, portKorelasyon, rsZirve52, bistPead, hesapKomut, yaklasmaUyari, gunlukEkle, gunlukKarne, aylikBirlesikOzet, sabahBrifing, kararAksiyon, kararButonlari, usdRsZirve52, haftaSonuBtcKoprusu, volHedefCarpan, kaymaKaydet, kaymaKarne, kasaMutabakat, caprazKalpAtisi, kiyasKomut, scaleOutDeney } from "./yeni-ozellik.mjs";
 
 test("geceRejim, portKorelasyon, rsZirve52, bistPead", () => {
   assert.equal(geceRejim({ tur: 1.8, spy: 1.1, vix: 13.5, usdtry: 0.1 }).durum, "pozitif");
@@ -31,4 +31,35 @@ test("hesapKomut, yaklasmaUyari, gunluk, aylik, brifing, kararAksiyon", () => {
   const ks = [{ id: "viop", ad: "VİOP kazandırıyor mu", hazir: true }];
   assert.match(sabahBrifing({ rejim: "NORMAL", gece: { ozet: "pozitif (TUR +1.50%)" }, kararlar: ks }), /Gece \(TUR\/ABD\)/);
   assert.match(kararAksiyon(st, "beklet viop", ks, "2027-01-01"), /Beklemeye alındı/);
+  assert.equal(kararButonlari(ks).inline_keyboard.length, 1);
+});
+
+test("usdRsZirve52, haftaSonuBtcKoprusu, volHedefCarpan, kayma, mutabakat, kalpAtisi, kiyas, scaleOut", () => {
+  const days = Array.from({ length: 80 }, (_, i) => `2026-${String(Math.floor(i / 28) + 1).padStart(2, "0")}-${String((i % 28) + 1).padStart(2, "0")}`);
+  const usd = days.map((date, i) => ({ date, close: 35 + i * 0.01 }));
+  const stk = days.map((date, i) => ({ date, close: 100 + i * 1.2 }));
+  assert.equal(usdRsZirve52(stk, usd).usdZirve, true);
+
+  assert.equal(haftaSonuBtcKoprusu([{ close: 100000 }, { close: 96000 }, { close: 92000 }]).sok, true);
+  assert.equal(haftaSonuBtcKoprusu([{ close: 100000 }, { close: 99000 }, { close: 98500 }]).sok, false);
+
+  const eqH = Array.from({ length: 25 }, (_, i) => ({ eq: 500000 * (i % 2 ? 1.04 : 0.96) }));
+  assert.ok(volHedefCarpan(eqH, 0.18, 20).carpan < 1);
+
+  const st = { cash: 100000, pos: {}, fpos: {}, equityLog: [{ d: "2027-01-01", eq: 100000 }] };
+  assert.equal(kaymaKaydet(st, { sym: "THYAO", sinyalPx: 100, dolumPx: 100.2, tarih: "2027-01-01" }).bps, 20);
+  assert.match(kaymaKarne(st), /\+20\.0 bps/);
+  assert.equal(kasaMutabakat(st, 100500).ok, true);
+  assert.equal(kasaMutabakat(st, 110000).ok, false);
+
+  const now = Date.now();
+  assert.equal(caprazKalpAtisi([{ ad: "kriptoIQ", ts: now - 8 * 36e5 }], now, 6).length, 1);
+  assert.equal(caprazKalpAtisi([{ ad: "kriptoIQ", ts: now - 1 * 36e5 }], now, 6).length, 0);
+
+  const rA = Array.from({ length: 70 }, (_, i) => ({ close: 100 + i + Math.sin(i) }));
+  const rB = Array.from({ length: 70 }, (_, i) => ({ close: 50 + i * 0.5 + Math.sin(i) * 0.5 }));
+  assert.match(kiyasKomut("THYAO", "PGSUS", rA, rB, { signal: "AL" }, { signal: "NÖTR" }), /THYAO vs PGSUS.*korelasyon/s);
+
+  const sc = scaleOutDeney([{ r: -1, mfeR: 1.2 }, { r: 2, mfeR: 2.2 }]);
+  assert.ok(sc.kadOrtR > sc.hamOrtR);
 });

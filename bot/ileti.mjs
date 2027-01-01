@@ -52,7 +52,7 @@ async function sendTG(text, o = {}) {
       try {
         const r = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
           method: "POST", signal: AbortSignal.timeout(15000), headers: { "content-type": "application/json" },
-          body: JSON.stringify({ chat_id: TG_CHAT, text: p, disable_web_page_preview: true }),
+          body: JSON.stringify({ chat_id: TG_CHAT, text: p, disable_web_page_preview: true, ...(o.reply_markup && p === parts.at(-1) ? { reply_markup: o.reply_markup } : {}) }),
         });
         _tgLast = Date.now();
         if (r.ok) { done = true; break; }

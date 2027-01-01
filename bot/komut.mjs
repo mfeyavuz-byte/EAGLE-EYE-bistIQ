@@ -8,7 +8,7 @@ import { fetchDaily, fetchRange, fetchSpark, yahooHeadlines } from "./data.mjs";
 import { ETIKET, etiketKarne, karneSatir } from "./etiket.mjs";
 import { bayrakKomut, kuralListe } from "./kural.mjs";
 import { kararOzet, kararlar } from "./karartakvim.mjs";
-import { hesapKomut, gunlukEkle, gunlukKarne, sabahBrifing, fetchGeceRejim, kararAksiyon } from "./yeni-ozellik.mjs";
+import { hesapKomut, gunlukEkle, gunlukKarne, sabahBrifing, fetchGeceRejim, kararAksiyon, kararButonlari, kiyasKomut, kaymaKarne, kasaMutabakat } from "./yeni-ozellik.mjs";
 import { llmDiag } from "./llm.mjs";
 import { GUVENLI, kayit } from "./kanit.mjs";   // 🛡 #305
 import { anSummary, mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
@@ -73,6 +73,15 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
   setTgKomut(true); try {   /* 🔕 komut yanıtları her zaman Telegram'a */
   for (const u of updates) {
     off = u.update_id + 1;
+    if (u.callback_query && String(u.callback_query.message?.chat?.id) === String(TG_CHAT)) {
+      const cq = u.callback_query, m = /^karar:(onayla|beklet):(.+)$/.exec(cq.data || "");
+      if (m) {
+        const res = kararAksiyon(st, `${m[1]} ${m[2]}`, kararlar(st), new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }));
+        await fetch(`https://api.telegram.org/bot${TG_TOKEN}/answerCallbackQuery`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ callback_query_id: cq.id, text: (res || "İşlendi").slice(0, 180) }), signal: AbortSignal.timeout(10000) }).catch(() => {});
+        if (res) { await sendTG(res); replied++; await sleep(300); }
+      }
+      continue;
+    }
     const raw = (u.message?.text || "").trim();
     const txt = (raw.toLowerCase().split(/\s+/)[0] || "").split("@")[0];   // yalnız komut kelimesi: "/karne 7", "/tara@EagleBot" de tanınır
     if (String(u.message?.chat?.id) !== String(TG_CHAT)) continue;
@@ -134,8 +143,8 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/karne") {
       const b = await ideasLoad(); await sendTG(b ? karneText(b, 30) + "\n\n" + karneText(b, 7) : "Karne okunamadı."); replied++; await sleep(300);
     } else if (txt === "/karar") {
-      const a = raw.trim().split(/\s+/).slice(1).join(" "), act = kararAksiyon(st, a, kararlar(st), new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }));
-      await sendTG(act || kararOzet(st)); replied++; await sleep(300);
+      const a = raw.trim().split(/\s+/).slice(1).join(" "), K = kararlar(st), act = kararAksiyon(st, a, K, new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }));
+      await sendTG(act || kararOzet(st), act ? {} : { reply_markup: kararButonlari(K) }); replied++; await sleep(300);
     } else if (txt === "/hesap") {
       await sendTG(hesapKomut(raw.trim().split(/\s+/).slice(1).join(" "), hesapDeger(st), VIOPSET)); replied++; await sleep(300);
     } else if (txt === "/gunluk" || txt === "/günlük") {
@@ -144,6 +153,20 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/brifing") {
       const gece = await fetchGeceRejim().catch(() => null), posN = Object.keys(st.pos || {}).length, fN = Object.keys(st.fpos || {}).length;
       await sendTG(sabahBrifing({ rejim: ctx.bearRegime ? "DÜŞÜŞ" : "NORMAL", gece, acikRisk: `${posN} hisse + ${fN} VİOP`, makro: [], kararlar: kararlar(st) })); replied++; await sleep(300);
+    } else if (txt === "/kiyas" || txt === "/kıyas") {
+      const [, s1, s2] = raw.trim().split(/\s+/), a = (s1 || "").toUpperCase().replace(/\.IS$/, ""), b = (s2 || "").toUpperCase().replace(/\.IS$/, "");
+      if (!a || !b) await sendTG("Kullanım: /kiyas THYAO PGSUS");
+      else {
+        const [rA, rB] = await Promise.all([fetchRange(a, "1d", "6mo").catch(() => []), fetchRange(b, "1d", "6mo").catch(() => [])]);
+        const sigA = (ctx.signals || []).find(x => x.sym === a), sigB = (ctx.signals || []).find(x => x.sym === b);
+        await sendTG(kiyasKomut(a, b, rA, rB, sigA, sigB));
+      }
+      replied++; await sleep(300);
+    } else if (txt === "/kayma") {
+      await sendTG(kaymaKarne(st)); replied++; await sleep(300);
+    } else if (txt === "/mutabakat") {
+      const m = kasaMutabakat(st, hesapDeger(st));
+      await sendTG(m.ok ? `✅ Kasa mutabakatı tamam (fark ${m.fark >= 0 ? "+" : ""}${m.fark.toLocaleString("tr-TR")}₺ · %${m.farkPct})` : m.metin); replied++; await sleep(300);
     } else if (txt === "/tara") {
       await sendTG(buildScanMsg(ctx.signals || [], 0, null, true)); replied++; await sleep(300);
     } else if (txt === "/alarm" || txt === "/alarmlar") {   // /alarm THYAO 320 · /alarm sil THYAO · /alarm (liste)

@@ -147,11 +147,128 @@ export function sabahBrifing({ rejim, gece, acikRisk, makro, kararlar = [] } = {
   ].filter(Boolean).join("\n");
 }
 
-// 10) /karar onayla|beklet kaydı
+// 10) /karar onayla|beklet kaydı + Telegram satır içi butonları
 export function kararAksiyon(st, args, list, today = new Date().toISOString().slice(0, 10)) {
   const [act, id] = String(args || "").trim().split(/\s+/);
   if (!/^(onayla|beklet)$/i.test(act || "") || !id) return null;
   const k = (list || []).find(x => x.id === id); if (!k) return `Karar bulunamadı: ${id}`;
   st.kararDurum = { ...(st.kararDurum || {}), [id]: { durum: act.toLowerCase(), d: today } };
   return `${act.toLowerCase() === "onayla" ? "✅ Onay kaydedildi" : "⏸ Beklemeye alındı"}: ${k.ad} (${today})`;
+}
+export function kararButonlari(list) {
+  const hazir = (list || []).filter(k => k.hazir && k.id).slice(0, 4);
+  if (!hazir.length) return null;
+  return { inline_keyboard: hazir.map(k => [
+    { text: `✅ Onayla: ${String(k.ad || k.id).slice(0, 18)}`, callback_data: `karar:onayla:${k.id}`.slice(0, 64) },
+    { text: `⏸ Beklet`, callback_data: `karar:beklet:${k.id}`.slice(0, 64) }
+  ]) };
+}
+
+// 11) USD bazlı BIST 52H zirve + 60g RS (gölge: TL nominal yükselişini kur erimesinden ayırır)
+export function usdRsZirve52(rows, usdRows, win = 252) {
+  if (!Array.isArray(rows) || !Array.isArray(usdRows) || rows.length < 70 || usdRows.length < 70) return null;
+  const um = new Map(usdRows.filter(x => x?.date && x.close > 0).map(x => [x.date, x.close]));
+  const ratio = rows.filter(x => x?.date && x.close > 0 && um.has(x.date)).map(x => x.close / um.get(x.date));
+  if (ratio.length < 65) return null;
+  const sl = ratio.slice(-Math.min(win, ratio.length)), cur = sl.at(-1), prevHi = Math.max(...sl.slice(0, -1));
+  const r60 = ratio.length > 60 ? (cur / ratio.at(-61) - 1) * 100 : null;
+  return { usdZirve: cur > prevHi, usdRs60: r60 != null ? +r60.toFixed(1) : null, oran: +cur.toFixed(4) };
+}
+
+// 12) Hafta sonu BTC 48s şok köprüsü (gölge: Pazartesi açılışı risk-off baskısı)
+export function haftaSonuBtcKoprusu(btcRows, esik = -0.06) {
+  const c = (btcRows || []).filter(x => (x?.close ?? x?.c) > 0).map(x => x.close ?? x.c);
+  if (c.length < 3) return null;
+  const chg = c.at(-1) / c.at(-3) - 1;
+  return { sok: chg <= esik, degisimPct: +(chg * 100).toFixed(2), metin: chg <= esik ? `⚠️ Hafta sonu BTC şoku (${(chg * 100).toFixed(1)}%) · açılışta temkin (bilgi)` : null };
+}
+
+// 13) Volatilite hedefli pozisyon çarpanı (gölge/ölçüm: 20g gerçekleşen portföy oynaklığı)
+export function volHedefCarpan(equityLog, hedefVol = 0.18, win = 20) {
+  const eq = (equityLog || []).map(x => +(x?.eq ?? x?.[1] ?? x)).filter(v => v > 0);
+  if (eq.length < win + 1) return { carpan: 1, gercekVol: null };
+  const sl = eq.slice(-(win + 1)), r = [];
+  for (let i = 1; i < sl.length; i++) r.push(Math.log(sl[i] / sl[i - 1]));
+  const m = r.reduce((s, v) => s + v, 0) / r.length;
+  const v = Math.sqrt(r.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, r.length - 1)) * Math.sqrt(252);
+  if (!(v > 0)) return { carpan: 1, gercekVol: 0 };
+  const carpan = +Math.min(1, Math.max(0.35, hedefVol / v)).toFixed(2);
+  return { carpan, gercekVol: +(v * 100).toFixed(1) };
+}
+
+// 14) Gerçek kayma (slippage) defteri (bps; pozitif = aleyhte kayma)
+export function kaymaKaydet(st, { sym, sinyalPx, dolumPx, yon = 1, tarih = new Date().toISOString().slice(0, 10) } = {}) {
+  if (!st || !sym || !(sinyalPx > 0) || !(dolumPx > 0)) return null;
+  const bps = +((((dolumPx - sinyalPx) / sinyalPx) * (yon < 0 ? -1 : 1)) * 10000).toFixed(1);
+  st.kayma = [...(st.kayma || []), { d: tarih, sym, bps }].slice(-400);
+  return { d: tarih, sym, bps };
+}
+export function kaymaKarne(st, obj = false) {
+  const L = st?.kayma || [];
+  if (!L.length) return obj ? null : "📉 Kayma defteri boş (henüz kaydedilmiş dolum yok).";
+  const ort = L.reduce((s, x) => s + x.bps, 0) / L.length;
+  const son = L.slice(-30), ort30 = son.reduce((s, x) => s + x.bps, 0) / son.length;
+  const kotu = [...L].sort((a, b) => b.bps - a.bps)[0];
+  if (obj) return { n: L.length, ort: +ort.toFixed(1), ort30: +ort30.toFixed(1) };
+  return `📉 KAYMA KARNESİ (${L.length} işlem)\nOrt. kayma: ${ort >= 0 ? "+" : ""}${ort.toFixed(1)} bps · son ${son.length}: ${ort30 >= 0 ? "+" : ""}${ort30.toFixed(1)} bps\nEn yüksek kayma: ${kotu.sym} ${kotu.bps >= 0 ? "+" : ""}${kotu.bps} bps (${kotu.d})`;
+}
+
+// 15) Kasa mutabakat bekçisi (nakit + hisse + VİOP ↔ equityLog)
+export function kasaMutabakat(st, eqHesap, tolPct = 0.025) {
+  if (!st || !(eqHesap > 0)) return { ok: true, fark: 0, farkPct: 0, metin: null };
+  const sorun = [];
+  if (!Number.isFinite(st.cash) || st.cash < -1) sorun.push(`negatif nakit (${Math.round(st.cash || 0)}₺)`);
+  for (const [s, p] of Object.entries(st.pos || {})) if (!(p.lot > 0 && p.entry > 0)) sorun.push(`bozuk hisse (${s})`);
+  for (const [s, f] of Object.entries(st.fpos || {})) if (!(f.n > 0 && f.margin > 0)) sorun.push(`bozuk VİOP (${s})`);
+  const son = (st.equityLog || []).at(-1);
+  const fark = son?.eq > 0 ? eqHesap - son.eq : 0, farkPct = son?.eq > 0 ? Math.abs(fark) / son.eq : 0;
+  const ok = !sorun.length && farkPct <= tolPct;
+  return { ok, fark: Math.round(fark), farkPct: +(farkPct * 100).toFixed(2), metin: ok ? null : `⚠️ Kasa mutabakat farkı: ${sorun.length ? sorun.join(", ") : `${fark >= 0 ? "+" : ""}${Math.round(fark).toLocaleString("tr-TR")}₺ (%${(farkPct * 100).toFixed(1)})`}` };
+}
+
+// 16) 3 Bot çapraz kalp atışı (sessiz arıza bekçisi)
+export function caprazKalpAtisi(kaynaklar, now = Date.now(), maxSaat = 6) {
+  const uyar = [];
+  for (const k of kaynaklar || []) {
+    if (!k?.ad) continue;
+    if (!(k.ts > 0)) { uyar.push({ ad: k.ad, saat: null, metin: `⚠️ ${k.ad} verisi okunamadı` }); continue; }
+    const saat = (now - k.ts) / 36e5;
+    if (saat > (k.maxSaat || maxSaat)) uyar.push({ ad: k.ad, saat: +saat.toFixed(1), metin: `⚠️ ${k.ad} ${saat.toFixed(1)} saattir güncellenmedi` });
+  }
+  return uyar;
+}
+
+// 17) /kiyas SYM1 SYM2 — iki sembolün getiri, oynaklık ve korelasyon kıyası
+export function kiyasKomut(aSym, bSym, rowsA, rowsB, sigA = null, sigB = null) {
+  const rA = retsOf(rowsA, 60), rB = retsOf(rowsB, 60);
+  if (rA.length < 15 || rB.length < 15) return `Kıyas için yeterli veri yok: ${aSym} / ${bSym}`;
+  const stat = (rows, r) => {
+    const c = rows.filter(x => x?.close > 0).map(x => x.close);
+    const g1 = c.length > 21 ? (c.at(-1) / c.at(-22) - 1) * 100 : null;
+    const g3 = c.length > 63 ? (c.at(-1) / c.at(-64) - 1) * 100 : null;
+    const m = r.reduce((s, v) => s + v, 0) / r.length;
+    const vol = Math.sqrt(r.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, r.length - 1)) * Math.sqrt(252) * 100;
+    return { son: c.at(-1), g1, g3, vol };
+  };
+  const A = stat(rowsA, rA), B = stat(rowsB, rB), corr = pearson(rA, rB);
+  const f = v => v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+  return [
+    `⚖️ KIYAS · ${aSym} vs ${bSym}`,
+    `• ${aSym}: ${A.son.toFixed(2)}₺ · 1A ${f(A.g1)} · 3A ${f(A.g3)} · oynaklık %${A.vol.toFixed(0)}${sigA?.signal ? ` · ${sigA.signal}` : ""}`,
+    `• ${bSym}: ${B.son.toFixed(2)}₺ · 1A ${f(B.g1)} · 3A ${f(B.g3)} · oynaklık %${B.vol.toFixed(0)}${sigB?.signal ? ` · ${sigB.signal}` : ""}`,
+    `• 60g korelasyon: ${corr != null ? corr.toFixed(2) : "—"}`
+  ].join("\n");
+}
+
+// 18) +1R kademeli çıkış (scale-out + başa baş) gölge karşılaştırması
+export function scaleOutDeney(trades) {
+  const L = (trades || []).filter(t => Number.isFinite(t?.r) && Number.isFinite(t?.mfeR));
+  if (!L.length) return null;
+  let ham = 0, kad = 0;
+  for (const t of L) {
+    ham += t.r;
+    if (t.mfeR >= 1) kad += 0.5 * 1 + 0.5 * Math.max(0, t.r);
+    else kad += t.r;
+  }
+  return { n: L.length, hamOrtR: +(ham / L.length).toFixed(3), kadOrtR: +(kad / L.length).toFixed(3), farkR: +((kad - ham) / L.length).toFixed(3) };
 }
