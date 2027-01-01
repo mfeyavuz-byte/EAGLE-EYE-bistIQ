@@ -3,8 +3,23 @@ import assert from "node:assert/strict";
 import { classify, otopsi, fmtOto } from "./otopsi.mjs";
 import { kararRows, fmtKarar } from "./karar.mjs";
 import { ghBudget, ghCanWrite, ghNote } from "./ghlimit.mjs";
-import { karneStats, perfReport } from "./trader.mjs";
+import { karneStats, perfReport, runPaper } from "./trader.mjs";
 import { istDay } from "./data.mjs";
+import { kararlar, kararOzet } from "./karartakvim.mjs";
+
+test("VİOP vade sonu (dt<=1) sonraki vadeye geçer, sahte vade turu kararda sayılmaz", async () => {
+  const s0 = { cash: 500000, start: 500000, pos: {}, fpos: {}, trades: [], equityLog: [] };
+  const sig = { sym: "THYAO", signal: "AL", confidence: 90, price: 315.5, atr: 6, stopLoss: 300, target1: 360, k15: "AL" };
+  const s1 = await runPaper([sig], 10977, false, { state: s0, forceTrading: true, today: "2026-12-31", cfg: {}, isClose: true }, {});
+  assert.equal(s1.fpos.THYAO?.code, "F_THYAO0127");
+  // Aynı gün kapanan VİOP (uzun dahil) tekrar açılmaz
+  const s2 = { cash: 500000, start: 500000, pos: {}, fpos: {}, trades: [{ sym: "THYAO", fut: "F_THYAO1226", open: "2026-12-31", close: "2026-12-31", reason: "Vade sonu", pnl: 10 }], equityLog: [] };
+  const s3 = await runPaper([sig], 10977, false, { state: s2, forceTrading: true, today: "2026-12-31", cfg: {}, isClose: true }, {});
+  assert.equal(s3.fpos.THYAO, undefined);
+  const vk = kararlar(s2).find(k => k.id === "viop");
+  assert.equal(vk.n, 0);
+  assert.match(kararOzet({ ...s2, atla: [{ why: "Hisse Tara onayı yok" }] }), /KARAR TAKVİMİ/);
+});
 
 test("istDay argümansız ve perfReport faizli durumda çökmez", () => {
   assert.match(istDay(), /^\d{4}-\d{2}-\d{2}$/);

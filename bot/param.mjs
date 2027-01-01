@@ -14,7 +14,7 @@ export function paraNerede(st, fiyat = () => 0, now = Date.now()) {
 // Kendiliğinden düzelmeyen eskimeler. kapiD: haftalık kapı dosyasının tarihi (bilinmiyorsa atlanır)
 export function bakim(today, { ppk = PPK_SONRAKI, tatil = TATIL, kapiD = null } = {}) {
   const L = [], son = [...tatil.kapali].sort().at(-1);
-  if (today > ppk) L.push(`TCMB faiz tablosu eski: ${ppk} PPK kararı bot/trader.mjs TCMB listesine eklenmeli`);
+  if (today >= ppk) L.push(`TCMB faiz tablosu eski: ${ppk} PPK kararı bot/trader.mjs TCMB listesine eklenmeli`);
   if (gun(today, son) < 45) L.push("BIST tatil takvimi bitiyor: bot/tatil.json'a yeni yıl eklenmeli");
   else if (tatil.dogrula && gun(today, `${tatil.dogrula}-01-01`) < 14) L.push(`${tatil.dogrula} tatil takvimi taslak: Borsa İstanbul duyurusuyla karşılaştırılmalı`);
   if (kapiD && gun(kapiD, today) > 10) L.push(`Haftalık kural ölçümü ${Math.round(gun(kapiD, today))} gündür yenilenmedi`);

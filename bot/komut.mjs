@@ -7,6 +7,7 @@ import BAYR from "./bayraklar.json" with { type: "json" };
 import { fetchDaily, fetchRange, fetchSpark, yahooHeadlines } from "./data.mjs";
 import { ETIKET, etiketKarne, karneSatir } from "./etiket.mjs";
 import { bayrakKomut, kuralListe } from "./kural.mjs";
+import { kararOzet } from "./karartakvim.mjs";
 import { llmDiag } from "./llm.mjs";
 import { GUVENLI, kayit } from "./kanit.mjs";   // 🛡 #305
 import { anSummary, mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
@@ -131,6 +132,8 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
       await sendTG(weekReport(st, await ideasLoad())); replied++; await sleep(300);
     } else if (txt === "/karne") {
       const b = await ideasLoad(); await sendTG(b ? karneText(b, 30) + "\n\n" + karneText(b, 7) : "Karne okunamadı."); replied++; await sleep(300);
+    } else if (txt === "/karar") {
+      await sendTG(kararOzet(st)); replied++; await sleep(300);
     } else if (txt === "/tara") {
       await sendTG(buildScanMsg(ctx.signals || [], 0, null, true)); replied++; await sleep(300);
     } else if (txt === "/alarm" || txt === "/alarmlar") {   // /alarm THYAO 320 · /alarm sil THYAO · /alarm (liste)
