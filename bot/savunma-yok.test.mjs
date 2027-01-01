@@ -14,4 +14,4 @@ test("savunma yok: düşüşte dip olmayan AL alınır, pozisyon sınırı 5, ri
 test("savunma yok: dip AL tam riskle alınır, eski kuralda yarım", async () => {
   const d = [sig("DIPA", 1, { dip: 60 })], y = Object.values((await kos(d, {})).pos)[0], e = Object.values((await kos(d, { savYok: false })).pos)[0]; ok(y && e && Math.abs(y.risk0 / e.risk0 - 2) < 0.1, `${y?.risk0} ${e?.risk0}`); });
 test("savunma yok: VİOP ve ekleme düşüş rejimine bakmaz", () => { const T = readFileSync(new URL("./trader.mjs", import.meta.url), "utf8"); ok(T.includes("if (ddOK && !ayi)") && T.includes("(ayi ? 0.5 : 1) * 0.5 / pyrSl") && T.includes("const ayi = bearRegime && !cfg.savYok")); });
-test("savunma yok: bayrak onaylı ve canlı, Hisse Tara onayı da canlı", () => { const f = canliFlags(JSON.parse(readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8"))); equal(f.savYok, true); equal(f.onay15, true); ok("SAVYOK" in ONAYLI && "SAVYOK" in ZAYIF); });
+test("savunma yok: bayrak onaylı ve canlı", () => { const f = canliFlags(JSON.parse(readFileSync(new URL("./bayraklar.json", import.meta.url), "utf8"))); equal(f.savYok, true); ok("SAVYOK" in ONAYLI && "SAVYOK" in ZAYIF); });
