@@ -24,6 +24,8 @@ import { ANAME, CONC, SEKTOR, TEM, VIOPSET, earnDays, ideaFor, isMuted, istDayOf
 import { _vix, _vixNote, fmtTime, hvAt, isTradingHours, scanOne, sigLine, viopCodes, vixLoad } from "./tara.mjs";
 import { nakitFaiz, METALK, PAPER_FILE, benchLine, benchObj, costPct, daysTo, karneStats, myEval, pct, perfStats, posEval, srcKey, viopExp } from "./trader.mjs";
 import { EWK, WATCH, histSave, liveSave, m15Save, mcpCacheBuild, ohlcSave, viopCode } from "./kayit.mjs";
+import VIOPJ from "./viop.json" with { type: "json" };
+import { viopKapananUyari } from "./yeni-ozellik.mjs";
 
 async function viopRefresh(st) {
   if (!st || (st.viopL?.d && Date.now() - st.viopL.d < 7 * 864e5)) return false;
@@ -533,6 +535,7 @@ async function runPreopenMode() {
     L.push(S.length ? `\n🔔 YENİ AL (dün, kapanışta hâlâ AL)\n` + S.map(sigLine).join("\n") : "\n🔔 Yeni AL: yok");
   } catch (e) { console.error("Yeni AL:", e.message); }
   try { const C = (await calendarBuild(st)).filter(e => e.d === d); if (C.length) L.push(`\n📅 Bugün: ` + C.slice(0, 8).map(e => `${e.c === "US" ? "🇺🇸 " : "🇹🇷 "}${e.t}`).join(" · ")); } catch (e) { console.error("Takvim:", e.message); }
+  { const ym = makroYarinSatir(d, st); if (ym) L.push(ym); }
   try { const R = await riskRadar(await shortTermC()); if (R.n) L.push(`🛰 Risk radarı: ${R.n}/${R.of} eşik · ` + R.items.filter(x => x.a).map(x => `${x.n} ${x.v}`).join(" · ")); } catch (e) { console.error("Risk radarı:", e.message); }
   const ok = await sendTG(L.join("\n"));
   if (ok !== false) { st.preDay = d; await gistPut({ [PAPER_FILE]: { content: JSON.stringify(st) } }); try { await siteSave({ pre: { d, m: L.slice(1).join("\n") } }); } catch (e) { console.error("Site (açılış öncesi):", e.message); } }   /* site = Telegram (eşlik testi) */
@@ -540,4 +543,14 @@ async function runPreopenMode() {
 }
 export const _setWatchCache = v => { _wCache = v; };   // yalnız test
 
-export { _newIdeas, anLine, assetLine, assetSig, calLine, calendarBuild, daySummary, flushQ, hMark, hvNow, ideasAdd, ideasEval, ideasLoad, kalKapat, karneText, kvList, macroToday, mcpReco, mcpRecoMsg, moversLine, mpPerf, muteCalc, myMsg, radarLine, riskRadar, runPreopenMode, runSummaryMode, shortTermMsg, srcVerdict, themeLine, tuneMinConf, vLev, vadeMsg, vadePicks, viopRefresh, watchEval, weekReport, wmaScan, x30Ayi, xiStats, xu100List };
+function makroYarinSatir(todayIso, st) {
+  const t = new Date(todayIso + "T12:00:00Z");
+  do { t.setUTCDate(t.getUTCDate() + 1); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6);
+  const yarin = t.toISOString().slice(0, 10), p = [];
+  const mc = macroToday(yarin); if (mc.length) p.push(`📅 Yarın (${yarin.slice(8, 10)}.${yarin.slice(5, 7)}): ${mc.join(" · ")}`);
+  const pv = viopExp(viopCode("THYAO", new Date(todayIso + "T12:00:00Z")));
+  if (pv && daysTo(pv.exp, Date.parse(todayIso + "T12:00:00Z")) <= 2) p.push(`VİOP vade sonu yakın (${pv.exp})`);
+  const ku = viopKapananUyari(VIOPJ, st, todayIso); if (ku.metin) p.push(ku.metin);
+  return p.length ? p.join("\n") : null;
+}
+export { _newIdeas, anLine, assetLine, assetSig, calLine, calendarBuild, daySummary, flushQ, hMark, hvNow, ideasAdd, ideasEval, ideasLoad, kalKapat, karneText, kvList, macroToday, makroYarinSatir, mcpReco, mcpRecoMsg, moversLine, mpPerf, muteCalc, myMsg, radarLine, riskRadar, runPreopenMode, runSummaryMode, shortTermMsg, srcVerdict, themeLine, tuneMinConf, vLev, vadeMsg, vadePicks, viopRefresh, watchEval, weekReport, wmaScan, x30Ayi, xiStats, xu100List };

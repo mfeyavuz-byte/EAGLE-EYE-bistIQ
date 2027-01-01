@@ -284,3 +284,49 @@ export function onay15Analiz(st, pxOf) {
   const fmt = a => a.map(x => `${x.sym} ${x.ret >= 0 ? "+" : ""}${x.ret.toFixed(1)}%`).join(", ");
   return { n: arr.length, win, winPct: Math.round(win / arr.length * 100), ort: +ort.toFixed(2), metin: `⏱ ONAY15 ELENEN AL ANALİZİ (${arr.length} tekil aday)\n• İsabet: ${win}/${arr.length} (%${Math.round(win / arr.length * 100)}) · ort. getiri: ${ort >= 0 ? "+" : ""}${ort.toFixed(2)}%\n• En iyi: ${fmt(s.slice(0, 3))}\n• En kötü: ${fmt(s.slice(-3))}` };
 }
+
+// 20) ONAY kapatma sonrası canlı A/B karşılaştırma (gececek: k15 === AL · elenecek: k15 !== AL)
+export function onay15CanliAB(st, { bas = "2027-01-02" } = {}) {
+  const L = (st?.trades || []).filter(t => !t.fut && t.open >= bas && t.feat?.k15 != null);
+  const oz = arr => {
+    if (!arr.length) return { n: 0, winPct: null, ortPct: null, ortR: null };
+    const win = arr.filter(t => (t.pnl || 0) > 0).length;
+    const ortPct = arr.reduce((s, t) => s + (+t.pnlPct || 0), 0) / arr.length;
+    const rArr = arr.filter(t => t.risk > 0).map(t => (t.pnl || 0) / t.risk);
+    const ortR = rArr.length ? rArr.reduce((s, v) => s + v, 0) / rArr.length : null;
+    return { n: arr.length, winPct: Math.round(win / arr.length * 100), ortPct: +ortPct.toFixed(2), ortR: ortR != null ? +ortR.toFixed(2) : null };
+  };
+  const gececek = oz(L.filter(t => t.feat.k15 === "AL"));
+  const elenecek = oz(L.filter(t => t.feat.k15 !== "AL"));
+  const sat = (lab, x) => x.n ? `${lab} ${x.n} işlem (isabet %${x.winPct}, ort ${x.ortPct >= 0 ? "+" : ""}${x.ortPct}%${x.ortR != null ? `, ${x.ortR >= 0 ? "+" : ""}${x.ortR}R` : ""})` : `${lab} 0 işlem`;
+  return {
+    n: L.length, gececek, elenecek,
+    metin: `🧪 ONAY15 KAPATMA SONRASI A/B (${bas}+): ${sat("eski kural geçer", gececek)} · ${sat("eski kural elerdi", elenecek)}`
+  };
+}
+
+// 21) VİOP kapanan kontrat (ASTOR/VESTL gibi yeni vade açılmayanlar) ön uyarısı ve yeni açılış engeli
+function sonIsGunu(ym) {
+  const [y, m] = String(ym || "").split("-").map(Number);
+  if (!(y > 2000 && m >= 1 && m <= 12)) return null;
+  const d = new Date(Date.UTC(y, m, 0));
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+export function viopKapananUyari(viopJson, st, today = new Date().toISOString().slice(0, 10)) {
+  const K = viopJson?.kapanan || {}, tNow = Date.parse(today + "T12:00:00Z");
+  const uyari = [], engelli = new Set();
+  for (const [sym, ym] of Object.entries(K)) {
+    const sg = sonIsGunu(ym); if (!sg) continue;
+    const kalan = Math.round((Date.parse(sg + "T12:00:00Z") - tNow) / 864e5);
+    const acik = !!st?.fpos?.[sym];
+    if (kalan <= 10) engelli.add(sym);
+    if ((kalan >= 0 && kalan <= 15) || (acik && kalan >= 0 && kalan <= 25)) {
+      uyari.push({ sym, sonGun: sg, kalan, acik });
+    }
+  }
+  const metin = uyari.length
+    ? `⚠️ VİOP son vade ayı: ${uyari.map(u => `${u.sym} (${u.sonGun}, ${u.kalan} gün${u.acik ? ", açık pozisyon var" : ""})`).join(" · ")}: yeni uzun/kısa açılmaz, açık pozisyonu kapat/çevir`
+    : null;
+  return { uyari, engelli, metin };
+}

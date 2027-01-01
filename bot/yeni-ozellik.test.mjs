@@ -98,3 +98,29 @@ test("temizleViopChurn ve onay15Analiz", async () => {
   const r = onay15Analiz(st, sy => ({ RTALB: 15, POLHO: 18 }[sy]));
   assert.equal(r.n, 2); assert.equal(r.win, 1); assert.match(r.metin, /ONAY15 ELENEN AL ANALİZİ/);
 });
+
+test("onay15CanliAB, viopKapananUyari ve makroYarinSatir", async () => {
+  const { onay15CanliAB, viopKapananUyari } = await import("./yeni-ozellik.mjs");
+  const { makroYarinSatir } = await import("./ozet.mjs");
+  const st = {
+    trades: [
+      { sym: "THYAO", open: "2027-01-05", pnl: 500, pnlPct: 5, risk: 250, feat: { k15: "AL" } },
+      { sym: "GARAN", open: "2027-01-06", pnl: -200, pnlPct: -2, risk: 200, feat: { k15: "NÖTR" } },
+      { sym: "ESKI", open: "2026-12-20", pnl: 100, pnlPct: 1, feat: { k15: "AL" } }
+    ],
+    fpos: { ASTOR: { n: 1 } }
+  };
+  const ab = onay15CanliAB(st, { bas: "2027-01-02" });
+  assert.equal(ab.n, 2); assert.equal(ab.gececek.n, 1); assert.equal(ab.elenecek.n, 1);
+  assert.match(ab.metin, /ONAY15 KAPATMA SONRASI A\/B/);
+
+  const viopJ = { kapanan: { ASTOR: "2027-02", VESTL: "2027-02" } };
+  const u1 = viopKapananUyari(viopJ, st, "2027-02-18");
+  assert.equal(u1.engelli.has("ASTOR"), true);
+  assert.equal(u1.engelli.has("VESTL"), true);
+  assert.match(u1.metin, /VİOP son vade ayı.*ASTOR.*açık pozisyon var/);
+  assert.equal(viopKapananUyari(viopJ, { fpos: {} }, "2027-01-02").engelli.size, 0);
+
+  const ym = makroYarinSatir("2027-01-20", st);   // 2027-01-21 TCMB PPK
+  assert.match(ym, /Yarın \(21\.01\).*TCMB faiz kararı/);
+});

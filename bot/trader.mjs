@@ -14,6 +14,8 @@ import { swingAlan, swingCikis } from "./swing.mjs";
 import { READ_FAILED, TG_TOKEN, feedTut, gistGet, gistPut, pushAll, sendTG, siteMsgTut } from "./ileti.mjs";
 import { TEM, VIOPSET, divFlags, earnDays, lv, paCore, sectorOf, tickOf, tierOf, trendFlags, wma200Status } from "./analiz.mjs";
 import { EWC, fmtTime, isTradingHours, viopCodes } from "./tara.mjs";
+import VIOPJ from "./viop.json" with { type: "json" };
+import { viopKapananUyari } from "./yeni-ozellik.mjs";
 
 const VER = (process.env.GITHUB_SHA || "").slice(0, 7) || undefined;   // uzlastir: işlemi açan kod sürümü
 let LIVE_FLAGS = canliFlags(BAYR), _kapi = null;   // onaylı bayraklar canlı cfg'ye (simülatördeki B de taşır)
@@ -535,7 +537,7 @@ Açmak için: /kural ${k} ac`); }
       if ((wr * rr - (1 - wr)) * Q * slDist <= Q * j * faizOn(today, cfg.faizTarih) / 365 * (cfg.faizKapi.gun || 7)) { if (!_test) st.atla = [...(st.atla || []), { sym: sig.sym, d: today, why: "faiz", e: j, s: sl, t: tp }].slice(-400); continue; } }
     if (Q > 0 && sl < j) {
       st.cash -= Q * j;
-      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, krr: sig.rr > 0 ? sig.rr : null, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null, gi: nearClose ? 0 : 1, orb: sig.orb, ttm: sig.ttm } };
+      st.pos[sig.sym] = { id: `${sig.sym}@${today}`, ver: VER, tag, risk0: Math.round(Q * slDist), lot: Q, entry: j, date: today, t0: Date.now(), sl, tp, peak: 0, setup, atr: (sig.atr && sig.atr > 0) ? sig.atr : null, rets20: sig.rets20, feat: { ek: sig._ek || [], er: sig.er, preMom: sig.preMom, breakout: sig.breakout, dip: sig.dip, conf: sig.confidence, krr: sig.rr > 0 ? sig.rr : null, rs: sig.rs, regime: bearRegime ? "D" : "N", breadth: mkt.breadth != null ? +mkt.breadth.toFixed(2) : null, gi: nearClose ? 0 : 1, orb: sig.orb, ttm: sig.ttm, k15: sig.k15 ?? null } };
       const costPct = Math.round(Q * j / equity * 100);
       const why = `setup ${setup}(×${rm})${sig.analyst ? " · analist " + sig.analyst : ""}${sig.rs != null ? " · RS " + sig.rs : ""} · R:R ${sig.rr || "?"}`;
       opened.push(`📈 ${sig.sym} · ${Q} lot @ ${j}₺ (%${costPct} · ${setup}) · puan ${conf} · pot %${up.toFixed(1)} · stop ${sl} · hedef ${tp}\n   ↳ ${why}`);
@@ -581,8 +583,8 @@ Açmak için: /kural ${k} ac`); }
   if (ddOK && !ayi) { let fm = Object.values(st.fpos).reduce((a, f) => a + f.margin, 0);
     /* 🔻 VİOP KISA (#319, kullanıcı 2026-12-18 "viop short da açabilir"): günlük SAT, puan ≥ 80 → kısa pay vadeli; stop üstte, hedef altta (lv), AL sinyalinde kapanır; teminat ve adet sınırları uzunla ortak · aynı gün kapanan kısa yeniden açılmaz
        ⏱ Hisse Tara onayı VİOP'ta da geçerli: uzun için 15 dk AL, kısa için 15 dk SAT; 15 dk verisi yoksa uygulanmaz */
-    const yonu = x => x.signal === "AL" ? 1 : x.signal === "SAT" && cfg.viopKisa ? -1 : 0, taraOk = x => !cfg.onay15 || x.k15 == null || x.k15 === x.signal;
-    for (const sig of signals.filter(x => yonu(x) && taraOk(x) && (x.confidence || 0) >= 80 && !st.trades.some(t => t.fut && t.sym === x.sym && t.close === today) && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0 && !(cfg.viopRsi && yonu(x) > 0 && x.rsi >= cfg.viopRsi)).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
+    const yonu = x => x.signal === "AL" ? 1 : x.signal === "SAT" && cfg.viopKisa ? -1 : 0, taraOk = x => !cfg.onay15 || x.k15 == null || x.k15 === x.signal, { engelli: vkEng } = viopKapananUyari(VIOPJ, st, today);
+    for (const sig of signals.filter(x => yonu(x) && taraOk(x) && (x.confidence || 0) >= 80 && !vkEng.has(x.sym) && !st.trades.some(t => t.fut && t.sym === x.sym && t.close === today) && VIOPSET.has(x.sym) && !st.fpos[x.sym] && x.price > 0 && !(cfg.viopRsi && yonu(x) > 0 && x.rsi >= cfg.viopRsi)).sort((a, b) => (b.confidence || 0) - (a.confidence || 0))) {
       if (Object.keys(st.fpos).length >= 3) break; const yon = yonu(sig), S = sig.price, l = lv(sig), _vk = viopCodes(sig.sym, new Date(_base)), _d0 = daysTo(viopExp(_vk[0])?.exp, _base), code = (_d0 <= 1 || (cfg.viopVade && _d0 < cfg.viopVade)) ? _vk[1] : _vk[0], x = viopExp(code)   /* vade sonu ≤1g otomatik sonraki vade (churning koruması) · viopTem/viopRsi/viopVade: yalnız deney */, m1 = marginOf(sig.sym, S, _base); if (!x || !m1 || !(yon > 0 ? l.stop < S : l.stop > S && l.tgt < S)) continue;
       const n = Math.floor(equity * 0.005 / (Math.abs(S - l.stop) * 100)), mg = +(n * m1).toFixed(2); if (n < 1 || mg > equity * 0.15 || fm + mg > equity * 0.30 || mg > st.cash * 0.5) continue;
       const fp = +futPx(S, x.exp, _base).toFixed(2); st.cash -= mg; fm += mg; st.fpos[sig.sym] = { sym: sig.sym, code, exp: x.exp, side: yon, n, mult: 100, e: fp, margin: mg, sl: l.stop, tp: l.tgt, date: today, last: S, lastD: today, rk: Math.round(Math.abs(S - l.stop) * n * 100) };
