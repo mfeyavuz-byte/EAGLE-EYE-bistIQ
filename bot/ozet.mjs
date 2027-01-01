@@ -91,7 +91,8 @@ const hMark = (st, k) => { if (st) { st.health = st.health || {}; st.health[k] =
 // "altın %1 düşünce hisse ortalama %b düşer" — basit doğrusal regresyon (ölçüm, öneri değil). Uygulama grafik altında gösterir.
 async function tgUser(st) { if (st?.botUser && st.botUserD === istDayOf(Date.now())) return st.botUser; try { const j = await (await fetch(`https://api.telegram.org/bot${TG_TOKEN}/getMe`, { signal: AbortSignal.timeout(10000) })).json(); if (j?.result?.username && st) { st.botUser = j.result.username; st.botUserD = istDayOf(Date.now()); } } catch {} return st?.botUser || null; }
 // BIST 100 bileşenleri (uygulama ana sayfası) — Borsa MCP; alınamazsa eski liste kalır
-async function xu100List(st) { if (st?.xu100?.src === "tv" && Date.now() - st.xu100.d < 6 * 864e5) return st.xu100.list;
+const _qOf = t => { const d = new Date(t + 108e5); return d.getUTCFullYear() * 4 + Math.floor(d.getUTCMonth() / 3); };
+async function xu100List(st) { if (st?.xu100?.src === "tv" && Date.now() - st.xu100.d < 6 * 864e5 && _qOf(st.xu100.d) === _qOf(Date.now())) return st.xu100.list;
   try { const r = await fetch("https://scanner.tradingview.com/turkey/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ columns: ["name"], symbols: { symbolset: ["SYML:BIST;XU100"] }, range: [0, 200] }), signal: AbortSignal.timeout(15000) }).then(x => x.json());
     const L = [...new Set((r?.data || []).map(x => String(x.s || "").split(":")[1]).filter(x => /^[A-Z0-9]{3,6}$/.test(x)))].sort(); /* açık kaynak: TradingView endeks bileşenleri */
     if (L.length >= 95 && L.length <= 105) { if (st) st.xu100 = { d: Date.now(), list: L, src: "tv" }; return L; } } catch (e) { console.error("XU100 (TradingView):", e.message); }
