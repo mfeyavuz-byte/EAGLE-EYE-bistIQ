@@ -7,7 +7,8 @@ import BAYR from "./bayraklar.json" with { type: "json" };
 import { fetchDaily, fetchRange, fetchSpark, yahooHeadlines } from "./data.mjs";
 import { ETIKET, etiketKarne, karneSatir } from "./etiket.mjs";
 import { bayrakKomut, kuralListe } from "./kural.mjs";
-import { kararOzet } from "./karartakvim.mjs";
+import { kararOzet, kararlar } from "./karartakvim.mjs";
+import { hesapKomut, gunlukEkle, gunlukKarne, sabahBrifing, fetchGeceRejim, kararAksiyon } from "./yeni-ozellik.mjs";
 import { llmDiag } from "./llm.mjs";
 import { GUVENLI, kayit } from "./kanit.mjs";   // 🛡 #305
 import { anSummary, mcpCall, mcpHealth, mcpRows } from "./mcp.mjs";
@@ -133,7 +134,16 @@ async function handleCommands(st, ctx = {}) {   // ctx: { signals, bearRegime } 
     } else if (txt === "/karne") {
       const b = await ideasLoad(); await sendTG(b ? karneText(b, 30) + "\n\n" + karneText(b, 7) : "Karne okunamadı."); replied++; await sleep(300);
     } else if (txt === "/karar") {
-      await sendTG(kararOzet(st)); replied++; await sleep(300);
+      const a = raw.trim().split(/\s+/).slice(1).join(" "), act = kararAksiyon(st, a, kararlar(st), new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" }));
+      await sendTG(act || kararOzet(st)); replied++; await sleep(300);
+    } else if (txt === "/hesap") {
+      await sendTG(hesapKomut(raw.trim().split(/\s+/).slice(1).join(" "), hesapDeger(st), VIOPSET)); replied++; await sleep(300);
+    } else if (txt === "/gunluk" || txt === "/günlük") {
+      const a = raw.trim().split(/\s+/).slice(1), d = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
+      await sendTG(/^ekle$/i.test(a[0] || "") ? gunlukEkle(st, a.slice(1).join(" "), d) : gunlukKarne(st)); replied++; await sleep(300);
+    } else if (txt === "/brifing") {
+      const gece = await fetchGeceRejim().catch(() => null), posN = Object.keys(st.pos || {}).length, fN = Object.keys(st.fpos || {}).length;
+      await sendTG(sabahBrifing({ rejim: ctx.bearRegime ? "DÜŞÜŞ" : "NORMAL", gece, acikRisk: `${posN} hisse + ${fN} VİOP`, makro: [], kararlar: kararlar(st) })); replied++; await sleep(300);
     } else if (txt === "/tara") {
       await sendTG(buildScanMsg(ctx.signals || [], 0, null, true)); replied++; await sleep(300);
     } else if (txt === "/alarm" || txt === "/alarmlar") {   // /alarm THYAO 320 · /alarm sil THYAO · /alarm (liste)
